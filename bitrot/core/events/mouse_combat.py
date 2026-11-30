@@ -41,21 +41,27 @@ def handle_attack(game, mouse_pos):
 
         if weapon and weapon.item_type == 'weapon_ranged' and weapon.ammo_type:
             firing_delay = getattr(weapon, 'firing_second', 0.0)
-            if firing_delay > 0:
-                if time.time() - game.player.last_shot_time < firing_delay:
-                    return
+            effective_delay = firing_delay if firing_delay > 0 else 0.08
+            if time.time() - game.player.last_shot_time < effective_delay:
+                return
             
             if weapon.load > 0 and weapon.durability > 0:
                 game.player.last_shot_time = time.time()
                 if 'shoot' in weapon.sounds and weapon.sounds['shoot']:
-                    game.sound_manager.play_sound(
+                    prev_ch, prev_snd = getattr(game.player, '_last_shoot_audio', (None, None))
+                    if prev_ch and prev_ch.get_busy() and prev_snd is not None and prev_ch.get_sound() == prev_snd:
+                        prev_ch.stop()
+
+                    shoot_ch = game.sound_manager.play_sound(
                         weapon.sounds['shoot'], 
                         subdir='items',
                         game=game,
                         source_pos=game.player.rect.center,
-                        base_volume=0.5,
+                        base_volume=0.45,
                         is_critical=True
                     )
+                    if shoot_ch:
+                        game.player._last_shoot_audio = (shoot_ch, shoot_ch.get_sound())
                 
                 if hasattr(game, 'emit_noise'):
                     game.emit_noise(game.player.rect.center, radius=TILE_SIZE * 30, source_type="gunshot")
