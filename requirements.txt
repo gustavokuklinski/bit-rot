@@ -1,5 +1,6 @@
 pygame-ce
 Nuitka
+pyinstaller
 faker
 pillow
 cryptography

@@ -133,7 +133,7 @@ python bitrot/bitrot.py --debug \
 
 ## Building Executables
 
-We use [Nuitka](https://nuitka.net/) to compile Python code into machine-code executables for maximum performance.
+We use [Nuitka](https://nuitka.net/) or [PyInstaller](https://pyinstaller.org) to compile Python code into executables. 
 
 ---
 
@@ -144,18 +144,27 @@ If you prefer to run the compilation manually or customize the build flags, use 
 ```bash
 # Build the game as a standalone directory
 nuitka --onefile --assume-yes-for-downloads --output-dir=./build --output-filename=bitrot.bin --static-libpython=yes --include-data-dir=bitrot/data.rot=data.rot bitrot/bitrot.py
+
+# PyInstaller
+pyinstaller --onefile --name bitrot.bin --distpath ./build --add-data "bitrot/data.rot:data.rot" --noconfirm bitrot/bitrot.py
 ```
 
 #### Windows
 ```bash
 # Build the game with a custom icon and no console window
 nuitka --onefile --assume-yes-for-downloads --output-dir=./build --windows-console-mode=disable --windows-icon-from-ico=./bitrot/data.rot/icons/favicon.ico --include-data-dir=./bitrot/data.rot=data.rot bitrot/bitrot.py
+
+# PyInstaller
+pyinstaller --onefile --name bitrot --distpath ./build --windowed --icon "bitrot/data.rot/icons/favicon.ico" --add-data "bitrot/data.rot;data.rot" --noconfirm bitrot/bitrot.py
 ```
 
 #### macOS
 ```bash
 # Build the game as an application bundle
 nuitka --standalone --macos-create-app-bundle --macos-app-icon=./bitrot/data.rot/icons/favicon.icns --output-dir=./build ./bitrot/bitrot.py
+
+# PyInstaller
+pyinstaller --onefile --name bitrot --distpath ./build --windowed --icon "bitrot/data.rot/icons/favicon.icns" --add-data "bitrot/data.rot:data.rot" --noconfirm bitrot/bitrot.py
 ```
 
 *This process will create a `build/` directory containing the standalone executable and all required dependencies.*
