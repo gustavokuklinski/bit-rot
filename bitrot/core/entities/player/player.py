@@ -353,9 +353,12 @@ class Player(PlayerStats, PlayerMovement, PlayerGraphics,
 
         if is_aiming and is_firing:
              if self.active_weapon and getattr(self.active_weapon, 'machine_gun', False):
-                  from core.events.mouse import handle_attack
-                  scaled_pos = game._get_scaled_mouse_pos() if hasattr(game, '_get_scaled_mouse_pos') else pygame.mouse.get_pos()
-                  handle_attack(game, scaled_pos)
+                  weapon_load = getattr(self.active_weapon, 'load', 0) or 0
+                  weapon_durability = getattr(self.active_weapon, 'durability', None)
+                  if weapon_load > 0 and (weapon_durability is None or weapon_durability > 0) and not self.is_reloading:
+                       from core.events.mouse import handle_attack
+                       scaled_pos = game._get_scaled_mouse_pos() if hasattr(game, '_get_scaled_mouse_pos') else pygame.mouse.get_pos()
+                       handle_attack(game, scaled_pos)
 
         if is_moving:
             anim_speed = 25 if self.is_running else 15
