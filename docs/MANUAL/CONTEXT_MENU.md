@@ -41,7 +41,9 @@
 | **Repair Door/Window** | Reconstructs broken doors/windows using raw materials (wood, nails, hinges) and magazine recipes. | Broken doors or windows (`_broke`). |
 | **Travel to** | Opens a submenu displaying reachable island sectors or the Lobby chunk along with their required fuel cost. Selecting a sector consumes fuel and teleports the boat and player. | Right-clicking a boat (`tp_boat`) at the port/shore. |
 | **Toggle Light** | Switches streetlamps and map lights on or off. | Right-clicking map light fixtures. |
-
+| **Fishing** | When 'Fishing Rod' item on Belt display the option to fish | Right-clicking water map tiles. |
+| **Delete All** | Some tiles have a option to delete its contents like trashcans. | Right-clicking map tile to delete. |
+| **Send [Liquid name] to** | Opens a submenu of valid destinations (`Inventory`, `Belt`, or specific  `allow_liquid="true"` containers) to move liquid.| Containers in containers, nearby, or player possession. |
 ---
 
 ## 4. Containers, Ground, and NPCs

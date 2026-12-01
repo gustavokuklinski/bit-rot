@@ -1,7 +1,12 @@
+### 0. Debug modal
+| Command | Info |
+| :--- | :--- |
+| `%rot debug` | Open Message Debug UI |
+
 ### 1. God mode
 | Command | Info |
 | :--- | :--- |
-| `%rot god` | God mode |
+| `%rot god` | Reset status and add +1 to all skills |
 
 ### 2. Item, Cloth and Vehicle spawn
 | Command | Info |

@@ -33,9 +33,6 @@ Below is the complete list of distinct drag operations available in the game:
 
 ## 6. External Container / Nearby Looting
 * **How it works:** Dragging items between the player's personal inventory and an external container modal (e.g., Chests, Maptile containers, Corpses, Vehicle Trunks, or Ground tabs).
-* **Behavior:** 
-  * Enforces weight capacity limits (`container.weight * 5.0` or vehicle `max_weight`).
-  * Triggers a timed action bar ("Looting / Storing") proportional to item weight when interacting with external world containers.
 
 ## 7. Mobile Phone App / SD Card Slotting (`Mobile` Modal)
 * **How it works:** Dragging an SD Card item into one of the 5 app slots inside the Mobile Phone modal (`Apps` tab).
