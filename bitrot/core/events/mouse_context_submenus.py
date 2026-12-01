@@ -6,7 +6,7 @@ from core.data.localization import tr
 from core.data.recipe_manager import RecipeManager
 from core.entities.item.item_helpers import (
     does_allow_liquid, get_container_available_liquid, item_allows_belt,
-    is_valid_send_to_container, is_item_liquid, get_container_liquid_capacity_units, can_container_accept_item
+    is_valid_send_to_container, is_item_liquid, get_container_liquid_capacity_units, can_container_accept_item, does_allow_delete
 )
 from core.events.mouse_drag_utils import check_container_weight_limit, check_recursive_containment
 from core.ui.crafting_common import get_recipe_status_details, is_recipe_relevant_to_item
@@ -345,8 +345,9 @@ def build_send_to_submenu(clicked_item, click_source, click_container_item, game
             continue
 
         c_allows_liquid = does_allow_liquid(c)
+        c_allows_delete = does_allow_delete(c)
         if is_liquid and not c_allows_liquid: continue
-        if not is_liquid and c_allows_liquid: continue
+        if not is_liquid and c_allows_liquid and not c_allows_delete: continue
 
         if is_liquid:
             # Prevent pouring into a container holding a different liquid

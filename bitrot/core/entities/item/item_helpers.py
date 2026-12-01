@@ -227,10 +227,11 @@ def can_container_accept_item(container, item):
     # 3. Liquid Handling Check
     is_liquid = is_item_liquid(item)
     c_allows_liquid = does_allow_liquid(container)
+    c_allows_delete = does_allow_delete(container)
 
     if is_liquid and not c_allows_liquid:
         return False
-    if not is_liquid and c_allows_liquid and allowed is None:
+    if not is_liquid and c_allows_liquid and allowed is None and not c_allows_delete:
         return False
 
     return True
@@ -260,6 +261,28 @@ def does_allow_liquid(obj):
             val = obj['allow_liquid']
             return str(val).lower() in ('true', '1') or val is True
     return False
+
+def does_allow_delete(obj):
+    """Checks if container allows deleting all contents (allow_delete='true')."""
+    if not obj:
+        return False
+
+    val = getattr(obj, 'allow_delete', None)
+    if val is not None:
+        return str(val).lower() in ('true', '1') or val is True
+    if hasattr(obj, 'tile_def') and isinstance(obj.tile_def, dict):
+        if 'allow_delete' in obj.tile_def:
+            val = obj.tile_def['allow_delete']
+            return str(val).lower() in ('true', '1') or val is True
+    if hasattr(obj, 'properties') and isinstance(obj.properties, dict):
+        if 'allow_delete' in obj.properties:
+            val = obj.properties['allow_delete']
+            return str(val).lower() in ('true', '1') or val is True
+    if isinstance(obj, dict) and 'allow_delete' in obj:
+        val = obj['allow_delete']
+        return str(val).lower() in ('true', '1') or val is True
+    return False
+
 
 def is_infinite_liquid_source(obj):
     """Checks if the object is an infinite map tile source/sink."""

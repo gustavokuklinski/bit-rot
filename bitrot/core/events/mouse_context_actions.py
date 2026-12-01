@@ -15,7 +15,7 @@ from core.entities.item.item_helpers import (
     get_container_available_liquid, is_container_on_player,
     item_allows_belt, is_valid_send_to_container, does_allow_liquid,
     is_item_liquid, get_container_liquid_capacity_units, is_infinite_liquid_source,
-    get_transfer_time, has_app
+    get_transfer_time, has_app, does_allow_delete
 )
 from core.events.mouse_drag_utils import check_container_weight_limit
 from core.events.mouse_context_helpers import (
@@ -2477,6 +2477,34 @@ def handle_context_menu_click(game, mouse_pos):
 
                     clicked_on_menu = True
 
+            elif option == 'Delete all':
+                if source == 'container_map' and item and hasattr(item, 'inventory'):
+                    if not does_allow_delete(item):
+                        game.context_menu['active'] = False
+                        return
+                    if getattr(item, 'item_type', '') == 'maptile_container' and not getattr(item, 'is_opened', True):
+                        display_message(game, tr('msg', "Container is closed."))
+                        game.context_menu['active'] = False
+                        return
+                    if not item.inventory:
+                        display_message(game, tr('msg', "Container is already empty."))
+                    else:
+                        deleted_items = list(item.inventory)
+                        item.inventory.clear()
+                        if hasattr(game, 'modals'):
+                            game.modals = [m for m in game.modals if m.get('item') not in deleted_items]
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_sound(
+                                'drop.ogg',
+                                subdir='items',
+                                game=game,
+                                source_pos=item.rect.center if hasattr(item, 'rect') else game.player.rect.center,
+                                base_volume=0.5,
+                                is_critical=True
+                            )
+                        display_message(game, f"{tr('msg', 'Deleted all items from')} {tr('item', item.name)}.")
+                    clicked_on_menu = True
+                    
             elif option == 'Unequip':
                 if source == 'belt':
                     if 0 <= index < len(game.player.belt) and game.player.belt[index] == item:

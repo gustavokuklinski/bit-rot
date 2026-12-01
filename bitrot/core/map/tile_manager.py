@@ -50,8 +50,9 @@ class TileManager:
                         is_visible = root.get('is_visible', 'false').lower() == 'true'
                         target_layer = int(root.get('target_layer', '0'))
                         allow_sleep = root.get('allow_sleep', 'false').lower() in ('true', '1')
-
+                        allow_delete = root.get('allow_delete', 'false').lower() in ('true', '1')
                         sprite_node = root.find('visuals/sprite')
+
                         sprite_file = sprite_node.get('file') if sprite_node is not None else None
                         
                         if char and sprite_file:
@@ -87,6 +88,7 @@ class TileManager:
                                     'is_stair': is_stair,
                                     'target_layer': target_layer,
                                     'allow_sleep': allow_sleep,
+                                    'allow_delete': allow_delete,
                                 }
 
                                 # Parse Explicit Health

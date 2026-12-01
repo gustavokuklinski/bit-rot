@@ -20,7 +20,7 @@ from core.entities.item.item_data import ITEM_TEMPLATES
 from core.ui.crafting_common import is_recipe_relevant_to_item
 from core.entities.item.item_helpers import (
     is_infinite_liquid_source, is_container_on_player, is_valid_send_to_container, 
-    item_allows_belt, is_container_closed_or_locked, player_has_any_item
+    item_allows_belt, is_container_closed_or_locked, player_has_any_item, does_allow_delete
 )
 from core.events.mouse_context_helpers import (
     get_fuel_icon, is_fuel_item, get_player_fuel_units,
@@ -934,6 +934,10 @@ def handle_right_click(game, mouse_pos):
         elif click_source == 'container_map':
             # Containers in the world only show Open (Use belongs to items inside)
             options = ['Open']
+            if does_allow_delete(clicked_item) and getattr(clicked_item, 'is_opened', True):
+                options.append('Delete all')
+                if not getattr(clicked_item, 'inventory', []):
+                    game.context_menu['colors']['Delete all'] = GRAY
 
         elif click_source == 'container':
             options = []
@@ -1208,7 +1212,7 @@ def handle_right_click(game, mouse_pos):
                 'Read', 'Write', 'Drink', 'Use', 'Eat', 'Turn on', 'Turn off', 
                 'Toggle Light', 'Crafts', 'Travel to', 'Open door/window', 
                 'Close door/window', 'Barricate', 'Unbarricade',
-                'Add Alias', 'Erase Alias', 'Sleep', 'Destroy', 'Pickup'
+                'Add Alias', 'Erase Alias', 'Sleep', 'Destroy', 'Pickup', 'Delete all'
             ]
             filtered_options = []
             for o in new_options:

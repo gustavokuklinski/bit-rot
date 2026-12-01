@@ -8,6 +8,7 @@ from core.data.config import *
 from core.entities.item.item import Item, Container
 from core.entities.item.item_data import ITEM_TEMPLATES, load_item_templates_data
 from core.entities.zombie.zombie import Zombie
+from core.entities.item.item_helpers import is_item_liquid
 from core.placement import find_free_tile
 from core.entities.vehicle.vehicle import Vehicle
 
@@ -148,7 +149,7 @@ def _generate_container_items(tile_def, game=None):
                         new_item = Item.create_from_name(chosen_item)
                         
                         if new_item:
-                            if tile_def.get('allow_liquid', False):
+                            if tile_def.get('allow_liquid', False) and is_item_liquid(new_item):
                                 _set_liquid_source_load(new_item, loot_entry, force_infinite=is_liquid_source)
                             items.append(new_item)
                         
@@ -253,6 +254,7 @@ def parse_layered_map_layout(base_layout, ground_layout, spawn_layout, roof_layo
                             container.rect = rect
                             container.image = tile_def['image']
                             container.allow_liquid = allow_liquid
+                            container.allow_delete = bool(tile_def.get('allow_delete', False))
                             container.is_maptile = True
                             container.item_type = 'maptile_container'
                             container.tile_def = tile_def
@@ -310,6 +312,7 @@ def parse_layered_map_layout(base_layout, ground_layout, spawn_layout, roof_layo
                             container.rect = rect
                             container.image = tile_def['image']
                             container.allow_liquid = allow_liquid
+                            container.allow_delete = bool(tile_def.get('allow_delete', False))
                             container.is_maptile = True
                             container.item_type = 'maptile_container'
                             container.tile_def = tile_def
@@ -410,6 +413,7 @@ def parse_layered_map_layout(base_layout, ground_layout, spawn_layout, roof_layo
                         container.rect = rect
                         container.image = tile_def['image']
                         container.allow_liquid = allow_liquid
+                        container.allow_delete = bool(tile_def.get('allow_delete', False))
                         container.is_maptile = True
                         container.item_type = 'maptile_container'
                         container.tile_def = tile_def

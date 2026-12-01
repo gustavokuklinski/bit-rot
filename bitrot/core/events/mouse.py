@@ -207,6 +207,7 @@ def handle_mouse_down(game, event, mouse_pos):
                                 container.item_type = 'maptile_container'
                                 container.is_opened = True
                                 container.allow_liquid = tile_def.get('allow_liquid', False)
+                                container.allow_delete = bool(tile_def.get('allow_delete', False))
                                 container.tile_def = tile_def
                                 container.layer = getattr(game, 'current_layer_index', 1)
                                 container.map_filename = getattr(game.map_manager, 'current_map_filename', '')

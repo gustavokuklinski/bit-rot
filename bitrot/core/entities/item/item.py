@@ -624,6 +624,7 @@ class Container(Item):
         self.is_opened = True
         self.tile_def = None
         self.pre_loot = []
+        self.allow_delete = False
 
     def open(self, game=None):
         """Generates loot from tile definition upon first interaction and plays open sound."""
