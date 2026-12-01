@@ -147,7 +147,7 @@
       },
       "builder": {
         "name": "Builder",
-        "image": "ui/range.png",
+        "image": "ui/builder.png",
         "base_xp": 200,
         "effects": [
           {

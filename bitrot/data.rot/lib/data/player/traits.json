@@ -379,7 +379,7 @@
       },
       "psycho": {
         "name": "Psycho",
-        "cost": -5,
+        "cost": -10,
         "tooltip": "More Rotters per chunk",
         "config": {
           "ZOMBIE_MAX_CHUNK": 10
