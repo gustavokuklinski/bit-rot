@@ -29,7 +29,7 @@ from core.events.mouse_context_helpers import (
 )
 from core.events.mouse_context_submenus import (
     build_equip_submenu, build_send_to_submenu,
-    build_remove_fuel_submenu, build_crafts_submenu
+    build_remove_fuel_submenu, build_crafts_submenu, build_grab_submenu
 )
 from core.events.mouse_context_actions import (
     handle_context_menu_click, remove_from_source
@@ -472,6 +472,24 @@ def handle_right_click(game, mouse_pos):
 
         options = []
 
+        def _apply_sleep_option_state():
+            sleep_tt = tr('tooltip', "Only can sleep between: 22:00 and 00:00")
+            game.context_menu['tooltips']['Sleep'] = sleep_tt
+
+            wt = getattr(game, 'world_time', None)
+            can_sleep = False
+            if wt and hasattr(wt, 'is_sleep_time'):
+                can_sleep = wt.is_sleep_time()
+            elif wt and hasattr(wt, 'game_time_ms') and hasattr(wt, 'day_length_ms') and wt.day_length_ms:
+                exact_hour = (wt.game_time_ms / wt.day_length_ms) * 24.0
+                can_sleep = (22.0 <= exact_hour < 24.0)
+
+            from core.events.mouse_context_helpers import find_player_sleeping_pills
+            has_pills = (find_player_sleeping_pills(game.player)[0] is not None)
+
+            if not can_sleep and not has_pills:
+                game.context_menu['colors']['Sleep'] = GRAY
+
         if click_source == 'npc':
             dx = game.player.rect.centerx - clicked_item.rect.centerx
             dy = game.player.rect.centery - clicked_item.rect.centery
@@ -497,22 +515,7 @@ def handle_right_click(game, mouse_pos):
 
             if clicked_item.get('sub_type') == 'sleep_tile':
                 options.append('Sleep')
-                sleep_tt = tr('tooltip', "Only can sleep between: 22:00 and 00:00")
-                game.context_menu['tooltips']['Sleep'] = sleep_tt
-
-                wt = getattr(game, 'world_time', None)
-                can_sleep = False
-                if wt and hasattr(wt, 'is_sleep_time'):
-                    can_sleep = wt.is_sleep_time()
-                elif wt and hasattr(wt, 'game_time_ms') and hasattr(wt, 'day_length_ms') and wt.day_length_ms:
-                    exact_hour = (wt.game_time_ms / wt.day_length_ms) * 24.0
-                    can_sleep = (22.0 <= exact_hour < 24.0)
-
-                from core.events.mouse_context_helpers import find_player_sleeping_pills
-                has_pills = (find_player_sleeping_pills(game.player)[0] is not None)
-
-                if not can_sleep and not has_pills:
-                    game.context_menu['colors']['Sleep'] = GRAY
+                _apply_sleep_option_state()
 
             if clicked_item.get('sub_type') == 'farm_crop':
                 crop = game.map_manager.get_crop(gx, gy)
@@ -865,10 +868,11 @@ def handle_right_click(game, mouse_pos):
             is_item_liq = getattr(clicked_item, 'liquid', False) or c_itype in ('liquid', 'car_fuel') or getattr(clicked_item, 'name', '') == 'Fuel Unit'
             if not isinstance(clicked_item, Corpse) and getattr(clicked_item, 'type', None) not in ('animal', 'zombie'):
                 if not is_item_liq:
-                    if hasattr(clicked_item, 'is_stackable') and clicked_item.is_stackable() and getattr(clicked_item, 'load', 1) > 1:
-                        options.extend(['Grab One', 'Grab Half', 'Grab All'])
-                    else:
-                        options.append('Grab')
+                    options.append(build_grab_submenu(clicked_item))
+
+            if getattr(clicked_item, 'allow_sleep', False) and getattr(click_container_item, 'item_type', '') == 'ground' and getattr(clicked_item, 'is_placed', False):
+                options.insert(0, 'Sleep')
+                _apply_sleep_option_state()
 
             # Toggle utility items on Nearby (Campfire, Lantern)
             item_state = getattr(clicked_item, 'state', None)
@@ -896,12 +900,17 @@ def handle_right_click(game, mouse_pos):
         elif click_source == 'ground':
             options = []
             is_item_liq = getattr(clicked_item, 'liquid', False) or getattr(clicked_item, 'item_type', '') in ('liquid', 'car_fuel') or getattr(clicked_item, 'name', '') == 'Fuel Unit'
-            is_container = isinstance(clicked_item, Corpse) or getattr(clicked_item, 'item_type', '') in ('container', 'container_disposable', 'maptile_container') or hasattr(clicked_item, 'inventory')
+            g_itype = getattr(clicked_item, 'item_type', '')
+            is_corpse = isinstance(clicked_item, Corpse) or getattr(clicked_item, 'is_corpse', False) or type(clicked_item).__name__ == 'Corpse'
+            is_container = (
+                is_corpse
+                or g_itype in ('container', 'container_disposable')
+                or (g_itype == 'cloth' and (getattr(clicked_item, 'capacity', 0) or 0) > 0 and not getattr(clicked_item, 'hotbar', False))
+            )
 
             if is_container:
                 # Corpses on ground only allow Open (never Grab); other containers allow Open and Grab
                 options.append('Open')
-                is_corpse = isinstance(clicked_item, Corpse) or getattr(clicked_item, 'is_corpse', False) or type(clicked_item).__name__ == 'Corpse'
                 if not is_corpse:
                     options.append('Grab')
             else:
@@ -910,7 +919,7 @@ def handle_right_click(game, mouse_pos):
 
                 if not is_item_liq:
                     if hasattr(clicked_item, 'is_stackable') and clicked_item.is_stackable() and getattr(clicked_item, 'load', 1) > 1:
-                        options.extend(['Grab One', 'Grab Half', 'Grab All'])
+                        options.append(build_grab_submenu(clicked_item))
                     else:
                         options.append('Grab')
 
@@ -930,6 +939,10 @@ def handle_right_click(game, mouse_pos):
                         options.append('Reload')
 
                 options.append('Send to')
+
+            if getattr(clicked_item, 'allow_sleep', False) and getattr(clicked_item, 'is_placed', False):
+                options.insert(0, 'Sleep')
+                _apply_sleep_option_state()
 
         elif click_source == 'container_map':
             # Containers in the world only show Open (Use belongs to items inside)
@@ -962,10 +975,7 @@ def handle_right_click(game, mouse_pos):
 
             is_item_liq = getattr(clicked_item, 'liquid', False) or c_itype in ('liquid', 'car_fuel') or getattr(clicked_item, 'name', '') == 'Fuel Unit'
             if not is_item_liq:
-                if hasattr(clicked_item, 'is_stackable') and clicked_item.is_stackable() and getattr(clicked_item, 'load', 1) > 1:
-                    options.extend(['Grab One', 'Grab Half', 'Grab All'])
-                else:
-                    options.append('Grab')
+                options.append(build_grab_submenu(clicked_item))
             options.append('Send to')
 
         elif click_source == 'ground':

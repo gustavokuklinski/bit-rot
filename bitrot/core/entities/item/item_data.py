@@ -55,9 +55,8 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
             allow_use_str = root.attrib.get('allow_use', 'false')
             allow_use = (allow_use_str.lower() == 'true')
 
-            # Parse allow_use
-            allow_use_str = root.attrib.get('allow_use', 'false')
-            allow_use = (allow_use_str.lower() == 'true')
+            allow_sleep_str = root.attrib.get('allow_sleep', 'false')
+            allow_sleep = (allow_sleep_str.lower() in ('true', '1'))
 
             harvest_fertilizer_str = root.attrib.get('harvest_fertilizer', 'false')
             harvest_fertilizer = (harvest_fertilizer_str.lower() == 'true')
@@ -128,6 +127,7 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
                 'disallow_type': disallow_type,
                 'allow_belt': allow_belt,
                 'allow_use': allow_use,
+                'allow_sleep': allow_sleep,
                 'destroy_tile': destroy_tile,
                 'pickup_maptile': pickup_maptile,
                 'harvest_fertilizer': harvest_fertilizer,

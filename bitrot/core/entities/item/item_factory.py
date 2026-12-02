@@ -524,8 +524,8 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
     knockback_str = get_prop_val(props, 'knockback', 'value', None)
     knockback = float(knockback_str) if knockback_str else None
 
-    allow_sleep_str = get_prop_val(props, 'allow_sleep', 'value', 'false')
-    allow_sleep = (allow_sleep_str.lower() == 'true')
+    allow_sleep_prop = str(get_prop_val(props, 'allow_sleep', 'value', 'false')).lower() in ('true', '1')
+    allow_sleep = bool(template.get('allow_sleep', False) or allow_sleep_prop)
 
     machine_gun_str = get_prop_val(props, 'firing', 'machine_gun', 'false')
     machine_gun = (machine_gun_str.lower() == 'true')

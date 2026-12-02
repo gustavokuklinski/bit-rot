@@ -507,7 +507,7 @@ class PlayerActions:
                 return ['Place', 'Send to', 'Drop']
             else:
                 if item_type != 'maptile_container' and hasattr(item, 'load') and getattr(item, 'load', 0) > 1:
-                    return ['Grab One', 'Grab Half', 'Grab All', 'Send to']
+                    return [{'label': 'Grab', 'sub': ['Grab All', 'Grab One', 'Grab Half']}, 'Send to']
                 return ['Grab', 'Send to']
         
         if item_type == 'vehicle':
@@ -581,7 +581,9 @@ class PlayerActions:
             if getattr(item, 'allow_belt', False):
                 options.append('Equip')
         elif item_type == 'cloth':
-            options.append('Open'); options.append('Equip')
+            if (getattr(item, 'capacity', 0) or 0) > 0 and not getattr(item, 'hotbar', False):
+                options.append('Open')
+            options.append('Equip')
         elif item_type in ['weapon_melee', 'weapon_ranged', 'weapon_throw', 'tool']:
             options.append('Equip')
             if item_type == 'weapon_ranged': options.append('Reload')

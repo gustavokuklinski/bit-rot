@@ -2187,6 +2187,7 @@ def handle_context_menu_click(game, mouse_pos):
                 clicked_on_menu = True
 
             elif option == 'Sleep':
+                can_attempt_sleep = False
                 if source == 'map_tile' and isinstance(item, dict) and item.get('sub_type') == 'sleep_tile':
                     p_gx = int(game.player.rect.centerx // TILE_SIZE)
                     p_gy = int(game.player.rect.centery // TILE_SIZE)
@@ -2197,6 +2198,18 @@ def handle_context_menu_click(game, mouse_pos):
                         display_message(tr('msg', "Too far away to sleep."))
                         game.context_menu['active'] = False
                         return
+                    can_attempt_sleep = True
+                elif getattr(item, 'allow_sleep', False) and getattr(item, 'is_placed', False):
+                    is_on_ground = (source == 'ground') or (source == 'nearby' and getattr(container_item, 'item_type', '') == 'ground')
+                    if is_on_ground and hasattr(item, 'rect'):
+                        dist = math.hypot(item.rect.centerx - game.player.rect.centerx, item.rect.centery - game.player.rect.centery)
+                        if dist > TILE_SIZE * 2.5:
+                            display_message(tr('msg', "Too far away to sleep."))
+                            game.context_menu['active'] = False
+                            return
+                        can_attempt_sleep = True
+
+                if can_attempt_sleep:
 
                     wt = getattr(game, 'world_time', None)
                     can_sleep = False
@@ -2627,13 +2640,14 @@ def handle_context_menu_click(game, mouse_pos):
                         amount = item_to_grab.load if hasattr(item_to_grab, 'load') and item_to_grab.load else 1
                         
                         if hasattr(item_to_grab, 'is_stackable') and item_to_grab.is_stackable() and hasattr(item_to_grab, 'load') and item_to_grab.load > 1:
-                            if option == 'Grab One':
+                            grab_action = target_sub_slot or option
+                            if grab_action == 'Grab One':
                                 amount = 1
                                 is_partial = True
-                            elif option == 'Grab Half':
+                            elif grab_action == 'Grab Half':
                                 amount = max(1, item_to_grab.load // 2)
                                 is_partial = True
-                            elif option == 'Grab All':
+                            elif grab_action == 'Grab All':
                                 amount = item_to_grab.load
                                 
                         if is_partial and amount < item_to_grab.load:
