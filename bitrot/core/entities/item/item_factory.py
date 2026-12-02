@@ -547,7 +547,6 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
         require = [t.strip() for t in require[1:-1].split(',')]
     
     consume_time = template.get('consume_time', 1.0)
-    safe_radius = int(template.get('safe_radius', 0))
 
     max_liquid_str = get_prop_val(props, 'max_liquid', 'value', None)
     max_liquid = int(float(max_liquid_str)) if max_liquid_str else template.get('max_liquid', None)
@@ -587,7 +586,7 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
         disposable=disposable, liquid=liquid, allow_liquid=allow_liquid, 
         require=require, 
         allow_belt=allow_belt, tip=tip, consume_time=consume_time,
-        safe_radius=safe_radius, max_liquid=max_liquid, map_value=map_value,
+        max_liquid=max_liquid, map_value=map_value,
         barricade_health=barricade_health, remove_items=remove_items, remove_time=remove_time,
         place_items=place_items, place_time=place_time, ammo_drop_capsule=ammo_drop_capsule,
         allow_type=allow_type, disallow_type=disallow_type,

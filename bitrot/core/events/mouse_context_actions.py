@@ -2073,46 +2073,6 @@ def handle_context_menu_click(game, mouse_pos):
                     if hasattr(game, 'spatial_manager'):
                         game.spatial_manager.rebuild_item_grid(force=True)
 
-            elif option == 'Drop one':
-                if getattr(item, 'liquid', False):
-                    has_load = hasattr(item, 'load') and item.load is not None
-                    if has_load and item.load > 1:
-                        item.load -= 1
-                        display_message(f"{tr('msg', 'A portion of')} {tr('item', item.name)} {tr('msg', 'spills.')}")
-                    else:
-                        remove_from_source(game, item, source, index, container_item)
-                        display_message(f"{tr('item', item.name)} {tr('msg', 'spills on the ground.')}")
-                    
-                    if hasattr(game, 'splashes'):
-                        game.splashes.append({
-                            'pos': (game.player.rect.centerx, game.player.rect.bottom),
-                            'time': pygame.time.get_ticks(),
-                            'duration': 350,
-                            'radius': 3,
-                            'type': 'hit_puff'
-                        })
-                    
-                else:
-                    game.player.drop_item_stack(game, source, index, container_item, 1)
-                clicked_on_menu = True
-
-            elif option == 'Drop all':
-                if getattr(item, 'liquid', False):
-                    remove_from_source(game, item, source, index, container_item)
-                    display_message(f"{tr('msg', 'All of the')} {tr('item', item.name)} {tr('msg', 'spills on the ground.')}")
-                    if hasattr(game, 'splashes'):
-                        game.splashes.append({
-                            'pos': (game.player.rect.centerx, game.player.rect.bottom),
-                            'time': pygame.time.get_ticks(),
-                            'duration': 350,
-                            'radius': 5,
-                            'type': 'hit_puff'
-                        })
-                    
-                else:
-                    game.player.drop_item_stack(game, source, index, container_item, 'all')
-                clicked_on_menu = True
-            
             elif option == 'Plant':
                 if getattr(item, 'item_type', '') != 'farm_seed':
                     game.context_menu['active'] = False
@@ -2147,27 +2107,86 @@ def handle_context_menu_click(game, mouse_pos):
                 display_message(tr('msg', "Select a location to place the item."))
                 clicked_on_menu = True
 
-            elif option == 'Drop':
-                if getattr(item, 'liquid', False):
-                    remove_from_source(game, item, source, index, container_item)
-                    display_message(f"{tr('item', item.name)} {tr('msg', 'spills on the ground.')}")
-                    if hasattr(game, 'splashes'):
-                        game.splashes.append({
-                            'pos': (game.player.rect.centerx, game.player.rect.bottom),
-                            'time': pygame.time.get_ticks(),
-                            'duration': 350,
-                            'radius': 4,
-                            'type': 'hit_puff'
-                        })
-                    
-                else:
-                    if source == 'gear':
-                        slot_name = index 
-                        item_to_drop = game.player.clothes.get(slot_name)
-                        if item_to_drop and item_to_drop == item:
-                            game.player.drop_item(game, source, index, container_item)
+            elif option in ('Drop', 'Drop one', 'Drop half', 'Drop all'):
+                drop_action = target_sub_slot or option
+                if drop_action == 'Drop one':
+                    if getattr(item, 'liquid', False):
+                        has_load = hasattr(item, 'load') and item.load is not None
+                        if has_load and item.load > 1:
+                            item.load -= 1
+                            display_message(f"{tr('msg', 'A portion of')} {tr('item', item.name)} {tr('msg', 'spills.')}")
+                        else:
+                            remove_from_source(game, item, source, index, container_item)
+                            display_message(f"{tr('item', item.name)} {tr('msg', 'spills on the ground.')}")
+
+                        if hasattr(game, 'splashes'):
+                            game.splashes.append({
+                                'pos': (game.player.rect.centerx, game.player.rect.bottom),
+                                'time': pygame.time.get_ticks(),
+                                'duration': 350,
+                                'radius': 3,
+                                'type': 'hit_puff'
+                            })
                     else:
-                        game.player.drop_item(game, source, index, container_item)
+                        game.player.drop_item_stack(game, source, index, container_item, 1)
+
+                elif drop_action == 'Drop half':
+                    cur_load = getattr(item, 'load', 1) or 1
+                    half_qty = max(1, int(cur_load) // 2)
+                    if getattr(item, 'liquid', False):
+                        if half_qty < cur_load:
+                            item.load = cur_load - half_qty
+                            display_message(f"{tr('msg', 'A portion of')} {tr('item', item.name)} {tr('msg', 'spills.')}")
+                        else:
+                            remove_from_source(game, item, source, index, container_item)
+                            display_message(f"{tr('item', item.name)} {tr('msg', 'spills on the ground.')}")
+
+                        if hasattr(game, 'splashes'):
+                            game.splashes.append({
+                                'pos': (game.player.rect.centerx, game.player.rect.bottom),
+                                'time': pygame.time.get_ticks(),
+                                'duration': 350,
+                                'radius': 4,
+                                'type': 'hit_puff'
+                            })
+                    else:
+                        game.player.drop_item_stack(game, source, index, container_item, half_qty)
+
+                elif drop_action == 'Drop all':
+                    if getattr(item, 'liquid', False):
+                        remove_from_source(game, item, source, index, container_item)
+                        display_message(f"{tr('msg', 'All of the')} {tr('item', item.name)} {tr('msg', 'spills on the ground.')}")
+                        if hasattr(game, 'splashes'):
+                            game.splashes.append({
+                                'pos': (game.player.rect.centerx, game.player.rect.bottom),
+                                'time': pygame.time.get_ticks(),
+                                'duration': 350,
+                                'radius': 5,
+                                'type': 'hit_puff'
+                            })
+                    else:
+                        game.player.drop_item_stack(game, source, index, container_item, 'all')
+
+                else:
+                    if getattr(item, 'liquid', False):
+                        remove_from_source(game, item, source, index, container_item)
+                        display_message(f"{tr('item', item.name)} {tr('msg', 'spills on the ground.')}")
+                        if hasattr(game, 'splashes'):
+                            game.splashes.append({
+                                'pos': (game.player.rect.centerx, game.player.rect.bottom),
+                                'time': pygame.time.get_ticks(),
+                                'duration': 350,
+                                'radius': 4,
+                                'type': 'hit_puff'
+                            })
+                    else:
+                        if source == 'gear':
+                            slot_name = index
+                            item_to_drop = game.player.clothes.get(slot_name)
+                            if item_to_drop and item_to_drop == item:
+                                game.player.drop_item(game, source, index, container_item)
+                        else:
+                            game.player.drop_item(game, source, index, container_item)
                 clicked_on_menu = True
 
             elif option == 'Read':

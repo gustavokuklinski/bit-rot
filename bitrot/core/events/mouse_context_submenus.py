@@ -82,6 +82,15 @@ def build_grab_submenu(clicked_item):
         }
     return 'Grab'
 
+def build_drop_submenu(clicked_item):
+    """Returns a Drop submenu for multi-item stacks, or plain 'Drop' for single items."""
+    if hasattr(clicked_item, 'is_stackable') and clicked_item.is_stackable() and (getattr(clicked_item, 'load', 1) or 1) > 1:
+        return {
+            'label': 'Drop',
+            'sub': ['Drop all', 'Drop half', 'Drop one']
+        }
+    return 'Drop'
+
 def build_liquid_collect_submenu(dummy_liquid, game):
     """Builds a 'Send to' submenu listing player containers that can store the target liquid."""
     sub_opts = []

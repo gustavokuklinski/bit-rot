@@ -14,7 +14,7 @@ SPRITE_CACHE = {}
 
 class Item:
     """Base class for all in-game items."""
-    def __init__(self, name, item_type, durability=None, load=None, capacity=None, color=WHITE, ammo_type=None, pellets=1, spread_angle=0, sprite_file=None, min_damage=None, max_damage=None, min_restore=None, max_restore=None, slot=None, defence=None, speed=None, state=None, min_light=None, max_light=None, fuel_type=None, text=None, attribute_modifiers=None, min_reduce=None, max_reduce=None, sounds=None, status_effect=None, effects=None, repair_list=None, knockback=None, machine_gun=False, firing_second=0.0, allow_sleep=False, key_id=None, firing_distance=None, disposable=False, liquid=False, allow_liquid=False, require=None, allow_belt=False, tip=None, consume_time=1.0, safe_radius=0, max_liquid=None, map_value=None, barricade_health=0, remove_items=None, remove_time=1.5, place_items=None, place_time=1.5, ammo_drop_capsule=None, allow_type=None, disallow_type=None, allow_use=False, hotbar=False, can_write=False, text_length=0, is_written=False, map_location=None, tile_char=None, is_maptile=False, destroy_tile=False, pickup_maptile=False, **kwargs):        
+    def __init__(self, name, item_type, durability=None, load=None, capacity=None, color=WHITE, ammo_type=None, pellets=1, spread_angle=0, sprite_file=None, min_damage=None, max_damage=None, min_restore=None, max_restore=None, slot=None, defence=None, speed=None, state=None, min_light=None, max_light=None, fuel_type=None, text=None, attribute_modifiers=None, min_reduce=None, max_reduce=None, sounds=None, status_effect=None, effects=None, repair_list=None, knockback=None, machine_gun=False, firing_second=0.0, allow_sleep=False, key_id=None, firing_distance=None, disposable=False, liquid=False, allow_liquid=False, require=None, allow_belt=False, tip=None, consume_time=1.0, max_liquid=None, map_value=None, barricade_health=0, remove_items=None, remove_time=1.5, place_items=None, place_time=1.5, ammo_drop_capsule=None, allow_type=None, disallow_type=None, allow_use=False, hotbar=False, can_write=False, text_length=0, is_written=False, map_location=None, tile_char=None, is_maptile=False, destroy_tile=False, pickup_maptile=False, **kwargs):
         self.name = name
         self.item_type = item_type
         self.destroy_tile = bool(destroy_tile)
@@ -143,7 +143,6 @@ class Item:
 
         self.consume_time = consume_time
 
-        self.safe_radius = safe_radius
         self.max_liquid = max_liquid
         self.map_value = map_value
 
@@ -237,8 +236,6 @@ class Item:
         if hasattr(self, 'color') and self.color != (255, 255, 255):
             data['color'] = self.color
 
-        if getattr(self, 'safe_radius', 0) > 0:
-            data['safe_radius'] = self.safe_radius
 
         if getattr(self, 'map_value', None) is not None:
             data['map_value'] = self.map_value
@@ -342,8 +339,6 @@ class Item:
                 if nested:
                     item.inventory.append(nested)
         
-        if 'safe_radius' in data: 
-            item.safe_radius = data['safe_radius']
 
         if 'map_value' in data:
             item.map_value = data['map_value']

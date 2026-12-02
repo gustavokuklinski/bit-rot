@@ -27,8 +27,9 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
     if hasattr(item, 'consume_time') and (getattr(item, 'item_type', '').startswith('consumable') or getattr(item, 'item_type', '') == 'liquid'):
         lines.append(f"{tr('tooltip', 'Time use:')} {item.consume_time}s")
 
-    if getattr(item, 'safe_radius', 0) > 0:
-        lines.append(f"{tr('tooltip', 'Safe radius:')} {item.safe_radius} {tr('tooltip', 'tiles')}")
+
+    if getattr(item, 'allow_sleep', False):
+        lines.append(tr('tooltip', "Place to sleep"))
 
     if getattr(item, 'item_type', '') == 'map':
         if getattr(item, 'text', None) and str(item.text).strip():

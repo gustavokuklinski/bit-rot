@@ -11,7 +11,7 @@ from core.entities.zombie.corpse import Corpse
 from core.data.recipe_manager import RecipeManager
 from core.data.localization import tr
 from core.entities.item.item_helpers import is_container_on_player
-
+from core.events.mouse_context_submenus import build_drop_submenu
 
 class PlayerActions:
     def start_action(self, action_name, base_duration_mult, callback, xp_reward=5, 
@@ -502,9 +502,7 @@ class PlayerActions:
         if getattr(item, 'is_maptile', False) or item_type in ('maptile', 'maptile_container'):
             is_on_player = (source in ('inventory', 'belt', 'gear')) or (source == 'container' and container_item and is_container_on_player(container_item, self))
             if is_on_player:
-                if item_type != 'maptile_container' and hasattr(item, 'load') and getattr(item, 'load', 0) > 1:
-                    return ['Place', 'Send to', 'Drop one', 'Drop all']
-                return ['Place', 'Send to', 'Drop']
+                return ['Place', 'Send to', build_drop_submenu(item)]
             else:
                 if item_type != 'maptile_container' and hasattr(item, 'load') and getattr(item, 'load', 0) > 1:
                     return [{'label': 'Grab', 'sub': ['Grab All', 'Grab One', 'Grab Half']}, 'Send to']
@@ -539,10 +537,7 @@ class PlayerActions:
                 options.append('Read')
                 if getattr(item, 'can_write', False):
                     options.append('Write')
-            if hasattr(item, 'is_stackable') and item.is_stackable():
-                options.append('Drop one')
-                if getattr(item, 'load', 0) > 1: options.append('Drop all')
-            else: options.append('Drop')
+            options.append(build_drop_submenu(item))
             return options
 
         if item_type.startswith('consumable') or item_type == 'liquid':
@@ -626,10 +621,6 @@ class PlayerActions:
             for name in sorted(found_names):
                 options.append(f"Add to {name}")
 
-        if hasattr(item, 'is_stackable') and item.is_stackable() and getattr(item, 'load', None) is not None:
-            options.append('Drop one')
-            if getattr(item, 'load', 0) > 1: options.append('Drop all')
-        else: 
-            options.append('Drop')
+        options.append(build_drop_submenu(item))
 
         return options

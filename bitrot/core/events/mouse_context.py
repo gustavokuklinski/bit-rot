@@ -1042,7 +1042,8 @@ def handle_right_click(game, mouse_pos):
                 options = [o for o in options if o != 'Equip']
             elif click_source == 'gear':
                 if 'Unequip' not in options: options.append('Unequip')
-                if 'Drop' not in options: options.append('Drop')
+                if not any(o == 'Drop' or (isinstance(o, dict) and o.get('label') == 'Drop') for o in options):
+                    options.append('Drop')
                 options = [o for o in options if o != 'Equip']
 
             if is_player_item:

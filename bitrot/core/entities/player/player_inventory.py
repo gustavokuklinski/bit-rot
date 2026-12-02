@@ -202,8 +202,14 @@ class PlayerInventory:
             if quantity == 'all' or quantity >= item.load:
                 item_to_drop = self.drop_item(game, source, index, container_item)
             elif quantity > 0 and item.load > 0:
-                item_to_drop = Item.create_from_name(tr('item', item.name))
+                item_to_drop = Item.create_from_name(item.name)
                 if not item_to_drop: return
+
+                if getattr(item, 'is_maptile', False):
+                    item_to_drop.is_maptile = True
+                    item_to_drop.map_location = getattr(item, 'map_location', None)
+                    item_to_drop.tile_char = getattr(item, 'tile_char', None)
+                    item_to_drop.tile_def = getattr(item, 'tile_def', None)
 
                 transfer_amount = min(item.load, quantity)
                 item_to_drop.load = transfer_amount

@@ -459,50 +459,6 @@ def draw_hovers(game, surface, offset_x, offset_y, screen_rect, zoom):
 
     
 
-    # Placed safe-radius items (e.g. active campfires / lamps)
-    for item in game.visible_items:
-        if getattr(item, 'is_placed', False) and getattr(item, 'safe_radius', 0) > 0:
-            if screen_rect.colliderect(item.rect) and item.rect.collidepoint(world_mouse_pos):
-                pygame.draw.rect(surface, (50, 255, 50), item.rect.move(offset_x, offset_y), 1)
-
-                cx = item.rect.centerx
-                cy = item.rect.centery
-                radius_tiles = getattr(item, 'safe_radius', 0)
-                
-                t_size = TILE_SIZE
-                highlight_surf = pygame.Surface((t_size, t_size), pygame.SRCALPHA)
-                highlight_surf.fill((50, 255, 50, 15))
-                pygame.draw.rect(highlight_surf, (50, 255, 50, 40), (0, 0, t_size, t_size), 1)
-                
-                search_box = item.rect.inflate(TILE_SIZE * (radius_tiles * 2 + 2), TILE_SIZE * (radius_tiles * 2 + 2))
-                local_obstacles = [ob for ob in game.obstacles if ob.colliderect(search_box)]
-                
-                for dx in range(-radius_tiles, radius_tiles + 1):
-                    for dy in range(-radius_tiles, radius_tiles + 1):
-                        tx = int(cx // TILE_SIZE) + dx
-                        ty = int(cy // TILE_SIZE) + dy
-                        
-                        target_cx = tx * TILE_SIZE + TILE_SIZE / 2
-                        target_cy = ty * TILE_SIZE + TILE_SIZE / 2
-                        
-                        dist = math.hypot(target_cx - cx, target_cy - cy)
-                        if dist <= radius_tiles * TILE_SIZE:
-                            los = True
-                            for ob in local_obstacles:
-                                if ob.clipline((cx, cy), (target_cx, target_cy)):
-                                    gx = ob.centerx // TILE_SIZE
-                                    gy = ob.centery // TILE_SIZE
-                                    tile_def = game.map_manager.get_tile_at(gx, gy)
-                                    if tile_def and tile_def.get('is_visible'):
-                                        continue
-                                    los = False
-                                    break
-                            
-                            if los:
-                                draw_x = tx * TILE_SIZE + offset_x
-                                draw_y = ty * TILE_SIZE + offset_y
-                                surface.blit(highlight_surf, (draw_x, draw_y))
-
     if game.hovered_interactable_tile_rect:
         pygame.draw.rect(surface, BLUE, game.hovered_interactable_tile_rect.move(offset_x, offset_y), 1)
     
