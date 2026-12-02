@@ -331,29 +331,53 @@ def save_game(game):
 
         # --- 5. SAVE ANIMALS ---
         animal_data = []
+        saved_animal_ids = set()
+
+        def add_animal_to_save(item, map_fname, l_idx):
+            if not isinstance(item, Animal):
+                return
+            a_id = getattr(item, 'id', None)
+            if a_id and a_id in saved_animal_ids:
+                return
+            if a_id:
+                saved_animal_ids.add(a_id)
+
+            safe_clothes = {}
+            if hasattr(item, 'clothes') and item.clothes:
+                for slot, it in item.clothes.items():
+                    safe_clothes[slot] = it.to_dict() if (it and hasattr(it, 'to_dict')) else it
+
+            safe_inventory = [i.to_dict() if hasattr(i, 'to_dict') else i for i in getattr(item, 'inventory', [])]
+            actual_layer = getattr(item, 'layer', l_idx)
+            actual_map = getattr(item, 'map_filename', None) or map_fname
+
+            animal_data.append({
+                "id": a_id,
+                "x": item.x,
+                "y": item.y,
+                "layer": actual_layer,
+                "map_filename": actual_map,
+                "health": item.health,
+                "max_health": getattr(item, 'max_health', 10),
+                "name": getattr(item, 'name', 'Animal'),
+                "type": "animal",
+                "speed": getattr(item, 'speed', 1.0),
+                "loot_table": getattr(item, 'loot_table', []),
+                "inventory": safe_inventory,
+                "clothes": safe_clothes,
+                "sprites": getattr(item, 'sprites_data', {})
+            })
+
         for item in game.items_on_ground:
-            if isinstance(item, Animal):
-                safe_clothes = {}
-                if hasattr(item, 'clothes') and item.clothes:
-                    for slot, it in item.clothes.items():
-                        safe_clothes[slot] = it.to_dict() if (it and hasattr(it, 'to_dict')) else it
+            add_animal_to_save(item, curr_map, curr_layer)
 
-                safe_inventory = [i.to_dict() if hasattr(i, 'to_dict') else i for i in getattr(item, 'inventory', [])]
-
-                animal_data.append({
-                    "id": getattr(item, 'id', None),
-                    "x": item.x,
-                    "y": item.y,
-                    "health": item.health,
-                    "max_health": getattr(item, 'max_health', 10),
-                    "name": getattr(item, 'name', 'Animal'),
-                    "type": "animal",
-                    "speed": getattr(item, 'speed', 1.0),
-                    "loot_table": getattr(item, 'loot_table', []),
-                    "inventory": safe_inventory,
-                    "clothes": safe_clothes,
-                    "sprites": getattr(item, 'sprites_data', {})
-                })
+        for map_fname, m_state in getattr(game, 'map_states', {}).items():
+            if map_fname == curr_map:
+                continue
+            m_match = re.search(r'map_L(\d+)_', map_fname)
+            l_idx = int(m_match.group(1)) if m_match else 1
+            for item in m_state.get('active_animals', []) + m_state.get('items_on_ground', []):
+                add_animal_to_save(item, map_fname, l_idx)
 
         with open(os.path.join(save_path, "animal.json"), "w") as f:
             json.dump(animal_data, f, indent=4)

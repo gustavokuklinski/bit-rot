@@ -138,8 +138,10 @@ def perform_chunk_transition(game, dir_x, dir_y, new_map, layer):
     game.map_states.setdefault(current_map, {})
     chasing_zombies = [z for z in game.zombies if getattr(z, 'state', '') == 'chasing']
     game.map_states[current_map]['zombies'] = [z for z in game.zombies if z not in chasing_zombies]
-
+    game.map_states[current_map]['ground_trails'] = list(getattr(game, 'ground_trails', []))
+    game.map_states[current_map]['blood_stains'] = list(getattr(game, 'blood_stains', []))
     chasing_animals = []
+
     if hasattr(game, 'active_animals'):
         chasing_animals = [a for a in game.active_animals if getattr(a, 'state', '') == 'chasing']
         game.map_states[current_map]['active_animals'] = [a for a in game.active_animals if a not in chasing_animals]
@@ -239,10 +241,17 @@ def perform_chunk_transition(game, dir_x, dir_y, new_map, layer):
         game.player.vy = 0
         game.player.is_moving = False
 
+    game.splashes = []
+    if getattr(game.player, 'vehicle', None):
+        game.player.vehicle._prev_t1 = None
+        game.player.vehicle._prev_t2 = None
+
     # Restore / spawn new chunk state
     if new_map in game.map_states:
         game.items_on_ground = game.map_states[new_map].get('items_on_ground', [])
         game.zombies = game.map_states[new_map].get('zombies', [])
+        game.ground_trails = game.map_states[new_map].get('ground_trails', [])
+        game.blood_stains = game.map_states[new_map].get('blood_stains', [])
         if hasattr(game, 'active_animals'):
             game.active_animals = game.map_states[new_map].get('active_animals', [])
         if hasattr(game, 'npcs'):
@@ -267,6 +276,8 @@ def perform_chunk_transition(game, dir_x, dir_y, new_map, layer):
     else:
         game.items_on_ground = []
         game.zombies = []
+        game.ground_trails = []
+        game.blood_stains = []
         if hasattr(game, 'active_animals'): game.active_animals = []
         if hasattr(game, 'npcs'): game.npcs.empty()
 

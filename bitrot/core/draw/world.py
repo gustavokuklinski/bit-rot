@@ -194,7 +194,14 @@ def draw_world(game, surface, offset_x, offset_y, view_w, view_h):
     if hasattr(game, 'ground_trails'):
         min_view_x, max_view_x = -offset_x - 50, -offset_x + view_w + 50
         min_view_y, max_view_y = -offset_y - 50, -offset_y + view_h + 50
+        curr_layer = getattr(game, 'current_layer_index', 1)
+        curr_map = getattr(game.map_manager, 'current_map_filename', '')
         for trail in game.ground_trails:
+            if trail.get('layer', curr_layer) != curr_layer:
+                continue
+            t_map = trail.get('map_filename')
+            if t_map and curr_map and t_map != curr_map:
+                continue
             color = trail.get('color', (100, 100, 100))
 
             if trail.get('type') == 'line':

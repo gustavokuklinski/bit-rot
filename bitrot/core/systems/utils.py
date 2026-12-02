@@ -9,6 +9,7 @@ from core.messages import display_message
 from core.placement import find_free_tile
 from core.data.localization import tr
 
+
 def create_smooth_entity_mask(width=TILE_SIZE, height=TILE_SIZE, inset_x=2, inset_y=2):
     """Creates a smoothed, rounded collision mask that glides around corners and through 1-tile doorways."""
     surf = pygame.Surface((width, height), pygame.SRCALPHA)
@@ -28,17 +29,34 @@ def teleport_player_to_chunk(game, dest_gx, dest_gy, dest_layer=1):
     current_map = game.map_manager.current_map_filename
     game.map_states.setdefault(current_map, {})
 
-    chasing_zombies = [z for z in game.zombies if getattr(z, 'state', '') == 'chasing']
-    game.map_states[current_map]['zombies'] = [z for z in game.zombies if z not in chasing_zombies]
+    from core.map.spawn_manager import async_spawner, spawn_initial_animals, spawn_random_vehicles
+    from core.entities.npc.npc import NPC
+    from core.entities.zombie.zombie import Zombie
+    from core.entities.animal.animal import Animal
 
-    chasing_animals = []
-    if hasattr(game, 'active_animals'):
-        chasing_animals = [a for a in game.active_animals if getattr(a, 'state', '') == 'chasing']
-        game.map_states[current_map]['active_animals'] = [a for a in game.active_animals if a not in chasing_animals]
-    
-    sync_items = [i for i in game.items_on_ground if i not in chasing_animals]
-    game.map_states[current_map]['items_on_ground'] = sync_items
-        
+    async_spawner.clear_pending()
+
+    is_respawning = bool(getattr(game, '_is_respawning_player', False))
+    if is_respawning:
+        game.map_states[current_map]['zombies'] = list(game.zombies)
+        if hasattr(game, 'active_animals'):
+            game.map_states[current_map]['active_animals'] = list(game.active_animals)
+        game.map_states[current_map]['items_on_ground'] = list(game.items_on_ground)
+    else:
+        chasing_zombies = [z for z in game.zombies if getattr(z, 'state', '') == 'chasing']
+        game.map_states[current_map]['zombies'] = [z for z in game.zombies if z not in chasing_zombies]
+
+        chasing_animals = []
+        if hasattr(game, 'active_animals'):
+            chasing_animals = [a for a in game.active_animals if getattr(a, 'state', '') == 'chasing']
+            game.map_states[current_map]['active_animals'] = [a for a in game.active_animals if a not in chasing_animals]
+
+        sync_items = [i for i in game.items_on_ground if i not in chasing_animals]
+        game.map_states[current_map]['items_on_ground'] = sync_items
+
+    game.map_states[current_map]['ground_trails'] = list(getattr(game, 'ground_trails', []))
+    game.map_states[current_map]['blood_stains'] = list(getattr(game, 'blood_stains', []))
+
     if hasattr(game, 'npcs'):
         game.map_states[current_map]['npcs'] = list(game.npcs)
 
@@ -66,31 +84,140 @@ def teleport_player_to_chunk(game, dest_gx, dest_gy, dest_layer=1):
 
     game.load_map(new_map)
 
+    is_dest_lobby_l1 = bool(
+        dest_layer == 1
+        and getattr(game, 'generator', None)
+        and (dest_gx, dest_gy) == getattr(game.generator, 'lobby_chunk', None)
+    )
+
+    game.splashes = []
+    dest_state = game.map_states.get(new_map, {})
+    has_saved_entities = any(k in dest_state for k in ('items_on_ground', 'zombies', 'npcs', 'active_animals'))
+
     # Restore or spawn state
-    if new_map in game.map_states:
-        game.items_on_ground = game.map_states[new_map].get('items_on_ground', [])
-        game.zombies = game.map_states[new_map].get('zombies', [])
+    if new_map in game.map_states and has_saved_entities:
+        game.items_on_ground = dest_state.get('items_on_ground', [])
+        game.zombies = dest_state.get('zombies', [])
+        game.ground_trails = dest_state.get('ground_trails', [])
+        game.blood_stains = dest_state.get('blood_stains', [])
         if hasattr(game, 'active_animals'):
-            game.active_animals = game.map_states[new_map].get('active_animals', [])
+            game.active_animals = dest_state.get('active_animals', [])
+        if is_dest_lobby_l1:
+            game.zombies = []
+            if hasattr(game, 'active_animals'):
+                game.active_animals = []
+            game.items_on_ground = [it for it in game.items_on_ground if not isinstance(it, Animal) and getattr(it, 'type', '') != 'animal']
+
         if hasattr(game, 'npcs'):
             game.npcs.empty()
-            for npc in game.map_states[new_map].get('npcs', []):
+            for npc in dest_state.get('npcs', []):
                 game.npcs.add(npc)
-        if 'containers' in game.map_states[new_map]:
+        if 'containers' in dest_state:
             default_container_rects = [c.rect for c in game.containers]
             obstacle_container_rects = [r for r in default_container_rects if r in game.obstacles]
             game.obstacles = [obs for obs in game.obstacles if obs not in default_container_rects]
-            game.containers = game.map_states[new_map]['containers']
+            game.containers = dest_state['containers']
             for c in game.containers:
                 if c.rect in obstacle_container_rects and c.rect not in game.obstacles:
                     game.obstacles.append(c.rect)
-        if 'vehicles' in game.map_states[new_map] and hasattr(game.map_manager, 'vehicles'):
+        if 'vehicles' in dest_state and hasattr(game.map_manager, 'vehicles'):
             default_veh_rects = [v.rect for v in game.map_manager.vehicles]
             game.obstacles = [obs for obs in game.obstacles if obs not in default_veh_rects]
-            game.map_manager.vehicles = game.map_states[new_map]['vehicles']
+            game.map_manager.vehicles = dest_state['vehicles']
             for v in game.map_manager.vehicles:
                 if v.rect not in game.obstacles:
                     game.obstacles.append(v.rect)
+    else:
+        game.items_on_ground = []
+        game.zombies = []
+        game.ground_trails = dest_state.get('ground_trails', [])
+        game.blood_stains = dest_state.get('blood_stains', [])
+        if hasattr(game, 'active_animals'):
+            game.active_animals = []
+        if hasattr(game, 'npcs'):
+            game.npcs.empty()
+
+        if is_dest_lobby_l1:
+            occupied_tiles = set()
+            spawned_lobby_npcs = 0
+            for spawn_data in getattr(game, 'npc_spawn_points', []):
+                if spawned_lobby_npcs >= 3:
+                    break
+                nx, ny = spawn_data[0], spawn_data[1]
+                npc_type = spawn_data[2] if len(spawn_data) == 3 else 'HNPC'
+                if npc_type != 'FNPC':
+                    continue
+                npc = NPC(nx, ny, game, is_static=True, layer=1)
+                npc.is_friendly = True
+                blocked_obstacles = list(game.obstacles) + [n.rect for n in game.npcs]
+                free_pos = find_free_tile(npc.rect, blocked_obstacles, max_radius=6, initial_pos=(nx, ny))
+                if free_pos and free_pos not in occupied_tiles:
+                    occupied_tiles.add(free_pos)
+                    npc.rect.topleft = free_pos
+                    npc.x, npc.y = free_pos
+                    npc.is_at_lobby = True
+                    npc.saved = False
+                    game.npcs.add(npc)
+                    spawned_lobby_npcs += 1
+        else:
+            max_z_chunk = getattr(core.data.config, 'ZOMBIE_MAX_CHUNK', 6)
+            z_per_spawn = getattr(core.data.config, 'ZOMBIES_PER_SPAWN', 3)
+            max_z_global = getattr(core.data.config, 'MAX_ZOMBIES_GLOBAL', 500)
+            if getattr(game, 'current_zombie_spawns', None) and max_z_chunk > 0 and max_z_global > 0 and z_per_spawn > 0:
+                for szx, szy in game.current_zombie_spawns:
+                    if len(game.zombies) >= max_z_chunk or len(game.zombies) >= max_z_global:
+                        break
+                    for _ in range(z_per_spawn):
+                        z = Zombie.create_random(szx, szy, layer=dest_layer)
+                        if z:
+                            free_spot = find_free_tile(z.rect, game.obstacles, max_radius=15, initial_pos=(szx, szy))
+                            if free_spot:
+                                z.rect.topleft = free_spot
+                                z.x, z.y = free_spot
+                                game.zombies.append(z)
+
+            max_npc_chunk = getattr(core.data.config, 'NPC_MAX_CHUNK', 6)
+            max_npc_global = getattr(core.data.config, 'MAX_NPCS_GLOBAL', 1500)
+            if getattr(game, 'npc_spawn_points', None) and max_npc_chunk > 0 and max_npc_global > 0 and getattr(core.data.config, 'NPC_SPAWN_CHANCE', 1.0) > 0.0:
+                for spawn_data in game.npc_spawn_points:
+                    if len(game.npcs) >= max_npc_chunk:
+                        break
+                    nx, ny = spawn_data[0], spawn_data[1]
+                    npc_type = spawn_data[2] if len(spawn_data) == 3 else 'HNPC'
+                    is_static = (npc_type == 'FNPC') if dest_layer not in (2, 3) else False
+                    npc = NPC(nx, ny, game, is_static=is_static, layer=dest_layer)
+                    npc.is_friendly = is_static
+                    blocked_obstacles = list(game.obstacles) + [n.rect for n in game.npcs]
+                    free_spot = find_free_tile(npc.rect, blocked_obstacles, max_radius=15, initial_pos=(nx, ny))
+                    if free_spot:
+                        npc.rect.topleft = free_spot
+                        npc.x, npc.y = free_spot
+                        game.npcs.add(npc)
+
+            max_anim = getattr(core.data.config, 'ANIMAL_MAX_CHUNK', 6)
+            anim_per_spawn = getattr(core.data.config, 'ANIMALS_PER_SPAWN', 3)
+            if getattr(game, 'current_animal_spawns', None) and max_anim > 0 and anim_per_spawn > 0:
+                new_animals = spawn_initial_animals(
+                    game.obstacles,
+                    game.current_animal_spawns,
+                    game.items_on_ground + [game.player],
+                    limit=max_anim,
+                    spawns_per_marker=anim_per_spawn,
+                    map_width_px=getattr(game, 'map_width_pixels', None),
+                    map_height_px=getattr(game, 'map_height_pixels', None),
+                    player=game.player,
+                    game=game,
+                    layer=dest_layer
+                )
+                if not hasattr(game, 'active_animals'):
+                    game.active_animals = []
+                for a in new_animals:
+                    a.map_filename = new_map
+                    game.active_animals.append(a)
+                    game.items_on_ground.append(a)
+
+            if dest_layer == 1:
+                spawn_random_vehicles(game, count=getattr(core.data.config, 'MAX_VEH_CHUNK', 6))
 
     h = len(game.map_data) if game.map_data else 0
     w = len(game.map_data[0]) if h > 0 else 0
@@ -342,6 +469,8 @@ def add_entity_footstep(game, entity, dist_moved):
         'pos': (int(foot_x + off_x), int(foot_y + off_y)),
         'color': color,
         'size': 2,
+        'layer': getattr(game, 'current_layer_index', 1),
+        'map_filename': getattr(getattr(game, 'map_manager', None), 'current_map_filename', ''),
         'time': pygame.time.get_ticks(),
         'duration': 18000
     })
@@ -409,6 +538,8 @@ def add_vehicle_trails(game, vehicle, dx, dy, is_braking=False):
                 'end': (int(curr_p[0]), int(curr_p[1])),
                 'color': skid_color,
                 'width': 2,
+                'layer': getattr(game, 'current_layer_index', 1),
+                'map_filename': getattr(getattr(game, 'map_manager', None), 'current_map_filename', ''),
                 'time': now,
                 'duration': 22000
             })
@@ -418,6 +549,8 @@ def add_vehicle_trails(game, vehicle, dx, dy, is_braking=False):
         # Normal driving: each tire only leaves lines on sand and dirty floors
         t1_valid = False
         t2_valid = False
+        trail_layer = getattr(game, 'current_layer_index', 1)
+        trail_map = getattr(getattr(game, 'map_manager', None), 'current_map_filename', '')
 
         terrain1, col1 = get_terrain_trail_info(game, curr_t1[0], curr_t1[1])
         if terrain1:
@@ -427,6 +560,8 @@ def add_vehicle_trails(game, vehicle, dx, dy, is_braking=False):
                 'end': (int(curr_t1[0]), int(curr_t1[1])),
                 'color': col1,
                 'width': 2,
+                'layer': trail_layer,
+                'map_filename': trail_map,
                 'time': now,
                 'duration': 16000
             })
@@ -440,6 +575,8 @@ def add_vehicle_trails(game, vehicle, dx, dy, is_braking=False):
                 'end': (int(curr_t2[0]), int(curr_t2[1])),
                 'color': col2,
                 'width': 2,
+                'layer': trail_layer,
+                'map_filename': trail_map,
                 'time': now,
                 'duration': 16000
             })

@@ -41,6 +41,18 @@ class AsyncSpawnManager:
     self.running = False
     self.request_queue.put(None)
 
+  def clear_pending(self):
+    """Drains queued spawn requests and completed spawns on chunk/layer/respawn transitions."""
+    for q in (self.request_queue, self.completed_queue):
+      while not q.empty():
+        try:
+          item = q.get_nowait()
+          if item is None:
+            q.put(None)
+            break
+        except queue.Empty:
+          break
+
   def request_spawn(
       self,
       entity_type,
@@ -135,6 +147,13 @@ class AsyncSpawnManager:
     if not hasattr(game, 'player') or not game.player:
       return
 
+    curr_map = getattr(getattr(game, 'map_manager', None), 'current_map_filename', '')
+    is_lobby_l1 = False
+    m_curr = re.match(r'map_L(\d+)_(\d+)_(\d+)_map\.csv', curr_map)
+    if m_curr and getattr(game, 'generator', None) and hasattr(game.generator, 'lobby_chunk'):
+      if int(m_curr.group(1)) == 1 and (int(m_curr.group(2)), int(m_curr.group(3))) == game.generator.lobby_chunk:
+        is_lobby_l1 = True
+
     while not self.completed_queue.empty():
       try:
         item = self.completed_queue.get_nowait()
@@ -146,6 +165,8 @@ class AsyncSpawnManager:
       layer = item['layer']
 
       if e_type == 'zombie':
+        if is_lobby_l1:
+          continue
         max_z = getattr(core.data.config, 'MAX_ZOMBIES_GLOBAL', 500)
         max_chunk_z = getattr(core.data.config, 'ZOMBIE_MAX_CHUNK', 6)
         if max_z > 0 and max_chunk_z > 0 and len(game.zombies) < max_z:
@@ -161,10 +182,13 @@ class AsyncSpawnManager:
 
       elif e_type == 'animal':
         max_anim = getattr(core.data.config, 'ANIMAL_MAX_CHUNK', 6)
+        if is_lobby_l1:
+          continue
         current_anim_count = len(getattr(game, 'active_animals', []))
         if max_anim > 0 and current_anim_count < max_anim:
           a_type = AnimalLoader.get_random_animal_type(layer=layer)
           animal = Animal(x, y, a_type, game=game, layer=layer)
+          animal.map_filename = curr_map
           if layer == getattr(game, 'current_layer_index', 1):
             blocked_obs = list(getattr(game, 'obstacles', [])) + [
                 a.rect for a in getattr(game, 'active_animals', [])

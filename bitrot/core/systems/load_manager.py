@@ -469,6 +469,8 @@ def start_new_game(game, player_data, save_dir_name=None, spawn_entities=True):
     game.animal_spawn_point_grid = {}
     game.items_on_ground = []
     game.zombies = []
+    game.active_animals = []
+    game.ground_trails = []
     game.obstacles = []
     game.containers = []
     game.renderable_tiles = []
@@ -1411,10 +1413,20 @@ def load_game(game, save_folder_name):
             with open(animal_path, "r") as f:
                 animal_list = json.load(f)
             
+            lobby_map_l1 = None
+            if getattr(game, 'generator', None) and getattr(game.generator, 'lobby_chunk', None):
+                lgx, lgy = game.generator.lobby_chunk
+                lobby_map_l1 = f"map_L1_{lgx}_{lgy}_map.csv"
+
             for a_data in animal_list:
                 animal_type = a_data.get('name', 'Rat')
                 layer = a_data.get('layer', 1)
+                a_map = a_data.get('map_filename') or re.sub(r'map_L\d+_', f'map_L{layer}_', active_map)
+                if lobby_map_l1 and a_map == lobby_map_l1 and layer == 1:
+                    continue
+
                 a = Animal(a_data['x'], a_data['y'], animal_type, game=game, layer=layer)
+                a.map_filename = a_map
                 a.health = a_data.get('health', a.max_health)
                 a.max_health = a_data.get('max_health', a.health)
                 if 'id' in a_data and a_data['id']:
@@ -1423,11 +1435,14 @@ def load_game(game, save_folder_name):
                 if 'inventory' in a_data:
                     a.inventory = [Item.from_dict(i_data) if isinstance(i_data, dict) else Item.create_from_name(i_data) for i_data in a_data['inventory']]
 
-                if layer == game.current_layer_index:
+                if a_map == active_map and layer == active_layer:
                     game.items_on_ground.append(a)
+                    if hasattr(game, 'active_animals'):
+                        game.active_animals.append(a)
                 else:
-                    if not hasattr(game, 'layer_zombies'): game.layer_zombies = {}
-                    game.layer_zombies.setdefault(layer, []).append(a)
+                    game.map_states.setdefault(a_map, {})
+                    game.map_states[a_map].setdefault('items_on_ground', []).append(a)
+                    game.map_states[a_map].setdefault('active_animals', []).append(a)
         
         # Load NPCs
         if os.path.exists(os.path.join(save_path, "npc.json")):

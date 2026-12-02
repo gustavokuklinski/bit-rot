@@ -86,7 +86,7 @@ class NPCGraphics:
         is_attacking = (getattr(self, 'melee_swing_timer', 0) > 0) or (getattr(self, 'ranged_attack_timer', 0) > 0)
 
         weapon = self.equipped_weapon
-        if weapon and weapon.image and (not is_hostile or is_attacking):
+        if weapon and weapon.image and is_attacking:
             current_angle = getattr(self, 'aim_angle', self.angle)
             base_weapon_img = weapon.image
             rot_angle = current_angle

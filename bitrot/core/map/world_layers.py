@@ -374,6 +374,7 @@ def set_active_layer(game, layer_index, skip_cache_save=False):
             
         game.map_states[current_filename]['zombies'] = list(game.zombies)
         game.map_states[current_filename]['blood_stains'] = list(getattr(game, 'blood_stains', []))
+        game.map_states[current_filename]['ground_trails'] = list(getattr(game, 'ground_trails', []))
         chasing_animals = []
         if hasattr(game, 'active_animals'):
             chasing_animals = [a for a in game.active_animals if getattr(a, 'state', '') == 'chasing']
@@ -464,6 +465,8 @@ def set_active_layer(game, layer_index, skip_cache_save=False):
         game.items_on_ground = game.map_states[new_filename].get('items_on_ground', [])
         game.zombies = game.map_states[new_filename].get('zombies', [])
         game.blood_stains = game.map_states[new_filename].get('blood_stains', [])
+        game.ground_trails = game.map_states[new_filename].get('ground_trails', [])
+        game.splashes = []
 
         if hasattr(game, 'active_animals'):
             game.active_animals = game.map_states[new_filename].get('active_animals', [])
@@ -496,6 +499,8 @@ def set_active_layer(game, layer_index, skip_cache_save=False):
             item.layer = layer_index
             item.map_filename = new_filename
         game.blood_stains = []
+        game.ground_trails = []
+        game.splashes = []
 
         max_z_chunk = getattr(core.data.config, 'ZOMBIE_MAX_CHUNK', 6)
         max_anim_chunk = getattr(core.data.config, 'ANIMAL_MAX_CHUNK', 6)
