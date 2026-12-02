@@ -1,0 +1,12 @@
+<item name="Popcorn" type="consumable_food" allow_belt="false" consume_time="0.1" allow_use="true">
+    <properties>
+        <restore status="[food]" value="1" />
+        <reduce status="[water]" value="1" />
+        <restore status="[stamina]" value="1" />
+        <load min="1" max="10" />
+        <capacity value="100" />
+        
+        <sprite file="consumable_food/consumable_food_popcorn.png" />
+    </properties>
+    <spawn chance="0" />
+</item>
