@@ -82,8 +82,11 @@ class NPCGraphics:
         if getattr(self, 'is_dormant', False) or opacity < 80:
             return
 
+        is_hostile = not getattr(self, 'is_friendly', False)
+        is_attacking = (getattr(self, 'melee_swing_timer', 0) > 0) or (getattr(self, 'ranged_attack_timer', 0) > 0)
+
         weapon = self.equipped_weapon
-        if weapon and weapon.image:
+        if weapon and weapon.image and (not is_hostile or is_attacking):
             current_angle = getattr(self, 'aim_angle', self.angle)
             base_weapon_img = weapon.image
             rot_angle = current_angle

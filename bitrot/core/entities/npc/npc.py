@@ -257,6 +257,8 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         self.melee_swing_timer = 0
         self.melee_swing_angle = 0
 
+        self.ranged_attack_timer = 0
+
         self.is_dead = False
         self.dead_image = False
         
@@ -370,7 +372,9 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
 
         if is_ranged:
             if self.has_line_of_sight(target_entity.rect, game, current_time):
+                self.ranged_attack_timer = 15
                 if weapon and hasattr(weapon, 'sounds') and weapon.sounds.get('shoot'):
+                    self.ranged_attack_timer = 15
                     game.sound_manager.play_sound(
                         weapon.sounds['shoot'],
                         subdir='items',
@@ -447,8 +451,8 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
                         self.aim_angle = math.degrees(math.atan2(-dy, dx))
             if self.health_bar_timer > 0:
                 self.health_bar_timer -= game.dt_ms
-            if self.melee_swing_timer > 0:
-                self.melee_swing_timer -= game.dt_ms
+            if getattr(self, 'ranged_attack_timer', 0) > 0:
+                self.ranged_attack_timer = max(0.0, self.ranged_attack_timer - getattr(game, 'dt_mult', 1.0))
             return
 
         self._push_blocked = False
@@ -469,8 +473,8 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
             self._update_friendly_behavior(game, current_time)
             if self.health_bar_timer > 0:
                 self.health_bar_timer -= game.dt_ms
-            if self.melee_swing_timer > 0:
-                self.melee_swing_timer -= game.dt_ms
+            if getattr(self, 'ranged_attack_timer', 0) > 0:
+                self.ranged_attack_timer = max(0.0, self.ranged_attack_timer - getattr(game, 'dt_mult', 1.0))
             return
 
         # --- HOSTILE NPC: Behaves exactly like a Zombie ---
@@ -504,8 +508,8 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
 
         if self.health_bar_timer > 0:
             self.health_bar_timer -= game.dt_ms
-        if self.melee_swing_timer > 0:
-            self.melee_swing_timer -= game.dt_ms
+        if getattr(self, 'ranged_attack_timer', 0) > 0:
+            self.ranged_attack_timer = max(0.0, self.ranged_attack_timer - getattr(game, 'dt_mult', 1.0))
 
     def _update_friendly_behavior(self, game, current_time):
         detect_radius = max(

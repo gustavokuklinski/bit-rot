@@ -174,47 +174,28 @@ class PlayerGraphics:
 
         # Weapons (Idle / Melee / Aiming)
         if self.active_weapon and self.active_weapon.image:
-            is_swinging = (self.melee_swing_timer > 0)
-            is_ranged_aiming = (is_aiming and self.active_weapon.item_type == 'weapon_ranged')
-            
-            if not is_swinging and not is_ranged_aiming:
+            is_melee_swinging = (
+                self.melee_swing_timer > 0
+                and self.active_weapon.item_type in ['weapon_melee', 'tool']
+            )
+
+            if is_aiming and not is_melee_swinging:
                 weapon_img = self.active_weapon.image
                 angle_degrees = math.degrees(self.aim_angle)
-                
+
                 if math.cos(self.aim_angle) < 0:
                     weapon_img = pygame.transform.flip(weapon_img, False, True)
-                
+
                 rotated_image = pygame.transform.rotate(weapon_img, angle_degrees)
-                offset_dist = TILE_SIZE * 0.4
+                offset_dist = TILE_SIZE * 0.8 if self.active_weapon.item_type == 'weapon_ranged' else TILE_SIZE * 0.4
                 offset_x_weapon = math.cos(self.aim_angle) * offset_dist
                 offset_y_weapon = -math.sin(self.aim_angle) * offset_dist
-                
-                # Bounces naturally since draw_rect.center contains wiggle_y
+
                 rotated_rect = rotated_image.get_rect(center=draw_rect.center)
                 rotated_rect.centerx += offset_x_weapon
                 rotated_rect.centery += offset_y_weapon
-                
+
                 surface.blit(rotated_image, rotated_rect)
-
-        if is_aiming and self.active_weapon and self.active_weapon.image and \
-           self.active_weapon.item_type == 'weapon_ranged':
-            
-            weapon_img = self.active_weapon.image
-            angle_degrees = math.degrees(self.aim_angle)
-
-            if math.cos(self.aim_angle) < 0:
-                weapon_img = pygame.transform.flip(weapon_img, False, True)
-
-            rotated_image = pygame.transform.rotate(weapon_img, angle_degrees)
-            offset_dist = TILE_SIZE * 0.8 
-            offset_x_weapon = math.cos(self.aim_angle) * offset_dist
-            offset_y_weapon = -math.sin(self.aim_angle) * offset_dist 
-            
-            rotated_rect = rotated_image.get_rect(center=draw_rect.center)
-            rotated_rect.centerx += offset_x_weapon
-            rotated_rect.centery += offset_y_weapon
-
-            surface.blit(rotated_image, rotated_rect)
 
         # --- REMOVED THE OLD PROGRESS BAR FROM HERE ---
 
