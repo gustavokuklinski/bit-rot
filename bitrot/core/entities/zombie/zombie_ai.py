@@ -489,7 +489,7 @@ class ZombieAI:
                 my_tile = (self.rect.centerx // TILE_SIZE, self.rect.centery // TILE_SIZE)
 
                 # Clear waypoint if close or inside the same grid tile
-                if dist < TILE_SIZE * 0.75 or (node_tile == my_tile):
+                if (len(self.path) > 1 and (dist < TILE_SIZE * 0.75 or node_tile == my_tile)) or dist < 4.0:
                     self.path.pop(0)
                     if self.path:
                         next_node = self.path[0]

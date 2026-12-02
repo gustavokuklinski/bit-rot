@@ -165,6 +165,26 @@ class AsyncSpawnManager:
         if max_anim > 0 and current_anim_count < max_anim:
           a_type = AnimalLoader.get_random_animal_type(layer=layer)
           animal = Animal(x, y, a_type, game=game, layer=layer)
+          if layer == getattr(game, 'current_layer_index', 1):
+            blocked_obs = list(getattr(game, 'obstacles', [])) + [
+                a.rect for a in getattr(game, 'active_animals', [])
+            ]
+            free_pos = find_free_tile(animal.rect, blocked_obs, max_radius=8, initial_pos=(x, y))
+            if not free_pos:
+              continue
+            ax, ay = free_pos
+          else:
+            ax, ay = x, y
+
+          gx, gy = int(ax // TILE_SIZE), int(ay // TILE_SIZE)
+          gd = getattr(game, 'all_ground_layers', {}).get(layer) or getattr(game, 'ground_data', None)
+          if gd and 0 <= gy < len(gd) and 0 <= gx < len(gd[gy]):
+            gt = str(gd[gy][gx]).lower().strip()
+            if not gt or 'water' in gt or 'petrol' in gt:
+              continue
+
+          animal.rect.topleft = (ax, ay)
+          animal.x, animal.y = ax, ay
           if hasattr(game, 'active_animals'):
             game.active_animals.append(animal)
           if hasattr(game, 'items_on_ground'):

@@ -160,6 +160,10 @@ class Animal(Zombie):
             if hasattr(game, 'npcs') and entity in game.npcs and getattr(entity, 'is_friendly', False):
                 continue
 
+            # Non-predator animals should not panic-flee from other passive animals
+            if isinstance(entity, Animal) and not getattr(entity, 'attack_player', False):
+                continue
+
             dx = entity.rect.centerx - self.rect.centerx
             dy = entity.rect.centery - self.rect.centery
             dist = math.hypot(dx, dy)
@@ -172,12 +176,44 @@ class Animal(Zombie):
             self.state = 'fleeing'
             self.aggro_timer = 3000
             flee_dist = math.hypot(flee_x, flee_y)
-            if flee_dist > 0:
-                flee_x += random.uniform(-20, 20)
-                flee_y += random.uniform(-20, 20)
-                target_x = self.rect.centerx + flee_x
-                target_y = self.rect.centery + flee_y
-                self.move_towards((target_x, target_y), obstacles, other_zombies, game, can_see_target=False, allow_break_obstacles=False)
+            if flee_dist <= 0.01:
+                ang = random.uniform(0, math.pi * 2)
+                ux, uy = math.cos(ang), math.sin(ang)
+            else:
+                ux, uy = flee_x / flee_dist, flee_y / flee_dist
+
+            base_angle = math.atan2(uy, ux) + random.uniform(-0.25, 0.25)
+            map_h = len(game.map_data) if getattr(game, 'map_data', None) else 0
+            map_w = len(game.map_data[0]) if map_h > 0 else 0
+            max_px_x = max(TILE_SIZE * 2, (map_w * TILE_SIZE) - TILE_SIZE) if map_w > 0 else 99999
+            max_px_y = max(TILE_SIZE * 2, (map_h * TILE_SIZE) - TILE_SIZE) if map_h > 0 else 99999
+            g_layer = game.all_ground_layers.get(getattr(self, 'layer', 1), [[]]) if hasattr(game, 'all_ground_layers') else [[]]
+
+            chosen_flee = None
+            flee_clear = False
+            for angle_deg in (0, 45, -45, 90, -90, 135, -135, 180):
+                ang = base_angle + math.radians(angle_deg)
+                cand_x = max(TILE_SIZE, min(max_px_x, int(self.rect.centerx + math.cos(ang) * (4 * TILE_SIZE))))
+                cand_y = max(TILE_SIZE, min(max_px_y, int(self.rect.centery + math.sin(ang) * (4 * TILE_SIZE))))
+                gx, gy = int(cand_x // TILE_SIZE), int(cand_y // TILE_SIZE)
+                if map_w > 0 and (0 <= gy < map_h and 0 <= gx < map_w):
+                    tile = game.map_manager.get_tile_at(gx, gy) if hasattr(game, 'map_manager') else None
+                    if tile and tile.get('is_obstacle', False):
+                        continue
+                    g_tile = g_layer[gy][gx] if 0 <= gy < len(g_layer) and 0 <= gx < len(g_layer[0]) else ''
+                    if 'water' in g_tile.lower():
+                        continue
+                if any(ob.collidepoint(cand_x, cand_y) for ob in obstacles):
+                    continue
+                if not any(ob.clipline(self.rect.center, (cand_x, cand_y)) for ob in obstacles):
+                    chosen_flee = (cand_x, cand_y)
+                    flee_clear = True
+                    break
+                if chosen_flee is None:
+                    chosen_flee = (cand_x, cand_y)
+
+            if chosen_flee:
+                self.move_towards(chosen_flee, obstacles, other_zombies, game, can_see_target=flee_clear, allow_break_obstacles=False)
         else:
             if getattr(self, 'aggro_timer', 0) > 0:
                 self.aggro_timer -= getattr(game, 'dt_ms', 16)
@@ -202,6 +238,7 @@ class Animal(Zombie):
             wander_interval = getattr(core.data.config, 'ZOMBIE_WANDER_CHANGE_INTERVAL', 2500)
 
             if (current_time - getattr(self, 'last_wander_change', 0) > wander_interval) or (self.wander_target is None) or target_reached:
+                self.wander_target = None
                 for _ in range(10):
                     wander_radius = 5 * TILE_SIZE
                     new_target_x = self.rect.centerx + random.randint(-wander_radius, wander_radius)
@@ -210,9 +247,11 @@ class Animal(Zombie):
                     grid_x = int(new_target_x // TILE_SIZE)
                     grid_y = int(new_target_y // TILE_SIZE)
 
-                    if hasattr(game, 'map_data') and 0 <= grid_y < len(game.map_data) and 0 <= grid_x < len(game.map_data[0]):
+                    if hasattr(game, 'map_data') and game.map_data and 0 <= grid_y < len(game.map_data) and 0 <= grid_x < len(game.map_data[0]):
                         tile = game.map_manager.get_tile_at(grid_x, grid_y) if hasattr(game, 'map_manager') else None
                         if not tile or not tile.get('is_obstacle', False):
+                            if any(ob.collidepoint(new_target_x, new_target_y) for ob in obstacles):
+                                continue
                             g_layer = game.all_ground_layers.get(getattr(self, 'layer', 1), [[]])
                             g_tile = g_layer[grid_y][grid_x] if 0 <= grid_y < len(g_layer) and 0 <= grid_x < len(g_layer[0]) else ''
                             if 'water' not in g_tile.lower():
@@ -222,8 +261,11 @@ class Animal(Zombie):
                 self.last_wander_change = current_time
 
             if self.wander_target:
-                self.move_towards(self.wander_target, obstacles, other_zombies, game, can_see_target=False, allow_break_obstacles=False)
-
+                clear_los = not any(ob.clipline(self.rect.center, self.wander_target) for ob in obstacles)
+                self.move_towards(self.wander_target, obstacles, other_zombies, game, can_see_target=clear_los, allow_break_obstacles=False)
+                if self.vx == 0 and self.vy == 0 and not self.path:
+                    self.wander_target = None
+                    self.last_wander_change = 0
     def take_damage(self, amount, game, attacker=None):
         
             
