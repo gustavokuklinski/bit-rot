@@ -247,14 +247,17 @@ class Animal(Zombie):
                     grid_x = int(new_target_x // TILE_SIZE)
                     grid_y = int(new_target_y // TILE_SIZE)
 
-                    if hasattr(game, 'map_data') and game.map_data and 0 <= grid_y < len(game.map_data) and 0 <= grid_x < len(game.map_data[0]):
+                    map_h = len(game.map_data) if getattr(game, 'map_data', None) else 0
+                    map_w = len(game.map_data[0]) if map_h > 0 else 0
+                    if map_w > 4 and map_h > 4 and 2 <= grid_y < map_h - 2 and 2 <= grid_x < map_w - 2:
                         tile = game.map_manager.get_tile_at(grid_x, grid_y) if hasattr(game, 'map_manager') else None
                         if not tile or not tile.get('is_obstacle', False):
                             if any(ob.collidepoint(new_target_x, new_target_y) for ob in obstacles):
                                 continue
                             g_layer = game.all_ground_layers.get(getattr(self, 'layer', 1), [[]])
                             g_tile = g_layer[grid_y][grid_x] if 0 <= grid_y < len(g_layer) and 0 <= grid_x < len(g_layer[0]) else ''
-                            if 'water' not in g_tile.lower():
+                            gt_low = str(g_tile).lower().strip()
+                            if gt_low and 'water' not in gt_low and 'petrol' not in gt_low:
                                 self.wander_target = (new_target_x, new_target_y)
                                 break
 

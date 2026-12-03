@@ -83,10 +83,10 @@ class ZombieAI:
         if is_player_target:
             if not hasattr(self, 'last_los_check_time'):
                 self.last_los_check_time = 0
-                self.los_check_interval = 250
+                self.los_check_interval = 100
                 self.cached_los_result = True
 
-            if current_time - self.last_los_check_time < self.los_check_interval:
+            if getattr(self, 'state', '') == 'chasing' and (current_time - self.last_los_check_time < min(self.los_check_interval, 100)):
                 return self.cached_los_result
 
         start_pos = self.rect.center
@@ -152,23 +152,83 @@ class ZombieAI:
 
         return los_result
 
+    def _has_physical_corridor(self, start_pos, end_pos, game):
+        """Checks if the 3-ray body corridor between two points is free of solid obstacles and water."""
+        dx = end_pos[0] - start_pos[0]
+        dy = end_pos[1] - start_pos[1]
+        dist = math.hypot(dx, dy)
+        if dist == 0:
+            return True
+
+        min_x = min(start_pos[0], end_pos[0]) - 8
+        max_x = max(start_pos[0], end_pos[0]) + 8
+        min_y = min(start_pos[1], end_pos[1]) - 8
+        max_y = max(start_pos[1], end_pos[1]) + 8
+        bound_rect = pygame.Rect(min_x, min_y, max_x - min_x, max_y - min_y)
+
+        if hasattr(game, 'cached_obstacle_grid') and game.cached_obstacle_grid:
+            from core.update.utils import get_nearby_obstacles
+            obstacles = get_nearby_obstacles(bound_rect, game.cached_obstacle_grid, 128)
+        else:
+            obstacles = [obs for obs in getattr(game, 'obstacles', []) if bound_rect.colliderect(obs)]
+
+        nx = (-dy / dist) * 5.0
+        ny = (dx / dist) * 5.0
+        rays = [
+            (start_pos, end_pos),
+            ((start_pos[0] + nx, start_pos[1] + ny), (end_pos[0] + nx, end_pos[1] + ny)),
+            ((start_pos[0] - nx, start_pos[1] - ny), (end_pos[0] - nx, end_pos[1] - ny)),
+        ]
+        map_mgr = getattr(game, 'map_manager', None)
+        for obs in obstacles:
+            if obs.right < min_x or obs.left > max_x or obs.bottom < min_y or obs.top > max_y:
+                continue
+            if any(obs.clipline(p1, p2) for p1, p2 in rays):
+                gx = obs.centerx // TILE_SIZE
+                gy = obs.centery // TILE_SIZE
+                tile_def = map_mgr.get_tile_at(gx, gy) if map_mgr else None
+                if tile_def and tile_def.get('is_visible'):
+                    continue
+                return False
+
+        # Also prevent walking straight through water along the ray
+        my_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
+        g_data = getattr(game, 'all_ground_layers', {}).get(my_layer) or getattr(game, 'ground_data', None)
+        if g_data:
+            steps = max(1, int(dist // TILE_SIZE))
+            for s in range(1, steps + 1):
+                t = s / float(steps)
+                gx = int((start_pos[0] + dx * t) // TILE_SIZE)
+                gy = int((start_pos[1] + dy * t) // TILE_SIZE)
+                if 0 <= gy < len(g_data) and 0 <= gx < len(g_data[gy]):
+                    gt = str(g_data[gy][gx]).lower().strip()
+                    if 'water' in gt or 'petrol' in gt or gt == '':
+                        return False
+
+        return True
+
     def _get_path_astar(self, start_pos, target_pos, game, allow_break_obstacles=False):
         """
-        Calculates an 8-directional smooth path from start_pos to target_pos using A*.
-        When allow_break_obstacles=False, closed doors/windows/walls are strictly impassable.
+        Calculates an 8-directional path from start_pos to target_pos using A*.
+        Accounts for tile obstacles, barricades, water/void, and parked vehicles.
         """
-        start_grid = (int(start_pos[0] // TILE_SIZE), int(start_pos[1] // TILE_SIZE))
-        target_grid = (int(target_pos[0] // TILE_SIZE), int(target_pos[1] // TILE_SIZE))
-
-        if start_grid == target_grid:
-            return [target_pos]
-
         map_h = len(game.map_data) if getattr(game, 'map_data', None) else 0
         map_w = len(game.map_data[0]) if map_h > 0 else 0
         if map_h == 0 or map_w == 0:
             return None
 
-        # 8 directions: (dx, dy, cost)
+        start_grid = (
+            max(0, min(map_w - 1, int(start_pos[0] // TILE_SIZE))),
+            max(0, min(map_h - 1, int(start_pos[1] // TILE_SIZE)))
+        )
+        target_grid = (
+            max(0, min(map_w - 1, int(target_pos[0] // TILE_SIZE))),
+            max(0, min(map_h - 1, int(target_pos[1] // TILE_SIZE)))
+        )
+
+        if start_grid == target_grid:
+            return [target_pos]
+
         directions = [
             (0, -1, 1.0), (0, 1, 1.0), (-1, 0, 1.0), (1, 0, 1.0),
             (-1, -1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (1, 1, 1.414)
@@ -179,21 +239,57 @@ class ZombieAI:
             dy = abs(a[1] - b[1])
             return (dx + dy) + (1.414 - 2.0) * min(dx, dy)
 
-        MAX_ITERATIONS = 500
-        open_set = []
-        heapq.heappush(open_set, (0, 0, start_grid, []))
+        map_mgr = getattr(game, 'map_manager', None)
+        my_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
+        g_data = getattr(game, 'all_ground_layers', {}).get(my_layer) or getattr(game, 'ground_data', None)
+        player_veh = getattr(getattr(game, 'player', None), 'vehicle', None)
+        parked_veh_rects = [
+            v.rect for v in getattr(game, 'vehicles', [])
+            if v is not player_veh and hasattr(v, 'rect')
+        ]
 
-        g_score = {start_grid: 0}
+        def is_cell_blocked(cx_g, cy_g):
+            tile_def = map_mgr.get_tile_at(cx_g, cy_g) if map_mgr else None
+            if tile_def and tile_def.get('is_obstacle', False):
+                return True, tile_def
+            if map_mgr and map_mgr.get_barricade(cx_g, cy_g):
+                return True, tile_def
+            if g_data and 0 <= cy_g < len(g_data) and 0 <= cx_g < len(g_data[cy_g]):
+                gt = str(g_data[cy_g][cx_g]).lower().strip()
+                if 'water' in gt or 'petrol' in gt or gt == '':
+                    return True, None
+            if parked_veh_rects:
+                px_c = cx_g * TILE_SIZE + TILE_SIZE // 2
+                py_c = cy_g * TILE_SIZE + TILE_SIZE // 2
+                if any(vr.collidepoint(px_c, py_c) for vr in parked_veh_rects):
+                    return True, None
+            return False, tile_def
+
+        MAX_ITERATIONS = 600
+        open_set = []
+        heapq.heappush(open_set, (0.0, 0.0, start_grid))
+
+        came_from = {}
+        g_score = {start_grid: 0.0}
         visited = set()
-        closest_dist = float('inf')
+        start_dist = octile_heuristic(start_grid, target_grid)
+        closest_dist = start_dist
         closest_node = start_grid
         iterations = 0
 
-        map_mgr = getattr(game, 'map_manager', None)
+        def reconstruct(end_node):
+            nodes = []
+            cur = end_node
+            while cur in came_from:
+                nodes.append(cur)
+                cur = came_from[cur]
+            nodes.append(start_grid)
+            nodes.reverse()
+            return [(n[0] * TILE_SIZE + TILE_SIZE // 2, n[1] * TILE_SIZE + TILE_SIZE // 2) for n in nodes]
 
         while open_set and iterations < MAX_ITERATIONS:
             iterations += 1
-            _, _, current, path = heapq.heappop(open_set)
+            _, _, current = heapq.heappop(open_set)
 
             if current in visited:
                 continue
@@ -205,11 +301,7 @@ class ZombieAI:
                 closest_node = current
 
             if current == target_grid:
-                pixel_path = []
-                for node in path + [current]:
-                    pixel_path.append((node[0] * TILE_SIZE + TILE_SIZE // 2,
-                                       node[1] * TILE_SIZE + TILE_SIZE // 2))
-                return pixel_path
+                return reconstruct(current)
 
             cx, cy = current
             for dx, dy, step_cost in directions:
@@ -221,41 +313,46 @@ class ZombieAI:
                 if not (0 <= ny < map_h and 0 <= nx < map_w):
                     continue
 
-                # Corner-cutting check for diagonal moves
                 if dx != 0 and dy != 0:
-                    tile_card1 = map_mgr.get_tile_at(cx + dx, cy) if map_mgr else None
-                    tile_card2 = map_mgr.get_tile_at(cx, cy + dy) if map_mgr else None
-                    if (tile_card1 and tile_card1.get('is_obstacle', False)) or \
-                       (tile_card2 and tile_card2.get('is_obstacle', False)):
+                    b1, _ = is_cell_blocked(cx + dx, cy)
+                    b2, _ = is_cell_blocked(cx, cy + dy)
+                    if b1 or b2:
                         continue
 
-                tile_def = map_mgr.get_tile_at(nx, ny) if map_mgr else None
-                is_obstacle = tile_def and tile_def.get('is_obstacle', False)
+                is_obstacle, tile_def = is_cell_blocked(nx, ny)
 
                 cost_mod = step_cost
                 if is_obstacle and next_node != target_grid:
-                    if not allow_break_obstacles:
+                    if not allow_break_obstacles or tile_def is None:
                         continue
 
-                    name = str(tile_def.get('name', '')).lower() if tile_def else ''
+                    name = str(tile_def.get('name', '')).lower()
                     char = game.map_data[ny][nx] if 0 <= ny < map_h and 0 <= nx < map_w else ''
                     is_barricaded = bool(map_mgr.get_barricade(nx, ny)) if map_mgr else False
-                    is_structural = (is_barricaded or (tile_def and (tile_def.get('is_statable') or tile_def.get('is_window'))) or
-                                     'door' in name or 'window' in name or '_close' in char or '_broke' in char)
+                    is_structural = (
+                        is_barricaded
+                        or tile_def.get('is_statable')
+                        or tile_def.get('is_window')
+                        or 'door' in name
+                        or 'window' in name
+                        or '_close' in char
+                        or '_broke' in char
+                    )
 
-                    if tile_def and tile_def.get('destructible') and is_structural:
+                    if tile_def.get('destructible') and is_structural:
                         cost_mod += 15.0
                     else:
                         continue
 
                 new_g = g_score[current] + cost_mod
                 if next_node not in g_score or new_g < g_score[next_node]:
+                    came_from[next_node] = current
                     g_score[next_node] = new_g
                     h = octile_heuristic(next_node, target_grid)
-                    heapq.heappush(open_set, (new_g + h, h, next_node, path + [current]))
+                    heapq.heappush(open_set, (new_g + h, h, next_node))
 
-        if allow_break_obstacles and closest_node != start_grid:
-            return [(closest_node[0] * TILE_SIZE + TILE_SIZE // 2, closest_node[1] * TILE_SIZE + TILE_SIZE // 2)]
+        if (allow_break_obstacles or getattr(self, 'state', '') == 'chasing') and closest_node != start_grid and closest_dist < start_dist:
+            return reconstruct(closest_node)
 
         return None
 
@@ -336,12 +433,14 @@ class ZombieAI:
         in_detection_zone = (dist_to_target_sq <= detection_radius_sq) and (target_rect is not None)
         player_is_reachable = False
 
+        was_chasing = (getattr(self, 'state', '') == 'chasing')
+
         if in_detection_zone and target_rect:
             if can_see_target:
                 player_is_reachable = True
-            elif self.path:
+            elif was_chasing and self.path:
                 player_is_reachable = True
-            elif not has_active_noise and (current_time - getattr(self, 'last_path_calc_time', 0) > 600):
+            elif not has_active_noise and ((not was_chasing) or (current_time - getattr(self, 'last_path_calc_time', 0) > 400)):
                 self.last_path_calc_time = current_time
                 check_path = self._get_path_astar(self.rect.center, target_rect.center, game, allow_break_obstacles=False)
                 if check_path is not None:
@@ -369,6 +468,9 @@ class ZombieAI:
                     self.vx, self.vy = 0, 0
                     return
         elif in_detection_zone and player_is_reachable and target_rect:
+            if not was_chasing:
+                self.path = []
+                self.wander_target = None
             self.state = 'chasing'
             target_pos = target_rect.center
 
@@ -389,6 +491,9 @@ class ZombieAI:
                     return
         else:
             # Clear expired or target-less aggro timer
+            if was_chasing:
+                self.path = []
+                self.wander_target = None
             self.aggro_timer = 0
             self.state = 'wandering'
 
@@ -415,17 +520,37 @@ class ZombieAI:
                 wander_interval = core.data.config.ZOMBIE_WANDER_CHANGE_INTERVAL
 
                 if (current_time - getattr(self, 'last_wander_change', 0) > wander_interval) or (self.wander_target is None) or target_reached:
-                    for _ in range(6):
+                    self.wander_target = None
+                    self.path = []
+                    map_h = len(game.map_data) if getattr(game, 'map_data', None) else 0
+                    map_w = len(game.map_data[0]) if map_h > 0 else 0
+                    if map_w > 4 and map_h > 4:
+                        g_data = getattr(game, 'all_ground_layers', {}).get(my_layer) or getattr(game, 'ground_data', None)
                         wander_radius = 5 * TILE_SIZE
-                        new_target_x = self.rect.centerx + random.randint(-wander_radius, wander_radius)
-                        new_target_y = self.rect.centery + random.randint(-wander_radius, wander_radius)
+                        edge_pad = 2 * TILE_SIZE
+                        cur_gx = self.rect.centerx // TILE_SIZE
+                        cur_gy = self.rect.centery // TILE_SIZE
+                        min_dx = 0 if cur_gx <= 2 else -wander_radius
+                        max_dx = 0 if cur_gx >= map_w - 3 else wander_radius
+                        min_dy = 0 if cur_gy <= 2 else -wander_radius
+                        max_dy = 0 if cur_gy >= map_h - 3 else wander_radius
 
-                        grid_x = int(new_target_x // TILE_SIZE)
-                        grid_y = int(new_target_y // TILE_SIZE)
+                        for _ in range(10):
+                            new_target_x = max(edge_pad, min((map_w - 2) * TILE_SIZE - 1, self.rect.centerx + random.randint(min_dx, max_dx)))
+                            new_target_y = max(edge_pad, min((map_h - 2) * TILE_SIZE - 1, self.rect.centery + random.randint(min_dy, max_dy)))
+                            grid_x = int(new_target_x // TILE_SIZE)
+                            grid_y = int(new_target_y // TILE_SIZE)
 
-                        if 0 <= grid_y < len(game.map_data) and 0 <= grid_x < len(game.map_data[0]):
-                            tile = game.map_manager.get_tile_at(grid_x, grid_y)
-                            if not tile or not tile.get('is_obstacle', False):
+                            if 2 <= grid_y < map_h - 2 and 2 <= grid_x < map_w - 2:
+                                tile = game.map_manager.get_tile_at(grid_x, grid_y)
+                                if tile and tile.get('is_obstacle', False):
+                                    continue
+                                if g_data and 0 <= grid_y < len(g_data) and 0 <= grid_x < len(g_data[grid_y]):
+                                    gt = str(g_data[grid_y][grid_x]).lower().strip()
+                                    if 'water' in gt or 'petrol' in gt or gt == '':
+                                        continue
+                                if any(ob.collidepoint(new_target_x, new_target_y) for ob in obstacles):
+                                    continue
                                 self.wander_target = (new_target_x, new_target_y)
                                 break
 
@@ -456,11 +581,17 @@ class ZombieAI:
         effective_speed = self.speed * getattr(game, 'dt_mult', 1.0) * speed_mult
         current_time = pygame.time.get_ticks()
 
-        dist_to_goal = math.hypot(target_pos[0] - self.rect.centerx, target_pos[1] - self.rect.centery)
-        close_enough_for_direct = (dist_to_goal <= self.attack_range * 1.5)
+        if can_see_target and self.state == 'chasing':
+            if not core.data.config.ZOMBIE_LINE_OF_SIGHT_CHECK:
+                direct_clear = self._has_physical_corridor(self.rect.center, target_pos, game)
+            else:
+                direct_clear = True
+        elif self.state == 'wandering' and target_pos:
+            direct_clear = self._has_physical_corridor(self.rect.center, target_pos, game)
+        else:
+            direct_clear = False
 
-        use_pathfinding = (not can_see_target) or (self.stuck_timer > 0) or (self.state == 'wandering') or (not close_enough_for_direct)
-
+        use_pathfinding = (not direct_clear) or (self.stuck_timer > 0)
         move_x, move_y = 0, 0
 
         if use_pathfinding:
@@ -583,71 +714,80 @@ class ZombieAI:
         moved_any = False
         last_collider = None
 
+        start_px_x, start_px_y = self.x, self.y
+
         for _ in range(steps):
             # X Axis
-            self.x += step_x
-            self.rect.x = round(self.x)
-            collider = check_collision(self.rect)
-            if collider:
-                last_collider = collider
-                resolved = False
-                orig_rect_y = self.rect.y
-                for offset in range(1, max_slide + 1):
-                    self.rect.y = orig_rect_y - offset
-                    if not check_collision(self.rect):
-                        self.y -= offset
-                        self.rect.y = round(self.y)
-                        resolved = True
-                        break
-                    self.rect.y = orig_rect_y + offset
-                    if not check_collision(self.rect):
-                        self.y += offset
-                        self.rect.y = round(self.y)
-                        resolved = True
-                        break
-                if not resolved:
-                    self.rect.y = orig_rect_y
-                    self.x -= step_x
-                    self.rect.x = round(self.x)
-                else:
-                    moved_any = True
-            else:
-                moved_any = True
+            if step_x != 0:
+                self.x += step_x
+                self.rect.x = round(self.x)
+                collider = check_collision(self.rect)
+                if collider:
+                    last_collider = collider
+                    resolved = False
+                    orig_rect_y = self.rect.y
+                    for offset in range(1, max_slide + 1):
+                        self.rect.y = orig_rect_y - offset
+                        if not check_collision(self.rect):
+                            self.y -= offset
+                            self.rect.y = round(self.y)
+                            resolved = True
+                            break
+                        self.rect.y = orig_rect_y + offset
+                        if not check_collision(self.rect):
+                            self.y += offset
+                            self.rect.y = round(self.y)
+                            resolved = True
+                            break
+                    if not resolved:
+                        self.rect.y = orig_rect_y
+                        self.x -= step_x
+                        self.rect.x = round(self.x)
 
             # Y Axis
-            self.y += step_y
-            self.rect.y = round(self.y)
-            collider = check_collision(self.rect)
-            if collider:
-                last_collider = collider
-                resolved = False
-                orig_rect_x = self.rect.x
-                for offset in range(1, max_slide + 1):
-                    self.rect.x = orig_rect_x - offset
-                    if not check_collision(self.rect):
-                        self.x -= offset
-                        self.rect.x = round(self.x)
-                        resolved = True
-                        break
-                    self.rect.x = orig_rect_x + offset
-                    if not check_collision(self.rect):
-                        self.x += offset
-                        self.rect.x = round(self.x)
-                        resolved = True
-                        break
-                if not resolved:
-                    self.rect.x = orig_rect_x
-                    self.y -= step_y
-                    self.rect.y = round(self.y)
-                else:
-                    moved_any = True
-            else:
-                moved_any = True
+            if step_y != 0:
+                self.y += step_y
+                self.rect.y = round(self.y)
+                collider = check_collision(self.rect)
+                if collider:
+                    last_collider = collider
+                    resolved = False
+                    orig_rect_x = self.rect.x
+                    for offset in range(1, max_slide + 1):
+                        self.rect.x = orig_rect_x - offset
+                        if not check_collision(self.rect):
+                            self.x -= offset
+                            self.rect.x = round(self.x)
+                            resolved = True
+                            break
+                        self.rect.x = orig_rect_x + offset
+                        if not check_collision(self.rect):
+                            self.x += offset
+                            self.rect.x = round(self.x)
+                            resolved = True
+                            break
+                    if not resolved:
+                        self.rect.x = orig_rect_x
+                        self.y -= step_y
+                        self.rect.y = round(self.y)
 
-        # Only register as stuck if movement was completely blocked on both axes
-        if not moved_any and (abs(move_x) > 0.1 or abs(move_y) > 0.1):
+        # Keep entity inside map bounds so it never clips past the edge
+        map_h_px = (len(game.map_data) * TILE_SIZE) if getattr(game, 'map_data', None) else 0
+        map_w_px = (len(game.map_data[0]) * TILE_SIZE) if map_h_px > 0 else 0
+        if map_w_px > 0 and map_h_px > 0:
+            self.x = max(0.0, min(self.x, float(map_w_px - self.rect.width)))
+            self.y = max(0.0, min(self.y, float(map_h_px - self.rect.height)))
+
+        actual_disp = math.hypot(self.x - start_px_x, self.y - start_px_y)
+        moved_any = actual_disp > 0.01
+
+        # Register as stuck if real displacement was blocked while trying to move
+        if not moved_any and (abs(move_x) > 0.05 or abs(move_y) > 0.05):
             self.stuck_timer = 200
             self.path = []
+            if self.state == 'wandering':
+                self.wander_target = None
+                self.last_wander_change = 0
             if allow_break_obstacles and last_collider and last_collider != getattr(game, 'player', None):
                 self._try_attack_obstacle(last_collider, game, current_time, 1.0)
 
