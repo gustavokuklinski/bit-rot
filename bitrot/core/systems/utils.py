@@ -865,3 +865,40 @@ def screen_to_world(game, screen_pos):
     offset_x = getattr(game, 'offset_x', 0)
     offset_y = getattr(game, 'offset_y', 0)
     return (view_x - offset_x, view_y - offset_y)
+
+def clear_respawn_if_matches_item(game, item):
+    """Clears the active respawn point if its placed item is picked up, moved, or deleted."""
+    if not game or not item:
+        return
+    rp = getattr(game, 'respawn_point', None)
+    if not rp or rp.get('kind') != 'item':
+        return
+
+    item_id = getattr(item, 'id', None)
+    if rp.get('item_id') and item_id == rp.get('item_id'):
+        game.respawn_point = None
+        return
+
+    if hasattr(item, 'rect'):
+        igx = int(item.rect.centerx // TILE_SIZE)
+        igy = int(item.rect.centery // TILE_SIZE)
+        curr_map = getattr(getattr(game, 'map_manager', None), 'current_map_filename', '')
+        item_map = getattr(item, 'map_filename', None) or curr_map
+        if (
+            rp.get('item_name') == getattr(item, 'name', '')
+            and rp.get('map_filename') == item_map
+            and rp.get('gx') == igx
+            and rp.get('gy') == igy
+        ):
+            game.respawn_point = None
+
+def clear_respawn_if_matches_tile(game, gx, gy, map_filename=None):
+    """Clears the active respawn point if its map tile is destroyed or picked up."""
+    if not game:
+        return
+    rp = getattr(game, 'respawn_point', None)
+    if not rp or rp.get('kind') != 'map_tile':
+        return
+    curr_map = map_filename or getattr(getattr(game, 'map_manager', None), 'current_map_filename', '')
+    if rp.get('map_filename') == curr_map and rp.get('gx') == gx and rp.get('gy') == gy:
+        game.respawn_point = None

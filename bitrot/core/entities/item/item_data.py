@@ -58,6 +58,9 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
             allow_sleep_str = root.attrib.get('allow_sleep', 'false')
             allow_sleep = (allow_sleep_str.lower() in ('true', '1'))
 
+            set_respawn_str = root.attrib.get('set_respawn', 'false')
+            set_respawn = (set_respawn_str.lower() in ('true', '1'))
+
             harvest_fertilizer_str = root.attrib.get('harvest_fertilizer', 'false')
             harvest_fertilizer = (harvest_fertilizer_str.lower() == 'true')
 
@@ -122,6 +125,7 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
                 'allow_belt': allow_belt,
                 'allow_use': allow_use,
                 'allow_sleep': allow_sleep,
+                'set_respawn': set_respawn,
                 'destroy_tile': destroy_tile,
                 'pickup_maptile': pickup_maptile,
                 'harvest_fertilizer': harvest_fertilizer,

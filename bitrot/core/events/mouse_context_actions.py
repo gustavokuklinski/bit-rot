@@ -51,15 +51,25 @@ def remove_from_source(game, target_item, source, index, container_item=None):
             if getattr(container_item, 'item_type', '') == 'ground' and target_item in game.items_on_ground:
                 try: game.items_on_ground.remove(target_item)
                 except ValueError: pass
+            from core.systems.utils import clear_respawn_if_matches_item
+            clear_respawn_if_matches_item(game, removed)
             return removed
         if target_item in container_item.inventory:
             container_item.inventory.remove(target_item)
+            if getattr(container_item, 'item_type', '') == 'ground':
+                from core.systems.utils import clear_respawn_if_matches_item
+                clear_respawn_if_matches_item(game, target_item)
             return target_item
     elif source == 'ground':
         if 0 <= index < len(game.items_on_ground) and game.items_on_ground[index] == target_item:
-            return game.items_on_ground.pop(index)
+            removed = game.items_on_ground.pop(index)
+            from core.systems.utils import clear_respawn_if_matches_item
+            clear_respawn_if_matches_item(game, removed)
+            return removed
         if target_item in game.items_on_ground:
             game.items_on_ground.remove(target_item)
+            from core.systems.utils import clear_respawn_if_matches_item
+            clear_respawn_if_matches_item(game, target_item)
             return target_item
     elif source == 'vehicle_equipment' and container_item:
         if hasattr(container_item, 'remove_equipment'):
@@ -2290,6 +2300,60 @@ def handle_context_menu_click(game, mouse_pos):
                         display_message(tr('msg', "You slept for 8 hours and feel refreshed."))
                 clicked_on_menu = True
 
+            elif option == 'Set Respawn':
+                curr_map = getattr(game.map_manager, 'current_map_filename', '')
+                curr_layer = getattr(game, 'current_layer_index', 1)
+                had_prev = bool(getattr(game, 'respawn_point', None))
+
+                if source == 'map_tile' and isinstance(item, dict) and item.get('set_respawn'):
+                    p_gx = int(game.player.rect.centerx // TILE_SIZE)
+                    p_gy = int(game.player.rect.centery // TILE_SIZE)
+                    gx = int(item.get('grid_x', p_gx))
+                    gy = int(item.get('grid_y', p_gy))
+                    if math.hypot(gx - p_gx, gy - p_gy) > 2.0:
+                        display_message(tr('msg', "Too far away to set respawn."))
+                        game.context_menu['active'] = False
+                        return
+                    game.respawn_point = {
+                        'kind': 'map_tile',
+                        'tile_char': item.get('char', ''),
+                        'map_filename': curr_map,
+                        'layer': curr_layer,
+                        'gx': gx,
+                        'gy': gy,
+                        'x': gx * TILE_SIZE,
+                        'y': gy * TILE_SIZE
+                    }
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_sound('place.ogg', subdir='items', game=game, source_pos=game.player.rect.center, is_critical=True)
+                    display_message(game, tr('msg', "Respawn point set."))
+                    clicked_on_menu = True
+
+                elif getattr(item, 'set_respawn', False) and getattr(item, 'is_placed', False):
+                    is_on_ground = (source == 'ground') or (source == 'nearby' and getattr(container_item, 'item_type', '') == 'ground')
+                    if is_on_ground and hasattr(item, 'rect'):
+                        if math.hypot(item.rect.centerx - game.player.rect.centerx, item.rect.centery - game.player.rect.centery) > TILE_SIZE * 2.5:
+                            display_message(tr('msg', "Too far away to set respawn."))
+                            game.context_menu['active'] = False
+                            return
+                        gx = int(item.rect.centerx // TILE_SIZE)
+                        gy = int(item.rect.centery // TILE_SIZE)
+                        game.respawn_point = {
+                            'kind': 'item',
+                            'item_id': getattr(item, 'id', None),
+                            'item_name': getattr(item, 'name', ''),
+                            'map_filename': getattr(item, 'map_filename', None) or curr_map,
+                            'layer': getattr(item, 'layer', curr_layer),
+                            'gx': gx,
+                            'gy': gy,
+                            'x': int(item.rect.x),
+                            'y': int(item.rect.y)
+                        }
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_sound('place.ogg', subdir='items', game=game, source_pos=item.rect.center, is_critical=True)
+                        display_message(game, tr('msg', "Respawn point set."))
+                        clicked_on_menu = True
+
             elif option == 'Destroy':
                 target_layer = target_sub_slot or 'map'
                 game.item_to_place = None
@@ -2696,6 +2760,9 @@ def handle_context_menu_click(game, mouse_pos):
                             grabbed = True
 
                         if grabbed:
+                            if source == 'ground' or (source == 'nearby' and getattr(container_item, 'item_type', '') == 'ground'):
+                                from core.systems.utils import clear_respawn_if_matches_item
+                                clear_respawn_if_matches_item(game, item)
                             item_to_grab.is_placed = False
                             target_inventory.append(item_to_grab)
                             game.player.stack_item_in_inventory(item_to_grab)

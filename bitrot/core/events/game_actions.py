@@ -54,6 +54,9 @@ def try_grab_item(game):
             display_message(tr('msg', "No space to grab the item."))
  
         if success:
+            
+            from core.systems.utils import clear_respawn_if_matches_item
+            clear_respawn_if_matches_item(game, closest_item)
 
             if hasattr(game, 'sound_manager'):
                 game.sound_manager.play_sound(

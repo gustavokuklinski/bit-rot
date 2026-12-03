@@ -577,6 +577,7 @@ def save_game(game):
             "radio_frequencies": getattr(game, 'radio_frequencies', {}),
             "current_radio_freq": getattr(game, 'current_radio_freq', 110.42),
             "explored_tiles": saved_explored_tiles,
+            "respawn_point": getattr(game, 'respawn_point', None),
             "gps_explored_tiles": saved_gps_explored_tiles
         }
 

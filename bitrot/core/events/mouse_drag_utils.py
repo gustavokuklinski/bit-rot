@@ -32,6 +32,10 @@ def check_player_weight(incoming_item):
 def _remove_from_ground_and_sync(game, item, type_orig=None, container_obj=None):
     if item in game.items_on_ground:
         game.items_on_ground.remove(item)
+    
+    if type_orig in ('nearby', 'nearby_stack_split') and getattr(container_obj, 'item_type', '') == 'ground':
+        from core.systems.utils import clear_respawn_if_matches_item
+        clear_respawn_if_matches_item(game, item)
 
 
 

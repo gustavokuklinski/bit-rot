@@ -453,6 +453,8 @@ def handle_mouse_motion(game, event, mouse_pos):
                     if getattr(container_obj, 'item_type', '') == 'ground':
                         if item_to_drag in game.items_on_ground:
                             game.items_on_ground.remove(item_to_drag)
+                        from core.systems.utils import clear_respawn_if_matches_item
+                        clear_respawn_if_matches_item(game, item_to_drag)
                         if item_to_drag.name in ["Campfire on", "Lantern on"]:
                             new_item = Item.create_from_name(item_to_drag.name.replace(" on", " off"))
                             if new_item:

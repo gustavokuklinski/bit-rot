@@ -345,6 +345,9 @@ def handle_mouse_down(game, event, mouse_pos):
                         if 0 <= mouse_ty < len(game.all_roof_layers[curr_layer]) and 0 <= mouse_tx < len(game.all_roof_layers[curr_layer][0]):
                             game.all_roof_layers[curr_layer][mouse_ty][mouse_tx] = ' '
 
+                    from core.systems.utils import clear_respawn_if_matches_tile
+                    clear_respawn_if_matches_tile(game, mouse_tx, mouse_ty)
+
                     game.map_manager.invalidate_chunk(mouse_tx, mouse_ty)
                     _damage_tool_and_fx()
                     display_message(tr('msg', "Roof tile destroyed."))
@@ -361,6 +364,9 @@ def handle_mouse_down(game, event, mouse_pos):
                     if hasattr(game, 'all_ground_layers') and curr_layer in game.all_ground_layers:
                         if 0 <= mouse_ty < len(game.all_ground_layers[curr_layer]) and 0 <= mouse_tx < len(game.all_ground_layers[curr_layer][0]):
                             game.all_ground_layers[curr_layer][mouse_ty][mouse_tx] = ' '
+
+                    from core.systems.utils import clear_respawn_if_matches_tile
+                    clear_respawn_if_matches_tile(game, mouse_tx, mouse_ty)
 
                     game.map_manager.invalidate_chunk(mouse_tx, mouse_ty)
                     _damage_tool_and_fx()
@@ -396,6 +402,9 @@ def handle_mouse_down(game, event, mouse_pos):
 
                     if hasattr(game.map_manager, 'remove_barricade'):
                         game.map_manager.remove_barricade(mouse_tx, mouse_ty)
+
+                    from core.systems.utils import clear_respawn_if_matches_tile
+                    clear_respawn_if_matches_tile(game, mouse_tx, mouse_ty)
 
                     game.map_manager.invalidate_chunk(mouse_tx, mouse_ty)
                     _damage_tool_and_fx()

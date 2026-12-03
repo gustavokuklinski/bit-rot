@@ -355,7 +355,7 @@ def handle_right_click(game, mouse_pos):
                 )
 
                 is_sleep_tile = bool(tile and (tile.get('allow_sleep') or str(tile.get('allow_sleep', '')).lower() in ('true', '1')))
-
+                is_respawn_tile = bool(tile and (tile.get('set_respawn') or str(tile.get('set_respawn', '')).lower() in ('true', '1')))
                 p_grid_x = int(game.player.rect.centerx // TILE_SIZE)
                 p_grid_y = int(game.player.rect.centery // TILE_SIZE)
                 is_adjacent_tile = (abs(grid_x - p_grid_x) <= 1 and abs(grid_y - p_grid_y) <= 1)
@@ -378,11 +378,12 @@ def handle_right_click(game, mouse_pos):
                                 clicked_item = vehicle
                                 click_source = 'container_map'
                                 click_index = 0
-                        elif is_sleep_tile:
+                        elif is_sleep_tile or is_respawn_tile:
                             clicked_item = {
                                 'name': tile.get('name', 'Bed'),
                                 'type': 'map_tile',
-                                'sub_type': 'sleep_tile',
+                                'sub_type': 'sleep_tile' if is_sleep_tile else 'respawn_tile',
+                                'set_respawn': is_respawn_tile,
                                 'grid_x': grid_x,
                                 'grid_y': grid_y,
                                 'tile_def': tile,
@@ -490,6 +491,11 @@ def handle_right_click(game, mouse_pos):
             if not can_sleep and not has_pills:
                 game.context_menu['colors']['Sleep'] = GRAY
 
+        def _apply_set_respawn_option():
+            options.append('Set Respawn')
+            if getattr(game, 'respawn_point', None):
+                game.context_menu['tooltips']['Set Respawn'] = tr('tooltip', "Previous respawn will be disabled")
+
         if click_source == 'npc':
             dx = game.player.rect.centerx - clicked_item.rect.centerx
             dy = game.player.rect.centery - clicked_item.rect.centery
@@ -516,6 +522,9 @@ def handle_right_click(game, mouse_pos):
             if clicked_item.get('sub_type') == 'sleep_tile':
                 options.append('Sleep')
                 _apply_sleep_option_state()
+
+            if clicked_item.get('set_respawn'):
+                _apply_set_respawn_option()
 
             if clicked_item.get('sub_type') == 'farm_crop':
                 crop = game.map_manager.get_crop(gx, gy)
@@ -873,6 +882,9 @@ def handle_right_click(game, mouse_pos):
             if getattr(clicked_item, 'allow_sleep', False) and getattr(click_container_item, 'item_type', '') == 'ground' and getattr(clicked_item, 'is_placed', False):
                 options.insert(0, 'Sleep')
                 _apply_sleep_option_state()
+            
+            if getattr(clicked_item, 'set_respawn', False) and getattr(click_container_item, 'item_type', '') == 'ground' and getattr(clicked_item, 'is_placed', False):
+                _apply_set_respawn_option()
 
             # Toggle utility items on Nearby (Campfire, Lantern)
             item_state = getattr(clicked_item, 'state', None)
@@ -943,6 +955,9 @@ def handle_right_click(game, mouse_pos):
             if getattr(clicked_item, 'allow_sleep', False) and getattr(clicked_item, 'is_placed', False):
                 options.insert(0, 'Sleep')
                 _apply_sleep_option_state()
+            
+            if getattr(clicked_item, 'set_respawn', False) and getattr(clicked_item, 'is_placed', False):
+                _apply_set_respawn_option()
 
         elif click_source == 'container_map':
             # Containers in the world only show Open (Use belongs to items inside)
@@ -1223,7 +1238,7 @@ def handle_right_click(game, mouse_pos):
                 'Read', 'Write', 'Drink', 'Use', 'Eat', 'Turn on', 'Turn off', 
                 'Toggle Light', 'Crafts', 'Travel to', 'Open door/window', 
                 'Close door/window', 'Barricate', 'Unbarricade',
-                'Add Alias', 'Erase Alias', 'Sleep', 'Destroy', 'Pickup', 'Delete all'
+                'Add Alias', 'Erase Alias', 'Sleep', 'Set Respawn', 'Destroy', 'Pickup', 'Delete all'
             ]
             filtered_options = []
             for o in new_options:

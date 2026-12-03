@@ -527,7 +527,11 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
     allow_sleep_prop = str(get_prop_val(props, 'allow_sleep', 'value', 'false')).lower() in ('true', '1')
     allow_sleep = bool(template.get('allow_sleep', False) or allow_sleep_prop)
 
+    set_respawn_prop = str(get_prop_val(props, 'set_respawn', 'value', 'false')).lower() in ('true', '1')
+    set_respawn = bool(template.get('set_respawn', False) or set_respawn_prop)
+
     machine_gun_str = get_prop_val(props, 'firing', 'machine_gun', 'false')
+
     machine_gun = (machine_gun_str.lower() == 'true')
 
     firing_second_str = get_prop_val(props, 'firing', 'firing_second', '0.0')
@@ -583,7 +587,7 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
         status_effect=status_effect, effects=effects, repair_list=repair_list, 
         knockback=knockback, machine_gun=machine_gun, firing_second=firing_second, 
         allow_sleep=allow_sleep, key_id=key_id, firing_distance=firing_distance, 
-        disposable=disposable, liquid=liquid, allow_liquid=allow_liquid, 
+        set_respawn=set_respawn, disposable=disposable, liquid=liquid, allow_liquid=allow_liquid, 
         require=require, 
         allow_belt=allow_belt, tip=tip, consume_time=consume_time,
         max_liquid=max_liquid, map_value=map_value,

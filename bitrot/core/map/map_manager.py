@@ -968,6 +968,10 @@ class MapManager:
             
         # Invalidate chunk to redraw with updated tile
         self.invalidate_chunk(grid_x, grid_y)
+
+        if new_char != old_char:
+            from core.systems.utils import clear_respawn_if_matches_tile
+            clear_respawn_if_matches_tile(self.game, grid_x, grid_y, self.current_map_filename)
         
         
     def remove_vehicle_tile(self, grid_x, grid_y):

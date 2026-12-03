@@ -380,30 +380,120 @@ def respawn_player_in_world(game, new_player_data, save_folder_name):
         game.player.inventory = [Item.create_from_name(name) for name in initial_loot if Item.create_from_name(name)]
 
         # Locate safe spawn position in the existing map
-        start_at_lobby = getattr(core.data.config, 'START_AT_THE_LOBBY', True)
-        if start_at_lobby and hasattr(game, 'generator') and hasattr(game.generator, 'lobby_chunk'):
-            lobby_gx, lobby_gy = game.generator.lobby_chunk
-            teleport_player_to_chunk(game, lobby_gx, lobby_gy)
-        else:
-            # Pick a random island chunk with a Port
-            gen = getattr(game, 'generator', None)
-            if gen and hasattr(gen, 'active_chunks'):
-                port_candidates = [
-                    c for c in gen.active_chunks 
-                    if c != getattr(gen, 'military_chunk', None) and c != getattr(gen, 'lobby_chunk', None)
-                ]
-                if port_candidates:
-                    dest_gx, dest_gy = random.choice(port_candidates)
-                    teleport_player_to_chunk(game, dest_gx, dest_gy)
+        respawned_at_custom = False
+        rp = getattr(game, 'respawn_point', None)
+        if isinstance(rp, dict) and rp.get('map_filename'):
+            rp_map = rp['map_filename']
+            m_rp = re.match(r'map_L(\d+)_(\d+)_(\d+)_map\.csv', rp_map)
+            rp_layer = int(rp.get('layer', m_rp.group(1) if m_rp else 1))
+
+            if rp_map != getattr(game.map_manager, 'current_map_filename', ''):
+                if m_rp:
+                    teleport_player_to_chunk(game, int(m_rp.group(2)), int(m_rp.group(3)), dest_layer=rp_layer)
+                elif rp_map in game.map_manager.map_files:
+                    load_map(game, rp_map)
+
+            target_gx, target_gy = None, None
+            if getattr(game.map_manager, 'current_map_filename', '') == rp_map:
+                if rp.get('kind') == 'item':
+                    for it in getattr(game, 'items_on_ground', []):
+                        if not getattr(it, 'is_placed', False) or not getattr(it, 'set_respawn', False):
+                            continue
+                        if getattr(it, 'layer', rp_layer) != rp_layer:
+                            continue
+                        if (rp.get('item_id') and getattr(it, 'id', None) == rp.get('item_id')) or (
+                            getattr(it, 'name', '') == rp.get('item_name')
+                            and int(it.rect.centerx // TILE_SIZE) == rp.get('gx')
+                            and int(it.rect.centery // TILE_SIZE) == rp.get('gy')
+                        ):
+                            target_gx = int(it.rect.centerx // TILE_SIZE)
+                            target_gy = int(it.rect.centery // TILE_SIZE)
+                            break
+                elif rp.get('kind') == 'map_tile':
+                    gx, gy = int(rp.get('gx', -1)), int(rp.get('gy', -1))
+                    if getattr(game, 'map_data', None) and 0 <= gy < len(game.map_data) and 0 <= gx < len(game.map_data[0]):
+                        t_def = game.map_manager.get_tile_at(gx, gy)
+                        cur_char = game.map_data[gy][gx]
+                        if t_def and t_def.get('set_respawn', False) and (not rp.get('tile_char') or cur_char == rp.get('tile_char')):
+                            target_gx, target_gy = gx, gy
+
+            if target_gx is not None and target_gy is not None:
+                from core.systems.utils import is_rect_on_door_or_window
+                map_h = len(game.map_data) if getattr(game, 'map_data', None) else 0
+                map_w = len(game.map_data[0]) if map_h > 0 else 0
+                g_data = getattr(game, 'all_ground_layers', {}).get(rp_layer) or getattr(game, 'ground_data', None)
+
+                spawn_pos = None
+                for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+                    cand_gx, cand_gy = target_gx + dx, target_gy + dy
+                    if not (0 <= cand_gy < map_h and 0 <= cand_gx < map_w):
+                        continue
+                    t_def = game.map_manager.get_tile_at(cand_gx, cand_gy)
+                    if t_def and t_def.get('is_obstacle', False):
+                        continue
+                    if g_data and 0 <= cand_gy < len(g_data) and 0 <= cand_gx < len(g_data[cand_gy]):
+                        gt = str(g_data[cand_gy][cand_gx]).lower().strip()
+                        if 'water' in gt or 'petrol' in gt or gt == '':
+                            continue
+                    cand_rect = pygame.Rect(cand_gx * TILE_SIZE, cand_gy * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                    if any(cand_rect.colliderect(ob) for ob in getattr(game, 'obstacles', [])):
+                        continue
+                    if is_rect_on_door_or_window(game, cand_rect):
+                        continue
+                    spawn_pos = (cand_gx * TILE_SIZE, cand_gy * TILE_SIZE)
+                    break
+
+                if not spawn_pos:
+                    spawn_pos = find_free_tile(game.player.rect, game.obstacles, initial_pos=(target_gx * TILE_SIZE, target_gy * TILE_SIZE), max_radius=3)
+                if not spawn_pos:
+                    spawn_pos = (target_gx * TILE_SIZE, target_gy * TILE_SIZE)
+
+                game.player.x = float(spawn_pos[0])
+                game.player.y = float(spawn_pos[1])
+                game.player.rect.topleft = (int(spawn_pos[0]), int(spawn_pos[1]))
+                game.player.vx = 0
+                game.player.vy = 0
+
+                view_w = int(game.dynamic_w / game.zoom_level)
+                view_h = int(game.dynamic_h / game.zoom_level)
+                game.true_camera_x = game.player.rect.centerx - (view_w / 2)
+                game.true_camera_y = game.player.rect.centery - (view_h / 2)
+                game.camera_pan_x = 0
+                game.camera_pan_y = 0
+
+                game._chunk_loading_title = tr('ui', 'Loading')
+                game._chunk_loading_bg_type = 'load'
+                game._chunk_load_timer = None
+                game.game_state = 'CHUNK_LOADING'
+                respawned_at_custom = True
+            else:
+                game.respawn_point = None
+
+        if not respawned_at_custom:
+            start_at_lobby = getattr(core.data.config, 'START_AT_THE_LOBBY', True)
+            if start_at_lobby and hasattr(game, 'generator') and hasattr(game.generator, 'lobby_chunk'):
+                lobby_gx, lobby_gy = game.generator.lobby_chunk
+                teleport_player_to_chunk(game, lobby_gx, lobby_gy)
+            else:
+                # Pick a random island chunk with a Port
+                gen = getattr(game, 'generator', None)
+                if gen and hasattr(gen, 'active_chunks'):
+                    port_candidates = [
+                        c for c in gen.active_chunks 
+                        if c != getattr(gen, 'military_chunk', None) and c != getattr(gen, 'lobby_chunk', None)
+                    ]
+                    if port_candidates:
+                        dest_gx, dest_gy = random.choice(port_candidates)
+                        teleport_player_to_chunk(game, dest_gx, dest_gy)
+                    else:
+                        teleport_player_to_chunk(game, 0, 0)
                 else:
                     teleport_player_to_chunk(game, 0, 0)
-            else:
-                teleport_player_to_chunk(game, 0, 0)
 
-            game._chunk_loading_title = tr('ui', 'Respawning')
-            game._chunk_loading_bg_type = 'load'
-            game._chunk_load_timer = None
-            game.game_state = 'CHUNK_LOADING'
+                game._chunk_loading_title = tr('ui', 'Respawning')
+                game._chunk_loading_bg_type = 'load'
+                game._chunk_load_timer = None
+                game.game_state = 'CHUNK_LOADING'
 
         # Initialize player vitals
         game.player.health = game.player.max_health
@@ -457,6 +547,7 @@ def start_new_game(game, player_data, save_dir_name=None, spawn_entities=True):
     
     game.map_states = {}
     game.explored_tiles_dict = {}
+    game.respawn_point = None
     game.explored_tiles = bytearray()
     game.explored_map_name = ''
     game.gps_explored_dict = {}
@@ -1145,6 +1236,8 @@ def load_game(game, save_folder_name):
         game.radio_frequencies = world_data.get('radio_frequencies')
         game.current_radio_freq = world_data.get('current_radio_freq', 110.42)
         RadioManager.sync_game_frequencies(game)
+
+        game.respawn_point = world_data.get('respawn_point', None)
 
         for c_entry in world_data.get('farm_crops', []):
             m_name = c_entry['map']
