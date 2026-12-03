@@ -137,7 +137,7 @@ class RecipeBookTooltipDummy:
         self.name = tr('item', book_data['name'])
         is_read = book_data.get('is_read', False)
         status_text = tr('ui', 'Read') if is_read else tr('ui', 'Unread')
-        status_color = GREEN if is_read else (180, 180, 180)
+        status_color = GREEN if is_read else GRAY_180
 
         self.tooltip_lines = [
             [(f"{tr('ui', 'Status')}: ", WHITE), (status_text, status_color)],
@@ -190,7 +190,7 @@ class QuestTooltipDummy:
             status_color = YELLOW
         else:
             status = 'Locked'
-            status_color = (180, 180, 180)
+            status_color = GRAY_180
 
         self.tooltip_lines = [
             [(f"{tr('ui', 'Status')}: ", WHITE), (tr('ui', status), status_color)],
@@ -231,7 +231,7 @@ class MilestoneTooltipDummy:
         self.name = tr('ui', ms_data.get('name', 'Milestone'))
         is_completed = ms_data.get('is_completed', False)
         status = 'Completed' if is_completed else 'Locked'
-        status_color = GREEN if is_completed else (180, 180, 180)
+        status_color = GREEN if is_completed else GRAY_180
 
         self.tooltip_lines = [
             [(f"{tr('ui', 'Status')}: ", WHITE), (tr('ui', status), status_color)],

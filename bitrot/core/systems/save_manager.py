@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime
 from core.entities.vehicle.vehicle import Vehicle
 from core.entities.animal.animal import Animal
-from core.data.config import MAP_DIR, get_writable_dir
+from core.data.config import MAP_DIR, WHITE, get_writable_dir
 from core.entities.npc.npc_dialog import NPCDialog
 from core.entities.item.item_helpers import deserialize_item, serialize_item
 from core.data.radio_manager import RadioManager 
@@ -161,7 +161,7 @@ def save_game(game):
                 "inventory": [serialize_item(i) for i in game.player.inventory if i],
                 "belt": [serialize_item(i) for i in game.player.belt],
                 "clothes": {slot: serialize_item(item) for slot, item in game.player.clothes.items()},
-                "clothes_colors": {slot: list(getattr(item, 'color', (255, 255, 255))) for slot, item in game.player.clothes.items() if item},
+                "clothes_colors": {slot: list(getattr(item, 'color', WHITE)) for slot, item in game.player.clothes.items() if item},
                 "quests": list(getattr(game.player, 'quests', [])),
                 "completed_quests": list(getattr(game.player, 'completed_quests', [])),
                 "quest_assignments": dict(getattr(game.player, 'quest_assignments', {})),

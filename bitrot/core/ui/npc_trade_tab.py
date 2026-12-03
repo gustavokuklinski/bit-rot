@@ -9,10 +9,8 @@ from core.entities.item.item_data import ITEM_TEMPLATES
 from core.ui.modals import draw_scrollbar
 from core.events.mouse_context_helpers import get_player_fuel_units, consume_player_fuel_units
 
-DARK_GREEN = (0, 120, 0)
-GREEN_HOVER = (50, 205, 50)
-GOLD = (255, 215, 0)
-DISABLED_GRAY = (60, 60, 60)
+GREEN_HOVER = LIME_GREEN_ALT
+DISABLED_GRAY = GRAY_60
 
 GAMBLE_CURRENCY_COST = 20
 GAMBLE_FUEL_COST = 10
@@ -382,7 +380,7 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
     modal['content_rect'] = item_area_rect
 
     clip_surf = pygame.Surface((item_area_rect.width, item_area_rect.height))
-    clip_surf.fill((20, 20, 20))
+    clip_surf.fill(PANEL_COLOR)
     selected_index = modal.get('trade_selected_index', -1)
 
     modal['trade_slot_rects'] = []
@@ -469,8 +467,8 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
     # ==============================================================
     # 3. GAMBLE SQUARE PANEL (BELOW THE LIST, ON TOP OF BUY)
     # ==============================================================
-    pygame.draw.rect(surface, (28, 28, 28), gamble_panel_rect, border_radius=4)
-    pygame.draw.rect(surface, (70, 70, 80), gamble_panel_rect, 1, border_radius=4)
+    pygame.draw.rect(surface, GRAY_28, gamble_panel_rect, border_radius=4)
+    pygame.draw.rect(surface, SLATE_INDIGO, gamble_panel_rect, 1, border_radius=4)
 
     # A. Gamble Label
     surface.blit(gamble_icon_txt, (gamble_panel_rect.x + 12, gamble_panel_rect.centery - gamble_icon_txt.get_height() // 2))
@@ -481,7 +479,7 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
         disp_type_name = disp_type_name[:11] + ".."
 
     is_dd_hover = dd_btn_rect.collidepoint(mouse_pos) and not is_over_dd_popup
-    pygame.draw.rect(surface, (45, 45, 45) if is_dd_hover else (35, 35, 35), dd_btn_rect, border_radius=3)
+    pygame.draw.rect(surface, GRAY_45 if is_dd_hover else GRAY_35, dd_btn_rect, border_radius=3)
     pygame.draw.rect(surface, YELLOW if is_dd_hover else GRAY_60, dd_btn_rect, 1, border_radius=3)
 
     cur_type_surf = font_12.render(disp_type_name, False, YELLOW if selected_type != 'Default' else WHITE)
@@ -504,13 +502,13 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
 
     is_gamble_hover = gamble_btn_rect.collidepoint(mouse_pos) and not dd_open
     if can_gamble:
-        gamble_bg = (60, 60, 95) if is_gamble_hover else (40, 40, 70)
-        gamble_border = YELLOW if is_gamble_hover else (130, 130, 200)
+        gamble_bg = DARK_INDIGO if is_gamble_hover else DEEP_INDIGO
+        gamble_border = YELLOW if is_gamble_hover else PERIWINKLE
         gamble_txt_col = YELLOW if is_gamble_hover else WHITE
     else:
-        gamble_bg = (35, 35, 35)
-        gamble_border = (60, 60, 60)
-        gamble_txt_col = (110, 110, 110)
+        gamble_bg = GRAY_35
+        gamble_border = GRAY_60
+        gamble_txt_col = GRAY_110
 
     pygame.draw.rect(surface, gamble_bg, gamble_btn_rect, border_radius=4)
     pygame.draw.rect(surface, gamble_border, gamble_btn_rect, 1, border_radius=4)
@@ -550,11 +548,11 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
     buy_panel_y = gamble_panel_rect.bottom + 6
     bottom_panel_rect = pygame.Rect(start_x + 10, buy_panel_y, width - 20, buy_panel_h)
     
-    pygame.draw.rect(surface, (25, 25, 25), bottom_panel_rect, border_radius=4)
+    pygame.draw.rect(surface, GRAY_25, bottom_panel_rect, border_radius=4)
     pygame.draw.rect(surface, GRAY_60, bottom_panel_rect, 1, border_radius=4)
 
     # A. Player Funds & Fuel
-    funds_title = font_12.render(f"{tr('ui', 'Resources')}:", False, (170, 170, 170))
+    funds_title = font_12.render(f"{tr('ui', 'Resources')}:", False, GRAY_170)
     funds_val = font_12.render(f"${player_money} | {player_fuel}F", False, GOLD)
     surface.blit(funds_title, (bottom_panel_rect.x + 12, bottom_panel_rect.y + 10))
     surface.blit(funds_val, (bottom_panel_rect.x + 12, bottom_panel_rect.y + 28))
@@ -605,7 +603,7 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
         text_color = WHITE
     else:
         btn_color = DISABLED_GRAY
-        text_color = (130, 130, 130)
+        text_color = GRAY_130
 
     pygame.draw.rect(surface, btn_color, buy_btn_rect, border_radius=4)
     pygame.draw.rect(surface, WHITE if can_buy and btn_hovered else GRAY_60, buy_btn_rect, 1, border_radius=4)
@@ -681,7 +679,7 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
         modal['trade_type_dd_popup_rect'] = popup_rect
 
         # Draw popup background and outline
-        pygame.draw.rect(surface, (20, 20, 20), popup_rect, border_radius=4)
+        pygame.draw.rect(surface, PANEL_COLOR, popup_rect, border_radius=4)
         pygame.draw.rect(surface, WHITE, popup_rect, 1, border_radius=4)
 
         if 'trade_dd_scroll' not in modal:
@@ -749,7 +747,7 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
 
             is_opt_hover = r_rect.collidepoint(mouse_pos) and not is_over_bar and not modal.get('trade_dd_dragging', False)
             if is_opt_hover:
-                pygame.draw.rect(surface, (50, 50, 50), r_rect)
+                pygame.draw.rect(surface, GRAY_50, r_rect)
                 if mouse_just_pressed:
                     clicked_new_type = t_opt
 
@@ -765,8 +763,8 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
 
         # Draw Scrollbar Track and Thumb cleanly bounded inside the popup
         if needs_bar and dd_bar_rect and dd_handle_rect:
-            pygame.draw.rect(surface, (35, 35, 35), dd_bar_rect, border_radius=2)
-            pygame.draw.rect(surface, (130, 130, 130), dd_handle_rect, border_radius=2)
+            pygame.draw.rect(surface, GRAY_35, dd_bar_rect, border_radius=2)
+            pygame.draw.rect(surface, GRAY_130, dd_handle_rect, border_radius=2)
 
         # Handle Selection and Closing
         if mouse_just_pressed and not is_dd_hover and not modal.get('trade_dd_dragging', False):

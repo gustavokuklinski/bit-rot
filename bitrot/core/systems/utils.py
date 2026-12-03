@@ -4,7 +4,7 @@ import pygame
 import math
 import random
 import core.data.config
-from core.data.config import GAME_OFFSET_X, GAME_WIDTH, GAME_HEIGHT, TILE_SIZE
+from core.data.config import GAME_OFFSET_X, GAME_WIDTH, GAME_HEIGHT, TILE_SIZE, TAN_SAND, DARK_UMBER, GRAY_35
 from core.messages import display_message
 from core.placement import find_free_tile
 from core.data.localization import tr
@@ -14,7 +14,7 @@ def create_smooth_entity_mask(width=TILE_SIZE, height=TILE_SIZE, inset_x=2, inse
     """Creates a smoothed, rounded collision mask that glides around corners and through 1-tile doorways."""
     surf = pygame.Surface((width, height), pygame.SRCALPHA)
     rect = pygame.Rect(inset_x, inset_y, max(2, width - inset_x * 2), max(2, height - inset_y * 2))
-    pygame.draw.ellipse(surf, (255, 255, 255, 255), rect)
+    pygame.draw.ellipse(surf, ((*WHITE, 255)), rect)
     return pygame.mask.from_surface(surf)
 
 def teleport_player_to_chunk(game, dest_gx, dest_gy, dest_layer=1):
@@ -427,9 +427,9 @@ def get_terrain_trail_info(game, world_x, world_y):
     if gd and 0 <= gy < len(gd) and 0 <= gx < len(gd[gy]):
         char = str(gd[gy][gx]).lower().strip()
         if 'sand' in char or 'beach' in char:
-            return 'sand', (185, 155, 110)
+            return 'sand', TAN_SAND
         elif 'dirty' in char or 'dirt' in char:
-            return 'dirty', (95, 48, 16)
+            return 'dirty', DARK_UMBER
     return None, None
 
 def add_entity_footstep(game, entity, dist_moved):
@@ -530,7 +530,7 @@ def add_vehicle_trails(game, vehicle, dx, dy, is_braking=False):
 
     if is_braking:
         # Skid mark lines on all floor types
-        skid_color = (35, 35, 35)
+        skid_color = GRAY_35
         for prev_p, curr_p in [(prev_t1, curr_t1), (prev_t2, curr_t2)]:
             game.ground_trails.append({
                 'type': 'line',
@@ -594,7 +594,7 @@ def capture_pause_screen(game):
         game.paused_surface = pygame.transform.grayscale(game.paused_surface)
     except AttributeError:
         bw = pygame.Surface(game.paused_surface.get_size())
-        bw.fill((255, 255, 255))
+        bw.fill(WHITE)
         game.paused_surface.blit(bw, (0,0), special_flags=pygame.BLEND_RGB_MULT)
 
 def get_scaled_mouse_pos(game):

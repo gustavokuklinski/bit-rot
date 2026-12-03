@@ -51,10 +51,10 @@ def draw_player_alerts(surface, player, mouse_pos=None):
         active_alerts.append(("ui/food.png", GREEN, tr('alert', "You are hungry, try some MRE's.")))
 
     if player.anxiety >= PROGRESSION_CONFIG.get_stat('anxiety', 'alert_threshold', 30.0):
-        active_alerts.append(("ui/axiety.png", (150, 0, 150), tr('alert', "You are anxious, try reading.")))
+        active_alerts.append(("ui/axiety.png", PURPLE, tr('alert', "You are anxious, try reading.")))
     
     if player.drugs >= PROGRESSION_CONFIG.get_stat('drugs', 'alert_threshold', 30.0):
-        active_alerts.append(("ui/drugs.png", (220, 100, 220), tr('alert', "You are dizzy and your vision is blurred.")))
+        active_alerts.append(("ui/drugs.png", ORCHID_PINK, tr('alert', "You are dizzy and your vision is blurred.")))
 
     if player.infection >= PROGRESSION_CONFIG.get_stat('infection', 'alert_threshold', 70.0): 
         active_alerts.append(("ui/infection.png", YELLOW, tr('alert', "Are you feeling sick or infected?")))
@@ -84,7 +84,7 @@ def draw_player_alerts(surface, player, mouse_pos=None):
         draw_y = int(y)
 
         bg_rect = pygame.Rect(draw_x - 2, draw_y - 2, icon_size + 4, icon_size + 4)
-        pygame.draw.rect(surface, (20, 20, 20), bg_rect, border_radius=4)
+        pygame.draw.rect(surface, PANEL_COLOR, bg_rect, border_radius=4)
         pygame.draw.rect(surface, color, bg_rect, 1, border_radius=4)
         surface.blit(icon, (draw_x, draw_y))
 

@@ -67,7 +67,7 @@ def draw_tabs(surface, font_12, x, y, tabs, active_index, total_width, mouse_pos
         if i == active_index:
             color = GRAY_60
         elif is_hover:
-            color = (55, 55, 55)
+            color = GRAY_55
         else:
             color = DARK_GRAY
 
@@ -137,22 +137,22 @@ def draw_npc_dialog_modal(surface, modal, game):
     is_rescue_hover = rescue_rect.collidepoint(mouse_pos)
 
     if is_rescued_lobby:
-        btn_bg = (20, 50, 25)
+        btn_bg = DARK_MOSS_GREEN
         btn_border = GREEN
         btn_text = tr('ui', "Safe in Lobby")
         text_col = GREEN
     elif is_rescued_port:
-        btn_bg = (55, 55, 25) if is_rescue_hover else (35, 35, 20)
-        btn_border = YELLOW if is_rescue_hover else (160, 160, 80)
+        btn_bg = DARK_OLIVE_GOLD if is_rescue_hover else DARK_OLIVE
+        btn_border = YELLOW if is_rescue_hover else OLIVE_GOLD
         btn_text = tr('ui', "Rescue to Lobby")
         text_col = YELLOW
     elif not is_static:
-        btn_bg = (30, 30, 30)
-        btn_border = (60, 60, 60)
+        btn_bg = DARK_GRAY
+        btn_border = GRAY_60
         btn_text = tr('ui', "Cannot Rescue")
-        text_col = (110, 110, 110)
+        text_col = GRAY_110
     else:
-        btn_bg = (60, 60, 60) if is_rescue_hover else (40, 40, 40)
+        btn_bg = GRAY_60 if is_rescue_hover else GRAY_40
         btn_border = YELLOW if is_rescue_hover else WHITE
         btn_text = tr('ui', "Save")
         text_col = YELLOW if is_rescue_hover else WHITE
@@ -281,7 +281,7 @@ def draw_npc_dialog_modal(surface, modal, game):
                         raw_title = f"{tr('dialog', 'Quest')}: {node_key[6:].strip()}"
                     else:
                         raw_title = title_map.get(node_key, node_key.replace('_', ' ').title())
-                    title_surf = font_12.render(tr('dialog', raw_title), True, (170, 170, 170)) 
+                    title_surf = font_12.render(tr('dialog', raw_title), True, GRAY_170) 
                     surface.blit(title_surf, (col2_x, rect.y - 20))
                     
                 is_hovered = rect.collidepoint(mouse_pos) and clip_rect.collidepoint(mouse_pos)

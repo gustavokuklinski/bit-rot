@@ -156,7 +156,7 @@ def draw_slots_modal(surface, game, player, modal, assets, mouse_pos):
         if bc_rect.right > GAME_WIDTH: bc_rect.right = GAME_WIDTH - 5
         bg_rect = bc_rect.inflate(10, 6)
         s = pygame.Surface((bg_rect.width, bg_rect.height), pygame.SRCALPHA)
-        s.fill((0, 0, 0, 220))
+        s.fill(BLACK_OVERLAY_220)
         surface.blit(s, bg_rect.topleft)
         pygame.draw.rect(surface, WHITE, bg_rect, 1)
         surface.blit(bc_surf, bc_rect)

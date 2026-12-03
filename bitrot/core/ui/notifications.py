@@ -1,5 +1,5 @@
 import pygame
-from core.data.config import GAME_WIDTH, WHITE, font_12
+from core.data.config import GAME_WIDTH, WHITE, GOLD, GRAY_150, DARK_GRAY_OVERLAY_220, GRAY_50_OVERLAY_240, font_12
 from core.entities.npc.npc_dialog import NPCDialog
 import core.messages
 
@@ -50,7 +50,7 @@ def draw_notifications(surface, game):
     start_y = 60 
     
     for notif in game.notifications:
-        title_surf = font_12.render(notif['title'], True, (255, 215, 0))
+        title_surf = font_12.render(notif['title'], True, GOLD)
         
         lines = notif['message'].split('\n')
         max_msg_w = max([font_12.render(line, True, WHITE).get_width() for line in lines] + [0])
@@ -78,8 +78,8 @@ def draw_notifications(surface, game):
             chip_surface = pygame.Surface((width, height), pygame.SRCALPHA)
             
             # Highlight background and border slightly if hovered
-            bg_color = (50, 50, 50, 240) if is_hovered else (30, 30, 30, 220)
-            border_color = (255, 215, 0) if is_hovered else (150, 150, 150)
+            bg_color = GRAY_50_OVERLAY_240 if is_hovered else DARK_GRAY_OVERLAY_220
+            border_color = GOLD if is_hovered else GRAY_150
             
             chip_surface.fill(bg_color)
             pygame.draw.rect(chip_surface, border_color, chip_surface.get_rect(), 1, border_radius=6)

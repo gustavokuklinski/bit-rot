@@ -1,7 +1,11 @@
 # core/ui/crafting_common.py
 import random
 import pygame
-from core.data.config import WHITE, GRAY, GREEN, RED, YELLOW, DARK_GRAY, TILE_SIZE, font_12
+from core.data.config import (
+    WHITE, GRAY, GREEN, RED, YELLOW, DARK_GRAY, PANEL_COLOR,
+    GRAY_35, GRAY_50, GRAY_55, GRAY_60, GRAY_70, GRAY_160,
+    DEEP_GREEN, TILE_SIZE, font_12
+)
 from core.data.localization import tr
 from core.entities.item.item import Item
 from core.messages import display_message
@@ -469,7 +473,7 @@ def draw_common_ingredients_grid(modal, recipe, details_x, ing_y, details_w, mou
 
         if is_hover:
             active_tooltip_ingredients = valid_names
-            pygame.draw.rect(surface, (50, 50, 50), row_rect, border_radius=3)
+            pygame.draw.rect(surface, GRAY_50, row_rect, border_radius=3)
             if has_alternatives:
                 pygame.draw.rect(surface, YELLOW, row_rect, 1, border_radius=3)
 
@@ -513,7 +517,7 @@ def draw_common_ingredients_grid(modal, recipe, details_x, ing_y, details_w, mou
 
         # Draw dropdown indicator arrow 'v' when selectable alternatives exist
         if has_alternatives:
-            arr_col = YELLOW if is_hover else (160, 160, 160)
+            arr_col = YELLOW if is_hover else GRAY_160
             arr_surf = font_12.render("v", False, arr_col)
             surface.blit(arr_surf, (row_rect.right - 14, curr_y + 8))
 
@@ -599,14 +603,14 @@ def draw_craft_action_footer(modal, recipe, details_x, details_y, details_w, lis
 
     def _draw_ctrl_btn(rect, text, is_active=False):
         hover = rect.collidepoint(mouse_pos)
-        bg = (70, 70, 70) if hover else ((55, 55, 55) if is_active else (35, 35, 35))
+        bg = GRAY_70 if hover else (GRAY_55 if is_active else GRAY_35)
         pygame.draw.rect(surface, bg, rect, border_radius=3)
-        pygame.draw.rect(surface, YELLOW if hover or is_active else (100, 100, 100), rect, 1, border_radius=3)
+        pygame.draw.rect(surface, YELLOW if hover or is_active else GRAY, rect, 1, border_radius=3)
         ts = font_12.render(text, False, YELLOW if hover or is_active else WHITE)
         surface.blit(ts, ts.get_rect(center=rect.center))
 
     _draw_ctrl_btn(btn_minus, "-")
-    pygame.draw.rect(surface, (20, 20, 20), box_num, border_radius=3)
+    pygame.draw.rect(surface, PANEL_COLOR, box_num, border_radius=3)
     pygame.draw.rect(surface, WHITE, box_num, 1, border_radius=3)
     cnt_surf = font_12.render(str(cur_count), False, YELLOW)
     surface.blit(cnt_surf, cnt_surf.get_rect(center=box_num.center))
@@ -619,7 +623,7 @@ def draw_craft_action_footer(modal, recipe, details_x, details_y, details_w, lis
     # Progress bar
     if modal.player.action_timer > 0 and modal.player.action_total_time > 0:
         bar_h = 10
-        pygame.draw.rect(surface, (30, 30, 30), (details_x, element_cursor_y - bar_h, details_w, bar_h))
+        pygame.draw.rect(surface, DARK_GRAY, (details_x, element_cursor_y - bar_h, details_w, bar_h))
         progress = 1.0 - (modal.player.action_timer / modal.player.action_total_time)
         fill_w = int(details_w * progress)
         pygame.draw.rect(surface, GREEN, (details_x, element_cursor_y - bar_h, fill_w, bar_h))
@@ -686,7 +690,7 @@ def draw_craft_action_footer(modal, recipe, details_x, details_y, details_w, lis
         surface.blit(warn_surf, (details_x, element_cursor_y))
 
     # Main Execution Button
-    btn_color = (0, 100, 0) if can_craft else (60, 60, 60)
+    btn_color = DEEP_GREEN if can_craft else GRAY_60
     border_color = WHITE if can_craft else GRAY
     pygame.draw.rect(surface, btn_color, btn_rect, border_radius=5)
     pygame.draw.rect(surface, border_color, btn_rect, 1, border_radius=5)

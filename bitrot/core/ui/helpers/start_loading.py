@@ -2,7 +2,10 @@
 
 import os
 import pygame
-from core.data.config import GAME_WIDTH, GAME_HEIGHT, WHITE, SPRITE_PATH, BASE_DIR, UI_SCALE, font_16
+from core.data.config import (
+    GAME_WIDTH, GAME_HEIGHT, WHITE, PANEL_COLOR, GRAY_60, GRAY_80,
+    TRANSPARENT, BLACK_OVERLAY_160, SPRITE_PATH, BASE_DIR, UI_SCALE, font_16
+)
 from core.data.localization import tr
 
 _LOADING_BG_CACHE = None
@@ -45,10 +48,10 @@ def draw_loading_screen(surface, is_done, mouse_pos, events=None, is_main_menu_h
     if bg:
         surface.blit(bg, (0, 0))
         vignette = pygame.Surface((GAME_WIDTH, S(140)), pygame.SRCALPHA)
-        vignette.fill((0, 0, 0, 160))
+        vignette.fill(BLACK_OVERLAY_160)
         surface.blit(vignette, (0, GAME_HEIGHT - S(140)))
     else:
-        surface.fill((20, 20, 20))
+        surface.fill(PANEL_COLOR)
 
     # 2. Loading Dots or "Click to start" Button
     if not is_done:
@@ -58,7 +61,7 @@ def draw_loading_screen(surface, is_done, mouse_pos, events=None, is_main_menu_h
 
         pill_rect = text_surf.get_rect(center=(center_x, bottom_y)).inflate(S(40), S(16))
         pill_surf = pygame.Surface((pill_rect.width, pill_rect.height), pygame.SRCALPHA)
-        pill_surf.fill((0, 0, 0, 0.0))
+        pill_surf.fill(TRANSPARENT)
         surface.blit(pill_surf, pill_rect.topleft)
 
         surface.blit(text_surf, text_surf.get_rect(center=pill_rect.center))
@@ -77,7 +80,7 @@ def draw_loading_screen(surface, is_done, mouse_pos, events=None, is_main_menu_h
         elif not is_hovered and game:
             game._start_btn_hovered = False
 
-        bg_color = (80, 80, 80) if is_hovered else (60, 60, 60)
+        bg_color = GRAY_80 if is_hovered else GRAY_60
         
 
         pygame.draw.rect(surface, bg_color, btn_rect, border_radius=6)

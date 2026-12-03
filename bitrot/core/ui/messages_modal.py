@@ -67,12 +67,12 @@ def draw_messages_modal(surface, game, modal, assets):
         if is_hov:
             hovered_tab_id = t_key
 
-        bg = (68, 68, 68) if (is_act and is_hov) else ((55, 55, 55) if is_act else ((48, 48, 48) if is_hov else (25, 25, 25)))
+        bg = GRAY_68 if (is_act and is_hov) else (GRAY_55 if is_act else (GRAY_48 if is_hov else GRAY_25))
         border_col = YELLOW if is_act else (WHITE if is_hov else GRAY_60)
         pygame.draw.rect(surface, bg, t_rect, border_radius=3)
         pygame.draw.rect(surface, border_col, t_rect, 1, border_radius=3)
 
-        txt_col = YELLOW if is_act else (WHITE if is_hov else (170, 170, 170))
+        txt_col = YELLOW if is_act else (WHITE if is_hov else GRAY_170)
         t_surf = font_12.render(disp_label, False, txt_col)
         surface.blit(t_surf, t_surf.get_rect(center=t_rect.center))
         cur_x += btn_w + 4
@@ -172,7 +172,7 @@ def draw_messages_modal(surface, game, modal, assets):
     for msg in active_log:
         color = WHITE
         if msg.startswith("[Radio "):
-            color = (50, 220, 255)
+            color = RADIO_CYAN
         elif msg.startswith("[") and "]: " in msg:
             color = YELLOW
         else:
@@ -181,9 +181,9 @@ def draw_messages_modal(surface, game, modal, assets):
                     if "Exxoil" in st_name:
                         color = ORANGE
                     elif "Military" in st_name:
-                        color = (100, 200, 255)
+                        color = LIGHT_SKY_BLUE
                     else:
-                        color = (100, 255, 100)
+                        color = LIGHT_GREEN
                     break
 
         for line in wrap_text(msg, font_12, max_text_width):
@@ -214,7 +214,7 @@ def draw_messages_modal(surface, game, modal, assets):
 
     try:
         content_surface = surface.subsurface(content_rect)
-        content_surface.fill((20, 20, 20))
+        content_surface.fill(PANEL_COLOR)
 
         if total_text_height < content_height:
             y_pos = content_height - total_text_height
@@ -244,7 +244,7 @@ def draw_messages_modal(surface, game, modal, assets):
 
     # --- Draw Input Box ---
     border_col = YELLOW if game.chat_active else GRAY
-    pygame.draw.rect(surface, (0, 0, 0), input_rect)
+    pygame.draw.rect(surface, BLACK, input_rect)
     pygame.draw.rect(surface, border_col, input_rect, 1)
 
     input_surf = font_12.render(game.chat_input_text, False, WHITE)

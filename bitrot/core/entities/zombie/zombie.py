@@ -5,7 +5,7 @@ import pygame
 import uuid
 from faker import Faker
 import core.data.config
-from core.data.config import TILE_SIZE, RED
+from core.data.config import TILE_SIZE, RED, CLOTHING_COLORS
 from core.entities.item.item import Item
 from core.entities.item.item_factory import get_tinted_sprite
 from core.systems.utils import create_smooth_entity_mask
@@ -16,12 +16,6 @@ from core.entities.zombie.zombie_ai import ZombieAI
 from core.entities.zombie.zombie_combat import ZombieCombat
 
 fake = Faker()
-
-CLOTHING_COLORS = [
-    (255, 255, 255), (50, 50, 50), (220, 50, 50), (50, 200, 50), 
-    (50, 50, 220), (220, 220, 50), (255, 105, 180), (255, 165, 0), 
-    (139, 69, 19), (128, 128, 128)
-]
 
 class Zombie(ZombieData, ZombieGraphics, ZombieAI, ZombieCombat, pygame.sprite.Sprite):
     def __init__(self, x, y, template, layer=1):

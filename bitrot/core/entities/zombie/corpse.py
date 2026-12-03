@@ -43,14 +43,14 @@ class Corpse(Item):
             self.color = DARK_GRAY
 
     def apply_yellow_tint(self):
-        """Tints the corpse sprite yellow (255, 255, 0)."""
+        """Tints the corpse sprite yellow."""
         if self.image:
             tinted = self.image.copy()
-            tinted.fill((255, 255, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            tinted.fill((*YELLOW, 255), special_flags=pygame.BLEND_RGBA_MULT)
             self.image = tinted
         else:
             surf = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
-            surf.fill((255, 255, 0, 255))
+            surf.fill((*YELLOW, 255))
             self.image = surf
 
     def to_dict(self):

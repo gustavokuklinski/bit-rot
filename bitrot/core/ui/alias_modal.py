@@ -27,7 +27,7 @@ def draw_alias_modal(surface, game, modal, assets, mouse_pos):
     surface.blit(lbl_surf, (start_x, cur_y))
 
     cur_text = modal.get('input_text', '')
-    count_col = YELLOW if len(cur_text) >= 32 else (170, 170, 170)
+    count_col = YELLOW if len(cur_text) >= 32 else GRAY_170
     count_surf = font_12.render(f"{len(cur_text)}/32", False, count_col)
     surface.blit(count_surf, (base_modal.modal_rect.right - pad - count_surf.get_width(), cur_y))
 
@@ -40,11 +40,11 @@ def draw_alias_modal(surface, game, modal, assets, mouse_pos):
 
     is_active = modal.get('input_active', True)
     is_input_hover = input_rect.collidepoint(mouse_pos)
-    pygame.draw.rect(surface, (15, 15, 15) if is_active else (28, 28, 28), input_rect, border_radius=3)
+    pygame.draw.rect(surface, GRAY_15 if is_active else GRAY_28, input_rect, border_radius=3)
     pygame.draw.rect(surface, YELLOW if is_active else (WHITE if is_input_hover else GRAY_60), input_rect, 1, border_radius=3)
 
     if not cur_text and not is_active:
-        txt_surf = font_12.render(tr('ui', "Type alias..."), False, (100, 100, 100))
+        txt_surf = font_12.render(tr('ui', "Type alias..."), False, GRAY)
     else:
         txt_surf = font_12.render(cur_text, False, WHITE)
 
@@ -75,14 +75,14 @@ def draw_alias_modal(surface, game, modal, assets, mouse_pos):
 
     # Save Button
     is_save_hover = save_rect.collidepoint(mouse_pos)
-    pygame.draw.rect(surface, (40, 120, 40) if is_save_hover else (30, 90, 30), save_rect, border_radius=4)
+    pygame.draw.rect(surface, PINE_GREEN if is_save_hover else JUNGLE_GREEN, save_rect, border_radius=4)
     pygame.draw.rect(surface, WHITE if is_save_hover else GRAY_60, save_rect, 1, border_radius=4)
     save_txt = font_12.render(tr('ui', "Save"), False, YELLOW if is_save_hover else WHITE)
     surface.blit(save_txt, save_txt.get_rect(center=save_rect.center))
 
     # Cancel Button
     is_cancel_hover = cancel_rect.collidepoint(mouse_pos)
-    pygame.draw.rect(surface, (80, 50, 50) if is_cancel_hover else (55, 40, 40), cancel_rect, border_radius=4)
+    pygame.draw.rect(surface, DARK_ROSE if is_cancel_hover else MUTED_MAROON, cancel_rect, border_radius=4)
     pygame.draw.rect(surface, WHITE if is_cancel_hover else GRAY_60, cancel_rect, 1, border_radius=4)
     cancel_txt = font_12.render(tr('ui', "Cancel"), False, YELLOW if is_cancel_hover else WHITE)
     surface.blit(cancel_txt, cancel_txt.get_rect(center=cancel_rect.center))

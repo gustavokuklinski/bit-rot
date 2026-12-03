@@ -29,7 +29,7 @@ def draw_belt_hud(surface, game, player, mouse_pos, dynamic_h=None):
     for i in range(belt_count):
         slot_rect = get_belt_hud_slot_rect(i, game=game, dynamic_h=dynamic_h)
         
-        pygame.draw.rect(surface, (30, 30, 30), slot_rect, 0, 3)
+        pygame.draw.rect(surface, DARK_GRAY, slot_rect, 0, 3)
         
         # FIX: Safely access belt list to prevent IndexError if list shrunk
         item = player.belt[i] if i < len(player.belt) else None
@@ -59,8 +59,8 @@ def draw_belt_hud(surface, game, player, mouse_pos, dynamic_h=None):
                 pct = cur_dur / max_dur
                 bar_w, bar_h = slot_rect.width - 10, 3
                 bar_x, bar_y = slot_rect.x + 5, slot_rect.bottom - 6
-                col = (0, 255, 0) if pct > 0.5 else (255, 255, 0) if pct > 0.2 else (255, 0, 0)
-                pygame.draw.rect(surface, (0, 0, 0), (bar_x, bar_y, bar_w, bar_h))
+                col = PURE_GREEN if pct > 0.5 else YELLOW if pct > 0.2 else PURE_RED
+                pygame.draw.rect(surface, BLACK, (bar_x, bar_y, bar_w, bar_h))
                 if pct > 0: pygame.draw.rect(surface, col, (bar_x, bar_y, int(bar_w * pct), bar_h))
 
             show_count = False
@@ -133,8 +133,8 @@ def _draw_inventory_tab(surface, game, player, modal, assets, mouse_pos, base_mo
                 pct = cur_dur / max_dur
                 bar_w, bar_h = slot_rect.width - 10, 3
                 bar_x, bar_y = slot_rect.x + 5, slot_rect.bottom - 6
-                col = (0, 255, 0) if pct > 0.5 else (255, 255, 0) if pct > 0.2 else (255, 0, 0)
-                pygame.draw.rect(surface, (0, 0, 0), (bar_x, bar_y, bar_w, bar_h))
+                col = PURE_GREEN if pct > 0.5 else YELLOW if pct > 0.2 else PURE_RED
+                pygame.draw.rect(surface, BLACK, (bar_x, bar_y, bar_w, bar_h))
                 if pct > 0: pygame.draw.rect(surface, col, (bar_x, bar_y, int(bar_w * pct), bar_h))
             
             show_count = False

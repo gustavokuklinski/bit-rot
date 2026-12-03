@@ -125,7 +125,7 @@ def run_splash(game):
 
     if game._splash_logo_surf and alpha > 0:
         faded_logo = game._splash_logo_surf.copy()
-        faded_logo.fill((255, 255, 255, alpha), special_flags=pygame.BLEND_RGBA_MULT)
+        faded_logo.fill((*WHITE, alpha), special_flags=pygame.BLEND_RGBA_MULT)
         game.game_screen.blit(faded_logo, game._splash_logo_rect)
 
     # 4. Handle Skip Input (Any key, mouse click, or joystick button)

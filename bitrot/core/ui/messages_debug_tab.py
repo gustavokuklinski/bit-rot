@@ -33,7 +33,7 @@ def _populate_item_caches():
             VehicleData.load_templates()
         _CACHED_VEHICLE_NAMES = sorted([v['name'] for v in VehicleData.VEHICLE_TEMPLATES if v.get('name')])
 
-def _draw_button(surface, rect, text, mouse_pos, font=None, bg_col=(50, 50, 50), hover_col=(80, 80, 80)):
+def _draw_button(surface, rect, text, mouse_pos, font=None, bg_col=GRAY_50, hover_col=GRAY_80):
     f = font or font_12
     is_hover = rect.collidepoint(mouse_pos)
     col = hover_col if is_hover else bg_col
@@ -64,11 +64,11 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
         is_cur = (st_name == active_sub)
         is_hov = tab_r.collidepoint(mouse_pos)
 
-        bg = (60, 60, 60) if is_cur else ((45, 45, 45) if is_hov else (25, 25, 25))
+        bg = GRAY_60 if is_cur else (GRAY_45 if is_hov else GRAY_25)
         pygame.draw.rect(surface, bg, tab_r)
         pygame.draw.rect(surface, YELLOW if is_cur else GRAY_60, tab_r, 1)
 
-        t_col = YELLOW if is_cur else (WHITE if is_hov else (180, 180, 180))
+        t_col = YELLOW if is_cur else (WHITE if is_hov else GRAY_180)
         t_surf = font_12.render(st_name, False, t_col)
         surface.blit(t_surf, t_surf.get_rect(center=tab_r.center))
 
@@ -104,7 +104,7 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
         open_dd = modal.get('debug_open_dropdown', None)
 
         for cat_key, cat_label, name_pool, cmd_type in categories:
-            lbl_surf = font_12.render(f"{cat_label}:", False, (220, 220, 220))
+            lbl_surf = font_12.render(f"{cat_label}:", False, GRAY_220)
             surface.blit(lbl_surf, (body_rect.x + 4, cur_y + 8))
 
             field_x = body_rect.x + 70
@@ -118,12 +118,12 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
             search_str = modal.get(f'debug_search_{cat_key}', '')
             is_active_input = (modal.get('debug_active_input') == cat_key)
 
-            box_bg = (35, 35, 35) if not is_active_input else (20, 20, 20)
+            box_bg = GRAY_35 if not is_active_input else PANEL_COLOR
             pygame.draw.rect(surface, box_bg, sel_box, border_radius=3)
             pygame.draw.rect(surface, YELLOW if is_active_input else GRAY_60, sel_box, 1, border_radius=3)
 
             disp_txt = search_str if is_active_input else (cur_sel or f"Select {cat_label}...")
-            txt_col = WHITE if (is_active_input or cur_sel) else (140, 140, 140)
+            txt_col = WHITE if (is_active_input or cur_sel) else GRAY_140
 
             old_clip = surface.get_clip()
             surface.set_clip(sel_box.inflate(-8, -4))
@@ -136,7 +136,7 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
             surface.set_clip(old_clip)
 
             arrow_txt = "^" if open_dd == cat_key else "v"
-            a_surf = font_12.render(arrow_txt, False, (180, 180, 180))
+            a_surf = font_12.render(arrow_txt, False, GRAY_180)
             surface.blit(a_surf, (sel_box.right - 14, sel_box.centery - a_surf.get_height() // 2))
 
             # Spawn Button
@@ -175,7 +175,7 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
             modal['debug_dd_filtered'] = filtered_pool
 
             # Popup background & border
-            pygame.draw.rect(surface, (20, 20, 20), popup_rect, border_radius=3)
+            pygame.draw.rect(surface, PANEL_COLOR, popup_rect, border_radius=3)
             pygame.draw.rect(surface, WHITE, popup_rect, 1, border_radius=3)
 
             scroll_offset = modal.get(f'debug_dd_scroll_{cat_key}', 0)
@@ -197,7 +197,7 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
 
                 is_h = r_rect.collidepoint(mouse_pos)
                 if is_h:
-                    pygame.draw.rect(surface, (50, 50, 50), r_rect)
+                    pygame.draw.rect(surface, GRAY_50, r_rect)
 
                 r_txt = font_12.render(row_name, False, YELLOW if is_h else WHITE)
                 surface.blit(r_txt, (r_rect.x + 6, r_rect.centery - r_txt.get_height() // 2))
@@ -262,7 +262,7 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
         cur_y += 4
         off_w = body_rect.width - 16
         off_rect = pygame.Rect(body_rect.x + 8, cur_y, off_w, 28)
-        _draw_button(surface, off_rect, "Turn off Radius (%rot radius off)", mouse_pos, bg_col=(60, 40, 40), hover_col=(90, 50, 50))
+        _draw_button(surface, off_rect, "Turn off Radius (%rot radius off)", mouse_pos, bg_col=DUSK_RED, hover_col=DEEP_ROSE)
         modal['debug_clickable_buttons'].append((off_rect, "%rot radius off"))
 
 def handle_messages_debug_click(game, modal, mouse_pos):

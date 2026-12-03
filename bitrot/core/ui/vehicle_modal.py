@@ -16,22 +16,22 @@ STYLE = {
     "ACTIVE": GREEN,
     "INACTIVE": RED,
     "WARN": ORANGE,
-    "BAR_BG": (35, 35, 35),
+    "BAR_BG": GRAY_35,
     "SLOT_BG": GRAY_40,
     "BORDER": GRAY_60
 }
 
-def _draw_switch(surface, x, y, width, height, is_on, is_hovered, on_color=GREEN, off_color=(130, 130, 130)):
+def _draw_switch(surface, x, y, width, height, is_on, is_hovered, on_color=GREEN, off_color=GRAY_130):
     """Draws a tactile toggle switch widget with track and sliding knob."""
     switch_rect = pygame.Rect(x, y, width, height)
     
     # 1. Track background & border
     if is_on:
-        track_bg = (18, 55, 24)
-        border_col = on_color if is_hovered else (45, 140, 55)
+        track_bg = DARK_PINE_GREEN
+        border_col = on_color if is_hovered else LEAF_GREEN
     else:
-        track_bg = (26, 26, 26)
-        border_col = WHITE if is_hovered else (65, 65, 65)
+        track_bg = GRAY_26
+        border_col = WHITE if is_hovered else GRAY_65
 
     pygame.draw.rect(surface, track_bg, switch_rect, border_radius=height // 2)
     pygame.draw.rect(surface, border_col, switch_rect, 1, border_radius=height // 2)
@@ -48,7 +48,7 @@ def _draw_switch(surface, x, y, width, height, is_on, is_hovered, on_color=GREEN
     knob_y = switch_rect.top + 2
     knob_rect = pygame.Rect(knob_x, knob_y, knob_size, knob_size)
     pygame.draw.rect(surface, knob_col, knob_rect, border_radius=knob_size // 2)
-    pygame.draw.rect(surface, WHITE if is_hovered else (40, 40, 40), knob_rect, 1, border_radius=knob_size // 2)
+    pygame.draw.rect(surface, WHITE if is_hovered else GRAY_40, knob_rect, 1, border_radius=knob_size // 2)
 
     return switch_rect
 
@@ -112,7 +112,7 @@ def draw_vehicle_info_tab(surface, vehicle, start_x, start_y, modal_w, mouse_pos
     lgt_click_rect = pygame.Rect(lgt_switch_x, lgt_switch_y, switch_w, switch_h).inflate(4, 4)
     is_lgt_hovered = lgt_click_rect.collidepoint(mouse_pos)
 
-    _draw_switch(surface, lgt_switch_x, lgt_switch_y, switch_w, switch_h, is_lights_on, is_lgt_hovered, on_color=(60, 220, 255))
+    _draw_switch(surface, lgt_switch_x, lgt_switch_y, switch_w, switch_h, is_lights_on, is_lgt_hovered, on_color=BRIGHT_AQUA)
 
     # Seamless hitboxes for clicking toggles
     if is_engine_on:
@@ -209,7 +209,7 @@ def draw_vehicle_info_tab(surface, vehicle, start_x, start_y, modal_w, mouse_pos
     meters = [
         ('motor', motor_pct, f"{int(motor_pct * 100)}%", GREEN if motor_pct > 0.5 else (YELLOW if motor_pct > 0.25 else RED)),
         ('fuel', fuel_pct, f"{int(fuel_val)}/{int(fuel_max)}", ORANGE if fuel_pct > 0.25 else RED),
-        ('battery', batt_pct, f"{int(batt_pct * 100)}%", (0, 220, 255) if batt_pct > 0.25 else RED)
+        ('battery', batt_pct, f"{int(batt_pct * 100)}%", NEON_CYAN if batt_pct > 0.25 else RED)
     ]
 
     bar_w = 120
@@ -282,7 +282,7 @@ def draw_vehicle_mechanics_tab(surface, vehicle, start_x, start_y, modal_w, mous
                 bar_w, bar_h = slot_rect.width - 8, 3
                 bar_x, bar_y = slot_rect.x + 4, slot_rect.bottom - 5
                 col = GREEN if pct > 0.5 else (YELLOW if pct > 0.2 else RED)
-                pygame.draw.rect(surface, (0, 0, 0), (bar_x, bar_y, bar_w, bar_h))
+                pygame.draw.rect(surface, BLACK, (bar_x, bar_y, bar_w, bar_h))
                 if pct > 0:
                     pygame.draw.rect(surface, col, (bar_x, bar_y, int(bar_w * pct), bar_h))
             elif hasattr(item, 'load') and item.load is not None and item.load > 0:
@@ -329,7 +329,7 @@ def draw_vehicle_mechanics_tab(surface, vehicle, start_x, start_y, modal_w, mous
                 bar_w, bar_h = slot_rect.width - 8, 3
                 bar_x, bar_y = slot_rect.x + 4, slot_rect.bottom - 5
                 col = GREEN if pct > 0.5 else (YELLOW if pct > 0.2 else RED)
-                pygame.draw.rect(surface, (0, 0, 0), (bar_x, bar_y, bar_w, bar_h))
+                pygame.draw.rect(surface, BLACK, (bar_x, bar_y, bar_w, bar_h))
                 if pct > 0:
                     pygame.draw.rect(surface, col, (bar_x, bar_y, int(bar_w * pct), bar_h))
 

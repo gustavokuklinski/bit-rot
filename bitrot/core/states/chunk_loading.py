@@ -2,7 +2,10 @@
 
 import os
 import pygame
-from core.data.config import GAME_WIDTH, GAME_HEIGHT, WHITE, BLACK, SPRITE_PATH, BASE_DIR, font_16
+from core.data.config import (
+    GAME_WIDTH, GAME_HEIGHT, WHITE, BLACK, PANEL_COLOR, GRAY_60, GRAY_80,
+    TRANSPARENT, BLACK_OVERLAY_160, SPRITE_PATH, BASE_DIR, font_16
+)
 from core.data.localization import tr
 
 _CHUNK_BG_CACHE = {}
@@ -85,10 +88,10 @@ def run_chunk_loading(game):
         game.game_screen.blit(bg_surface, (0, 0))
         # Subtle vignette overlay to keep bottom controls readable
         vignette = pygame.Surface((GAME_WIDTH, 140), pygame.SRCALPHA)
-        vignette.fill((0, 0, 0, 160))
+        vignette.fill(BLACK_OVERLAY_160)
         game.game_screen.blit(vignette, (0, GAME_HEIGHT - 140))
     else:
-        game.game_screen.fill((20, 20, 20))
+        game.game_screen.fill(PANEL_COLOR)
 
     center_x = GAME_WIDTH // 2
     bottom_y = GAME_HEIGHT - 60  # Aligned center-bottom
@@ -105,9 +108,9 @@ def run_chunk_loading(game):
         text_surf = font_16.render(loading_text, False, WHITE)
         pill_rect = text_surf.get_rect(center=(center_x, bottom_y)).inflate(40, 16)
         pill_surf = pygame.Surface((pill_rect.width, pill_rect.height), pygame.SRCALPHA)
-        pill_surf.fill((0, 0, 0, 0.0))
+        pill_surf.fill(TRANSPARENT)
         game.game_screen.blit(pill_surf, pill_rect.topleft)
-        #pygame.draw.rect(game.game_screen, (80, 80, 80), pill_rect, 1, border_radius=6)
+        #pygame.draw.rect(game.game_screen, GRAY_80, pill_rect, 1, border_radius=6)
 
         game.game_screen.blit(text_surf, text_surf.get_rect(center=pill_rect.center))
     else:
@@ -126,8 +129,7 @@ def run_chunk_loading(game):
         elif not is_hovered:
             game._chunk_btn_hovered = False
 
-        bg_color = (80, 80, 80) if is_hovered else (60, 60, 60)
-        #border_color = (120, 255, 120) if is_hovered else WHITE
+        bg_color = GRAY_80 if is_hovered else GRAY_60
 
         pygame.draw.rect(game.game_screen, bg_color, btn_rect, border_radius=6)
         #pygame.draw.rect(game.game_screen, border_color, btn_rect, 1, border_radius=6)

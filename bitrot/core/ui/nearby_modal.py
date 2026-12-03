@@ -39,7 +39,7 @@ def _draw_closed_container_view(surface, game, container, content_rect, mouse_po
     
     if hasattr(container, 'image') and container.image:
         faded_img = container.image.copy()
-        faded_img.fill((255, 255, 255, 140), special_flags=pygame.BLEND_RGBA_MULT)
+        faded_img.fill(WHITE_ALPHA_140, special_flags=pygame.BLEND_RGBA_MULT)
         img_scaled = pygame.transform.scale(faded_img, (48, 48))
         surface.blit(img_scaled, img_scaled.get_rect(center=(center_x, area_center_y - 25)))
 
@@ -50,7 +50,7 @@ def _draw_closed_container_view(surface, game, container, content_rect, mouse_po
 
     if is_veh:
         # Vehicles require the vehicle key to open the trunk
-        msg_surf = font_12.render(tr('msg', "Requires vehicle key to open."), False, (180, 180, 180))
+        msg_surf = font_12.render(tr('msg', "Requires vehicle key to open."), False, GRAY_180)
         surface.blit(msg_surf, msg_surf.get_rect(center=(center_x, area_center_y + 40)))
         return
         
@@ -58,7 +58,7 @@ def _draw_closed_container_view(surface, game, container, content_rect, mouse_po
     btn_rect = pygame.Rect(center_x - btn_w // 2, area_center_y + 40, btn_w, btn_h)
     
     is_hovered = btn_rect.collidepoint(mouse_pos)
-    btn_color = (60, 60, 60) if not is_hovered else (80, 80, 80)
+    btn_color = GRAY_60 if not is_hovered else GRAY_80
     pygame.draw.rect(surface, btn_color, btn_rect, border_radius=4)
     pygame.draw.rect(surface, WHITE if is_hovered else GRAY, btn_rect, 1, border_radius=4)
     
@@ -159,7 +159,7 @@ def draw_nearby_modal(surface, game, modal, assets, mouse_pos):
             icon_path = None
             if hasattr(container, 'image') and container.image:
                 faded_icon = container.image.copy()
-                faded_icon.fill((255, 255, 255, 110), special_flags=pygame.BLEND_RGBA_MULT)
+                faded_icon.fill(WHITE_ALPHA_110, special_flags=pygame.BLEND_RGBA_MULT)
                 icon = faded_icon
             else:
                 icon_path = SPRITE_PATH + 'ui/inventory.png'

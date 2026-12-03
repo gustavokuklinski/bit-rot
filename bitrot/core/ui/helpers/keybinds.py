@@ -80,12 +80,12 @@ JOYSTICK_BTN_NAMES = {
     16: 'RT'
 }
 
-def draw_btn(surface, rect, text, mouse_pos, enabled=True, base_color=(60, 60, 60)):
+def draw_btn(surface, rect, text, mouse_pos, enabled=True, base_color=config.GRAY_60):
     is_hovered = rect.collidepoint(mouse_pos)
     
     if not enabled:
-        bg_color = (40, 40, 40)
-        text_color = (100, 100, 100)
+        bg_color = config.GRAY_40
+        text_color = config.GRAY
     else:
         bg_color = (min(255, base_color[0]+30), min(255, base_color[1]+30), min(255, base_color[2]+30)) if is_hovered else base_color
         text_color = config.WHITE
@@ -445,11 +445,11 @@ class KeybindsMenuUI:
 
         screen.fill(config.DARK_GRAY)
 
-        pygame.draw.rect(screen, (35, 35, 35), bg_rect, border_radius=10)
+        pygame.draw.rect(screen, config.GRAY_35, bg_rect, border_radius=10)
         pygame.draw.rect(screen, config.GRAY_80, bg_rect, width=2, border_radius=10)
 
         header_rect = pygame.Rect(bg_rect.x, bg_rect.y, bg_rect.width, int(50 * config.UI_SCALE))
-        pygame.draw.rect(screen, (45, 45, 45), header_rect, border_top_left_radius=10, border_top_right_radius=10)
+        pygame.draw.rect(screen, config.GRAY_45, header_rect, border_top_left_radius=10, border_top_right_radius=10)
         pygame.draw.line(screen, config.GRAY_80, header_rect.bottomleft, header_rect.bottomright, 2)
         
         title_surf = config.font_16.render(tr('ui', "Controls Configuration"), False, config.WHITE)
@@ -458,11 +458,11 @@ class KeybindsMenuUI:
         kb_is_active = self.active_tab == 'keyboard_mouse'
         joy_is_active = self.active_tab == 'joystick'
 
-        kb_color = (35, 35, 35) if kb_is_active else (25, 25, 25)
-        joy_color = (35, 35, 35) if joy_is_active else (25, 25, 25)
+        kb_color = config.GRAY_35 if kb_is_active else config.GRAY_25
+        joy_color = config.GRAY_35 if joy_is_active else config.GRAY_25
 
-        if not kb_is_active and tab_kb_rect.collidepoint(mouse_pos): kb_color = (45, 45, 45)
-        if not joy_is_active and tab_joy_rect.collidepoint(mouse_pos): joy_color = (45, 45, 45)
+        if not kb_is_active and tab_kb_rect.collidepoint(mouse_pos): kb_color = config.GRAY_45
+        if not joy_is_active and tab_joy_rect.collidepoint(mouse_pos): joy_color = config.GRAY_45
 
         pygame.draw.rect(screen, kb_color, tab_kb_rect)
         pygame.draw.rect(screen, joy_color, tab_joy_rect)
@@ -511,7 +511,7 @@ class KeybindsMenuUI:
             row_rect = pygame.Rect(list_rect.x, y_offset, list_rect.width, self.item_height)
             
             if row_rect.bottom > list_rect.top and row_rect.top < list_rect.bottom:
-                pygame.draw.line(screen, (55, 55, 55), (row_rect.left, row_rect.bottom - 1), (row_rect.right, row_rect.bottom - 1), 1)
+                pygame.draw.line(screen, config.GRAY_55, (row_rect.left, row_rect.bottom - 1), (row_rect.right, row_rect.bottom - 1), 1)
 
                 name_surf = config.font_16.render(tr('ui', name), False, config.WHITE)
                 screen.blit(name_surf, (row_rect.x + int(10 * config.UI_SCALE), row_rect.centery - name_surf.get_height() // 2))
@@ -524,7 +524,7 @@ class KeybindsMenuUI:
                     hovered_key_id = f"bind_{action}"
                 
                 display_text = tr('ui', "PRESS ANY KEY...") if self.waiting_for_key == action else key_name
-                draw_btn(screen, key_btn_rect, display_text, mouse_pos, enabled=True, base_color=(50, 50, 50))
+                draw_btn(screen, key_btn_rect, display_text, mouse_pos, enabled=True, base_color=config.GRAY_50)
                 
                 if self.waiting_for_key == action:
                     pygame.draw.rect(screen, config.BLUE, key_btn_rect, border_radius=4)
@@ -549,8 +549,8 @@ class KeybindsMenuUI:
                 game.sound_manager.play_ui_hover()
         self._last_hovered_id = hovered_key_id
 
-        draw_btn(screen, reset_btn_rect, "Reset Default", mouse_pos, base_color=(80, 80, 80))
-        draw_btn(screen, back_btn_rect, "Back", mouse_pos, base_color=(80, 80, 80))
+        draw_btn(screen, reset_btn_rect, "Reset Default", mouse_pos, base_color=config.GRAY_80)
+        draw_btn(screen, back_btn_rect, "Back", mouse_pos, base_color=config.GRAY_80)
 
         if self.error_message:
             if pygame.time.get_ticks() - self.error_timer < 3000:

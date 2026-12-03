@@ -53,7 +53,7 @@ def draw_special_dialogs_tab(surface, modal, game, start_x, start_y, width, heig
     
     # Draw to a dynamic sub-surface
     content_surf = pygame.Surface((width, max(total_height, height)))
-    content_surf.fill((20, 20, 20))
+    content_surf.fill(PANEL_COLOR)
     
     for item in drawn_items:
         item_y = item['y']

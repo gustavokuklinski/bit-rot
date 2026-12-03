@@ -50,14 +50,14 @@ def draw_lan_tab(surface, game, modal, assets):
             pass
 
     border_color = YELLOW if is_active else (GRAY if is_input_hover else GRAY_60)
-    pygame.draw.rect(surface, (30, 30, 30), input_rect, border_radius=3)
+    pygame.draw.rect(surface, DARK_GRAY, input_rect, border_radius=3)
     pygame.draw.rect(surface, border_color, input_rect, 1, border_radius=3)
 
     cur_text = modal.get('lan_input_text', "")
     if cur_text:
         text_surf = font_12.render(cur_text, False, WHITE)
     else:
-        text_surf = font_12.render("127.0.0.1:7170", False, (120, 120, 120))
+        text_surf = font_12.render("127.0.0.1:7170", False, GRAY_120)
 
     surface.blit(text_surf, (input_rect.x + 6, input_rect.centery - text_surf.get_height() // 2))
 
@@ -89,17 +89,17 @@ def draw_lan_tab(surface, game, modal, assets):
 
     # --- Render Left Button (Open / Close) ---
     if is_server:
-        open_bg = (200, 60, 60) if is_open_hover else (180, 50, 50)
+        open_bg = BRICK_RED if is_open_hover else DARK_BRICK_RED
         open_border = WHITE if is_open_hover else GRAY_60
         open_txt_col = WHITE
         open_label = tr('ui', "Close LAN")
     elif not open_enabled:
-        open_bg = (35, 35, 35)
-        open_border = (50, 50, 50)
-        open_txt_col = (100, 100, 100)
+        open_bg = GRAY_35
+        open_border = GRAY_50
+        open_txt_col = GRAY
         open_label = tr('ui', "Open LAN")
     else:
-        open_bg = (65, 65, 65) if is_open_hover else (45, 45, 45)
+        open_bg = GRAY_65 if is_open_hover else GRAY_45
         open_border = WHITE if is_open_hover else GRAY_60
         open_txt_col = YELLOW if is_open_hover else WHITE
         open_label = tr('ui', "Open LAN")
@@ -111,17 +111,17 @@ def draw_lan_tab(surface, game, modal, assets):
 
     # --- Render Right Button (Connect / Disconnect) ---
     if not connect_enabled:
-        conn_bg = (35, 35, 35)
-        conn_border = (50, 50, 50)
-        conn_txt_col = (100, 100, 100)
+        conn_bg = GRAY_35
+        conn_border = GRAY_50
+        conn_txt_col = GRAY
         conn_label = tr('ui', "Connect")
     elif is_conn and not is_server:
-        conn_bg = (200, 60, 60) if is_conn_hover else (180, 50, 50)
+        conn_bg = BRICK_RED if is_conn_hover else DARK_BRICK_RED
         conn_border = WHITE if is_conn_hover else GRAY_60
         conn_txt_col = WHITE
         conn_label = tr('ui', "Disconnect")
     else:
-        conn_bg = (65, 65, 65) if is_conn_hover else (45, 45, 45)
+        conn_bg = GRAY_65 if is_conn_hover else GRAY_45
         conn_border = WHITE if is_conn_hover else GRAY_60
         conn_txt_col = YELLOW if is_conn_hover else WHITE
         conn_label = tr('ui', "Connect")
@@ -174,8 +174,8 @@ def draw_lan_tab(surface, game, modal, assets):
 
     # 4. Status Notification Box
     status_box = pygame.Rect(start_x, y_offset, usable_w, 48)
-    pygame.draw.rect(surface, (22, 22, 22), status_box, border_radius=4)
-    pygame.draw.rect(surface, (50, 50, 50), status_box, 1, border_radius=4)
+    pygame.draw.rect(surface, GRAY_22, status_box, border_radius=4)
+    pygame.draw.rect(surface, GRAY_50, status_box, 1, border_radius=4)
 
     msg = net_mgr.status_message
     if not msg:
@@ -184,7 +184,7 @@ def draw_lan_tab(surface, game, modal, assets):
         else:
             msg = "Ready to connect."
 
-    msg_color = RED if net_mgr.status_is_error else (GREEN if "Connected" in msg else (180, 180, 180))
+    msg_color = RED if net_mgr.status_is_error else (GREEN if "Connected" in msg else GRAY_180)
     
     # Word wrap status message if it exceeds width
     words = msg.split(" ")
@@ -212,14 +212,14 @@ def draw_lan_tab(surface, game, modal, assets):
         dd_h = len(dd_items) * dd_item_h
         dd_popup_rect = pygame.Rect(input_rect.x, input_rect.bottom + 1, input_rect.width, dd_h)
 
-        pygame.draw.rect(surface, (25, 25, 25), dd_popup_rect, border_radius=3)
+        pygame.draw.rect(surface, GRAY_25, dd_popup_rect, border_radius=3)
         pygame.draw.rect(surface, WHITE, dd_popup_rect, 1, border_radius=3)
 
         for i, hist_ip in enumerate(dd_items):
             row_rect = pygame.Rect(dd_popup_rect.x, dd_popup_rect.y + i * dd_item_h, dd_popup_rect.width, dd_item_h)
             is_row_hover = row_rect.collidepoint(mouse_pos)
             if is_row_hover:
-                pygame.draw.rect(surface, (55, 55, 55), row_rect)
+                pygame.draw.rect(surface, GRAY_55, row_rect)
                 if mouse_just_pressed:
                     modal['lan_input_text'] = hist_ip
                     modal['lan_dropdown_open'] = False

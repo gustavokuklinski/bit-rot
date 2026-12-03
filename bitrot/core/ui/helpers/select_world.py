@@ -11,8 +11,9 @@ from core.systems.save_manager import delete_pending_world_save
 import core.data.config
 from core.data.config import (
     GAME_WIDTH, GAME_HEIGHT, UI_SCALE, WHITE, GRAY, DARK_GRAY, BLACK,
-    GRAY_60, GRAY_80, GREEN, RED, YELLOW, font_16, font_12, SPRITE_PATH,
-    BASE_DIR, DATA_PATH, get_writable_dir
+    GRAY_10, GRAY_22, GRAY_32, GRAY_45, GRAY_55, GRAY_60, GRAY_80,
+    GRAY_160, GRAY_180, GRAY_220, GREEN, RED, YELLOW, font_16, font_12,
+    SPRITE_PATH, BASE_DIR, DATA_PATH, get_writable_dir
 )
 from core.data.localization import tr
 from core.ui.helpers.trait_config_loader import load_config_data
@@ -42,7 +43,7 @@ def _get_mode_icon(filename_or_relpath, size=(48, 48)):
         pass
 
     fallback = pygame.Surface(size, pygame.SRCALPHA)
-    fallback.fill((80, 80, 80))
+    fallback.fill(GRAY_80)
     _world_icons_cache[filename_or_relpath] = fallback
     return fallback
 
@@ -72,11 +73,11 @@ def load_world_builds():
                         subtitle = props.get("subtitle", "")
                         icon_path = props.get("icon_path", "ui/infection.png")
                         
-                        raw_accent = props.get("accent", [255, 255, 255])
+                        raw_accent = props.get("accent", [WHITE])
                         if isinstance(raw_accent, (list, tuple)) and len(raw_accent) >= 3:
                             accent = tuple(int(c) for c in raw_accent[:3])
                         else:
-                            accent = (255, 255, 255)
+                            accent = WHITE
                             
                         tooltips = props.get("tooltips", [])
                         if not isinstance(tooltips, list):
@@ -204,7 +205,7 @@ def draw_select_world_screen(game, state, mouse_pos):
 
     # Dimensions
     title_text = font_16.render(tr('ui', "SELECT GAME WORLD"), False, WHITE)
-    sub_text = font_12.render(tr('ui', "Choose your game mode to begin your journey"), False, (160, 160, 160))
+    sub_text = font_12.render(tr('ui', "Choose your game mode to begin your journey"), False, GRAY_160)
 
     card_w = S(270)
     card_h = S(345)
@@ -251,7 +252,7 @@ def draw_select_world_screen(game, state, mouse_pos):
         card_rect = pygame.Rect(cx, card_y, card_w, card_h)
         is_hovered = card_rect.collidepoint(mouse_pos)
 
-        bg_col = (45, 45, 45) if is_hovered else (32, 32, 32)
+        bg_col = GRAY_45 if is_hovered else GRAY_32
         border_col = mode['accent'] if is_hovered else GRAY_60
         border_width = 2 if is_hovered else 1
 
@@ -261,7 +262,7 @@ def draw_select_world_screen(game, state, mouse_pos):
         icon_box_size = S(64)
         icon_box = pygame.Rect(0, 0, icon_box_size, icon_box_size)
         icon_box.center = (card_rect.centerx, card_rect.top + S(55))
-        pygame.draw.rect(game.game_screen, (22, 22, 22), icon_box, border_radius=S(6))
+        pygame.draw.rect(game.game_screen, GRAY_22, icon_box, border_radius=S(6))
         pygame.draw.rect(game.game_screen, border_col, icon_box, width=1, border_radius=S(6))
 
         icon_surf = _get_mode_icon(mode['icon_path'], size=(S(44), S(44)))
@@ -271,14 +272,14 @@ def draw_select_world_screen(game, state, mouse_pos):
         name_surf = font_16.render(tr('ui', mode['name']), False, mode['accent'] if is_hovered else WHITE)
         game.game_screen.blit(name_surf, name_surf.get_rect(center=(card_rect.centerx, card_rect.top + S(110))))
 
-        sub_surf = font_12.render(tr('ui', mode['subtitle']), False, (180, 180, 180))
+        sub_surf = font_12.render(tr('ui', mode['subtitle']), False, GRAY_180)
         game.game_screen.blit(sub_surf, sub_surf.get_rect(center=(card_rect.centerx, card_rect.top + S(134))))
 
-        pygame.draw.line(game.game_screen, (55, 55, 55), (card_rect.left + S(20), card_rect.top + S(155)), (card_rect.right - S(20), card_rect.top + S(155)), 1)
+        pygame.draw.line(game.game_screen, GRAY_55, (card_rect.left + S(20), card_rect.top + S(155)), (card_rect.right - S(20), card_rect.top + S(155)), 1)
 
         line_cursor_y = card_rect.top + S(172)
         for line_str in mode['tooltip_lines']:
-            b_surf = font_12.render(f"- {tr('ui', line_str)}", False, (220, 220, 220))
+            b_surf = font_12.render(f"- {tr('ui', line_str)}", False, GRAY_220)
             game.game_screen.blit(b_surf, (card_rect.left + S(25), line_cursor_y))
             line_cursor_y += S(22)
 
@@ -286,8 +287,8 @@ def draw_select_world_screen(game, state, mouse_pos):
         card_btn_rect = pygame.Rect(card_rect.left + S(20), card_rect.bottom - card_btn_h - S(14), card_rect.width - S(40), card_btn_h)
         
         btn_hovered = card_btn_rect.collidepoint(mouse_pos)
-        btn_bg = mode['accent'] if btn_hovered else (55, 55, 55)
-        btn_text_col = (10, 10, 10) if btn_hovered else WHITE
+        btn_bg = mode['accent'] if btn_hovered else GRAY_55
+        btn_text_col = GRAY_10 if btn_hovered else WHITE
         pygame.draw.rect(game.game_screen, btn_bg, card_btn_rect, border_radius=S(5))
 
         btn_txt = font_12.render(tr('ui', "Select Mode"), False, btn_text_col)
@@ -321,7 +322,7 @@ def draw_select_world_screen(game, state, mouse_pos):
     cb1_box_rect = pygame.Rect(cb_start_x, cb_y, box_size, box_size)
     is_hover_cb1 = cb1_click_rect.collidepoint(mouse_pos)
 
-    pygame.draw.rect(game.game_screen, (45, 45, 45), cb1_box_rect, border_radius=S(3))
+    pygame.draw.rect(game.game_screen, GRAY_45, cb1_box_rect, border_radius=S(3))
     pygame.draw.rect(game.game_screen, WHITE if is_hover_cb1 else GRAY, cb1_box_rect, 1, border_radius=S(3))
     if state.get('all_visible', False):
         inner_rect1 = cb1_box_rect.inflate(-S(6), -S(6))
@@ -339,7 +340,7 @@ def draw_select_world_screen(game, state, mouse_pos):
     cb2_box_rect = pygame.Rect(cb2_x, cb_y, box_size, box_size)
     is_hover_cb2 = cb2_click_rect.collidepoint(mouse_pos)
 
-    pygame.draw.rect(game.game_screen, (45, 45, 45), cb2_box_rect, border_radius=S(3))
+    pygame.draw.rect(game.game_screen, GRAY_45, cb2_box_rect, border_radius=S(3))
     pygame.draw.rect(game.game_screen, WHITE if is_hover_cb2 else GRAY, cb2_box_rect, 1, border_radius=S(3))
     if state.get('infinite_liquid', True):
         inner_rect2 = cb2_box_rect.inflate(-S(6), -S(6))
@@ -357,7 +358,7 @@ def draw_select_world_screen(game, state, mouse_pos):
     cb3_box_rect = pygame.Rect(cb3_x, cb_y, box_size, box_size)
     is_hover_cb3 = cb3_click_rect.collidepoint(mouse_pos)
 
-    pygame.draw.rect(game.game_screen, (45, 45, 45), cb3_box_rect, border_radius=S(3))
+    pygame.draw.rect(game.game_screen, GRAY_45, cb3_box_rect, border_radius=S(3))
     pygame.draw.rect(game.game_screen, WHITE if is_hover_cb3 else GRAY, cb3_box_rect, 1, border_radius=S(3))
     if state.get('permadeath', False):
         inner_rect3 = cb3_box_rect.inflate(-S(6), -S(6))
@@ -378,7 +379,7 @@ def draw_select_world_screen(game, state, mouse_pos):
 
     back_rect = pygame.Rect(center_x - (btn_w // 2), bottom_y, btn_w, btn_h)
     is_back_hover = back_rect.collidepoint(mouse_pos)
-    back_bg = (80, 80, 80) if is_back_hover else (60, 60, 60)
+    back_bg = GRAY_80 if is_back_hover else GRAY_60
     pygame.draw.rect(game.game_screen, back_bg, back_rect, border_radius=S(6))
     back_txt = font_16.render(tr('ui', "Back"), False, WHITE)
     game.game_screen.blit(back_txt, back_txt.get_rect(center=back_rect.center))

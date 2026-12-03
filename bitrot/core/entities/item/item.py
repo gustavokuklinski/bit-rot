@@ -166,7 +166,7 @@ class Item:
         self.color = tuple(color)[:3]
         base = getattr(self, 'base_image', None) or self.image
         if base:
-            if self.color != (255, 255, 255):
+            if self.color != WHITE:
                 from core.entities.item.item_factory import get_tinted_sprite
                 self.image = get_tinted_sprite(base, self.name, self.color)
             else:
@@ -196,7 +196,7 @@ class Item:
             'map_filename': getattr(self, 'map_filename', None),
             'inventory': [i.to_dict() if hasattr(i, 'to_dict') else i for i in self.inventory] if self.inventory else []
         }
-        if hasattr(self, 'color') and self.color and tuple(self.color)[:3] != (255, 255, 255):
+        if hasattr(self, 'color') and self.color and tuple(self.color)[:3] != WHITE:
             data['color'] = list(self.color)[:3]
             
         if getattr(self, 'allow_use', False):
@@ -234,7 +234,7 @@ class Item:
         if getattr(self, 'tip', None) is not None:
             data['tip'] = self.tip
 
-        if hasattr(self, 'color') and self.color != (255, 255, 255):
+        if hasattr(self, 'color') and self.color != WHITE:
             data['color'] = self.color
 
 
@@ -606,7 +606,7 @@ class Item:
         if self.image:
             temp_image = self.image.copy()
             if opacity < 0:
-                temp_image.fill((255, 255, 255, opacity), special_flags=pygame.BLEND_RGBA_MULT)
+                temp_image.fill((*WHITE, opacity), special_flags=pygame.BLEND_RGBA_MULT)
             surface.blit(temp_image, draw_rect)
         else:
             temp_surface = pygame.Surface(self.rect.size, pygame.SRCALPHA)

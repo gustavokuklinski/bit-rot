@@ -165,21 +165,21 @@ def draw_health_tab(surface, player, modal, assets, game=None):
 
             if weather_state == 'RAIN':
                 weather_label = tr('ui', "Rain")
-                weather_color = (100, 200, 255)
+                weather_color = LIGHT_SKY_BLUE
             elif weather_state == 'FOG':
                 weather_label = tr('ui', "Fog")
-                weather_color = (200, 215, 225)
+                weather_color = FOG_BLUE
             elif weather_state == 'RAIN_FOG':
                 weather_label =  tr('ui', "Rain/Fog")
-                weather_color = (130, 210, 255)
+                weather_color = RAIN_FOG_BLUE
             else:
                 weather_label = tr('ui', "Clear")
-                weather_color = (255, 170, 100) if w_hours <= 2 else WHITE
+                weather_color = AMBER_ORANGE if w_hours <= 2 else WHITE
         else:
             time_str = tr('ui', "No Signal")
-            time_color = (200, 80, 80)
+            time_color = MUTED_RED
             weather_label = tr('ui', "Offline")
-            weather_color = (120, 120, 120)
+            weather_color = GRAY_120
 
         world_state = getattr(game.world_time, 'state', 'DAY')
         weather_icon = SPRITE_PATH + "ui/night.png" if world_state in ['NIGHT', 'TRANSITION_TO_NIGHT'] else SPRITE_PATH + "ui/day.png"
@@ -210,7 +210,7 @@ def draw_health_tab(surface, player, modal, assets, game=None):
             
             current_x = start_x + 25 
             if label:
-                lbl_surf = font_12.render(f"{label}: ", False, (160, 160, 160))
+                lbl_surf = font_12.render(f"{label}: ", False, GRAY_160)
                 surface.blit(lbl_surf, (current_x, text_y))
                 current_x += lbl_surf.get_width()
                 

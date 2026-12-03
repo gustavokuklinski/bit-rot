@@ -41,9 +41,9 @@ def _get_mod_logo(mod_info, size):
     if not logo_surf:
         # Fallback square placeholder
         logo_surf = pygame.Surface((size, size), pygame.SRCALPHA)
-        logo_surf.fill((25, 25, 25))
-        pygame.draw.rect(logo_surf, (80, 80, 80), (0, 0, size, size), 1, border_radius=4)
-        txt = font_12.render("MOD", False, (140, 140, 140))
+        logo_surf.fill(GRAY_25)
+        pygame.draw.rect(logo_surf, GRAY_80, (0, 0, size, size), 1, border_radius=4)
+        txt = font_12.render("MOD", False, GRAY_140)
         logo_surf.blit(txt, txt.get_rect(center=(size // 2, size // 2)))
 
     _mod_logo_cache[path_key] = logo_surf
@@ -648,11 +648,11 @@ class PreferencesMenuUI:
         center_x, center_y, bg_rect, header_rect, tab_rects, list_rect, bar_rect, apply_btn, reset_btn, back_btn = self.get_rects()
 
         screen.fill(DARK_GRAY)
-        pygame.draw.rect(screen, (35, 35, 35), bg_rect, border_radius=10)
+        pygame.draw.rect(screen, GRAY_35, bg_rect, border_radius=10)
         pygame.draw.rect(screen, GRAY_80, bg_rect, width=2, border_radius=10)
 
         # Header Title
-        pygame.draw.rect(screen, (45, 45, 45), header_rect, border_top_left_radius=10, border_top_right_radius=10)
+        pygame.draw.rect(screen, GRAY_45, header_rect, border_top_left_radius=10, border_top_right_radius=10)
         pygame.draw.line(screen, GRAY_80, header_rect.bottomleft, header_rect.bottomright, 2)
         title_surf = font_16.render(tr('ui', "Global Preferences"), False, WHITE)
         screen.blit(title_surf, (header_rect.x + 20, header_rect.centery - title_surf.get_height() // 2))
@@ -661,9 +661,9 @@ class PreferencesMenuUI:
         hovered_pref_id = None
         for cat, r in tab_rects.items():
             is_active_tab = (cat == self.active_tab)
-            tab_color = (35, 35, 35) if is_active_tab else (25, 25, 25)
+            tab_color = GRAY_35 if is_active_tab else GRAY_25
             if not is_active_tab and r.collidepoint(mouse_pos):
-                tab_color = (45, 45, 45)
+                tab_color = GRAY_45
                 hovered_pref_id = f"tab_{cat}"
 
             pygame.draw.rect(screen, tab_color, r)
@@ -704,20 +704,20 @@ class PreferencesMenuUI:
                 row_rect = pygame.Rect(list_rect.x, y_off, list_rect.width, mod_card_h)
                 if row_rect.bottom > list_rect.top and row_rect.top < list_rect.bottom:
                     is_hovered = row_rect.collidepoint(mouse_pos)
-                    pygame.draw.rect(screen, (45, 45, 45) if is_hovered else (30, 30, 30), row_rect, border_radius=6)
-                    pygame.draw.rect(screen, (80, 80, 80) if is_hovered else (50, 50, 50), row_rect, 1, border_radius=6)
+                    pygame.draw.rect(screen, GRAY_45 if is_hovered else DARK_GRAY, row_rect, border_radius=6)
+                    pygame.draw.rect(screen, GRAY_80 if is_hovered else GRAY_50, row_rect, 1, border_radius=6)
 
                     # 1. Square Logo
                     logo_surf = _get_mod_logo(mod_info, logo_size)
                     logo_rect = pygame.Rect(row_rect.x + S(10), row_rect.y + (mod_card_h - logo_size) // 2, logo_size, logo_size)
                     screen.blit(logo_surf, logo_rect)
-                    pygame.draw.rect(screen, (70, 70, 70), logo_rect, 1, border_radius=4)
+                    pygame.draw.rect(screen, GRAY_70, logo_rect, 1, border_radius=4)
 
                     # 2. Checkbox (Enable / Disable)
                     is_enabled = mod_name in mod_manager.enabled_mods
                     cb_rect = pygame.Rect(row_rect.right - cb_size - S(14), row_rect.centery - cb_size // 2, cb_size, cb_size)
 
-                    pygame.draw.rect(screen, (25, 25, 25), cb_rect, border_radius=4)
+                    pygame.draw.rect(screen, GRAY_25, cb_rect, border_radius=4)
                     pygame.draw.rect(screen, WHITE if cb_rect.collidepoint(mouse_pos) else GRAY, cb_rect, 1, border_radius=4)
                     if is_enabled:
                         pygame.draw.rect(screen, GREEN, cb_rect.inflate(-S(8), -S(8)), border_radius=2)
@@ -734,11 +734,11 @@ class PreferencesMenuUI:
                     down_hover = btn_down_rect.collidepoint(mouse_pos) and can_down
 
                     # Draw UP button
-                    up_bg = (60, 60, 60) if up_hover else (35, 35, 35)
-                    up_border = YELLOW if up_hover else (WHITE if can_up else (50, 50, 50))
+                    up_bg = GRAY_60 if up_hover else GRAY_35
+                    up_border = YELLOW if up_hover else (WHITE if can_up else GRAY_50)
                     pygame.draw.rect(screen, up_bg, btn_up_rect, border_radius=3)
                     pygame.draw.rect(screen, up_border, btn_up_rect, 1, border_radius=3)
-                    up_arrow_col = YELLOW if up_hover else (WHITE if can_up else (80, 80, 80))
+                    up_arrow_col = YELLOW if up_hover else (WHITE if can_up else GRAY_80)
                     pygame.draw.polygon(screen, up_arrow_col, [
                         (btn_up_rect.centerx, btn_up_rect.centery - S(4)),
                         (btn_up_rect.centerx - S(5), btn_up_rect.centery + S(4)),
@@ -746,11 +746,11 @@ class PreferencesMenuUI:
                     ])
 
                     # Draw DOWN button
-                    down_bg = (60, 60, 60) if down_hover else (35, 35, 35)
-                    down_border = YELLOW if down_hover else (WHITE if can_down else (50, 50, 50))
+                    down_bg = GRAY_60 if down_hover else GRAY_35
+                    down_border = YELLOW if down_hover else (WHITE if can_down else GRAY_50)
                     pygame.draw.rect(screen, down_bg, btn_down_rect, border_radius=3)
                     pygame.draw.rect(screen, down_border, btn_down_rect, 1, border_radius=3)
-                    down_arrow_col = YELLOW if down_hover else (WHITE if can_down else (80, 80, 80))
+                    down_arrow_col = YELLOW if down_hover else (WHITE if can_down else GRAY_80)
                     pygame.draw.polygon(screen, down_arrow_col, [
                         (btn_down_rect.centerx, btn_down_rect.centery + S(4)),
                         (btn_down_rect.centerx - S(5), btn_down_rect.centery - S(4)),
@@ -765,24 +765,24 @@ class PreferencesMenuUI:
                     name_surf = font_16.render(mod_name, False, GREEN if is_enabled else WHITE)
                     screen.blit(name_surf, (text_x, row_rect.y + S(8)))
 
-                    ver_surf = font_12.render(f"v{version}", False, (140, 140, 140))
+                    ver_surf = font_12.render(f"v{version}", False, GRAY_140)
                     screen.blit(ver_surf, (text_x + name_surf.get_width() + S(8), row_rect.y + S(11)))
 
                     badge_str = f"#{idx + 1} ({tr('ui', 'Top')})" if idx == 0 else f"#{idx + 1}"
-                    badge_color = (255, 215, 0) if idx == 0 else (170, 170, 170)
+                    badge_color = GOLD if idx == 0 else GRAY_170
                     badge_surf = font_12.render(badge_str, False, badge_color)
                     screen.blit(badge_surf, (text_x + name_surf.get_width() + ver_surf.get_width() + S(16), row_rect.y + S(11)))
 
                     # Author
                     author_str = f"{tr('ui', 'Author')}: {author}"
-                    author_surf = font_12.render(author_str, False, (220, 200, 120))
+                    author_surf = font_12.render(author_str, False, WHEAT_GOLD)
                     screen.blit(author_surf, (text_x, row_rect.y + S(30)))
 
                     # Description
                     desc_str = description
                     while font_12.size(desc_str)[0] > max_text_w and len(desc_str) > 5:
                         desc_str = desc_str[:-4] + "..."
-                    desc_surf = font_12.render(desc_str, False, (200, 200, 200))
+                    desc_surf = font_12.render(desc_str, False, LIGHT_GRAY)
                     screen.blit(desc_surf, (text_x, row_rect.y + S(50)))
 
                     # Repository
@@ -790,7 +790,7 @@ class PreferencesMenuUI:
                         repo_str = repo
                         while font_12.size(repo_str)[0] > max_text_w and len(repo_str) > 8:
                             repo_str = repo_str[:-4] + "..."
-                        repo_surf = font_12.render(repo_str, False, (80, 180, 240))
+                        repo_surf = font_12.render(repo_str, False, CERULEAN_BLUE)
                         screen.blit(repo_surf, (text_x, row_rect.y + S(70)))
 
                 y_off += mod_card_h + card_gap
@@ -801,7 +801,7 @@ class PreferencesMenuUI:
             for key, val_data in settings.items():
                 row_rect = pygame.Rect(list_rect.x, y_off, list_rect.width, self.item_height)
                 if row_rect.bottom > list_rect.top and row_rect.top < list_rect.bottom:
-                    pygame.draw.line(screen, (55, 55, 55), (row_rect.left, row_rect.bottom - 1), (row_rect.right, row_rect.bottom - 1), 1)
+                    pygame.draw.line(screen, GRAY_55, (row_rect.left, row_rect.bottom - 1), (row_rect.right, row_rect.bottom - 1), 1)
 
                     raw_label = val_data.get('name', key)
                     if key in ['ui_resolution', 'resolution']:
@@ -860,7 +860,7 @@ class PreferencesMenuUI:
                         fill_w = max(0, min(slider_track_w, int(slider_ratio * slider_track_w)))
                         if fill_w > 0:
                             fill_rect = pygame.Rect(slider_track_x, slider_track_y, fill_w, slider_track_h)
-                            pygame.draw.rect(screen, (23, 162, 184), fill_rect, border_radius=S(4))
+                            pygame.draw.rect(screen, SLATE_CYAN, fill_rect, border_radius=S(4))
 
                         handle_w = S(12)
                         handle_h = S(20)
@@ -877,7 +877,7 @@ class PreferencesMenuUI:
                     # 2. Carousels & Selectors (Resolution, Language, Window Mode, Booleans)
                     # Rendered with exact standard polygon arrows matching world.py and player_setup.py
                     elif is_bool or is_cycle:
-                        bg_color = (70, 70, 70) if hovered else (50, 50, 50)
+                        bg_color = GRAY_70 if hovered else GRAY_50
                         pygame.draw.rect(screen, bg_color, input_rect, border_radius=3)
                         pygame.draw.rect(screen, WHITE, input_rect, 1, border_radius=3)
 
@@ -912,7 +912,7 @@ class PreferencesMenuUI:
                     else:
                         is_active = (self.active_setting == (block, key))
                         col = WHITE if is_active else GRAY
-                        pygame.draw.rect(screen, (50, 50, 50), input_rect)
+                        pygame.draw.rect(screen, GRAY_50, input_rect)
                         pygame.draw.rect(screen, col, input_rect, 1)
                         txt_surf = font_12.render(str(val), False, WHITE)
                         screen.blit(txt_surf, (input_rect.x + S(5), input_rect.centery - txt_surf.get_height()//2))
@@ -942,9 +942,9 @@ class PreferencesMenuUI:
             t_surf = font_16.render(tr('ui', text), False, WHITE)
             screen.blit(t_surf, (rect.centerx - t_surf.get_width()//2, rect.centery - t_surf.get_height()//2))
 
-        _draw_btn(apply_btn, "Apply", (80, 80, 80))
-        _draw_btn(reset_btn, "Reset", (80, 80, 80))
-        _draw_btn(back_btn, "Back", (80, 80, 80))
+        _draw_btn(apply_btn, "Apply", GRAY_80)
+        _draw_btn(reset_btn, "Reset", GRAY_80)
+        _draw_btn(back_btn, "Back", GRAY_80)
 
         if self.active_tab == 'mods' and hasattr(self, '_mod_tooltip') and self._mod_tooltip:
             name, desc, status, col = self._mod_tooltip

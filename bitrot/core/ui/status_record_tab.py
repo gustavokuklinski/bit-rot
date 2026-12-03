@@ -68,10 +68,10 @@ def draw_record_tab(surface, player, modal, assets, mouse_pos):
         value_x = text_x + 145
         if level_boost > 0:
             value_str = f"{level}/10 (+{level_boost})"
-            value_col = (100, 255, 100)  # Vibrant Green
+            value_col = LIGHT_GREEN  # Vibrant Green
         elif is_boosted:
             value_str = f"{level}/10"
-            value_col = (100, 255, 100)  # Vibrant Green
+            value_col = LIGHT_GREEN  # Vibrant Green
         else:
             value_str = f"{level}/10"
             value_col = WHITE
@@ -103,19 +103,19 @@ def draw_record_tab(surface, player, modal, assets, mouse_pos):
                 # Level Boost in GREEN
                 if b.get('level_boost', 0) > 0:
                     self.tooltip_lines.append([
-                        (f"{tr('ui', 'Card Boost:')} +{b['level_boost']} Level", (100, 255, 100))
+                        (f"{tr('ui', 'Card Boost:')} +{b['level_boost']} Level", LIGHT_GREEN)
                     ])
 
                 # XP % Multiplier in GREEN
                 if b.get('xp_boost', 0) > 0:
                     self.tooltip_lines.append([
-                        (f"{tr('ui', 'Card XP Boost:')} +{int(b['xp_boost'])}%", (100, 255, 100))
+                        (f"{tr('ui', 'Card XP Boost:')} +{int(b['xp_boost'])}%", LIGHT_GREEN)
                     ])
 
                 # Live learning interval counter in GREEN
                 if b.get('passive_amount', 0) > 0:
                     self.tooltip_lines.append([
-                        (f"{tr('ui', 'Live Learning:')} +{b['passive_amount']} XP / {b['passive_interval']}s", (100, 255, 100))
+                        (f"{tr('ui', 'Live Learning:')} +{b['passive_amount']} XP / {b['passive_interval']}s", LIGHT_GREEN)
                     ])
 
                 self.item_type = self.durability = self.max_durability = None

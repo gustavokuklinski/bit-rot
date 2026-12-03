@@ -286,11 +286,11 @@ class HelpMenuUI:
 
         # Background Panel
         screen.fill(DARK_GRAY)
-        pygame.draw.rect(screen, (35, 35, 35), bg_rect, border_radius=10)
+        pygame.draw.rect(screen, GRAY_35, bg_rect, border_radius=10)
         pygame.draw.rect(screen, GRAY_80, bg_rect, width=2, border_radius=10)
 
         # Header Title
-        pygame.draw.rect(screen, (45, 45, 45), header_rect, border_top_left_radius=10, border_top_right_radius=10)
+        pygame.draw.rect(screen, GRAY_45, header_rect, border_top_left_radius=10, border_top_right_radius=10)
         pygame.draw.line(screen, GRAY_80, header_rect.bottomleft, header_rect.bottomright, 2)
         title_surf = font_16.render(tr('ui', "Help and Tutorial"), False, WHITE)
         screen.blit(title_surf, (header_rect.x + 20, header_rect.centery - title_surf.get_height() // 2))
@@ -298,9 +298,9 @@ class HelpMenuUI:
         # Category Tabs (Exact match with Controls & Preferences modal tabs)
         for i, r in enumerate(tab_rects):
             is_active_tab = (i == self.active_tab)
-            tab_color = (35, 35, 35) if is_active_tab else (25, 25, 25)
+            tab_color = GRAY_35 if is_active_tab else GRAY_25
             if not is_active_tab and r.collidepoint(mouse_pos):
-                tab_color = (45, 45, 45)
+                tab_color = GRAY_45
 
             pygame.draw.rect(screen, tab_color, r)
             pygame.draw.rect(screen, WHITE, r, width=1)
@@ -351,7 +351,7 @@ class HelpMenuUI:
 
         # Bottom Back Button
         is_hover_back = back_btn.collidepoint(mouse_pos)
-        col = (110, 110, 110) if is_hover_back else (80, 80, 80)
+        col = GRAY_110 if is_hover_back else GRAY_80
         pygame.draw.rect(screen, col, back_btn, border_radius=4)
         back_txt = font_16.render(tr('ui', "Back"), False, WHITE)
         screen.blit(back_txt, back_txt.get_rect(center=back_btn.center))

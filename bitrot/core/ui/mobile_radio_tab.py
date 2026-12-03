@@ -27,7 +27,7 @@ def get_all_radio_targets(game):
             freq_info_map.setdefault(f_key, []).append({
                 'name': name,
                 'type': 'station',
-                'color': ORANGE if "Exxoil" in name else ((100, 200, 255) if "Military" in name else GREEN)
+                'color': ORANGE if "Exxoil" in name else (LIGHT_SKY_BLUE if "Military" in name else GREEN)
             })
 
     # 2. Connected LAN Peers & Host Frequency
@@ -37,7 +37,7 @@ def get_all_radio_targets(game):
         freq_info_map.setdefault(my_f, []).append({
             'name': f"My Radio ({my_f:.2f} MHz)",
             'type': 'self',
-            'color': (0, 255, 255)
+            'color': CYAN
         })
 
         lock = getattr(net_mgr, 'peer_lock', None)
@@ -58,7 +58,7 @@ def get_all_radio_targets(game):
                 freq_info_map.setdefault(f_key, []).append({
                     'name': label,
                     'type': 'peer',
-                    'color': (50, 255, 120) if p_role == 'S' else (0, 220, 255)
+                    'color': RADIO_PEER_GREEN if p_role == 'S' else NEON_CYAN
                 })
 
     return freq_info_map
@@ -168,7 +168,7 @@ def draw_radio_tab(surface, game, modal, assets):
 
     # 5. Render Buttons and Slider
     # Back Button (<)
-    bg_back = GRAY_60 if is_back_hover else (35, 35, 35)
+    bg_back = GRAY_60 if is_back_hover else GRAY_35
     border_back = YELLOW if is_back_hover else GRAY
     pygame.draw.rect(surface, bg_back, btn_back_rect, border_radius=4)
     pygame.draw.rect(surface, border_back, btn_back_rect, 1, border_radius=4)
@@ -186,7 +186,7 @@ def draw_radio_tab(surface, game, modal, assets):
             tick_x = track_rect.x + int(t_pct * track_w)
 
             is_peer_target = any(info['type'] in ('peer', 'self') for info in freq_info_map.get(f_val, []))
-            tick_color = (0, 220, 255) if is_peer_target else (120, 120, 120)
+            tick_color = NEON_CYAN if is_peer_target else GRAY_120
             tick_h = 6 if is_peer_target else 4
             pygame.draw.line(surface, tick_color, (tick_x, track_rect.centery - tick_h // 2), (tick_x, track_rect.centery + tick_h // 2), 1)
 
@@ -195,7 +195,7 @@ def draw_radio_tab(surface, game, modal, assets):
     pygame.draw.rect(surface, GRAY, handle_rect, 1, border_radius=4)
 
     # Forward Button (>)
-    bg_fwd = GRAY_60 if is_fwd_hover else (35, 35, 35)
+    bg_fwd = GRAY_60 if is_fwd_hover else GRAY_35
     border_fwd = YELLOW if is_fwd_hover else GRAY
     pygame.draw.rect(surface, bg_fwd, btn_fwd_rect, border_radius=4)
     pygame.draw.rect(surface, border_fwd, btn_fwd_rect, 1, border_radius=4)

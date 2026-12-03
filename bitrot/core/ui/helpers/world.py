@@ -185,7 +185,7 @@ def _draw_world_screen(game, state, mouse_pos):
     border_radius = S(4)
     padding = S(10)
     
-    BTN_GREEN = (50, 205, 50)
+    BTN_GREEN = LIME_GREEN_ALT
     
     clickable_rects = {
         "world_inputs": [], 
@@ -207,7 +207,7 @@ def _draw_world_screen(game, state, mouse_pos):
     settings_header = pygame.Rect(settings_rect.x, settings_rect.y, settings_rect.width, header_height)
     settings_body = pygame.Rect(settings_rect.x, settings_rect.y + header_height, settings_rect.width, settings_rect.height - header_height)
 
-    pygame.draw.rect(game.game_screen, (30, 30, 30), settings_body, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, settings_body, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, GRAY_60, settings_header, border_top_left_radius=border_radius, border_top_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, WHITE, settings_rect, 1, border_radius=border_radius)
     
@@ -242,7 +242,7 @@ def _draw_world_screen(game, state, mouse_pos):
     clip_rect = game.game_screen.get_rect().clip(content_rect)
     if clip_rect.width > 0 and clip_rect.height > 0:
         sub = game.game_screen.subsurface(clip_rect)
-        sub.fill((30, 30, 30))
+        sub.fill(DARK_GRAY)
         
         y_off = -scroll_y
         for item in draw_items:
@@ -298,12 +298,12 @@ def _draw_world_screen(game, state, mouse_pos):
                     hovered = abs_rect.collidepoint(mouse_pos) and not is_disabled
                     
                     if is_disabled:
-                        bg_color = (35, 35, 35)
-                        border_color = (55, 55, 55)
-                        arrow_color = (70, 70, 70)
-                        text_color = (90, 90, 90)
+                        bg_color = GRAY_35
+                        border_color = GRAY_55
+                        arrow_color = GRAY_70
+                        text_color = GRAY_90
                     else:
-                        bg_color = (70, 70, 70) if hovered else (50, 50, 50)
+                        bg_color = GRAY_70 if hovered else GRAY_50
                         border_color = WHITE
                         arrow_color = WHITE
                         text_color = WHITE
@@ -325,7 +325,7 @@ def _draw_world_screen(game, state, mouse_pos):
                         
                 elif is_cycle_setting:
                     hovered = abs_rect.collidepoint(mouse_pos)
-                    bg_color = (70, 70, 70) if hovered else (50, 50, 50)
+                    bg_color = GRAY_70 if hovered else GRAY_50
                     pygame.draw.rect(sub, bg_color, input_rect, border_radius=3)
                     pygame.draw.rect(sub, WHITE, input_rect, 1, border_radius=3)
                     
@@ -365,7 +365,7 @@ def _draw_world_screen(game, state, mouse_pos):
                 else:
                     is_active = (state.get('active_setting') == (block, key))
                     col = WHITE if is_active else GRAY
-                    pygame.draw.rect(sub, (50, 50, 50), input_rect)
+                    pygame.draw.rect(sub, GRAY_50, input_rect)
                     pygame.draw.rect(sub, col, input_rect, 1)
                     
                     txt_surf = font_12.render(str(val), False, WHITE)
@@ -374,7 +374,7 @@ def _draw_world_screen(game, state, mouse_pos):
                     if abs_rect.bottom > content_rect.top and abs_rect.top < content_rect.bottom:
                         clickable_rects['world_inputs'].append((block, key, abs_rect))
             
-            pygame.draw.line(sub, (55, 55, 55), (0, y_off + line_h - 1), (content_rect.width, y_off + line_h - 1), 1)
+            pygame.draw.line(sub, GRAY_55, (0, y_off + line_h - 1), (content_rect.width, y_off + line_h - 1), 1)
             y_off += line_h
 
     if max_scroll > 0:
@@ -392,7 +392,7 @@ def _draw_world_screen(game, state, mouse_pos):
     preset_header = pygame.Rect(preset_rect.x, preset_rect.y, preset_rect.width, header_height)
     preset_body = pygame.Rect(preset_rect.x, preset_rect.y + header_height, preset_rect.width, preset_rect.height - header_height)
 
-    pygame.draw.rect(game.game_screen, (30, 30, 30), preset_body, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, preset_body, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, GRAY_60, preset_header, border_top_left_radius=border_radius, border_top_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, WHITE, preset_rect, 1, border_radius=border_radius)
     game.game_screen.blit(font_12.render(tr('ui', "World Preset"), False, WHITE), (preset_header.x + S(10), preset_header.y + S(7)))
@@ -402,12 +402,12 @@ def _draw_world_screen(game, state, mouse_pos):
     game.game_screen.blit(font_12.render(tr('ui', "Preset Name:"), False, WHITE), (preset_body.x + padding, cur_y))
     name_input_rect = pygame.Rect(preset_body.x + padding, cur_y + S(20), preset_body.width - padding * 2, S(30))
     
-    pygame.draw.rect(game.game_screen, (50, 50, 50), name_input_rect)
+    pygame.draw.rect(game.game_screen, GRAY_50, name_input_rect)
     pygame.draw.rect(game.game_screen, WHITE if state.get('name_input_active') else GRAY, name_input_rect, 1)
     
     preset_name_text = state.get('world_preset_name', '')
     if not preset_name_text and not state.get('name_input_active'):
-        p_name_surf = font_12.render("world_<TIMESTAMP>", False, (120, 120, 120))
+        p_name_surf = font_12.render("world_<TIMESTAMP>", False, GRAY_120)
     else:
         p_name_surf = font_12.render(preset_name_text, False, WHITE)
     clickable_rects['name_input'] = name_input_rect
@@ -424,14 +424,14 @@ def _draw_world_screen(game, state, mouse_pos):
     
     save_btn_rect = pygame.Rect(preset_body.x + padding, cur_y, btn_w, S(30))
     is_save_hover = save_btn_rect.collidepoint(mouse_pos)
-    pygame.draw.rect(game.game_screen, (80, 80, 80) if is_save_hover else (60, 60, 60), save_btn_rect, border_radius=4)
+    pygame.draw.rect(game.game_screen, GRAY_80 if is_save_hover else GRAY_60, save_btn_rect, border_radius=4)
     save_txt = font_12.render(tr('ui', "Save"), False, WHITE)
     game.game_screen.blit(save_txt, save_txt.get_rect(center=save_btn_rect.center))
     clickable_rects['save_button'] = save_btn_rect
 
     delete_btn_rect = pygame.Rect(save_btn_rect.right + S(10), cur_y, btn_w, S(30))
     is_del_hover = delete_btn_rect.collidepoint(mouse_pos)
-    pygame.draw.rect(game.game_screen, (80, 80, 80) if is_del_hover else (60, 60, 60), delete_btn_rect, border_radius=4)
+    pygame.draw.rect(game.game_screen, GRAY_80 if is_del_hover else GRAY_60, delete_btn_rect, border_radius=4)
     del_txt = font_12.render(tr('ui', "Delete"), False, WHITE)
     game.game_screen.blit(del_txt, del_txt.get_rect(center=delete_btn_rect.center))
     clickable_rects['delete_button'] = delete_btn_rect
@@ -442,7 +442,7 @@ def _draw_world_screen(game, state, mouse_pos):
     clickable_rects['load_dropdown_button'] = load_dd_rect
     is_dd_hover = load_dd_rect.collidepoint(mouse_pos)
     
-    pygame.draw.rect(game.game_screen, (60, 60, 60) if is_dd_hover else (50, 50, 50), load_dd_rect)
+    pygame.draw.rect(game.game_screen, GRAY_60 if is_dd_hover else GRAY_50, load_dd_rect)
     pygame.draw.rect(game.game_screen, YELLOW if is_dd_hover else WHITE, load_dd_rect, 1)
     
     selected_preset = state.get('selected_config_preset', "world")
@@ -458,7 +458,7 @@ def _draw_world_screen(game, state, mouse_pos):
     game.game_screen.blit(font_12.render(tr('ui', "World Seed (12-digit):"), False, WHITE), (preset_body.x + padding, cur_y))
     seed_input_rect = pygame.Rect(preset_body.x + padding, cur_y + S(20), preset_body.width - padding * 2, S(30))
     
-    pygame.draw.rect(game.game_screen, (50, 50, 50), seed_input_rect)
+    pygame.draw.rect(game.game_screen, GRAY_50, seed_input_rect)
     pygame.draw.rect(game.game_screen, WHITE if state.get('seed_input_active') else GRAY, seed_input_rect, 1)
     
     seed_text = state.get('world_seed', '')
@@ -483,7 +483,7 @@ def _draw_world_screen(game, state, mouse_pos):
         list_rect = pygame.Rect(load_dd_rect.x, load_dd_rect.bottom + S(2), load_dd_rect.width, list_height)
         state['config_list_rect'] = list_rect
         
-        pygame.draw.rect(game.game_screen, (30, 30, 30), list_rect)
+        pygame.draw.rect(game.game_screen, DARK_GRAY, list_rect)
         pygame.draw.rect(game.game_screen, WHITE, list_rect, 1)
         
         max_list_scroll = max(0, total_height - list_height)
@@ -503,7 +503,7 @@ def _draw_world_screen(game, state, mouse_pos):
                 if row_rect_rel.bottom > 0 and row_rect_rel.top < list_rect.height:
                     is_h = row_rect_abs.collidepoint(mouse_pos)
                     if is_h:
-                        pygame.draw.rect(list_surface, (70, 70, 70), row_rect_rel)
+                        pygame.draw.rect(list_surface, GRAY_70, row_rect_rel)
                     col_txt = YELLOW if option_name == selected_preset else WHITE
                     list_surface.blit(font_12.render(option_name, False, col_txt), (row_rect_rel.x + S(6), row_rect_rel.y + S(4)))
                     clickable_rects["load_dropdown_options"].append((option_name, row_rect_abs))
@@ -514,7 +514,7 @@ def _draw_world_screen(game, state, mouse_pos):
 
     pygame.draw.rect(game.game_screen, BTN_GREEN, next_rect, border_radius=border_radius)
     if next_rect.collidepoint(mouse_pos):
-        pygame.draw.rect(game.game_screen, (0, 150, 0), next_rect.inflate(-S(4), -S(4)), border_radius=border_radius)
+        pygame.draw.rect(game.game_screen, EMERALD_GREEN, next_rect.inflate(-S(4), -S(4)), border_radius=border_radius)
     next_txt = font_16.render(tr('ui', "NEXT: PLAYER SETUP"), True, WHITE)
 
     game.game_screen.blit(next_txt, next_txt.get_rect(center=next_rect.center))

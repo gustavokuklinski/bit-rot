@@ -66,7 +66,7 @@ def draw_context_menu(surface, menu_state, mouse_pos):
         text_color = base_color
         if is_hovered:
             pygame.draw.rect(surface, GRAY_80, option_rect)
-            text_color = YELLOW if base_color == WHITE else (220, 220, 160)
+            text_color = YELLOW if base_color == WHITE else MUTED_YELLOW
             
         text_surf = font_12.render(label, False, text_color)
         surface.blit(text_surf, (option_rect.x + padding, option_rect.y + (item_height - text_surf.get_height()) // 2))
@@ -157,7 +157,7 @@ def draw_context_menu(surface, menu_state, mouse_pos):
                 is_header = raw_sub_id.startswith('header_')
 
                 if is_header:
-                    hdr_color = options[active_sub_idx].get('colors', {}).get(raw_sub_id, (255, 215, 0))
+                    hdr_color = options[active_sub_idx].get('colors', {}).get(raw_sub_id, GOLD)
                     text_surf = font_12.render(sub_label, False, hdr_color)
                     surface.blit(text_surf, (sub_opt_rect.x + padding + 4, sub_opt_rect.y + (item_height - text_surf.get_height()) // 2))
                     continue
@@ -175,7 +175,7 @@ def draw_context_menu(surface, menu_state, mouse_pos):
 
                 if sub_opt_rect.collidepoint(mouse_pos):
                     pygame.draw.rect(surface, GRAY_80, sub_opt_rect)
-                    text_color = YELLOW if base_color == WHITE else (220, 220, 160)
+                    text_color = YELLOW if base_color == WHITE else MUTED_YELLOW
 
                     if replace_name:
                         active_tooltip = (f"{tr('msg', 'This item will replace')} {tr('item', replace_name)}", sub_opt_rect, sub_rect)
@@ -203,7 +203,7 @@ def draw_context_menu(surface, menu_state, mouse_pos):
                     draw_x += extra_surf.get_width()
 
                 if replace_name:
-                    ast_surf = font_12.render("*", False, (255, 100, 100))
+                    ast_surf = font_12.render("*", False, LIGHT_CORAL)
                     surface.blit(ast_surf, (sub_opt_rect.right - padding - ast_surf.get_width(), sub_opt_rect.y + (item_height - ast_surf.get_height()) // 2))
                     
     # --- Tooltip Rendering Anchored to the Side of the Submenu ---
@@ -250,15 +250,15 @@ def draw_context_menu(surface, menu_state, mouse_pos):
 
             line_color = WHITE
             if "Type:" in line:
-                line_color = (180, 180, 180)       # Sub-header style (soft gray)
+                line_color = GRAY_180              # Sub-header style (soft gray)
             elif "Missing" in line or "Ingredients:" in line or "Requires" in line or "Must have" in line:
-                line_color = (255, 130, 130)       # Section headers (soft red)
+                line_color = SALMON_RED            # Section headers (soft red)
             elif line.startswith("- "):
-                line_color = (220, 220, 220)       # List items (light gray)  
+                line_color = GRAY_220              # List items (light gray)
             elif "Ready" in line:
-                line_color = (130, 255, 130)       # Success status (soft green)
+                line_color = PASTEL_GREEN          # Success status (soft green)
             elif "inventory or nearby" in line:
-                line_color = (255, 215, 0)         # Crafting reminder note (gold)
+                line_color = GOLD                  # Crafting reminder note (gold)
 
             line_surf = font_12.render(line, False, line_color)
             surface.blit(line_surf, (tt_x + tt_padding, tt_y + tt_padding + (line_idx * line_height)))

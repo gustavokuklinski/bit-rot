@@ -44,7 +44,7 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
             if first_note:
                 lines.append([(f"{tr('tooltip', 'Note')}: ", YELLOW), (first_note, WHITE)])
         if getattr(item, 'map_strokes', None) or getattr(item, 'map_texts', None):
-            lines.append((f"({tr('ui', 'Annotated')})", (130, 200, 255)))
+            lines.append((f"({tr('ui', 'Annotated')})", LIGHT_BLUE))
 
     # --- Farm Seed Harvest Time Display ---
     h_data = getattr(item, 'harvest', None)
@@ -73,7 +73,7 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
 
     # --- Fertilizer Item Bonus ---
     if getattr(item, 'harvest_fertilizer', False):
-        lines.append([(f"{tr('tooltip', 'Fertilizer:')} ", (255, 215, 0)), (f"+15% {tr('tooltip', 'growth speed')}", (100, 255, 100))])
+        lines.append([(f"{tr('tooltip', 'Fertilizer:')} ", GOLD), (f"+15% {tr('tooltip', 'growth speed')}", LIGHT_GREEN)])
     if hasattr(item, 'require') and item.require:
         reqs = item.require if isinstance(item.require, list) else [item.require]
     
@@ -262,11 +262,11 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
         tip_lines = str(translated_tip).replace('\\n', '\n').split('\n')
         
         # Add the first line with the yellow "Tip: " prefix
-        lines.append([(tr('tooltip', "Tip:"), (255, 255, 0)), (tip_lines[0].strip(), WHITE)])
+        lines.append([(tr('tooltip', "Tip:"), YELLOW), (tip_lines[0].strip(), WHITE)])
         
         # Add any remaining lines
         for extra_line in tip_lines[1:]:
-            lines.append([("", (255, 255, 0)), (extra_line.strip(), WHITE)])
+            lines.append([("", YELLOW), (extra_line.strip(), WHITE)])
 
     if getattr(item, 'alias', None):
         alias_text = str(item.alias).strip()
@@ -276,7 +276,7 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
             if not chunked_lines:
                 chunked_lines = [alias_text]
 
-            lines.append([(f"{tr('tooltip', 'Alias:')} ", (255, 255, 0)), (chunked_lines[0], WHITE)])
+            lines.append([(f"{tr('tooltip', 'Alias:')} ", YELLOW), (chunked_lines[0], WHITE)])
             for extra_line in chunked_lines[1:]:
                 lines.append(extra_line)
                 
@@ -290,9 +290,9 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
             pct = max(0, min(1, line['pct']))
             
             # Colors (Matching Inventory)
-            if pct > 0.5: col = (0, 255, 0) # Green
-            elif pct > 0.2: col = (255, 255, 0) # Yellow
-            else: col = (255, 0, 0) # Red
+            if pct > 0.5: col = PURE_GREEN # Green
+            elif pct > 0.2: col = YELLOW # Yellow
+            else: col = PURE_RED # Red
 
             # Render Label "Durability:"
             label_surf = font_12.render("", False, WHITE)
@@ -311,13 +311,13 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
             bar_y = (total_h - bar_h) // 2
             
             # Background
-            pygame.draw.rect(line_surf, (60, 60, 60), (bar_x, bar_y, bar_w, bar_h))
+            pygame.draw.rect(line_surf, GRAY_60, (bar_x, bar_y, bar_w, bar_h))
             # Fill
             fill_w = int(bar_w * pct)
             if fill_w > 0:
                 pygame.draw.rect(line_surf, col, (bar_x, bar_y, fill_w, bar_h))
             # Border
-            pygame.draw.rect(line_surf, (150, 150, 150), (bar_x, bar_y, bar_w, bar_h), 1)
+            pygame.draw.rect(line_surf, GRAY_150, (bar_x, bar_y, bar_w, bar_h), 1)
             
             rendered_lines.append(line_surf)
         
@@ -337,8 +337,8 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
                 slot_rect = pygame.Rect(x_pos, 0, slot_size, slot_size)
                 
                 # Draw dark background for the slot
-                pygame.draw.rect(line_surf, (40, 40, 40), slot_rect)
-                pygame.draw.rect(line_surf, (100, 100, 100), slot_rect, 1) # Border
+                pygame.draw.rect(line_surf, GRAY_40, slot_rect)
+                pygame.draw.rect(line_surf, GRAY, slot_rect, 1) # Border
                 
                 if p_item.image:
                     # Scale image to fit within slot with small padding

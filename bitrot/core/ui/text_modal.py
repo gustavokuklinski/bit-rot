@@ -99,7 +99,7 @@ def draw_text_modal(surface, game, modal, assets):
     # --- Draw Text (Clipped) ---
     try:
         content_surface = surface.subsurface(content_rect)
-        content_surface.fill((20, 20, 20)) # Background color
+        content_surface.fill(PANEL_COLOR) # Background color
 
         y_pos = 0 - scroll_offset_y
         for line in wrapped_lines:

@@ -1,5 +1,5 @@
 import pygame
-from core.data.config import GAME_WIDTH, GAME_HEIGHT, WHITE, GRAY, font_12
+from core.data.config import GAME_WIDTH, GAME_HEIGHT, WHITE, GRAY, GRAY_150, PAUSE_RED, DARK_GRAY_OVERLAY_240, font_12
 from core.draw import draw_game
 from core.events.mouse import handle_mouse_down, handle_right_click
 from core.events.mouse_drag import handle_mouse_up, handle_mouse_motion
@@ -19,7 +19,7 @@ def run_paused(game):
 
     # --- 1. PRE-RENDER TEXTS TO CALCULATE TOTAL WIDTH ---
     # We render these first so we know how wide the total banner needs to be
-    txt_paused = font_12.render(tr('ui', "PAUSED"), False, (220, 70, 70))
+    txt_paused = font_12.render(tr('ui', "PAUSED"), False, PAUSE_RED)
     txt_sep = font_12.render("-", False, GRAY)
     txt_cont = font_12.render(tr('ui', "Continue"), False, WHITE)
     txt_save = font_12.render(tr('ui', "Save"), False, WHITE)
@@ -42,8 +42,8 @@ def run_paused(game):
     
     # Draw Dark Gray Background Banner
     banner_rect = pygame.Rect(start_x, 100, total_content_width, banner_height)
-    pygame.draw.rect(game.game_screen, (30, 30, 30, 240), banner_rect) # Darker gray
-    #pygame.draw.line(game.game_screen, (60, 60, 60), (start_x, banner_height), (start_x + total_content_width, banner_height), 1)
+    pygame.draw.rect(game.game_screen, DARK_GRAY_OVERLAY_240, banner_rect) # Darker gray
+    #pygame.draw.line(game.game_screen, GRAY_60, (start_x, banner_height), (start_x + total_content_width, banner_height), 1)
 
     # --- 3. DRAW ELEMENTS AND DEFINE HITBOXES ---
     current_x = start_x + 10
@@ -69,7 +69,7 @@ def run_paused(game):
     def draw_banner_btn(rect, text_surf):
         mouse_pos = game._get_scaled_mouse_pos()
         is_hovered = rect.collidepoint(mouse_pos)
-        color = WHITE if is_hovered else (150, 150, 150)
+        color = WHITE if is_hovered else GRAY_150
         
         # Render text with hover color
         txt_render = font_12.render(text_surf.get_text() if hasattr(text_surf, 'get_text') else tr('ui', "Continue"), False, color) 
@@ -91,19 +91,19 @@ def run_paused(game):
         return is_hovered
 
     # Drawing and Positioning Buttons
-    hover_cont = draw_btn_with_key(btn_continue, "Continue", WHITE, (150, 150, 150))
+    hover_cont = draw_btn_with_key(btn_continue, "Continue", WHITE, GRAY_150)
     current_x += btn_continue.width + spacing
     
     current_x = draw_sep(current_x)
     
     btn_save.x = current_x
-    hover_save = draw_btn_with_key(btn_save, "Save", WHITE, (150, 150, 150))
+    hover_save = draw_btn_with_key(btn_save, "Save", WHITE, GRAY_150)
     current_x += btn_save.width + spacing
     
     current_x = draw_sep(current_x)
     
     btn_exit.x = current_x
-    hover_exit = draw_btn_with_key(btn_exit, "Exit", WHITE, (150, 150, 150))
+    hover_exit = draw_btn_with_key(btn_exit, "Exit", WHITE, GRAY_150)
 
     # --- BUTTON HOVER SOUND TRACKER ---
     pause_buttons = [btn_continue, btn_save, btn_exit]

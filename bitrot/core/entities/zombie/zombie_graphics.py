@@ -1,7 +1,7 @@
 import pygame
 import os
 import math
-from core.data.config import SPRITE_PATH, TILE_SIZE, RED, DARK_GRAY, GREEN
+from core.data.config import SPRITE_PATH, TILE_SIZE, RED, DARK_GRAY, GREEN, BLACK, WHITE
 from core.entities.item.item import Item
 from core.entities.item.item_data import ITEM_TEMPLATES
 from core.systems.mod_manager import mod_manager
@@ -116,10 +116,10 @@ class ZombieGraphics:
         if current_image:
             if opacity < 150:
                 temp_image = current_image.copy()
-                temp_image.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)
+                temp_image.fill((*BLACK, 255), special_flags=pygame.BLEND_RGBA_MULT)
             elif opacity < 255:
                 temp_image = current_image.copy()
-                temp_image.fill((255, 255, 255, opacity), special_flags=pygame.BLEND_RGBA_MULT)
+                temp_image.fill((*WHITE, opacity), special_flags=pygame.BLEND_RGBA_MULT)
             else:
                 temp_image = current_image
 
@@ -133,7 +133,7 @@ class ZombieGraphics:
         else:
             temp_surface = pygame.Surface(self.rect.size, pygame.SRCALPHA)
             if opacity < 150:
-                temp_surface.fill((0, 0, 0, 255))
+                temp_surface.fill((*BLACK, 255))
             else:
                 temp_surface.fill((self.color[0], self.color[1], self.color[2], opacity))
 

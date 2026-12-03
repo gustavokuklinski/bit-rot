@@ -534,11 +534,11 @@ class Game:
         """Procedural CRT scanlines and vignette fallback if texture asset is missing."""
         surf = pygame.Surface((width, height), pygame.SRCALPHA)
         # Scanlines (alternating subtle dark lines)
-        scanline_color = (0, 0, 0, 50)
+        scanline_color = CRT_SCANLINE_COLOR
         for y in range(0, height, 2):
             pygame.draw.line(surf, scanline_color, (0, y), (width, y), 1)
         # Vignette edge darkening
-        vignette_color = (0, 0, 0, 110)
+        vignette_color = CRT_VIGNETTE_COLOR
         pygame.draw.rect(surf, vignette_color, (0, 0, width, height), 4)
         return surf
 
@@ -551,7 +551,7 @@ class Game:
         display_surf = pygame.display.get_surface() or getattr(self, 'display_screen', None)
         if display_surf and self.game_screen is not display_surf:
             _, blit_x, blit_y, scaled_w, scaled_h = self._get_present_metrics()
-            display_surf.fill((0, 0, 0))
+            display_surf.fill(BLACK)
             if scaled_w == GAME_WIDTH and scaled_h == GAME_HEIGHT:
                 display_surf.blit(self.game_screen, (blit_x, blit_y))
             else:

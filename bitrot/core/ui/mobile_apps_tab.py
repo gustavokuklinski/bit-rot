@@ -11,8 +11,8 @@ APP_MODULE_NAMES = {
     'show_animals': ('Next Petrol Fauna', YELLOW),
     'show_vehicles': ('Vehicle Registry', BLUE),
     'personal_data': ('Bio-Status Tracker', WHITE),
-    'open_container_instant': ('Expanded Bright', (0, 255, 255)),
-    'welding_ght_49': ('Welding GHT-49', (255, 140, 0))
+    'open_container_instant': ('Expanded Bright', CYAN),
+    'welding_ght_49': ('Welding GHT-49', ORANGE)
 }
 
 def get_card_map_value(item):
@@ -93,11 +93,11 @@ def draw_apps_tab(surface, game, modal, assets):
 
     # Active Modules Dashboard
     panel_rect = pygame.Rect(start_x, y_offset, total_width, 80)
-    pygame.draw.rect(surface, (25, 25, 25), panel_rect, border_radius=4)
+    pygame.draw.rect(surface, GRAY_25, panel_rect, border_radius=4)
     pygame.draw.rect(surface, GRAY_60, panel_rect, 1, border_radius=4)
 
     list_y = y_offset + 6
-    heading = font_14.render("Active Modules:", False, (200, 200, 200))
+    heading = font_14.render("Active Modules:", False, LIGHT_GRAY)
     surface.blit(heading, (start_x + 8, list_y))
     list_y += 14
 

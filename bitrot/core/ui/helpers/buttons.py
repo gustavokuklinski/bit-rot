@@ -120,7 +120,7 @@ def draw_crafting_button(surface, view_left, view_right, view_bottom, top_y=340)
         except pygame.error:
             _crafting_img = pygame.Surface((40, 40), pygame.SRCALPHA)
             _crafting_img.fill(GRAY)
-            pygame.draw.rect(_crafting_img, (200, 200, 200), (5, 5, 30, 30), 1)
+            pygame.draw.rect(_crafting_img, LIGHT_GRAY, (5, 5, 30, 30), 1)
             
     button_rect = pygame.Rect(view_left + 10, top_y, 40, 40)
     surface.blit(_crafting_img, button_rect)

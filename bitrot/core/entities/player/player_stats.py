@@ -2,6 +2,7 @@
 import math
 import random
 import pygame
+from core.data.config import BLOOD_RED
 from core.messages import display_message
 from core.data.localization import tr
 
@@ -60,7 +61,7 @@ class PlayerStats:
                     game.blood_stains.append({
                         'pos': (self.rect.centerx + random.randint(-6, 6), self.rect.centery + random.randint(-6, 6)),
                         'size': random.randint(4, 8),
-                        'color': (139, 0, 0),
+                        'color': BLOOD_RED,
                         'time': pygame.time.get_ticks(),
                         'duration': random.randint(30000, 60000)
                     })

@@ -116,9 +116,9 @@ class Tabs:
 
     def _draw_single_tab(self, tab, rect, is_active, is_hovered=False, is_drag_target=False):
         if is_active: 
-            bg_color = (68, 68, 68) if is_hovered else GRAY_60  # Active color
+            bg_color = GRAY_68 if is_hovered else GRAY_60  # Active color
         elif is_hovered or is_drag_target:
-            bg_color = (48, 48, 48)  # Hover highlight color
+            bg_color = GRAY_48  # Hover highlight color
         else:
             bg_color = DARK_GRAY  # Inactive color
 
@@ -128,7 +128,7 @@ class Tabs:
         if is_drag_target:
             pygame.draw.rect(self.surface, YELLOW, rect, 2)  # Highlight
         elif is_hovered and not is_active:
-            pygame.draw.rect(self.surface, (200, 200, 200), rect, 1)  # Subtle border highlight
+            pygame.draw.rect(self.surface, LIGHT_GRAY, rect, 1)  # Subtle border highlight
         else:
             pygame.draw.rect(self.surface, WHITE, rect, 1)  # Normal Border
 

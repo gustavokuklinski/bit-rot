@@ -81,7 +81,7 @@ class BaseModal:
 
     def draw_base(self):
         # Draw solid black directly onto the target surface (zero allocation, zero alpha blending)
-        pygame.draw.rect(self.surface, (20, 20, 20), self.modal_rect, 0, border_radius=4)
+        pygame.draw.rect(self.surface, PANEL_COLOR, self.modal_rect, 0, border_radius=4)
 
         border_color = WHITE if self.is_active else GRAY
         pygame.draw.rect(self.surface, border_color, self.modal_rect, 1, border_radius=4)

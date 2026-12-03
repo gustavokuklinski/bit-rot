@@ -11,10 +11,10 @@ def draw_btn(surface, rect, text, mouse_pos, enabled=True):
     is_hovered = rect.collidepoint(mouse_pos)
     
     if not enabled:
-        bg_color = (40, 40, 40)
-        text_color = (100, 100, 100)
+        bg_color = GRAY_40
+        text_color = GRAY
     else:
-        bg_color = (80, 80, 80) if is_hovered else (60, 60, 60)
+        bg_color = GRAY_80 if is_hovered else GRAY_60
         text_color = WHITE
 
     pygame.draw.rect(surface, bg_color, rect, border_radius=6)
@@ -75,7 +75,7 @@ def draw_game_over(screen, zombies_killed, days_survived, mouse_pos):
 
     current_year = datetime.now().year
     footer_str = f"Bit Rot - All Rights Reserved - 2025 - {current_year} | version: {GAME_VERSION}"
-    footer_text = font_12.render(footer_str, False, (100, 100, 100))
+    footer_text = font_12.render(footer_str, False, GRAY)
     footer_rect = footer_text.get_rect(center=(center_x, center_offset_y + S(700)))
     screen.blit(footer_text, footer_rect)
 

@@ -3,7 +3,11 @@
 import pygame
 import math
 import random
-from core.data.config import TILE_SIZE, GAME_WIDTH, GAME_HEIGHT, GAME_OFFSET_X, WHITE, BLACK, SPRITE_PATH, font_12
+from core.data.config import (
+    TILE_SIZE, GAME_WIDTH, GAME_HEIGHT, GAME_OFFSET_X, WHITE, BLACK, TRANSPARENT,
+    BLOOD_RED, GOLDENROD, FLAME_ORANGE, FOG_SLATE, FOG_CLOUD, GUN_FLASH_AMBER,
+    SPRITE_PATH, font_12
+)
 
 _ease_filter_cache = {}
 
@@ -21,7 +25,7 @@ def get_radial_ease_mask(radius, center_alpha=10, edge_alpha=255):
 
     size = q_radius * 2
     mask = pygame.Surface((size, size), pygame.SRCALPHA)
-    mask.fill((255, 255, 255, edge_alpha))
+    mask.fill((*WHITE, edge_alpha))
 
     step = 3
     for r in range(q_radius, 0, -step):
@@ -29,7 +33,7 @@ def get_radial_ease_mask(radius, center_alpha=10, edge_alpha=255):
         # Cosine ease curve: 0 at center, 1 at edge
         ease = 0.5 * (1.0 - math.cos(math.pi * t))
         alpha = int(center_alpha + (edge_alpha - center_alpha) * ease)
-        pygame.draw.circle(mask, (255, 255, 255, alpha), (q_radius, q_radius), r)
+        pygame.draw.circle(mask, ((*WHITE, alpha)), (q_radius, q_radius), r)
 
     if len(_ease_filter_cache) > 64:
         _ease_filter_cache.clear()
@@ -107,12 +111,12 @@ def draw_world_effects(game, surface, offset_x, offset_y, view_w, view_h):
                                 cache_k = (r_key, id(img))
                                 if cache_k not in game._roof_player_tile_cache:
                                     t_img = img.copy()
-                                    t_img.fill((255, 255, 255, 140), special_flags=pygame.BLEND_RGBA_MULT)
+                                    t_img.fill((*WHITE, 140), special_flags=pygame.BLEND_RGBA_MULT)
                                     game._roof_player_tile_cache[cache_k] = t_img
                                 img = game._roof_player_tile_cache[cache_k]
                             surface.blit(img, (int(gx * TILE_SIZE + offset_x), int(gy * TILE_SIZE + offset_y)))
 
-    SPLASH_COLOR = (139, 0, 0)
+    SPLASH_COLOR = BLOOD_RED
     current_time_ms = pygame.time.get_ticks()
     scratch = game.particle_scratch 
     
@@ -133,7 +137,7 @@ def draw_world_effects(game, surface, offset_x, offset_y, view_w, view_h):
 
             # Tiny spent brass shell particle (3x1 pixels)
             cap_surf = pygame.Surface((3, 1), pygame.SRCALPHA)
-            cap_surf.fill((218, 165, 32))  # Brass golden rod
+            cap_surf.fill(GOLDENROD)  # Brass golden rod
 
             rot_cap = pygame.transform.rotate(cap_surf, spin_angle)
             rot_rect = rot_cap.get_rect(center=(screen_x, screen_y))
@@ -152,7 +156,7 @@ def draw_world_effects(game, surface, offset_x, offset_y, view_w, view_h):
                     
             if game.explosion_img:
                 img = game.explosion_img.copy()
-                img.fill((255, 255, 255, base_opacity), special_flags=pygame.BLEND_RGBA_MULT)
+                img.fill((*WHITE, base_opacity), special_flags=pygame.BLEND_RGBA_MULT)
                 start_x, start_y = int(impact_x - splash['radius']), int(impact_y - splash['radius'])
                 end_x, end_y = int(impact_x + splash['radius']), int(impact_y + splash['radius'])
                 
@@ -160,7 +164,7 @@ def draw_world_effects(game, surface, offset_x, offset_y, view_w, view_h):
                     for tx in range(start_x, end_x, TILE_SIZE):
                         if math.hypot((tx + TILE_SIZE/2) - impact_x, (ty + TILE_SIZE/2) - impact_y) <= splash['radius']:
                             surface.blit(pygame.transform.scale(img, (TILE_SIZE, TILE_SIZE)), (tx, ty))
-            else: pygame.draw.circle(surface, (255, 100, 0, base_opacity), (int(impact_x), int(impact_y)), int(splash['radius']))
+            else: pygame.draw.circle(surface, (*FLAME_ORANGE, base_opacity), (int(impact_x), int(impact_y)), int(splash['radius']))
             continue
 
         for i in range(4):
@@ -170,7 +174,7 @@ def draw_world_effects(game, surface, offset_x, offset_y, view_w, view_h):
             p_radius = int(splash['radius'] * random.uniform(1.0, 1.5) * (fade_factor * 0.5 + 0.5))
             if p_radius <= 0: continue
             scratch_rect = pygame.Rect(0, 0, p_radius*2, p_radius*2)
-            scratch.fill((0,0,0,0), scratch_rect)
+            scratch.fill(TRANSPARENT, scratch_rect)
             pygame.draw.circle(scratch, (int(SPLASH_COLOR[0] * fade_factor), int(SPLASH_COLOR[1] * fade_factor), int(SPLASH_COLOR[2] * fade_factor), base_opacity), (p_radius, p_radius), p_radius)
             surface.blit(scratch, (int(draw_x - p_radius), int(draw_y - p_radius)), scratch_rect)
 
@@ -254,13 +258,13 @@ def draw_screen_effects(game, offset_x, offset_y, zoom):
             game.weather_surf = pygame.Surface((dyn_w, dyn_h), pygame.SRCALPHA)
 
         weather_surf = game.weather_surf
-        weather_surf.fill((0, 0, 0, 0))
+        weather_surf.fill(TRANSPARENT)
 
         # --- A. FOG LAYER (Atmospheric Muted Gray Cloud Filter) ---
         if game.weather_fog_alpha > 0.005:
             # Subtle, translucent slate-gray ambient base (not washed-out white!)
             base_gray_alpha = int(55 * game.weather_fog_alpha)
-            weather_surf.fill((65, 70, 78, base_gray_alpha))
+            weather_surf.fill((*FOG_SLATE, base_gray_alpha))
 
             # Drifting cloudy texture
             try:
@@ -286,7 +290,7 @@ def draw_screen_effects(game, offset_x, offset_y, zoom):
                 # Soft, visible cloud puffs (modulated alpha, no blinding additive burn)
                 cloud_surf = game.fog_texture.copy()
                 cloud_alpha = int(105 * game.weather_fog_alpha)
-                cloud_surf.fill((160, 170, 180, cloud_alpha), special_flags=pygame.BLEND_RGBA_MULT)
+                cloud_surf.fill((*FOG_CLOUD, cloud_alpha), special_flags=pygame.BLEND_RGBA_MULT)
 
                 # 4-quadrant seamless toroidal wrap
                 weather_surf.blit(cloud_surf, (fx, fy))
@@ -313,7 +317,7 @@ def draw_screen_effects(game, offset_x, offset_y, zoom):
                 ro = int(game.rain_offset)
                 rain_surf = game.rain_texture.copy()
                 rain_alpha = int(170 * game.weather_rain_alpha)
-                rain_surf.fill((255, 255, 255, rain_alpha), special_flags=pygame.BLEND_RGBA_MULT)
+                rain_surf.fill((*WHITE, rain_alpha), special_flags=pygame.BLEND_RGBA_MULT)
 
                 weather_surf.blit(rain_surf, (0, ro))
                 weather_surf.blit(rain_surf, (0, ro - dyn_h))
@@ -384,7 +388,7 @@ def draw_screen_effects(game, offset_x, offset_y, zoom):
                 small_flash = pygame.transform.smoothscale(light_tex, (width, height))
                 
                 color_surf = pygame.Surface((width, height))
-                color_surf.fill((255, 180, 50)) 
+                color_surf.fill(GUN_FLASH_AMBER)
                 color_surf.blit(small_flash, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
                 small_flash = color_surf
                 

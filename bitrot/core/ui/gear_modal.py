@@ -165,9 +165,9 @@ def _draw_gear_tab(surface, player, modal, assets, mouse_pos):
                     bar_w, bar_h = slot_rect.width - 10, 3
                     bar_x, bar_y = slot_rect.x + 5, slot_rect.bottom - 6
                     
-                    col = (0, 255, 0) if pct > 0.5 else (255, 255, 0) if pct > 0.2 else (255, 0, 0)
+                    col = PURE_GREEN if pct > 0.5 else YELLOW if pct > 0.2 else PURE_RED
                     
-                    pygame.draw.rect(surface, (0, 0, 0), (bar_x, bar_y, bar_w, bar_h))
+                    pygame.draw.rect(surface, BLACK, (bar_x, bar_y, bar_w, bar_h))
                     if pct > 0: 
                         pygame.draw.rect(surface, col, (bar_x, bar_y, int(bar_w * pct), bar_h))
                 # ---------------------------

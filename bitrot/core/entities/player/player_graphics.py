@@ -2,12 +2,9 @@
 import pygame
 import math
 import random
-from core.data.config import TILE_SIZE, SPRITE_PATH, DARK_GRAY, YELLOW
+from core.data.config import TILE_SIZE, SPRITE_PATH, DARK_GRAY, YELLOW, PURE_ORANGE, ICE_WHITE, CORAL_RED
 from core.entities.item.item_data import ITEM_TEMPLATES
 from core.data.localization import tr
-
-# Define ORANGE if not imported
-ORANGE = (255, 165, 0)
 
 class PlayerGraphics:
     def _load_sprite(self, sprite_path):
@@ -56,7 +53,7 @@ class PlayerGraphics:
                     screen_y = ty * TILE_SIZE + offset_y
 
                     highlight_rect = pygame.Rect(screen_x, screen_y, TILE_SIZE, TILE_SIZE)
-                    pygame.draw.rect(surface, ORANGE, highlight_rect, 2)
+                    pygame.draw.rect(surface, PURE_ORANGE, highlight_rect, 2)
 
     def draw(self, surface, offset_x, offset_y, is_aiming=False):
         if self.vehicle:
@@ -168,9 +165,9 @@ class PlayerGraphics:
 
             if len(curve_points) >= 2:
                 # 2-pixel clean fishing line (soft monofilament off-white color)
-                pygame.draw.lines(surface, (230, 235, 245), False, curve_points, 2)
+                pygame.draw.lines(surface, ICE_WHITE, False, curve_points, 2)
                 # Small 2x2 water float/bobber at line end
-                pygame.draw.circle(surface, (255, 60, 60), (int(target_px), int(target_py)), 2)
+                pygame.draw.circle(surface, CORAL_RED, (int(target_px), int(target_py)), 2)
 
         # Weapons (Idle / Melee / Aiming)
         if self.active_weapon and self.active_weapon.image:
@@ -220,16 +217,6 @@ class PlayerGraphics:
                 rotated_rect.centery += offset_y_weapon
                 
                 surface.blit(rotated_image, rotated_rect)
-
-            #swing_radius = TILE_SIZE * 0.7
-            #center_x, center_y = draw_rect.center
-            #start_angle = self.melee_swing_angle - (3.1415 / 4)
-            #end_angle = self.melee_swing_angle + (3.1415 / 4)
-            #arc_surf = pygame.Surface((swing_radius * 2, swing_radius * 2), pygame.SRCALPHA)
-            
-            #arc_rect = arc_surf.get_rect()
-            #pygame.draw.arc(arc_surf, (0, 0, 0, 80), arc_rect, start_angle, end_angle, 2)
-            #surface.blit(arc_surf, (center_x - swing_radius, center_y - swing_radius))
             
             self.melee_swing_timer -= 1
 

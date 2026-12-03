@@ -2,7 +2,7 @@
 
 import pygame
 import math
-from core.data.config import TILE_SIZE
+from core.data.config import TILE_SIZE, BLACK, WHITE, GRAY_40, GRAY_80
 
 def draw_lighting(game, surface, offset_x, offset_y, view_w, view_h):
     if not hasattr(game, 'light_mask_cache'): 
@@ -96,7 +96,7 @@ def draw_lighting(game, surface, offset_x, offset_y, view_w, view_h):
 
     ambient = int(game.world_time.current_ambient_light)
     light_mask_low = game.light_mask_low_cache
-    light_mask_low.fill((0, 0, 0))
+    light_mask_low.fill(BLACK)
 
     light_texture = game.assets.get('light_texture')
     light_sources = []
@@ -138,7 +138,7 @@ def draw_lighting(game, surface, offset_x, offset_y, view_w, view_h):
 
                 # Obstacle Shadow Cast
                 shadow_mask = game.shadow_mask_cache
-                shadow_mask.fill((255, 255, 255))
+                shadow_mask.fill(WHITE)
                 p_pos_low = (p_screen_x, p_screen_y)
                 
                 for ob in getattr(game, 'screen_obstacles', []):
@@ -171,7 +171,7 @@ def draw_lighting(game, surface, offset_x, offset_y, view_w, view_h):
                             mag1, mag2 = math.hypot(v1_x, v1_y) or 1, math.hypot(v2_x, v2_y) or 1
                             proj1 = (p1[0] + (v1_x / mag1) * shadow_dist, p1[1] + (v1_y / mag1) * shadow_dist)
                             proj2 = (p2[0] + (v2_x / mag2) * shadow_dist, p2[1] + (v2_y / mag2) * shadow_dist)
-                            pygame.draw.polygon(shadow_mask, (0, 0, 0), [p1, p2, proj2, proj1])
+                            pygame.draw.polygon(shadow_mask, BLACK, [p1, p2, proj2, proj1])
                 
                 shrunk = game.shadow_shrunk_cache
                 pygame.transform.smoothscale(shadow_mask, shrunk.get_size(), shrunk)
@@ -217,7 +217,7 @@ def draw_lighting(game, surface, offset_x, offset_y, view_w, view_h):
                     
                     tile_size_low = TILE_SIZE // divisor
                     exp_cache = game.explored_screen_cache
-                    exp_cache.fill((0, 0, 0))
+                    exp_cache.fill(BLACK)
                     
                     explored = game.explored_tiles
                     for ty in range(screen_ty_start, screen_ty_end):
@@ -234,12 +234,12 @@ def draw_lighting(game, surface, offset_x, offset_y, view_w, view_h):
                                 if in_run:
                                     lx = int((run_start * TILE_SIZE + offset_x) // divisor)
                                     lw = (tx - run_start) * tile_size_low
-                                    pygame.draw.rect(exp_cache, (40, 40, 40), (lx, ly, lw, tile_size_low))
+                                    pygame.draw.rect(exp_cache, GRAY_40, (lx, ly, lw, tile_size_low))
                                     in_run = False
                         if in_run:
                             lx = int((run_start * TILE_SIZE + offset_x) // divisor)
                             lw = (screen_tx_end - run_start) * tile_size_low
-                            pygame.draw.rect(exp_cache, (40, 40, 40), (lx, ly, lw, tile_size_low))
+                            pygame.draw.rect(exp_cache, GRAY_40, (lx, ly, lw, tile_size_low))
 
                     light_mask_low.blit(exp_cache, (0, 0), special_flags=pygame.BLEND_RGB_MAX)
 
@@ -326,7 +326,7 @@ def draw_lighting(game, surface, offset_x, offset_y, view_w, view_h):
                     cache_key = ('map_light_darkened', 32)
                     if cache_key not in game.light_mask_cache:
                         base_scaled = pygame.transform.scale(light_texture, (64, 64))
-                        base_scaled.fill((80, 80, 80, 255), special_flags=pygame.BLEND_RGBA_MULT)
+                        base_scaled.fill((*GRAY_80, 255), special_flags=pygame.BLEND_RGBA_MULT)
                         game.light_mask_cache[cache_key] = base_scaled
                     
                     light_rect = game.light_mask_cache[cache_key].get_rect(

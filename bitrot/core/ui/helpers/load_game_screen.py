@@ -54,12 +54,12 @@ def delete_save(filename):
         print(f"Error deleting save {path}: {e}")
     return False
 
-def _draw_btn(surface, rect, text, mouse_pos, enabled=True, base_color=(80, 80, 80)):
+def _draw_btn(surface, rect, text, mouse_pos, enabled=True, base_color=GRAY_80):
     is_hovered = rect.collidepoint(mouse_pos)
     
     if not enabled:
-        bg_color = (40, 40, 40)
-        text_color = (100, 100, 100)
+        bg_color = GRAY_40
+        text_color = GRAY
     else:
         bg_color = (min(255, base_color[0] + 30), min(255, base_color[1] + 30), min(255, base_color[2] + 30)) if is_hovered else base_color
         text_color = WHITE
@@ -94,13 +94,13 @@ def draw_load_game_screen(game, state, mouse_pos):
     h = S(480)
     bg_rect = pygame.Rect(center_x - w // 2, center_y - h // 2, w, h)
     
-    pygame.draw.rect(game.game_screen, (35, 35, 35), bg_rect, border_radius=10)
+    pygame.draw.rect(game.game_screen, GRAY_35, bg_rect, border_radius=10)
     pygame.draw.rect(game.game_screen, GRAY_80, bg_rect, width=2, border_radius=10)
 
     # Header Bar
     header_h = S(50)
     header_rect = pygame.Rect(bg_rect.x, bg_rect.y, bg_rect.width, header_h)
-    pygame.draw.rect(game.game_screen, (45, 45, 45), header_rect, border_top_left_radius=10, border_top_right_radius=10)
+    pygame.draw.rect(game.game_screen, GRAY_45, header_rect, border_top_left_radius=10, border_top_right_radius=10)
     pygame.draw.line(game.game_screen, GRAY_80, header_rect.bottomleft, header_rect.bottomright, 2)
 
     title_surf = font_16.render(tr('ui', "Load Game"), False, WHITE)
@@ -144,16 +144,16 @@ def draw_load_game_screen(game, state, mouse_pos):
             is_hovered = row_rect.collidepoint(mouse_pos)
 
             if is_selected:
-                row_bg = (55, 75, 95)
+                row_bg = MUTED_NAVY
             elif is_hovered:
-                row_bg = (45, 45, 45)
+                row_bg = GRAY_45
             else:
-                row_bg = (30, 30, 30)
+                row_bg = DARK_GRAY
 
             pygame.draw.rect(game.game_screen, row_bg, row_rect, border_radius=4)
-            pygame.draw.line(game.game_screen, (55, 55, 55), (row_rect.left, row_rect.bottom - 1), (row_rect.right, row_rect.bottom - 1), 1)
+            pygame.draw.line(game.game_screen, GRAY_55, (row_rect.left, row_rect.bottom - 1), (row_rect.right, row_rect.bottom - 1), 1)
 
-            text_color = YELLOW if is_selected else (WHITE if is_hovered else (200, 200, 200))
+            text_color = YELLOW if is_selected else (WHITE if is_hovered else LIGHT_GRAY)
             name_surf = font_16.render(save['display_name'], False, text_color)
             game.game_screen.blit(name_surf, (row_rect.x + S(15), row_rect.centery - name_surf.get_height() // 2))
 
@@ -183,17 +183,17 @@ def draw_load_game_screen(game, state, mouse_pos):
     back_btn_rect = pygame.Rect(delete_btn_rect.right + spacing, btn_y, btn_w, btn_h)
 
     # Draw Load Button (Teal / Cyan theme like Apply in preferences)
-    _draw_btn(game.game_screen, load_btn_rect, "Load", mouse_pos, enabled=has_selection, base_color=(80, 80, 80))
+    _draw_btn(game.game_screen, load_btn_rect, "Load", mouse_pos, enabled=has_selection, base_color=GRAY_80)
     if has_selection:
         clickable_rects['load_button'] = load_btn_rect
 
     # Draw Delete Button (Red theme like Reset in preferences/keybinds)
-    _draw_btn(game.game_screen, delete_btn_rect, "Delete", mouse_pos, enabled=has_selection, base_color=(80, 80, 80))
+    _draw_btn(game.game_screen, delete_btn_rect, "Delete", mouse_pos, enabled=has_selection, base_color=GRAY_80)
     if has_selection:
         clickable_rects['delete_button'] = delete_btn_rect
 
     # Draw Back Button (Neutral Gray)
-    _draw_btn(game.game_screen, back_btn_rect, "Back", mouse_pos, enabled=True, base_color=(80, 80, 80))
+    _draw_btn(game.game_screen, back_btn_rect, "Back", mouse_pos, enabled=True, base_color=GRAY_80)
     clickable_rects['back_button'] = back_btn_rect
 
     return clickable_rects

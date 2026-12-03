@@ -8,19 +8,6 @@ import core.data.config
 from core.data.config import *
 from core.entities.item.item_data import ITEM_TEMPLATES, load_item_templates_data
 
-CLOTHING_COLORS = [
-    (255, 255, 255),
-    (50, 50, 50),
-    (220, 50, 50),
-    (50, 200, 50),
-    (50, 50, 220),
-    (220, 220, 50),
-    (255, 105, 180),
-    (255, 165, 0),
-    (139, 69, 19),
-    (128, 128, 128)
-]
-
 COLORABLE_ITEMS = ["Jacket", "Tshirt", "TShirt", "Sneakers", "Pants"]
 
 # Global shared cache: (item_name, (r, g, b)) -> pygame.Surface
@@ -33,7 +20,7 @@ def get_tinted_sprite(base_image, item_name, color):
     """
     if not base_image:
         return None
-    if not color or tuple(color)[:3] == (255, 255, 255):
+    if not color or tuple(color)[:3] == WHITE:
         return base_image
 
     color_key = tuple(color)[:3]

@@ -21,12 +21,6 @@ from core.entities.npc.npc_graphics import NPCGraphics
 from core.entities.npc.npc_dialog import NPCDialog
 from core.entities.npc.npc_combat import NPCCombat
 
-CLOTHING_COLORS = [
-    (255, 255, 255), (50, 50, 50), (220, 50, 50), (50, 200, 50), 
-    (50, 50, 220), (220, 220, 50), (255, 105, 180), (255, 165, 0), 
-    (139, 69, 19), (128, 128, 128)
-]
-
 class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
     def __init__(self, x, y, game, is_static=False, layer=None):
         if not NPCData.NPC_TEMPLATES:

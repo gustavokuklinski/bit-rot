@@ -10,22 +10,22 @@ from core.map.map_loader import load_map_from_file
 from core.data.localization import tr
 
 MINIMAP_COLORS = {
-    'void_l1': (30, 144, 255),    # Ocean Water
-    'void_caves': (25, 25, 25),   # Underground Rock/Void
-    'water': (30, 144, 255),      # Water / Petrol
-    'sand': (238, 214, 175),      # Beach & Sand
-    'dirty': (139, 69, 19),       # Dirt & Trails
-    'road': (80, 80, 80),         # Asphalt & Roads
-    'grass': (34, 139, 34),       # Grassland
-    'cave': (60, 50, 40),         # Cave Floors
-    'floor': (100, 100, 100),     # Indoor Floors
-    'wall': (150, 150, 150),      # Walls & Border Obstacles
-    'tree': (20, 80, 20),         # Forest Trees
-    'object': (120, 120, 120),    # Props & Objects
-    'roof': (70, 70, 70),         # Roofs
-    'default': (100, 100, 100)
+    'void_l1': DODGER_BLUE,       # Ocean Water
+    'void_caves': GRAY_25,        # Underground Rock/Void
+    'water': DODGER_BLUE,         # Water / Petrol
+    'sand': BEACH_SAND,           # Beach & Sand
+    'dirty': SADDLE_BROWN,        # Dirt & Trails
+    'road': GRAY_80,              # Asphalt & Roads
+    'grass': FOREST_GREEN,        # Grassland
+    'cave': CAVE_BROWN,           # Cave Floors
+    'floor': GRAY,                # Indoor Floors
+    'wall': GRAY_150,             # Walls & Border Obstacles
+    'tree': DARK_FOREST_GREEN,    # Forest Trees
+    'object': GRAY_120,           # Props & Objects
+    'roof': GRAY_70,              # Roofs
+    'default': GRAY
 }
-MINIMAP_PLAYER_COLOR = (0, 255, 255)
+MINIMAP_PLAYER_COLOR = CYAN
 
 def get_map_pixel_color(g_char, b_char, r_char, tile_defs=None, layer_idx=1):
     """Calculates the exact RGB color matching the JPG export logic."""
@@ -314,7 +314,7 @@ def get_fogged_minimap_surface(game, base_cache_surf, current_layer, current_map
 
         fog_surf = base_cache_surf.copy()
         mask_surf = pygame.Surface((map_w, map_h))
-        mask_surf.fill((0, 0, 0))
+        mask_surf.fill(BLACK)
 
         for ty in range(map_h):
             row_off = ty * map_w
@@ -327,10 +327,10 @@ def get_fogged_minimap_surface(game, base_cache_surf, current_layer, current_map
                         run_start = tx
                 else:
                     if in_run:
-                        pygame.draw.rect(mask_surf, (255, 255, 255), (run_start, ty, tx - run_start, 1))
+                        pygame.draw.rect(mask_surf, WHITE, (run_start, ty, tx - run_start, 1))
                         in_run = False
             if in_run:
-                pygame.draw.rect(mask_surf, (255, 255, 255), (run_start, ty, map_w - run_start, 1))
+                pygame.draw.rect(mask_surf, WHITE, (run_start, ty, map_w - run_start, 1))
 
         fog_surf.blit(mask_surf, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
 
@@ -425,7 +425,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
     else:
         modal['is_dragging_map'] = False
 
-    pygame.draw.rect(surface, (0, 0, 0) if not is_view_only else (20, 20, 20), map_area_rect)
+    pygame.draw.rect(surface, BLACK if not is_view_only else PANEL_COLOR, map_area_rect)
     if not game.player:
         return
 
@@ -528,7 +528,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
 
             if map_area_rect.collidepoint(player_rect.center):
                 pygame.draw.rect(surface, MINIMAP_PLAYER_COLOR, player_rect, 0)
-                pygame.draw.rect(surface, (0, 0, 0), player_rect, 1)
+                pygame.draw.rect(surface, BLACK, player_rect, 1)
 
             # Active SD Card Radar Modules
             active_caps = set()
@@ -549,7 +549,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
                     sx = map_area_rect.x + (zx - src_x) * map_zoom + (map_zoom / 2)
                     sy = map_area_rect.y + (zy - src_y) * map_zoom + (map_zoom / 2)
                     if map_area_rect.collidepoint(sx, sy):
-                        pygame.draw.circle(surface, (220, 40, 40), (int(sx), int(sy)), 3)
+                        pygame.draw.circle(surface, RADAR_RED, (int(sx), int(sy)), 3)
 
             if 'show_animals' in active_caps:
                 animal_list = getattr(game, 'active_animals', [])
@@ -562,7 +562,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
                     sx = map_area_rect.x + (ax - src_x) * map_zoom + (map_zoom / 2)
                     sy = map_area_rect.y + (ay - src_y) * map_zoom + (map_zoom / 2)
                     if map_area_rect.collidepoint(sx, sy):
-                        pygame.draw.circle(surface, (240, 220, 50), (int(sx), int(sy)), 3)
+                        pygame.draw.circle(surface, ANIMAL_YELLOW, (int(sx), int(sy)), 3)
 
             if 'show_vehicles' in active_caps:
                 veh_list = getattr(game, 'vehicles', [])
@@ -574,7 +574,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
                     sx = map_area_rect.x + (vx - src_x) * map_zoom + (map_zoom / 2)
                     sy = map_area_rect.y + (vy - src_y) * map_zoom + (map_zoom / 2)
                     if map_area_rect.collidepoint(sx, sy):
-                        pygame.draw.circle(surface, (40, 140, 255), (int(sx), int(sy)), 3)
+                        pygame.draw.circle(surface, RADAR_BLUE, (int(sx), int(sy)), 3)
 
             if 'show_friendly_npc' in active_caps or 'show_static_npc' in active_caps:
                 for npc in getattr(game, 'npcs', []):
@@ -585,7 +585,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
                     sx = map_area_rect.x + (nx - src_x) * map_zoom + (map_zoom / 2)
                     sy = map_area_rect.y + (ny - src_y) * map_zoom + (map_zoom / 2)
                     if map_area_rect.collidepoint(sx, sy):
-                        pygame.draw.circle(surface, (255, 140, 0), (int(sx), int(sy)), 3)
+                        pygame.draw.circle(surface, ORANGE, (int(sx), int(sy)), 3)
 
             if 'show_hostile_npc' in active_caps:
                 for npc in getattr(game, 'npcs', []):
@@ -596,7 +596,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
                     sx = map_area_rect.x + (nx - src_x) * map_zoom + (map_zoom / 2)
                     sy = map_area_rect.y + (ny - src_y) * map_zoom + (map_zoom / 2)
                     if map_area_rect.collidepoint(sx, sy):
-                        pygame.draw.circle(surface, (255, 50, 50), (int(sx), int(sy)), 3)
+                        pygame.draw.circle(surface, BRIGHT_RED, (int(sx), int(sy)), 3)
 
     modal['_map_transform'] = (map_area_rect, src_x, src_y, map_zoom)
 
@@ -616,7 +616,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
             pen_size_scales = (0.25, 0.60, 1.15)
             for stroke in strokes_to_draw:
                 pts = stroke.get('points', [])
-                col = tuple(stroke.get('color', (220, 50, 50)))
+                col = tuple(stroke.get('color', CRIMSON_RED))
                 s_idx = int(stroke.get('size', 0))
                 s_idx = max(0, min(2, s_idx))
                 stroke_w = max(1, int(round(map_zoom * pen_size_scales[s_idx])))
@@ -642,10 +642,10 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
                     tx, ty = t_entry.get('x', 0), t_entry.get('y', 0)
                     sx = int(map_area_rect.x + (tx - src_x) * map_zoom)
                     sy = int(map_area_rect.y + (ty - src_y) * map_zoom)
-                    col = tuple(t_entry.get('color', (245, 245, 245)))
+                    col = tuple(t_entry.get('color', OFF_WHITE))
                     s_idx = max(0, min(2, int(t_entry.get('size', 1))))
                     t_font = text_fonts[s_idx]
-                    outline_col = (220, 220, 220) if (col[0] + col[1] + col[2]) < 90 else (0, 0, 0)
+                    outline_col = GRAY_220 if (col[0] + col[1] + col[2]) < 90 else BLACK
                     txt_surf = t_font.render(txt_val, False, col)
                     sh_surf = t_font.render(txt_val, False, outline_col)
                     draw_rect = txt_surf.get_rect(center=(sx, sy))
@@ -685,12 +685,12 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
             nh = len(note_lines) * line_h + 8
             note_box = pygame.Rect(map_area_rect.x + 6, map_area_rect.bottom - nh - 6, max_nw, nh)
             note_bg = pygame.Surface((note_box.width, note_box.height), pygame.SRCALPHA)
-            note_bg.fill((15, 15, 15, 200))
+            note_bg.fill(GRAY_15_OVERLAY_200)
             surface.blit(note_bg, note_box.topleft)
-            pygame.draw.rect(surface, (120, 120, 120), note_box, 1, border_radius=3)
+            pygame.draw.rect(surface, GRAY_120, note_box, 1, border_radius=3)
             ny = note_box.y + 4
             for ln in note_lines:
-                ns = font_14.render(ln, False, (230, 230, 200))
+                ns = font_14.render(ln, False, PALE_YELLOW)
                 surface.blit(ns, (note_box.x + 6, ny))
                 ny += line_h
 
@@ -719,9 +719,9 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
     pill_h = c_txt_surf.get_height() + 6
     pill_rect = pygame.Rect(map_area_rect.right - pill_w - 4, map_area_rect.y + 4, pill_w, pill_h)
     pill_bg = pygame.Surface((pill_w, pill_h), pygame.SRCALPHA)
-    pill_bg.fill((15, 15, 15, 200))
+    pill_bg.fill(GRAY_15_OVERLAY_200)
     surface.blit(pill_bg, pill_rect.topleft)
-    pygame.draw.rect(surface, (80, 80, 80), pill_rect, 1, border_radius=2)
+    pygame.draw.rect(surface, GRAY_80, pill_rect, 1, border_radius=2)
     surface.blit(c_txt_surf, (pill_rect.x + 4, pill_rect.y + 3))
 
     surface.set_clip(old_clip)
@@ -739,7 +739,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
 
         # Dropdown Button Bar
         is_dd_hovered = dd_rect.collidepoint(mouse_pos)
-        pygame.draw.rect(surface, (40, 40, 40) if is_dd_hovered else (28, 28, 28), dd_rect, border_radius=3)
+        pygame.draw.rect(surface, GRAY_40 if is_dd_hovered else GRAY_28, dd_rect, border_radius=3)
         pygame.draw.rect(surface, YELLOW if is_dd_hovered else GRAY_60, dd_rect, 1, border_radius=3)
 
         label_surf = font_12.render(disp_label, False, YELLOW if modal.get('selected_map_name') == 'GPS (Live)' else WHITE)
@@ -810,7 +810,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
             modal['mobile_map_dd_scroll_y'] = scroll_y
 
             # Popup Base
-            pygame.draw.rect(surface, (20, 20, 20), popup_rect, border_radius=3)
+            pygame.draw.rect(surface, PANEL_COLOR, popup_rect, border_radius=3)
             pygame.draw.rect(surface, WHITE, popup_rect, 1, border_radius=3)
 
             # Render Clipped Options List
@@ -828,7 +828,7 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
                 if row_rect.bottom > popup_rect.top and row_rect.top < popup_rect.bottom:
                     row_hover = row_rect.collidepoint(mouse_pos) and clip_rect.collidepoint(mouse_pos) and not is_over_bar
                     if row_hover:
-                        pygame.draw.rect(surface, (50, 50, 50), row_rect)
+                        pygame.draw.rect(surface, GRAY_50, row_rect)
                         if mouse_just_pressed and not modal.get('map_dd_dragging'):
                             clicked_opt = opt_name
 
@@ -874,10 +874,10 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
             modal['map_dd_dragging'] = False
 
 MAP_PEN_COLORS = [
-    ('Red', [220, 50, 50]),
-    ('White', [245, 245, 245]),
-    ('Black', [15, 15, 15]),
-    ('Marine Blue', [0, 55, 140]),
+    ('Red', list(CRIMSON_RED)),
+    ('White', list(OFF_WHITE)),
+    ('Black', list(GRAY_15)),
+    ('Marine Blue', list(MARINE_BLUE)),
 ]
 MAP_PEN_SIZE_SCALES = (0.25, 0.60, 1.15)
 MAP_ERASER_RADII = (0.8, 2.0, 4.0)
@@ -893,7 +893,7 @@ def _erase_map_region(modal, ex, ey, r_tiles, screen_pos, map_zoom):
         pts = stroke.get('points', [])
         if not pts:
             continue
-        col = stroke.get('color', [220, 50, 50])
+        col = stroke.get('color', list(CRIMSON_RED))
         sz = stroke.get('size', 0)
 
         # Subdivide long segments so erasing cuts through straight lines cleanly
@@ -946,7 +946,7 @@ def draw_big_map_modal(surface, game, modal, assets):
 
     if 'pending_strokes' not in modal:
         modal['pending_strokes'] = [
-            {'color': list(s.get('color', [220, 50, 50])), 'size': int(s.get('size', 0)), 'points': [list(p) for p in s.get('points', [])]}
+            {'color': list(s.get('color', list(CRIMSON_RED))), 'size': int(s.get('size', 0)), 'points': [list(p) for p in s.get('points', [])]}
             for s in (getattr(item, 'map_strokes', []) or [])
         ]
     if 'pending_texts' not in modal:
@@ -955,7 +955,7 @@ def draw_big_map_modal(surface, game, modal, assets):
         ]
 
     modal.setdefault('map_tool', 'pan')
-    modal.setdefault('map_pen_color', [220, 50, 50])  # Default Red
+    modal.setdefault('map_pen_color', list(CRIMSON_RED))  # Default Red
     modal.setdefault('map_pen_size', 1)               # 0=S, 1=M, 2=L
     modal.setdefault('map_eraser_size', 1)            # 0=S, 1=M, 2=L
     modal.setdefault('map_text_input', '')
@@ -994,7 +994,7 @@ def draw_big_map_modal(surface, game, modal, assets):
     modal['_big_map_prev_click'] = mouse_pressed
 
     active_tool = modal.get('map_tool', 'pan')
-    pen_color = list(modal.get('map_pen_color', [220, 50, 50]))
+    pen_color = list(modal.get('map_pen_color', list(CRIMSON_RED)))
     pen_size = int(modal.get('map_pen_size', 1))
     eraser_size = int(modal.get('map_eraser_size', 1))
 
@@ -1033,7 +1033,7 @@ def draw_big_map_modal(surface, game, modal, assets):
                 erase_px_r = max(4, int(round(r_tiles * map_zoom)))
                 prev_c = surface.get_clip()
                 surface.set_clip(map_area_rect)
-                pygame.draw.circle(surface, (255, 80, 80), (int(mouse_pos[0]), int(mouse_pos[1])), erase_px_r, 1)
+                pygame.draw.circle(surface, SOFT_RED, (int(mouse_pos[0]), int(mouse_pos[1])), erase_px_r, 1)
                 surface.set_clip(prev_c)
 
                 if mouse_pressed:
@@ -1092,16 +1092,16 @@ def draw_big_map_modal(surface, game, modal, assets):
     tb_x = modal['rect'].x + 10
     tb_h = 26
 
-    def _draw_tb_btn(rect, label, active=False, enabled=True, active_col=(40, 95, 140)):
+    def _draw_tb_btn(rect, label, active=False, enabled=True, active_col=SLATE_BLUE):
         hov = enabled and rect.collidepoint(mouse_pos)
         if not enabled:
-            bg, bd, tc = (32, 32, 32), (55, 55, 55), (100, 100, 100)
+            bg, bd, tc = GRAY_32, GRAY_55, GRAY
         elif active:
             bg, bd, tc = active_col, YELLOW, YELLOW
         elif hov:
-            bg, bd, tc = (65, 65, 65), WHITE, YELLOW
+            bg, bd, tc = GRAY_65, WHITE, YELLOW
         else:
-            bg, bd, tc = (42, 42, 42), GRAY_60, WHITE
+            bg, bd, tc = GRAY_42, GRAY_60, WHITE
         pygame.draw.rect(surface, bg, rect, border_radius=4)
         pygame.draw.rect(surface, bd, rect, 1, border_radius=4)
         ts = font_12.render(label, False, tc)
@@ -1117,11 +1117,11 @@ def draw_big_map_modal(surface, game, modal, assets):
     hov_pan = _draw_tb_btn(btn_pan, tr('ui', "Pan"), active=(active_tool == 'pan'))
     hov_draw = _draw_tb_btn(btn_draw, tr('ui', "Draw"), active=(active_tool == 'draw'), enabled=has_writer)
     hov_text = _draw_tb_btn(btn_text, tr('ui', "Text"), active=(active_tool == 'text'), enabled=has_writer)
-    hov_erase = _draw_tb_btn(btn_erase, tr('ui', "Erase"), active=(active_tool == 'erase'), enabled=has_eraser, active_col=(130, 45, 45))
+    hov_erase = _draw_tb_btn(btn_erase, tr('ui', "Erase"), active=(active_tool == 'erase'), enabled=has_eraser, active_col=CRIMSON_DARK)
 
     # Color Swatches (Red, White, Black, Marine Blue)
     cur_x = btn_erase.right + 12
-    col_lbl = font_12.render(f"{tr('ui', 'Color')}:", False, (190, 190, 190))
+    col_lbl = font_12.render(f"{tr('ui', 'Color')}:", False, GRAY_190)
     surface.blit(col_lbl, (cur_x, tb_row1_y + 6))
     cur_x += col_lbl.get_width() + 6
 
@@ -1137,7 +1137,7 @@ def draw_big_map_modal(surface, game, modal, assets):
 
     # Size Selector (controls Eraser size in erase mode, or Pen/Text size otherwise)
     cur_x += 8
-    size_lbl = font_12.render(f"{tr('ui', 'Size')}:", False, (190, 190, 190))
+    size_lbl = font_12.render(f"{tr('ui', 'Size')}:", False, GRAY_190)
     surface.blit(size_lbl, (cur_x, tb_row1_y + 6))
     cur_x += size_lbl.get_width() + 6
 
@@ -1153,10 +1153,10 @@ def draw_big_map_modal(surface, game, modal, assets):
     # Save Button
     can_save = has_writer or has_eraser
     btn_save = pygame.Rect(modal['rect'].right - 10 - 80, tb_row1_y, 80, tb_h)
-    hov_save = _draw_tb_btn(btn_save, tr('ui', "Save"), active=can_save, enabled=can_save, active_col=(35, 100, 45))
+    hov_save = _draw_tb_btn(btn_save, tr('ui', "Save"), active=can_save, enabled=can_save, active_col=MOSS_GREEN)
 
     # Row 2: Text Input Box for writing textboxes directly onto the map
-    txt_lbl = font_12.render(f"{tr('ui', 'Text')}:", False, (190, 190, 190))
+    txt_lbl = font_12.render(f"{tr('ui', 'Text')}:", False, GRAY_190)
     surface.blit(txt_lbl, (tb_x, tb_row2_y + 6))
 
     input_x = tb_x + txt_lbl.get_width() + 8
@@ -1166,17 +1166,17 @@ def draw_big_map_modal(surface, game, modal, assets):
 
     is_txt_active = bool(modal.get('map_text_active', False)) and has_writer
     is_txt_hover = has_writer and input_rect.collidepoint(mouse_pos)
-    pygame.draw.rect(surface, (15, 15, 15) if is_txt_active else (26, 26, 26), input_rect, border_radius=3)
+    pygame.draw.rect(surface, GRAY_15 if is_txt_active else GRAY_26, input_rect, border_radius=3)
     pygame.draw.rect(surface, YELLOW if is_txt_active else (WHITE if is_txt_hover else GRAY_60), input_rect, 1, border_radius=3)
 
     cur_txt = modal.get('map_text_input', '')
     old_c = surface.get_clip()
     surface.set_clip(input_rect.inflate(-8, -4))
     if not has_writer:
-        ph_s = font_12.render(tr('msg', "Must have a: Pen, Pencil"), False, (110, 110, 110))
+        ph_s = font_12.render(tr('msg', "Must have a: Pen, Pencil"), False, GRAY_110)
         surface.blit(ph_s, (input_rect.x + 6, input_rect.y + 6))
     elif not cur_txt and not is_txt_active:
-        ph_s = font_12.render(tr('ui', "Type text to place on map..."), False, (110, 110, 110))
+        ph_s = font_12.render(tr('ui', "Type text to place on map..."), False, GRAY_110)
         surface.blit(ph_s, (input_rect.x + 6, input_rect.y + 6))
     else:
         t_s = font_12.render(cur_txt, False, WHITE)
@@ -1192,13 +1192,13 @@ def draw_big_map_modal(surface, game, modal, assets):
         hint_col = YELLOW
     elif active_tool == 'erase' and has_eraser:
         hint_msg = tr('ui', "Drag to erase")
-        hint_col = (255, 130, 130)
+        hint_col = SALMON_RED
     elif active_tool == 'draw' and has_writer:
         hint_msg = tr('ui', "Drag to draw")
-        hint_col = (130, 200, 255)
+        hint_col = LIGHT_BLUE
     else:
         hint_msg = tr('ui', "Drag to move map")
-        hint_col = (140, 140, 140)
+        hint_col = GRAY_140
     hint_s = font_12.render(hint_msg, False, hint_col)
     surface.blit(hint_s, (input_rect.right + 10, tb_row2_y + 6))
 
@@ -1239,7 +1239,7 @@ def draw_big_map_modal(surface, game, modal, assets):
                 game.sound_manager.play_ui_hover()
         elif hov_save:
             item.map_strokes = [
-                {'color': list(s.get('color', [220, 50, 50])), 'size': int(s.get('size', 0)), 'points': [list(p) for p in s.get('points', [])]}
+                {'color': list(s.get('color', list(CRIMSON_RED))), 'size': int(s.get('size', 0)), 'points': [list(p) for p in s.get('points', [])]}
                 for s in modal.get('pending_strokes', [])
             ]
             item.map_texts = [
@@ -1247,7 +1247,7 @@ def draw_big_map_modal(surface, game, modal, assets):
                     'x': t.get('x', 0),
                     'y': t.get('y', 0),
                     'text': t.get('text', ''),
-                    'color': list(t.get('color', [245, 245, 245])),
+                    'color': list(t.get('color', list(OFF_WHITE))),
                     'size': int(t.get('size', 1))
                 }
                 for t in modal.get('pending_texts', [])

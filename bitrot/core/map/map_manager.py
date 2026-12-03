@@ -556,7 +556,7 @@ class MapManager:
 
             # --- FIX: Clean Game-Standard UI design (No outlines) ---
             if barricade:
-                pygame.draw.rect(surface, (30, 30, 30), bg_bar_rect)
+                pygame.draw.rect(surface, DARK_GRAY, bg_bar_rect)
                 pct = max(0.0, min(1.0, barricade['health'] / barricade['max_health']))
                 bar_rect = pygame.Rect(draw_x, draw_y, int(pct * TILE_SIZE), 4)
                 pygame.draw.rect(surface, YELLOW, bar_rect)
@@ -572,7 +572,7 @@ class MapManager:
                     max_hp = (defn.get('health_max') if defn and defn.get('health_max') else 
                               (close_def.get('health_max', 100) if close_def else 100))
 
-                    pygame.draw.rect(surface, (30, 30, 30), bg_bar_rect)
+                    pygame.draw.rect(surface, DARK_GRAY, bg_bar_rect)
                     pct = max(0.0, min(1.0, current_hp / max_hp))
                     bar_color = GREEN if pct > 0.5 else (YELLOW if pct > 0.25 else RED)
                     bar_rect = pygame.Rect(draw_x, draw_y, int(pct * TILE_SIZE), 4)

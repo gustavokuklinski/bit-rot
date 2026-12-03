@@ -1,7 +1,7 @@
 import os
 import pygame
 import math
-from core.data.config import SPRITE_PATH, TILE_SIZE
+from core.data.config import SPRITE_PATH, TILE_SIZE, PURE_RED, PURE_GREEN
 
 class NPCGraphics:
     _base_cache = {} 
@@ -73,11 +73,11 @@ class NPCGraphics:
             # Add wiggle_y so the bar bounces with the NPC
             bar_y = self.rect.y + offset_y - 8 + wiggle_y 
             
-            pygame.draw.rect(surface, (255, 0, 0), (bar_x, bar_y, bar_width, bar_height))
+            pygame.draw.rect(surface, PURE_RED, (bar_x, bar_y, bar_width, bar_height))
             
             health_ratio = max(0, self.health / max_h)
             current_width = int(bar_width * health_ratio)
-            pygame.draw.rect(surface, (0, 255, 0), (bar_x, bar_y, current_width, bar_height))
+            pygame.draw.rect(surface, PURE_GREEN, (bar_x, bar_y, current_width, bar_height))
 
         if getattr(self, 'is_dormant', False) or opacity < 80:
             return

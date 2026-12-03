@@ -3,7 +3,7 @@ import pygame
 import random
 from core.entities.item.item import Item
 from core.entities.zombie.corpse import Corpse
-from core.data.config import TILE_SIZE
+from core.data.config import TILE_SIZE, BLOOD_RED
 from core.ui.notifications import check_milestone_progress
 from core.entities.zombie.zombie import Zombie
 
@@ -126,7 +126,7 @@ class NPCCombat:
                  game.blood_stains.append({
                     'pos': (self.rect.centerx + random.randint(-8, 8), self.rect.centery + random.randint(-8, 8)),
                     'size': random.randint(5, 12),
-                    'color': (139, 0, 0),
+                    'color': BLOOD_RED,
                     'time': pygame.time.get_ticks(),
                     'duration': random.randint(30000, 60000)
                  })

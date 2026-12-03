@@ -29,19 +29,6 @@ _stat_icons_cache = {}
 
 STARTING_POINTS = 6
 
-CLOTHING_COLORS = [
-    (255, 255, 255), # White
-    (50, 50, 50),    # Black
-    (220, 50, 50),   # Red
-    (50, 200, 50),   # Green
-    (50, 50, 220),   # Blue
-    (220, 220, 50),  # Yellow
-    (255, 105, 180), # Pink
-    (255, 165, 0),   # Orange
-    (139, 69, 19),   # Brown
-    (128, 128, 128)  # Gray
-]
-
 VALID_COLOR_ITEMS = {
     'hair': ['Bald','Mowalk','Cut','Crew','Long'],
     'arms': ['Jacket'],
@@ -132,14 +119,14 @@ def _draw_player_build_screen(game, state, mouse_pos):
     preset_header_rect = pygame.Rect(preset_rect.x, preset_rect.y, preset_rect.width, header_height)
     preset_body_rect = pygame.Rect(preset_rect.x, preset_rect.y + header_height, preset_rect.width, preset_rect.height - header_height)
     
-    pygame.draw.rect(game.game_screen, (30, 30, 30), preset_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, preset_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, GRAY_60, preset_header_rect, border_top_left_radius=border_radius, border_top_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, WHITE, preset_rect, 1, border_radius=border_radius)
     game.game_screen.blit(font_12.render(tr('ui', "Preset"), False, WHITE), (preset_header_rect.x + S(10), preset_header_rect.y + S(7)))
 
     game.game_screen.blit(font_12.render(tr('ui', "Player Name:"), False, WHITE), (preset_body_rect.x + padding, preset_body_rect.y + S(10)))
     name_input_rect = pygame.Rect(preset_body_rect.x + padding, preset_body_rect.y + S(35), preset_body_rect.width - padding*2, S(30))
-    pygame.draw.rect(game.game_screen, (50, 50, 50), name_input_rect)
+    pygame.draw.rect(game.game_screen, GRAY_50, name_input_rect)
     pygame.draw.rect(game.game_screen, WHITE, name_input_rect, 1)
     
     name_text = state.get('player_name', tr('ui', "Survivor"))
@@ -162,7 +149,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     # Save Button
     save_btn_rect = pygame.Rect(start_btn_x, buttons_y, btn_width, S(30))
     is_save_hovered = save_btn_rect.collidepoint(mouse_pos)
-    save_col = (80, 80, 80) if is_save_hovered else (60, 60, 60)
+    save_col = GRAY_80 if is_save_hovered else GRAY_60
     pygame.draw.rect(game.game_screen, save_col, save_btn_rect, border_radius=4)
     save_text = font_12.render(tr('ui', "Save"), False, WHITE)
     game.game_screen.blit(save_text, save_text.get_rect(center=save_btn_rect.center))
@@ -171,7 +158,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     # Random Button
     random_btn_rect = pygame.Rect(save_btn_rect.right + btn_gap, buttons_y, btn_width, S(30))
     is_rand_hovered = random_btn_rect.collidepoint(mouse_pos)
-    rand_col = (80, 80, 80) if is_rand_hovered else (60, 60, 60)
+    rand_col = GRAY_80 if is_rand_hovered else GRAY_60
     pygame.draw.rect(game.game_screen, rand_col, random_btn_rect, border_radius=4)
     random_text = font_12.render(tr('ui', "Random"), False, WHITE)
     game.game_screen.blit(random_text, random_text.get_rect(center=random_btn_rect.center))
@@ -180,7 +167,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     # Delete Button
     delete_btn_rect = pygame.Rect(random_btn_rect.right + btn_gap, buttons_y, btn_width, S(30))
     is_del_hovered = delete_btn_rect.collidepoint(mouse_pos)
-    del_col = (80, 80, 80) if is_del_hovered else (60, 60, 60)
+    del_col = GRAY_80 if is_del_hovered else GRAY_60
     pygame.draw.rect(game.game_screen, del_col, delete_btn_rect, border_radius=4)
     delete_text = font_12.render(tr('ui', "Delete"), False, WHITE)
     game.game_screen.blit(delete_text, delete_text.get_rect(center=delete_btn_rect.center))
@@ -188,7 +175,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     
     load_dd_rect = pygame.Rect(preset_body_rect.x + padding, preset_body_rect.y + S(125), preset_body_rect.width - padding*2, S(30))
     clickable_rects['load_dropdown_button'] = load_dd_rect
-    pygame.draw.rect(game.game_screen, (50, 50, 50), load_dd_rect)
+    pygame.draw.rect(game.game_screen, GRAY_50, load_dd_rect)
     pygame.draw.rect(game.game_screen, WHITE, load_dd_rect, 1)
     selected_preset = state.get('selected_preset', "None")
     game.game_screen.blit(font_12.render(selected_preset, False, WHITE), (load_dd_rect.x + S(5), load_dd_rect.y + S(5)))
@@ -209,20 +196,20 @@ def _draw_player_build_screen(game, state, mouse_pos):
     current_sex = state['base_data'].get('sex', 'Male')
     
     if current_sex == 'Male':
-        pygame.draw.rect(game.game_screen, (80, 80, 80), male_btn_rect, 0, border_radius=3)
+        pygame.draw.rect(game.game_screen, GRAY_80, male_btn_rect, 0, border_radius=3)
         pygame.draw.rect(game.game_screen, WHITE, male_btn_rect, 2, border_radius=3)
     else:
-        pygame.draw.rect(game.game_screen, (50, 50, 50), male_btn_rect, 0, border_radius=3)
+        pygame.draw.rect(game.game_screen, GRAY_50, male_btn_rect, 0, border_radius=3)
         pygame.draw.rect(game.game_screen, WHITE, male_btn_rect, 1, border_radius=3)
         
     male_text = font_12.render(tr('ui', "Male"), False, WHITE)
     game.game_screen.blit(male_text, male_text.get_rect(center=male_btn_rect.center))
     
     if current_sex == 'Female':
-        pygame.draw.rect(game.game_screen, (80, 80, 80), female_btn_rect, 0, border_radius=3)
+        pygame.draw.rect(game.game_screen, GRAY_80, female_btn_rect, 0, border_radius=3)
         pygame.draw.rect(game.game_screen, WHITE, female_btn_rect, 2, border_radius=3)
     else:
-        pygame.draw.rect(game.game_screen, (50, 50, 50), female_btn_rect, 0, border_radius=3)
+        pygame.draw.rect(game.game_screen, GRAY_50, female_btn_rect, 0, border_radius=3)
         pygame.draw.rect(game.game_screen, WHITE, female_btn_rect, 1, border_radius=3)
         
     female_text = font_12.render(tr('ui', "Female"), False, WHITE)
@@ -235,7 +222,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     gear_header_rect = pygame.Rect(gear_rect.x, gear_rect.y, gear_rect.width, header_height)
     gear_body_rect = pygame.Rect(gear_rect.x, gear_rect.y + header_height, gear_rect.width, gear_rect.height - header_height)
 
-    pygame.draw.rect(game.game_screen, (30, 30, 30), gear_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, gear_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, GRAY_60, gear_header_rect, border_top_left_radius=border_radius, border_top_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, WHITE, gear_rect, 1, border_radius=border_radius)
     game.game_screen.blit(font_12.render(tr('ui', "Clothes"), False, WHITE), (gear_header_rect.x + S(10), gear_header_rect.y + S(7)))
@@ -251,7 +238,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     
     if drawable_gear_rect.width > 0 and drawable_gear_rect.height > 0:
         gear_content_surface = game.game_screen.subsurface(drawable_gear_rect)
-        gear_content_surface.fill((30, 30, 30))
+        gear_content_surface.fill(DARK_GRAY)
         label_width = S(50)
         color_btn_w = S(25)
         base_cycle_width = col1_width - label_width - (padding * 3) - S(10)
@@ -273,7 +260,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
                 cycle_rect_rel = pygame.Rect(cycle_rect_abs.x - gear_content_rect.x, y_offset, cycle_width, S(25))
                 
                 hovered = cycle_rect_abs.collidepoint(mouse_pos)
-                bg_color = (70, 70, 70) if hovered else (50, 50, 50)
+                bg_color = GRAY_70 if hovered else GRAY_50
                 
                 pygame.draw.rect(gear_content_surface, bg_color, cycle_rect_rel, border_radius=3)
                 pygame.draw.rect(gear_content_surface, WHITE, cycle_rect_rel, 1, border_radius=3)
@@ -299,7 +286,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
                 if show_color_box:
                     color_rect_abs = pygame.Rect(cycle_rect_abs.right + S(5), cycle_rect_abs.y, color_btn_w, S(25))
                     color_rect_rel = pygame.Rect(cycle_rect_rel.right + S(5), y_offset, color_btn_w, S(25))
-                    current_color = state['clothes_colors'].get(slot_name, (255, 255, 255))
+                    current_color = state['clothes_colors'].get(slot_name, WHITE)
                     
                     pygame.draw.rect(gear_content_surface, current_color, color_rect_rel, border_radius=3)
                     pygame.draw.rect(gear_content_surface, WHITE, color_rect_rel, 1, border_radius=3)
@@ -312,7 +299,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     prof_header_rect = pygame.Rect(prof_rect.x, prof_rect.y, prof_rect.width, header_height)
     prof_body_rect = pygame.Rect(prof_rect.x, prof_rect.y + header_height, prof_rect.width, prof_rect.height - header_height)
     
-    pygame.draw.rect(game.game_screen, (30, 30, 30), prof_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, prof_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, GRAY_60, prof_header_rect, border_top_left_radius=border_radius, border_top_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, WHITE, prof_rect, 1, border_radius=border_radius)
     game.game_screen.blit(font_12.render(tr('ui', "Professions"), False, WHITE), (prof_header_rect.x + S(10), prof_header_rect.y + S(7)))
@@ -333,7 +320,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     
     if drawable_prof_rect.width > 0 and drawable_prof_rect.height > 0:
         prof_surface = game.game_screen.subsurface(drawable_prof_rect)
-        prof_surface.fill((30, 30, 30))
+        prof_surface.fill(DARK_GRAY)
         y_off = 0 - prof_scroll_y
         for p_id in state.get('available_professions', []):
             row_rect_rel = pygame.Rect(0, y_off, prof_content_rect.width, S(30))
@@ -344,7 +331,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
             if row_rect_rel.bottom > 0 and row_rect_rel.top < prof_content_rect.height:
                 if row_rect_abs.collidepoint(mouse_pos): hovered_trait_id = p_id
                 trait_cost = TRAIT_DEFINITIONS.get(p_id, {}).get('cost', 0)
-                cost_color = (100, 255, 100) if trait_cost > 0 else (255, 100, 100) if trait_cost < 0 else WHITE
+                cost_color = LIGHT_GREEN if trait_cost > 0 else LIGHT_CORAL if trait_cost < 0 else WHITE
                 base_name = TRAIT_DEFINITIONS[p_id].get('name', p_id)
                 name_surf = font_12.render(tr('trait', base_name), False, WHITE)
                 cost_surf = font_12.render(f"({trait_cost:+})", False, cost_color)
@@ -367,7 +354,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     available_rect = pygame.Rect(col2_x, prof_rect.bottom + S(20), col2_width, S(640 - 310 - 20))
     avail_header_rect = pygame.Rect(available_rect.x, available_rect.y, available_rect.width, header_height)
     avail_body_rect = pygame.Rect(available_rect.x, available_rect.y + header_height, available_rect.width, available_rect.height - header_height)
-    pygame.draw.rect(game.game_screen, (30, 30, 30), avail_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, avail_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, GRAY_60, avail_header_rect, border_top_left_radius=border_radius, border_top_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, WHITE, available_rect, 1, border_radius=border_radius)
     game.game_screen.blit(font_12.render(tr('ui', "Traits"), False, WHITE), (avail_header_rect.x + S(10), avail_header_rect.y + S(7)))
@@ -387,7 +374,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     
     if drawable_traits_rect.width > 0 and drawable_traits_rect.height > 0:
         content_surface = game.game_screen.subsurface(drawable_traits_rect)
-        content_surface.fill((30, 30, 30))
+        content_surface.fill(DARK_GRAY)
     else: content_surface = None
     
     y_offset = 0 - scroll_offset_y
@@ -402,7 +389,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
                 if row_rect_abs.collidepoint(mouse_pos):
                     hovered_trait_id = trait_name
                 trait_cost = TRAIT_DEFINITIONS.get(trait_name, {}).get('cost', 0)
-                cost_color = (100, 255, 100) if trait_cost > 0 else (255, 100, 100) if trait_cost < 0 else WHITE
+                cost_color = LIGHT_GREEN if trait_cost > 0 else LIGHT_CORAL if trait_cost < 0 else WHITE
                 base_name = TRAIT_DEFINITIONS.get(trait_name, {}).get('name', trait_name.capitalize())
                 name_surf = font_12.render(tr('trait', base_name), False, WHITE)
                 cost_surf = font_12.render(f"({trait_cost:+})", False, cost_color)
@@ -425,7 +412,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     chosen_rect = pygame.Rect(col3_x, base_y, col3_width, S(640))
     header_rect = pygame.Rect(chosen_rect.x, chosen_rect.y, chosen_rect.width, header_height)
     body_rect = pygame.Rect(chosen_rect.x, chosen_rect.y + header_height, chosen_rect.width, chosen_rect.height - header_height)
-    pygame.draw.rect(game.game_screen, (30, 30, 30), body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, GRAY_60, header_rect, border_top_left_radius=border_radius, border_top_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, WHITE, chosen_rect, 1, border_radius=border_radius)
     game.game_screen.blit(font_12.render(tr('ui', ""), False, WHITE), (header_rect.x + S(10), header_rect.y + S(7)))
@@ -434,7 +421,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     
     points_remaining = STARTING_POINTS - total_cost
     cost_text = f"{tr('ui', 'Points:')} {points_remaining}"
-    cost_color = (100, 255, 100) if points_remaining >= 0 else (255, 100, 100)
+    cost_color = LIGHT_GREEN if points_remaining >= 0 else LIGHT_CORAL
     
     cost_surf = font_12.render(cost_text, False, cost_color)
     cost_rect = cost_surf.get_rect(right=header_rect.right - padding, centery=header_rect.centery)
@@ -457,7 +444,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     drawable_chosen_rect = game.game_screen.get_rect().clip(chosen_content_rect)
     if drawable_chosen_rect.width > 0 and drawable_chosen_rect.height > 0:
         content_surface = game.game_screen.subsurface(drawable_chosen_rect)
-        content_surface.fill((30, 30, 30))
+        content_surface.fill(DARK_GRAY)
     else:
         content_surface = None
 
@@ -491,7 +478,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
         state['chosen_scrollbar_handle_rect'] = None
 
     sprite_rect_container = pygame.Rect(col4_x, base_y, col4_width, S(310))
-    pygame.draw.rect(game.game_screen, (30, 30, 30), sprite_rect_container)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, sprite_rect_container)
     pygame.draw.rect(game.game_screen, WHITE, sprite_rect_container, 1,border_top_left_radius=4, border_top_right_radius=4,border_bottom_left_radius=4, border_bottom_right_radius=4)
     if state.get('player_sprite_large'):
         sprite_rect = state['player_sprite_large'].get_rect(center=sprite_rect_container.center)
@@ -512,8 +499,8 @@ def _draw_player_build_screen(game, state, mouse_pos):
             if item_name and item_name != "None":
                 clothing_img = state['clothing_sprites'].get(item_name)
                 if clothing_img: 
-                    tint_color = state.get('clothes_colors', {}).get(slot, (255, 255, 255))
-                    if tint_color != (255, 255, 255):
+                    tint_color = state.get('clothes_colors', {}).get(slot, WHITE)
+                    if tint_color != WHITE:
                         tinted = clothing_img.copy()
                         tinted.fill((*tint_color, 255)[:4], special_flags=pygame.BLEND_RGBA_MULT)
                         game.game_screen.blit(tinted, sprite_rect)
@@ -523,7 +510,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     stats_rect = pygame.Rect(col4_x, sprite_rect_container.bottom + S(20), col4_width, S(240))
     stats_header_rect = pygame.Rect(stats_rect.x, stats_rect.y, stats_rect.width, header_height)
     stats_body_rect = pygame.Rect(stats_rect.x, stats_rect.y + header_height, stats_rect.width, stats_rect.height - header_height)
-    pygame.draw.rect(game.game_screen, (30, 30, 30), stats_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, stats_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, GRAY_60, stats_header_rect, border_top_left_radius=border_radius, border_top_right_radius=border_radius)
     pygame.draw.rect(game.game_screen, WHITE, stats_rect, 1, border_radius=border_radius)
     game.game_screen.blit(font_12.render(tr('ui', "Current Stats"), False, WHITE), (stats_header_rect.x + S(10), stats_header_rect.y + S(7)))
@@ -582,7 +569,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
     drawable_stats_rect = game.game_screen.get_rect().clip(stats_content_rect)
     if drawable_stats_rect.width > 0 and drawable_stats_rect.height > 0:
         content_surface = game.game_screen.subsurface(drawable_stats_rect)
-        content_surface.fill((30, 30, 30))
+        content_surface.fill(DARK_GRAY)
         y_offset = 0 - scroll_offset_y
         for stat, value in current_stats.items():
             icon = _stat_icons_cache.get(stat)
@@ -608,8 +595,8 @@ def _draw_player_build_screen(game, state, mouse_pos):
             trait_str = f"{int(trait_mod):+}%"
             
             mod_color = WHITE
-            if trait_mod > 0: mod_color = (100, 255, 100) 
-            elif trait_mod < 0: mod_color = (255, 100, 100) 
+            if trait_mod > 0: mod_color = LIGHT_GREEN 
+            elif trait_mod < 0: mod_color = LIGHT_CORAL
 
             text_surf = font_12.render(stat_name_str, False, WHITE)
             content_surface.blit(text_surf, (text_x, y_offset + S(3)))
@@ -646,12 +633,12 @@ def _draw_player_build_screen(game, state, mouse_pos):
             current_draw_x = text_x + text_surf.get_width() + S(5)
             
             if lvl_mod > 0:
-                lvl_surf = font_12.render(f"+{lvl_mod}Lv", False, (100, 255, 100)) 
+                lvl_surf = font_12.render(f"+{lvl_mod}Lv", False, LIGHT_GREEN) 
                 content_surface.blit(lvl_surf, (current_draw_x, y_offset + S(3)))
                 current_draw_x += lvl_surf.get_width() + S(5)
             
             if xp_mod != 0:
-                mod_color = (100, 255, 100) if xp_mod > 0 else (255, 100, 100)
+                mod_color = LIGHT_GREEN if xp_mod > 0 else LIGHT_CORAL
                 mod_surf = font_12.render(f"{int(xp_mod):+}% {tr('ui', 'XP')}", False, mod_color)
                 content_surface.blit(mod_surf, (current_draw_x, y_offset + S(3)))
             
@@ -668,14 +655,14 @@ def _draw_player_build_screen(game, state, mouse_pos):
     is_balanced = (state.get('total_trait_cost', 0) <= STARTING_POINTS)
     btn_label = tr('ui', "START GAME")
     if is_balanced:
-        pygame.draw.rect(game.game_screen, (0, 100, 0), start_btn_rect, border_radius=border_radius)
+        pygame.draw.rect(game.game_screen, DEEP_GREEN, start_btn_rect, border_radius=border_radius)
         if start_btn_rect.collidepoint(mouse_pos):
-            pygame.draw.rect(game.game_screen, (0, 150, 0), start_btn_rect.inflate(-S(4), -S(4)), border_radius=border_radius)
+            pygame.draw.rect(game.game_screen, EMERALD_GREEN, start_btn_rect.inflate(-S(4), -S(4)), border_radius=border_radius)
         start_text = font_16.render(btn_label, True, WHITE)
     else:
-        pygame.draw.rect(game.game_screen, (50, 50, 50), start_btn_rect, border_radius=border_radius)
+        pygame.draw.rect(game.game_screen, GRAY_50, start_btn_rect, border_radius=border_radius)
         pygame.draw.rect(game.game_screen, GRAY, start_btn_rect, 1, border_radius=border_radius)
-        start_text = font_12.render(btn_label, False, (100, 100, 100))
+        start_text = font_12.render(btn_label, False, GRAY)
     text_rect = start_text.get_rect(center=start_btn_rect.center)
     game.game_screen.blit(start_text, text_rect)
     clickable_rects["start_button"] = start_btn_rect
@@ -694,7 +681,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
         list_rect = pygame.Rect(load_dd_rect.x, load_dd_rect.bottom, load_dd_rect.width, list_height)
         state['preset_list_rect'] = list_rect
         
-        pygame.draw.rect(game.game_screen, (30, 30, 30), list_rect)
+        pygame.draw.rect(game.game_screen, DARK_GRAY, list_rect)
         pygame.draw.rect(game.game_screen, WHITE, list_rect, 1)
         
         max_scroll = max(0, total_height - list_height)
@@ -715,7 +702,7 @@ def _draw_player_build_screen(game, state, mouse_pos):
                 
                 if row_rect_rel.bottom > 0 and row_rect_rel.top < list_rect.height:
                     if row_rect_abs.collidepoint(mouse_pos):
-                        pygame.draw.rect(list_surface, (70, 70, 70), row_rect_rel)
+                        pygame.draw.rect(list_surface, GRAY_70, row_rect_rel)
                     list_surface.blit(font_12.render(option_name, False, WHITE), (row_rect_rel.x + S(5), row_rect_rel.y + S(2)))
                     clickable_rects["load_dropdown_options"].append((option_name, row_rect_abs))
                     
@@ -868,7 +855,7 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
         if clickable_rects.get('slot_color_buttons'):
             for slot_name, rect in clickable_rects['slot_color_buttons'].items():
                 if rect.collidepoint(mouse_pos):
-                    current_color = state['clothes_colors'].get(slot_name, (255, 255, 255))
+                    current_color = state['clothes_colors'].get(slot_name, WHITE)
                     try:
                         c_idx = CLOTHING_COLORS.index(current_color)
                         state['clothes_colors'][slot_name] = CLOTHING_COLORS[(c_idx + 1) % len(CLOTHING_COLORS)]
@@ -894,7 +881,7 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
                         state['chosen_clothes'][slot_name] = new_item
                         
                         if slot_name not in VALID_COLOR_ITEMS or new_item not in VALID_COLOR_ITEMS[slot_name]:
-                            state['clothes_colors'][slot_name] = (255, 255, 255)
+                            state['clothes_colors'][slot_name] = WHITE
                     dropdown_clicked = True
                     break
             if dropdown_clicked: return
@@ -1132,7 +1119,7 @@ def run_player_setup(game):
         Zombie.load_templates()
 
         state['clothes_slots'] = ['hair', 'head','legs', 'feet', 'body','util','arms', 'hands', 'facial']
-        state['clothes_colors'] = {slot: (255, 255, 255) for slot in state['clothes_slots']}
+        state['clothes_colors'] = {slot: WHITE for slot in state['clothes_slots']}
         state['available_clothes'] = {slot: [] for slot in state['clothes_slots']}
         state['chosen_clothes'] = {slot: "None" for slot in state['clothes_slots']}
         state['clothing_sprites'] = {}
@@ -1239,20 +1226,20 @@ def run_player_setup(game):
         if not is_client and not is_respawn:
             is_world_active = (state['current_tab'] == 'World')
             is_world_hovered = world_btn.collidepoint(mouse_pos)
-            s_col = (80, 80, 80) if (is_world_active or is_world_hovered) else (60, 60, 60)
+            s_col = GRAY_80 if (is_world_active or is_world_hovered) else GRAY_60
             pygame.draw.rect(game.game_screen, s_col, world_btn, border_radius=4)
             world_txt = font_12.render(tr('tab', "World"), False, WHITE)
             game.game_screen.blit(world_txt, world_txt.get_rect(center=world_btn.center))
 
         is_player_active = (state['current_tab'] == 'Player')
         is_player_hovered = player_btn.collidepoint(mouse_pos)
-        p_col = (80, 80, 80) if (is_player_active or is_player_hovered) else (60, 60, 60)
+        p_col = GRAY_80 if (is_player_active or is_player_hovered) else GRAY_60
         pygame.draw.rect(game.game_screen, p_col, player_btn, border_radius=4)
         player_txt = font_12.render(tr('tab', "Player"), False, WHITE)
         game.game_screen.blit(player_txt, player_txt.get_rect(center=player_btn.center))
 
         is_back_hovered = back_btn.collidepoint(mouse_pos)
-        b_col = (80, 80, 80) if is_back_hovered else (60, 60, 60)
+        b_col = GRAY_80 if is_back_hovered else GRAY_60
         pygame.draw.rect(game.game_screen, b_col, back_btn, border_radius=4)
         back_txt = font_12.render(tr('ui', "Back"), False, WHITE)
         txt_rect = back_txt.get_rect(center=back_btn.center)
@@ -1428,7 +1415,7 @@ def _save_preset(state):
         
     clothes_node = ET.SubElement(root, "clothes")
     for slot, item_name in state['chosen_clothes'].items():
-        color = state['clothes_colors'].get(slot, (255, 255, 255))
+        color = state['clothes_colors'].get(slot, WHITE)
         ET.SubElement(clothes_node, "slot", name=slot, r=str(color[0]), g=str(color[1]), b=str(color[2])).text = item_name
 
     try:
@@ -1601,10 +1588,10 @@ def _randomize_character(state):
                 else:
                     state['clothes_colors'][slot] = random.choice(CLOTHING_COLORS)
             else:
-                state['clothes_colors'][slot] = (255, 255, 255)
+                state['clothes_colors'][slot] = WHITE
         else:
             chosen_clothes[slot] = "None"
-            state['clothes_colors'][slot] = (255, 255, 255)
+            state['clothes_colors'][slot] = WHITE
             
     state['chosen_clothes'] = chosen_clothes
     state['selected_preset'] = "None"

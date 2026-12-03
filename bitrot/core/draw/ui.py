@@ -282,7 +282,7 @@ def _draw_tt(game, tip, x, y, center_align=False, dynamic_h=GAME_HEIGHT):
             x, y = min(x, GAME_WIDTH - tt_w - 5), min(y, dynamic_h - tt_h - 5)
         
         tip_bg = pygame.Surface((tt_w, tt_h), pygame.SRCALPHA)
-        tip_bg.fill((0, 0, 0, 220))
+        tip_bg.fill(BLACK_OVERLAY_220)
         game.game_screen.blit(tip_bg, (x, y))
         pygame.draw.rect(game.game_screen, WHITE, pygame.Rect(x, y, tt_w, tt_h), 1)
         for i, line in enumerate(lines):
@@ -314,7 +314,7 @@ def _draw_tt(game, tip, x, y, center_align=False, dynamic_h=GAME_HEIGHT):
             x, y = min(x, GAME_WIDTH - tt_w - 5), min(y, dynamic_h - tt_h - 5)
         
         tip_bg = pygame.Surface((tt_w, tt_h), pygame.SRCALPHA)
-        tip_bg.fill((0, 0, 0, 220))
+        tip_bg.fill(BLACK_OVERLAY_220)
         game.game_screen.blit(tip_bg, (x, y))
         pygame.draw.rect(game.game_screen, WHITE, pygame.Rect(x, y, tt_w, tt_h), 1)
         for i, line in enumerate(lines):
@@ -434,11 +434,11 @@ def draw_hovers(game, surface, offset_x, offset_y, screen_rect, zoom):
             mid_dist = TILE_SIZE * 3.2
 
         if dist <= close_dist:
-            border_color = (50, 255, 50)    # Green: Close / nice hit
+            border_color = LIME_GREEN       # Green: Close / nice hit
         elif dist <= mid_dist:
-            border_color = (255, 165, 0)   # Orange: Middle hit
+            border_color = PURE_ORANGE      # Orange: Middle hit
         else:
-            border_color = (255, 50, 50)   # Red: Out of aim
+            border_color = BRIGHT_RED       # Red: Out of aim
 
         draw_rect = focused_rect.inflate(-2, -2).move(offset_x, offset_y)
         bracket_len = 4
@@ -468,7 +468,7 @@ def draw_hovers(game, surface, offset_x, offset_y, screen_rect, zoom):
     if target:
         if target['type'] in ['npc', 'vehicle', 'container']: target_world_rect = target['entity'].rect
         elif target['type'] in ['tile', 'stair', 'maptile_teleport']: target_world_rect = pygame.Rect(target['entity'][0] * TILE_SIZE, target['entity'][1] * TILE_SIZE, TILE_SIZE, TILE_SIZE)
-        if target_world_rect: pygame.draw.rect(surface, (0, 255, 100), target_world_rect.move(offset_x, offset_y), 1)
+        if target_world_rect: pygame.draw.rect(surface, MINT_GREEN, target_world_rect.move(offset_x, offset_y), 1)
 
     return target_world_rect
 
@@ -530,10 +530,10 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
 
     # 1. Background Box & Border
     bg_surf = pygame.Surface((box_w, box_h), pygame.SRCALPHA)
-    bg_surf.fill((20, 20, 20, 235))
+    bg_surf.fill(PANEL_OVERLAY_235)
     surface.blit(bg_surf, (start_x, start_y))
 
-    border_color = YELLOW if is_hovered else (70, 70, 70)
+    border_color = YELLOW if is_hovered else GRAY_70
     pygame.draw.rect(surface, border_color, box_rect, 1, border_radius=4)
 
     # 2. Header Bar with Signal LED & Coordinates
@@ -544,7 +544,7 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
         header_text = f"GPS L{current_layer}"
 
     # Green LED indicating active GPS lock
-    pygame.draw.circle(surface, (80, 255, 80), (start_x + 10, start_y + 10), 3)
+    pygame.draw.circle(surface, BRIGHT_GREEN, (start_x + 10, start_y + 10), 3)
 
     title_surf = font_12.render(header_text, False, WHITE)
     surface.blit(title_surf, (start_x + 18, start_y + 4))
@@ -582,7 +582,7 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     old_clip = surface.get_clip()
     surface.set_clip(map_rect)
 
-    pygame.draw.rect(surface, (0, 0, 0), map_rect)
+    pygame.draw.rect(surface, BLACK, map_rect)
 
     if clipped_src.width > 0 and clipped_src.height > 0:
         sub_surf = cache_surf.subsurface(clipped_src)
@@ -615,26 +615,26 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     if 'show_zombies' in active_caps:
         for z in getattr(game, 'active_zombies', game.zombies):
             if not getattr(z, 'is_dead', False) and getattr(z, 'layer', 1) == current_layer:
-                draw_zoomed_dot(z.rect.centerx / float(TILE_SIZE), z.rect.centery / float(TILE_SIZE), (220, 40, 40))
+                draw_zoomed_dot(z.rect.centerx / float(TILE_SIZE), z.rect.centery / float(TILE_SIZE), RADAR_RED)
 
     if 'show_animals' in active_caps:
         for a in getattr(game, 'active_animals', []):
             if not getattr(a, 'is_dead', False) and getattr(a, 'layer', 1) == current_layer:
-                draw_zoomed_dot(a.rect.centerx / float(TILE_SIZE), a.rect.centery / float(TILE_SIZE), (240, 220, 50))
+                draw_zoomed_dot(a.rect.centerx / float(TILE_SIZE), a.rect.centery / float(TILE_SIZE), ANIMAL_YELLOW)
 
     if 'show_vehicles' in active_caps:
         for v in getattr(game, 'vehicles', []):
-            draw_zoomed_dot(v.rect.centerx / float(TILE_SIZE), v.rect.centery / float(TILE_SIZE), (40, 140, 255))
+            draw_zoomed_dot(v.rect.centerx / float(TILE_SIZE), v.rect.centery / float(TILE_SIZE), RADAR_BLUE)
 
     if 'show_friendly_npc' in active_caps or 'show_static_npc' in active_caps:
         for n in getattr(game, 'npcs', []):
             if not getattr(n, 'is_dead', False) and getattr(n, 'is_friendly', True) and getattr(n, 'layer', 1) == current_layer:
-                draw_zoomed_dot(n.rect.centerx / float(TILE_SIZE), n.rect.centery / float(TILE_SIZE), (255, 140, 0))
+                draw_zoomed_dot(n.rect.centerx / float(TILE_SIZE), n.rect.centery / float(TILE_SIZE), ORANGE)
 
     if 'show_hostile_npc' in active_caps:
         for n in getattr(game, 'npcs', []):
             if not getattr(n, 'is_dead', False) and not getattr(n, 'is_friendly', True) and getattr(n, 'layer', 1) == current_layer:
-                draw_zoomed_dot(n.rect.centerx / float(TILE_SIZE), n.rect.centery / float(TILE_SIZE), (255, 50, 50))
+                draw_zoomed_dot(n.rect.centerx / float(TILE_SIZE), n.rect.centery / float(TILE_SIZE), BRIGHT_RED)
 
     # --- 5. Live Player Marker ---
     px = map_rect.x + int((p_tile_x - src_x) * map_zoom)
@@ -643,18 +643,18 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     p_dot = pygame.Rect(px - 2, py - 2, 5, 5)
     if map_rect.colliderect(p_dot):
         pygame.draw.rect(surface, MINIMAP_PLAYER_COLOR, p_dot)
-        pygame.draw.rect(surface, (0, 0, 0), p_dot, 1)
+        pygame.draw.rect(surface, BLACK, p_dot, 1)
 
     surface.set_clip(old_clip)
 
     # Frame outline around the map display
-    pygame.draw.rect(surface, (50, 50, 50), map_rect, 1)
+    pygame.draw.rect(surface, GRAY_50, map_rect, 1)
 
     # Show chunk coordinates at the top-right of mini GPS map in small font (font_14)
     hud_coord = f"L{current_layer} {match.group(1)}_{match.group(2)}" if match else f"L{current_layer}"
     hc_surf = font_14.render(hud_coord, False, YELLOW)
     hc_pill = pygame.Surface((hc_surf.get_width() + 6, hc_surf.get_height() + 4), pygame.SRCALPHA)
-    hc_pill.fill((15, 15, 15, 195))
+    hc_pill.fill(GRAY_15_OVERLAY_195)
     hc_x = map_rect.right - hc_pill.get_width() - 2
     hc_y = map_rect.y + 2
     surface.blit(hc_pill, (hc_x, hc_y))
@@ -668,8 +668,6 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
     mouse_pos = game._get_scaled_mouse_pos()
 
-    ORANGE = (255, 165, 0)
-
     _mini_status_icons = {}
 
     def _get_mini_status_icon(name, filename, size=(16, 16)):
@@ -680,7 +678,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                 _mini_status_icons[name] = pygame.transform.scale(img, size)
             except Exception:
                 surf = pygame.Surface(size, pygame.SRCALPHA)
-                surf.fill((200, 200, 200))
+                surf.fill(LIGHT_GRAY)
                 _mini_status_icons[name] = surf
         return _mini_status_icons[name]
 
@@ -720,8 +718,8 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
             bar_color = GRAY
 
-            # Standard bar pattern: (30, 30, 30) background, color fill, 1px white border
-            pygame.draw.rect(surface, (30, 30, 30), border_rect)
+            # Standard bar pattern: DARK_GRAY background, color fill, 1px white border
+            pygame.draw.rect(surface, DARK_GRAY, border_rect)
             if fill_w > 0:
                 fill_rect = pygame.Rect(bar_x, bar_y, fill_w, bar_h)
                 pygame.draw.rect(surface, bar_color, fill_rect)
@@ -761,18 +759,18 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
         for msg in recent_messages:
             color = WHITE
             if msg.startswith("[Radio "):
-                color = (50, 220, 255)  # Cyan Radio Color
+                color = RADIO_CYAN  # Cyan Radio Color
             elif msg.startswith("[") and "]: " in msg:
                 color = YELLOW
             else:
                 for st_name in radio_stations:
                     if msg.startswith(st_name + ":"):
                         if "Exxoil" in st_name:
-                            color = ORANGE
+                            color = PURE_ORANGE
                         elif "Military" in st_name:
-                            color = (100, 200, 255)
+                            color = LIGHT_SKY_BLUE
                         else:
-                            color = (100, 255, 100)
+                            color = LIGHT_GREEN
                         break
 
             words = str(msg).split(' ')
@@ -806,9 +804,9 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
         bg_rect = pygame.Rect(start_x - pad, start_y - pad, max_text_w + (pad * 2), total_h + (pad * 2))
 
         bg_surf = pygame.Surface((bg_rect.width, bg_rect.height), pygame.SRCALPHA)
-        bg_surf.fill((15, 15, 15, 160))
+        bg_surf.fill(GRAY_15_OVERLAY_160)
         surface.blit(bg_surf, bg_rect.topleft)
-        pygame.draw.rect(surface, (60, 60, 60, 180), bg_rect, 1, border_radius=4)
+        pygame.draw.rect(surface, GRAY_60_OVERLAY_180, bg_rect, 1, border_radius=4)
 
         curr_y = start_y
         for txt, color in wrapped_lines:
@@ -913,9 +911,9 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
         if target_world_rect and world_rect == target_world_rect: focused_tip = item['tip']
         box_rect = pygame.Rect(0, 0, 20, 20)
         box_rect.center = (((world_rect.centerx + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset, ((world_rect.top + offset_y) * zoom) - 5)
-        pygame.draw.rect(game.game_screen, (0, 0, 0), box_rect)
-        pygame.draw.rect(game.game_screen, (255, 255, 255), box_rect, 1)
-        game.game_screen.blit(font_12.render("!", False, (255, 255, 255)), font_12.render("!", False, (255, 255, 255)).get_rect(center=box_rect.center))
+        pygame.draw.rect(game.game_screen, BLACK, box_rect)
+        pygame.draw.rect(game.game_screen, WHITE, box_rect, 1)
+        game.game_screen.blit(font_12.render("!", False, WHITE), font_12.render("!", False, WHITE).get_rect(center=box_rect.center))
         if box_rect.collidepoint(mouse_pos): tooltip_to_draw = item['tip']
 
     # --- 1-TILE HARVEST HOVER TOOLTIP ---
@@ -1036,7 +1034,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             if rect and rect.collidepoint(mouse_pos):
                 text_surf = font_12.render(label, True, WHITE)
                 tip_x, tip_y = min(mouse_pos[0] + 10, GAME_WIDTH - text_surf.get_width() - 21), min(mouse_pos[1] + 10, GAME_HEIGHT - text_surf.get_height() - 21)
-                pygame.draw.rect(game.game_screen, (0, 0, 0, 220), pygame.Rect(tip_x, tip_y, text_surf.get_width() + 16, text_surf.get_height() + 16))
+                pygame.draw.rect(game.game_screen, BLACK_OVERLAY_220, pygame.Rect(tip_x, tip_y, text_surf.get_width() + 16, text_surf.get_height() + 16))
                 pygame.draw.rect(game.game_screen, WHITE, pygame.Rect(tip_x, tip_y, text_surf.get_width() + 16, text_surf.get_height() + 16), 1)
                 game.game_screen.blit(text_surf, (tip_x + 8, tip_y + 8))
 
@@ -1103,7 +1101,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             pygame.draw.rect(game.game_screen, border_col, slot_rect, 2, border_radius=3)
         else:
             # Normal hover over slot without dragging: Gray border (2px)
-            pygame.draw.rect(game.game_screen, (170, 170, 170), slot_rect, 2, border_radius=3)
+            pygame.draw.rect(game.game_screen, GRAY_170, slot_rect, 2, border_radius=3)
 
     # Draw floating dragged item under the cursor
     if is_dragging and preview_item:
@@ -1120,7 +1118,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
     if top_tooltip:
         tip_rect, item, frac, bar_color = top_tooltip['rect'], top_tooltip['item'], top_tooltip['frac'], top_tooltip['bar']
         tip_s = pygame.Surface((tip_rect.width, tip_rect.height), pygame.SRCALPHA)
-        tip_s.fill((10, 10, 10, 220))
+        tip_s.fill(GRAY_10_OVERLAY_220)
         game.game_screen.blit(tip_s, tip_rect.topleft)
         pygame.draw.rect(game.game_screen, WHITE, tip_rect, 1)
         game.game_screen.blit(font_12.render(f"{tr('item', item.name)}", True, WHITE), (tip_rect.x + 8, tip_rect.y + 6))
@@ -1153,7 +1151,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
         pygame.draw.rect(game.game_screen, DARK_GRAY, pygame.Rect(bar_x, bar_y, bar_total_width, bar_h))
         bar_progress_width = int(bar_total_width * progress)
         if bar_progress_width > 0:
-            pygame.draw.rect(game.game_screen, (50, 200, 50), pygame.Rect(bar_x, bar_y, bar_progress_width, bar_h))
+            pygame.draw.rect(game.game_screen, GREEN, pygame.Rect(bar_x, bar_y, bar_progress_width, bar_h))
 
     
 
@@ -1185,12 +1183,12 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                     reserve_ammo = _count_in_list(game.player.belt) + _count_in_list(game.player.inventory) + _count_in_list(game.player.clothes.values())
                 
                 max_cap = getattr(game.player.active_weapon, 'capacity', 1) or 1
-                text_color = (255, 50, 50) if ammo_in_gun == 0 else ((255, 200, 50) if (ammo_in_gun / max_cap) <= 0.25 else (255, 255, 255))
+                text_color = BRIGHT_RED if ammo_in_gun == 0 else (AMMO_YELLOW if (ammo_in_gun / max_cap) <= 0.25 else WHITE)
                 text_surf = font_12.render(f"{int(ammo_in_gun)} / {int(reserve_ammo)}", True, text_color)
                 bg_rect = text_surf.get_rect(topleft=(min(rect.right + 12, game.game_screen.get_width() - 5 - text_surf.get_width() - 12) if rect.right + 12 + text_surf.get_width() + 12 > game.game_screen.get_width() - 5 else rect.right + 12, rect.centery - text_surf.get_height() // 2))
                 pill = pygame.Surface(bg_rect.inflate(12, 6).size, pygame.SRCALPHA)
-                pygame.draw.rect(pill, (0, 0, 0, 160), pill.get_rect(), border_radius=4)
-                pygame.draw.rect(pill, (150, 150, 150, 100), pill.get_rect(), 1, border_radius=4)
+                pygame.draw.rect(pill, BLACK_OVERLAY_160, pill.get_rect(), border_radius=4)
+                pygame.draw.rect(pill, GRAY_150_OVERLAY_100, pill.get_rect(), 1, border_radius=4)
                 game.game_screen.blit(pill, bg_rect.inflate(12, 6).topleft)
                 game.game_screen.blit(text_surf, bg_rect)
     else:
@@ -1219,7 +1217,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                     screen_y = ((ty * TILE_SIZE + offset_y) * zoom)
                     grid_rect = pygame.Rect(screen_x, screen_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
                     
-                    color = (50, 255, 50, 60) if is_free else (255, 50, 50, 60)
+                    color = (*LIME_GREEN, 60) if is_free else (*BRIGHT_RED, 60)
                     grid_surf = pygame.Surface((grid_rect.width, grid_rect.height), pygame.SRCALPHA)
                     grid_surf.fill(color)
                     game.game_screen.blit(grid_surf, grid_rect.topleft)
@@ -1235,19 +1233,19 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
                     tags = []
                     if has_r:
-                        tags.append(('[R]' if focus_layer == 'roof' else 'R', (255, 215, 0)))
+                        tags.append(('[R]' if focus_layer == 'roof' else 'R', GOLD))
                     elif focus_layer == 'roof':
-                        tags.append(('[R]', (120, 100, 50)))
+                        tags.append(('[R]', MUTED_GOLD))
 
                     if has_m:
-                        tags.append(('[M]' if focus_layer == 'map' else 'M', (220, 220, 220)))
+                        tags.append(('[M]' if focus_layer == 'map' else 'M', GRAY_220))
                     elif focus_layer == 'map':
-                        tags.append(('[M]', (100, 100, 100)))
+                        tags.append(('[M]', GRAY))
 
                     if has_g:
-                        tags.append(('[G]' if focus_layer == 'ground' else 'G', (100, 220, 100)))
+                        tags.append(('[G]' if focus_layer == 'ground' else 'G', SOFT_GREEN))
                     elif focus_layer == 'ground':
-                        tags.append(('[G]', (50, 100, 50)))
+                        tags.append(('[G]', MUTED_GREEN))
 
                     if tags:
                         total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
@@ -1285,12 +1283,12 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                 preview_img = pygame.transform.scale(item.image, (max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom))))
                 game.game_screen.blit(preview_img, (screen_snap_x, screen_snap_y))
                 tint = pygame.Surface((preview_img.get_width(), preview_img.get_height()), pygame.SRCALPHA)
-                tint.fill((0, 255, 0, 80) if can_place else (255, 0, 0, 80))
+                tint.fill((*PURE_GREEN, 80) if can_place else (*PURE_RED, 80))
                 game.game_screen.blit(tint, (screen_snap_x, screen_snap_y))
             else:
                 preview_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
                 pygame.draw.rect(game.game_screen, getattr(item, 'color', WHITE), preview_rect)
-                pygame.draw.rect(game.game_screen, (0, 255, 0) if can_place else (255, 0, 0), preview_rect, 2)
+                pygame.draw.rect(game.game_screen, PURE_GREEN if can_place else PURE_RED, preview_rect, 2)
 
         elif getattr(game, 'item_to_pickup', None):
             pygame.mouse.set_visible(False)
@@ -1316,22 +1314,22 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                     grid_rect = pygame.Rect(screen_x, screen_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
 
                     grid_surf = pygame.Surface((grid_rect.width, grid_rect.height), pygame.SRCALPHA)
-                    grid_surf.fill((50, 150, 220, 40))
+                    grid_surf.fill((*STEEL_BLUE, 40))
                     game.game_screen.blit(grid_surf, grid_rect.topleft)
-                    pygame.draw.rect(game.game_screen, (50, 150, 220), grid_rect, 1)
+                    pygame.draw.rect(game.game_screen, STEEL_BLUE, grid_rect, 1)
 
                     has_r = bool(getattr(game, 'roof_data', None) and 0 <= ty < len(game.roof_data) and 0 <= tx < len(game.roof_data[0]) and game.roof_data[ty][tx] != ' ')
                     has_m = bool(getattr(game, 'map_data', None) and 0 <= ty < len(game.map_data) and 0 <= tx < len(game.map_data[0]) and game.map_data[ty][tx] != ' ')
                     tags = []
                     if has_r:
-                        tags.append(('[R]' if target_layer == 'roof' else 'R', (255, 215, 0)))
+                        tags.append(('[R]' if target_layer == 'roof' else 'R', GOLD))
                     elif target_layer == 'roof':
-                        tags.append(('[R]', (120, 100, 50)))
+                        tags.append(('[R]', MUTED_GOLD))
 
                     if has_m:
-                        tags.append(('[M]' if target_layer == 'map' else 'M', (220, 220, 220)))
+                        tags.append(('[M]' if target_layer == 'map' else 'M', GRAY_220))
                     elif target_layer == 'map':
-                        tags.append(('[M]', (100, 100, 100)))
+                        tags.append(('[M]', GRAY))
 
                     if tags:
                         total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
@@ -1372,11 +1370,11 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             screen_snap_y = ((snap_y + offset_y) * zoom)
             hover_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
 
-            h_col = (50, 205, 50, 90) if can_pickup else (120, 120, 120, 60)
+            h_col = (*LIME_GREEN_ALT, 90) if can_pickup else GRAY_120_OVERLAY_60
             h_surf = pygame.Surface((hover_rect.width, hover_rect.height), pygame.SRCALPHA)
             h_surf.fill(h_col)
             game.game_screen.blit(h_surf, hover_rect.topleft)
-            pygame.draw.rect(game.game_screen, (50, 255, 50) if can_pickup else (140, 140, 140), hover_rect, 2)
+            pygame.draw.rect(game.game_screen, LIME_GREEN if can_pickup else GRAY_140, hover_rect, 2)
 
         elif getattr(game, 'item_to_destroy', None):
             pygame.mouse.set_visible(False)
@@ -1402,9 +1400,9 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                     grid_rect = pygame.Rect(screen_x, screen_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
 
                     grid_surf = pygame.Surface((grid_rect.width, grid_rect.height), pygame.SRCALPHA)
-                    grid_surf.fill((200, 50, 50, 40))
+                    grid_surf.fill((*RED, 40))
                     game.game_screen.blit(grid_surf, grid_rect.topleft)
-                    pygame.draw.rect(game.game_screen, (200, 50, 50), grid_rect, 1)
+                    pygame.draw.rect(game.game_screen, RED, grid_rect, 1)
 
                     has_r = bool(getattr(game, 'roof_data', None) and 0 <= ty < len(game.roof_data) and 0 <= tx < len(game.roof_data[0]) and game.roof_data[ty][tx] != ' ')
                     has_m = bool(getattr(game, 'map_data', None) and 0 <= ty < len(game.map_data) and 0 <= tx < len(game.map_data[0]) and game.map_data[ty][tx] != ' ')
@@ -1412,19 +1410,19 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
                     tags = []
                     if has_r:
-                        tags.append(('[R]' if target_layer == 'roof' else 'R', (255, 215, 0)))
+                        tags.append(('[R]' if target_layer == 'roof' else 'R', GOLD))
                     elif target_layer == 'roof':
-                        tags.append(('[R]', (120, 100, 50)))
+                        tags.append(('[R]', MUTED_GOLD))
 
                     if has_m:
-                        tags.append(('[M]' if target_layer == 'map' else 'M', (220, 220, 220)))
+                        tags.append(('[M]' if target_layer == 'map' else 'M', GRAY_220))
                     elif target_layer == 'map':
-                        tags.append(('[M]', (100, 100, 100)))
+                        tags.append(('[M]', GRAY))
 
                     if has_g:
-                        tags.append(('[G]' if target_layer == 'ground' else 'G', (100, 220, 100)))
+                        tags.append(('[G]' if target_layer == 'ground' else 'G', SOFT_GREEN))
                     elif target_layer == 'ground':
-                        tags.append(('[G]', (50, 100, 50)))
+                        tags.append(('[G]', MUTED_GREEN))
 
                     if tags:
                         total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
@@ -1460,11 +1458,11 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             screen_snap_y = ((snap_y + offset_y) * zoom)
             hover_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
 
-            h_col = (255, 30, 30, 90) if can_destroy else (120, 120, 120, 60)
+            h_col = (*VIVID_RED, 90) if can_destroy else GRAY_120_OVERLAY_60
             h_surf = pygame.Surface((hover_rect.width, hover_rect.height), pygame.SRCALPHA)
             h_surf.fill(h_col)
             game.game_screen.blit(h_surf, hover_rect.topleft)
-            pygame.draw.rect(game.game_screen, (255, 40, 40) if can_destroy else (140, 140, 140), hover_rect, 2)
+            pygame.draw.rect(game.game_screen, ALERT_RED if can_destroy else GRAY_140, hover_rect, 2)
 
         elif getattr(game, 'item_to_plant', None):
             pygame.mouse.set_visible(False)
@@ -1494,7 +1492,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             screen_snap_y = ((snap_y + offset_y) * zoom)
             grid_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
 
-            col = (50, 255, 50, 80) if can_plant else (255, 50, 50, 80)
+            col = (*LIME_GREEN, 80) if can_plant else (*BRIGHT_RED, 80)
             grid_surf = pygame.Surface((grid_rect.width, grid_rect.height), pygame.SRCALPHA)
             grid_surf.fill(col)
             game.game_screen.blit(grid_surf, grid_rect.topleft)
@@ -1505,7 +1503,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             pygame.mouse.set_cursor(game.assets.get('aim_cursor') if (pygame.key.get_pressed()[pygame.K_LCTRL] or pygame.key.get_pressed()[pygame.K_RCTRL]) else (game.assets.get('custom_cursor') or pygame.cursors.arrow))
     
     if hasattr(game, 'clock'):
-        fps_surf = font_14.render(f"FPS: {int(game.clock.get_fps())} | Build: {getattr(core.data.config, 'GAME_VERSION', 'Unknown')}", False, (255, 255, 255))
+        fps_surf = font_14.render(f"FPS: {int(game.clock.get_fps())} | Build: {getattr(core.data.config, 'GAME_VERSION', 'Unknown')}", False, WHITE)
         game.game_screen.blit(fps_surf, fps_surf.get_rect(bottomright=(game.game_screen.get_width() - 5, game.game_screen.get_height() - 5)))
 
     

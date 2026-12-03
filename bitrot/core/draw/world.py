@@ -4,7 +4,7 @@ import pygame
 import time
 import random
 import core.data.config
-from core.data.config import TILE_SIZE, DARK_GRAY
+from core.data.config import TILE_SIZE, DARK_GRAY, BLOOD_RED, GRAY
 
 def _is_transparent_overlay(char):
     if not char:
@@ -185,7 +185,7 @@ def draw_world(game, surface, offset_x, offset_y, view_w, view_h):
                 continue
             pygame.draw.circle(
                 surface, 
-                stain.get('color', (139, 0, 0)), 
+                stain.get('color', BLOOD_RED), 
                 (int(stain_wx + offset_x), int(stain_wy + offset_y)), 
                 stain['size'] // 2
             )
@@ -202,7 +202,7 @@ def draw_world(game, surface, offset_x, offset_y, view_w, view_h):
             t_map = trail.get('map_filename')
             if t_map and curr_map and t_map != curr_map:
                 continue
-            color = trail.get('color', (100, 100, 100))
+            color = trail.get('color', GRAY)
 
             if trail.get('type') == 'line':
                 x1, y1 = trail['start']

@@ -11,13 +11,18 @@ from faker import Faker
 import core.data.config
 from core.data.config import (
     GAME_WIDTH, GAME_HEIGHT, UI_SCALE, TILE_SIZE, WHITE, GRAY, DARK_GRAY,
-    GRAY_60, GRAY_80, GREEN, RED, YELLOW, font_16, font_14, font_12,
+    GRAY_10, GRAY_22, GRAY_25, GRAY_32, GRAY_35, GRAY_45, GRAY_50, GRAY_55,
+    GRAY_60, GRAY_70, GRAY_80, GRAY_150, GRAY_160, GRAY_180,
+    GREEN, RED, YELLOW, CRIMSON_RED, SADDLE_BROWN, STEEL_BLUE, TEAL_BLUE,
+    AZURE_BLUE, PASTEL_GREEN, SALMON_RED, LIGHT_BLUE,
+    NATURAL_HAIR_COLORS, CLOTHING_COLORS, font_16, font_14, font_12,
     SPRITE_PATH, BASE_DIR, get_writable_dir
 )
+
 from core.data.localization import tr
 from core.entities.item.item import Item
 from core.entities.item.item_data import ITEM_TEMPLATES
-from core.entities.item.item_factory import get_tinted_sprite, CLOTHING_COLORS
+from core.entities.item.item_factory import get_tinted_sprite
 from core.ui.tooltip import draw_tooltip
 from core.ui.helpers.trait_config_loader import TRAIT_DEFINITIONS
 from core.systems.save_manager import delete_pending_world_save
@@ -31,14 +36,6 @@ _char_preview_cache = {}
 TINTABLE_CLOTHES = {"tshirt", "pants", "jacket", "shoes", "sneakers"}
 
 HAIR_STYLES = ['Bald', 'Mowalk', 'Cut', 'Crew', 'Long']
-NATURAL_HAIR_COLORS = [
-    (50, 50, 50),     # Black
-    (90, 50, 30),     # Dark Brown
-    (139, 69, 19),    # Chestnut Brown
-    (220, 200, 70),   # Blonde
-    (180, 80, 40),    # Ginger / Auburn
-    (150, 150, 150)   # Gray
-]
 
 
 
@@ -66,11 +63,11 @@ def load_player_builds():
                         desc = b_info.get('description', "")
                         profession = b_info.get('profession', "")  # <-- Extracted profession
 
-                        raw_color = b_info.get('color', b_info.get('accent', [255, 255, 255]))
+                        raw_color = b_info.get('color', b_info.get('accent', list(WHITE)))
                         if isinstance(raw_color, (list, tuple)) and len(raw_color) >= 3:
                             accent = tuple(int(p) for p in raw_color[:3])
                         else:
-                            accent = (255, 255, 255)
+                            accent = WHITE
 
                         raw_clothes = b_info.get('clothes', {})
                         if isinstance(raw_clothes, dict):
@@ -113,9 +110,9 @@ CHARACTER_CLASSES = load_player_builds()
 
 # Baseline thematic colors ONLY for Tshirt, Pants, Jacket, Shoes, Sneakers
 DEFAULT_TINTABLE_COLORS = {
-    'rsf': {'feet': (50, 50, 50), 'legs': (50, 50, 50), 'arms': (139, 69, 19)},
-    'civilian': {'feet': (220, 50, 50), 'body': (50, 150, 220)},
-    'doctor': {'feet': (50, 50, 50), 'body': (50, 180, 200)}
+    'rsf': {'feet': GRAY_50, 'legs': GRAY_50, 'arms': SADDLE_BROWN},
+    'civilian': {'feet': CRIMSON_RED, 'body': STEEL_BLUE},
+    'doctor': {'feet': GRAY_50, 'body': TEAL_BLUE}
 }
 
 def is_tintable_cloth(item_name):
@@ -137,7 +134,7 @@ def _get_base_player_sprite():
         except Exception as e:
             print(f"[SelectCharacter] Error loading base player sprite: {e}")
     _base_player_sprite = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
-    _base_player_sprite.fill((50, 100, 200))
+    _base_player_sprite.fill(AZURE_BLUE)
     return _base_player_sprite
 
 
@@ -373,7 +370,7 @@ def _render_paper_doll(class_id, clothes_names, class_colors=None, size=(48, 48)
                     color = (class_colors or {}).get(slot)
 
                 # Strictly tint only if allowed and not white
-                if color and color != (255, 255, 255):
+                if color and color != WHITE:
                     img = get_tinted_sprite(img, it.name, color)
                 surf.blit(img, (0, 0))
 
@@ -423,7 +420,7 @@ def _start_with_class(game, state, class_def):
 
     # Colors: ONLY hair and Tshirt, Pants, Jacket, Shoes, Sneakers receive custom tints
     class_colors = state.get('class_colors', {}).get(class_def['id'], {})
-    final_colors = {slot: (255, 255, 255) for slot in clothes_slots}
+    final_colors = {slot: WHITE for slot in clothes_slots}
 
     if 'hair' in class_colors:
         final_colors['hair'] = class_colors['hair']
@@ -566,7 +563,7 @@ def draw_select_character_screen(game, state, mouse_pos):
 
     # --- ELEMENT SIZES & VERTICAL CENTERING ---
     title_text = font_16.render(tr('ui', "CHOOSE YOUR CHARACTER"), False, WHITE)
-    sub_text = font_12.render(tr('ui', "Select your origin to begin your journey"), False, (160, 160, 160))
+    sub_text = font_12.render(tr('ui', "Select your origin to begin your journey"), False, GRAY_160)
 
     id_bar_h = S(28)
     card_w = S(270)
@@ -599,12 +596,12 @@ def draw_select_character_screen(game, state, mouse_pos):
     cur_sex = state['base_data'].get('sex', 'Male')
 
     start_bar_x = center_x - S(255)
-    name_label = font_12.render(tr('ui', "Name:"), False, (180, 180, 180))
+    name_label = font_12.render(tr('ui', "Name:"), False, GRAY_180)
     game.game_screen.blit(name_label, (start_bar_x, id_bar_y + S(6)))
 
     name_box_w = S(230)
     name_box = pygame.Rect(start_bar_x + S(55), id_bar_y, name_box_w, id_bar_h)
-    pygame.draw.rect(game.game_screen, (45, 45, 45), name_box, border_radius=S(4))
+    pygame.draw.rect(game.game_screen, GRAY_45, name_box, border_radius=S(4))
     pygame.draw.rect(game.game_screen, WHITE if state.get('name_input_active') else GRAY, name_box, width=1, border_radius=S(4))
 
     name_str = state.get('player_name', '')
@@ -620,15 +617,15 @@ def draw_select_character_screen(game, state, mouse_pos):
     game.game_screen.set_clip(old_clip)
 
     dice_btn = pygame.Rect(name_box.right + S(6), id_bar_y, id_bar_h, id_bar_h)
-    pygame.draw.rect(game.game_screen, (60, 60, 60), dice_btn, border_radius=S(4))
+    pygame.draw.rect(game.game_screen, GRAY_60, dice_btn, border_radius=S(4))
     dice_txt = font_12.render("*", False, YELLOW)
     game.game_screen.blit(dice_txt, dice_txt.get_rect(center=dice_btn.center))
 
     male_rect = pygame.Rect(dice_btn.right + S(25), id_bar_y, S(100), id_bar_h)
     female_rect = pygame.Rect(male_rect.right + S(8), id_bar_y, S(100), id_bar_h)
 
-    pygame.draw.rect(game.game_screen, (70, 70, 70) if cur_sex == 'Male' else (35, 35, 35), male_rect, border_radius=S(4))
-    pygame.draw.rect(game.game_screen, (70, 70, 70) if cur_sex == 'Female' else (35, 35, 35), female_rect, border_radius=S(4))
+    pygame.draw.rect(game.game_screen, GRAY_70 if cur_sex == 'Male' else GRAY_35, male_rect, border_radius=S(4))
+    pygame.draw.rect(game.game_screen, GRAY_70 if cur_sex == 'Female' else GRAY_35, female_rect, border_radius=S(4))
     pygame.draw.rect(game.game_screen, WHITE if cur_sex == 'Male' else GRAY, male_rect, 1, border_radius=S(4))
     pygame.draw.rect(game.game_screen, WHITE if cur_sex == 'Female' else GRAY, female_rect, 1, border_radius=S(4))
 
@@ -674,14 +671,14 @@ def draw_select_character_screen(game, state, mouse_pos):
         prev_hover = prev_arrow_rect.collidepoint(mouse_pos) and can_prev
         next_hover = next_arrow_rect.collidepoint(mouse_pos) and can_next
 
-        pygame.draw.rect(game.game_screen, (70, 70, 70) if prev_hover else ((45, 45, 45) if can_prev else (25, 25, 25)), prev_arrow_rect, border_radius=S(5))
-        pygame.draw.rect(game.game_screen, WHITE if prev_hover else ((100, 100, 100) if can_prev else (50, 50, 50)), prev_arrow_rect, 1, border_radius=S(5))
-        prev_txt = font_16.render("<", False, WHITE if can_prev else (80, 80, 80))
+        pygame.draw.rect(game.game_screen, GRAY_70 if prev_hover else (GRAY_45 if can_prev else GRAY_25), prev_arrow_rect, border_radius=S(5))
+        pygame.draw.rect(game.game_screen, WHITE if prev_hover else (GRAY if can_prev else GRAY_50), prev_arrow_rect, 1, border_radius=S(5))
+        prev_txt = font_16.render("<", False, WHITE if can_prev else GRAY_80)
         game.game_screen.blit(prev_txt, prev_txt.get_rect(center=prev_arrow_rect.center))
 
-        pygame.draw.rect(game.game_screen, (70, 70, 70) if next_hover else ((45, 45, 45) if can_next else (25, 25, 25)), next_arrow_rect, border_radius=S(5))
-        pygame.draw.rect(game.game_screen, WHITE if next_hover else ((100, 100, 100) if can_next else (50, 50, 50)), next_arrow_rect, 1, border_radius=S(5))
-        next_txt = font_16.render(">", False, WHITE if can_next else (80, 80, 80))
+        pygame.draw.rect(game.game_screen, GRAY_70 if next_hover else (GRAY_45 if can_next else GRAY_25), next_arrow_rect, border_radius=S(5))
+        pygame.draw.rect(game.game_screen, WHITE if next_hover else (GRAY if can_next else GRAY_50), next_arrow_rect, 1, border_radius=S(5))
+        next_txt = font_16.render(">", False, WHITE if can_next else GRAY_80)
         game.game_screen.blit(next_txt, next_txt.get_rect(center=next_arrow_rect.center))
 
         if can_prev: clickable_rects['prev_arrow'] = prev_arrow_rect
@@ -693,7 +690,7 @@ def draw_select_character_screen(game, state, mouse_pos):
         card_rect = pygame.Rect(cx, card_y, card_w, card_h)
         is_hovered = card_rect.collidepoint(mouse_pos)
 
-        bg_col = (45, 45, 45) if is_hovered else (32, 32, 32)
+        bg_col = GRAY_45 if is_hovered else GRAY_32
         border_col = c_def['accent'] if is_hovered else GRAY_60
         border_width = 2 if is_hovered else 1
 
@@ -704,7 +701,7 @@ def draw_select_character_screen(game, state, mouse_pos):
         icon_box_size = S(64)
         icon_box = pygame.Rect(0, 0, icon_box_size, icon_box_size)
         icon_box.center = (card_rect.centerx, card_rect.top + S(50))
-        pygame.draw.rect(game.game_screen, (22, 22, 22), icon_box, border_radius=S(6))
+        pygame.draw.rect(game.game_screen, GRAY_22, icon_box, border_radius=S(6))
         pygame.draw.rect(game.game_screen, border_col, icon_box, width=1, border_radius=S(6))
 
         c_colors = state.get('class_colors', {}).get(c_def['id'], {})
@@ -719,12 +716,12 @@ def draw_select_character_screen(game, state, mouse_pos):
         game.game_screen.blit(name_surf, name_surf.get_rect(center=(card_rect.centerx, card_rect.top + S(96))))
 
         # Subtitle
-        sub_c_surf = font_12.render(c_def['subtitle'], False, (180, 180, 180))
+        sub_c_surf = font_12.render(c_def['subtitle'], False, GRAY_180)
         game.game_screen.blit(sub_c_surf, sub_c_surf.get_rect(center=(card_rect.centerx, card_rect.top + S(116))))
 
         # Divider Line
         pygame.draw.line(
-            game.game_screen, (55, 55, 55),
+            game.game_screen, GRAY_55,
             (card_rect.left + S(15), card_rect.top + S(134)),
             (card_rect.right - S(15), card_rect.top + S(134)), 1
         )
@@ -735,7 +732,7 @@ def draw_select_character_screen(game, state, mouse_pos):
         # Display Profession if defined
         prof_id, prof_name = get_build_profession(c_def)
         if prof_name:
-            prof_lbl = font_12.render(f"{tr('ui', 'Profession')}:", False, (255, 215, 0))
+            prof_lbl = font_12.render(f"{tr('ui', 'Profession')}:", False, GOLD)
             game.game_screen.blit(prof_lbl, (card_rect.left + S(18), line_cursor_y))
             
             p_name_tr = tr('trait', prof_name)
@@ -756,7 +753,7 @@ def draw_select_character_screen(game, state, mouse_pos):
             base_name = t_def.get('name', t_id.capitalize())
             cost = t_def.get('cost', 0)
             prefix = "+" if cost > 0 else "-"
-            col = (130, 255, 130) if cost > 0 else (255, 130, 130)
+            col = PASTEL_GREEN if cost > 0 else SALMON_RED
             translated_trait = tr('trait', base_name)
             t_line = font_12.render(f"{prefix} {translated_trait}", False, col)
             game.game_screen.blit(t_line, (card_rect.left + S(22), line_cursor_y))
@@ -770,7 +767,7 @@ def draw_select_character_screen(game, state, mouse_pos):
             items_txt = f"{tr('ui', 'Items:')} {items_str}"
             if font_12.size(items_txt)[0] > card_w - S(36):
                 items_txt = f"{tr('ui', 'Items:')} {len(c_def['items'])} {tr('ui', 'starters')}"
-            it_surf = font_12.render(items_txt, False, (130, 200, 255))
+            it_surf = font_12.render(items_txt, False, LIGHT_BLUE)
             game.game_screen.blit(it_surf, (card_rect.left + S(18), line_cursor_y))
 
         # Card Action Button (Start Game)
@@ -786,14 +783,14 @@ def draw_select_character_screen(game, state, mouse_pos):
         if info_hovered:
             hovered_class = c_def  # Trigger the tooltip
             
-        info_color = YELLOW if info_hovered else (150, 150, 150)
+        info_color = YELLOW if info_hovered else GRAY_150
         info_surf = font_12.render(info_text, False, info_color)
         game.game_screen.blit(info_surf, info_rect)
         
         # Draw Start Game Button (Highlight only when button is hovered)
         btn_hovered = btn_rect.collidepoint(mouse_pos)
-        btn_bg = c_def['accent'] if btn_hovered else (55, 55, 55)
-        btn_text_col = (10, 10, 10) if btn_hovered else WHITE
+        btn_bg = c_def['accent'] if btn_hovered else GRAY_55
+        btn_text_col = GRAY_10 if btn_hovered else WHITE
         pygame.draw.rect(game.game_screen, btn_bg, btn_rect, border_radius=S(5))
 
         btn_txt = font_12.render(tr('ui', "Start Game"), False, btn_text_col)
@@ -813,7 +810,7 @@ def draw_select_character_screen(game, state, mouse_pos):
 
     back_rect = pygame.Rect(start_bottom_x, bottom_y, back_w, btn_h)
     is_back_hover = back_rect.collidepoint(mouse_pos)
-    pygame.draw.rect(game.game_screen, (80, 80, 80) if is_back_hover else (60, 60, 60), back_rect, border_radius=S(6))
+    pygame.draw.rect(game.game_screen, GRAY_80 if is_back_hover else GRAY_60, back_rect, border_radius=S(6))
     back_txt = font_16.render(tr('ui', "Back"), False, WHITE)
     game.game_screen.blit(back_txt, back_txt.get_rect(center=back_rect.center))
     clickable_rects['back_button'] = back_rect
@@ -821,7 +818,7 @@ def draw_select_character_screen(game, state, mouse_pos):
     # 2. Random Button (re-rolls traits for all classes + sets new random colors, hair, head equips, name & sex)
     rand_rect = pygame.Rect(back_rect.right + gap, bottom_y, rand_w, btn_h)
     is_rand_hover = rand_rect.collidepoint(mouse_pos)
-    rand_bg = (80, 80, 80) if is_rand_hover else (60, 60, 60)
+    rand_bg = GRAY_80 if is_rand_hover else GRAY_60
     pygame.draw.rect(game.game_screen, rand_bg, rand_rect, border_radius=S(6))
     rand_txt = font_16.render(tr('ui', "Random"), False, WHITE)
     game.game_screen.blit(rand_txt, rand_txt.get_rect(center=rand_rect.center))

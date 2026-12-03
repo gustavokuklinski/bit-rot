@@ -40,7 +40,7 @@ def draw_debug_radius(game, surface, offset_x, offset_y):
 
         # RED when in line-of-sight, BLUE when blocked by obstacles
         has_los = entity.has_line_of_sight(player_rect, game, current_time) if hasattr(entity, 'has_line_of_sight') else False
-        color = (255, 50, 50) if has_los else (60, 120, 255)
+        color = BRIGHT_RED if has_los else SKY_BLUE
 
         pygame.draw.circle(surface, color, (cx, cy), r, 2)
         pygame.draw.circle(surface, color, (cx, cy), 2)
@@ -96,7 +96,7 @@ def draw_entities(game, surface, offset_x, offset_y, view_w, view_h, screen_rect
                         item.ground_image_capsule = pygame.transform.scale(item.image, (3, 2))
                     surface.blit(item.ground_image_capsule, (cap_x, cap_y))
                 else:
-                    pygame.draw.rect(surface, (218, 165, 32), (cap_x, cap_y, 3, 2))
+                    pygame.draw.rect(surface, GOLDENROD, (cap_x, cap_y, 3, 2))
             else:
                 if getattr(item, 'image', None):
                     if not hasattr(item, 'ground_image_8x8'):

@@ -6,7 +6,7 @@ import random
 import math
 import uuid
 import core.data.config
-from core.data.config import GAME_WIDTH, GAME_HEIGHT, TILE_SIZE, BLUE, AUTO_DRINK
+from core.data.config import GAME_WIDTH, GAME_HEIGHT, TILE_SIZE, BLUE, WHITE, AUTO_DRINK
 from core.entities.item.item import Item
 from core.entities.player.player_progression import PlayerProgression
 from core.messages import display_message
@@ -115,16 +115,16 @@ class Player(PlayerStats, PlayerMovement, PlayerGraphics,
 
         for slot, item_data in chosen_clothes_dict.items():
             if item_data and item_data != "None" and slot in self.clothes_slots:
-                setup_color = clothes_colors_dict.get(slot, (255, 255, 255))
+                setup_color = clothes_colors_dict.get(slot, WHITE)
                 if isinstance(item_data, dict):
                     c_item = Item.from_dict(item_data)
-                    if c_item and setup_color != (255, 255, 255):
+                    if c_item and setup_color != WHITE:
                         c_item.apply_color(setup_color)
                     self.clothes[slot] = c_item
                 else:
                     self.clothes[slot] = Item.create_from_name(item_data, force_color=setup_color)
 
-                if self.clothes[slot] and setup_color != (255, 255, 255):
+                if self.clothes[slot] and setup_color != WHITE:
                     self.clothes[slot].apply_color(setup_color)
 
         self.sync_belt_slots()

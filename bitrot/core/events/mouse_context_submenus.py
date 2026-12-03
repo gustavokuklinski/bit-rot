@@ -1,7 +1,7 @@
 # core/events/mouse_context_submenus.py
 
 import pygame
-from core.data.config import WHITE, GRAY
+from core.data.config import WHITE, GRAY, GOLD
 from core.data.localization import tr
 from core.data.recipe_manager import RecipeManager
 from core.entities.item.item_helpers import (
@@ -522,7 +522,7 @@ def build_crafts_submenu(clicked_item, game):
         hdr_id = f"header_{cat_name.lower()}"
         sub_opts.append(hdr_id)
         display_map[hdr_id] = tr('tab', cat_name)
-        color_map[hdr_id] = (255, 215, 0)
+        color_map[hdr_id] = GOLD
 
         for data in bucket:
             if global_idx >= max_total_recipes:

@@ -71,7 +71,7 @@ def draw_write_modal(surface, game, modal, assets, mouse_pos):
     surface.blit(lbl_surf, (start_x, cur_y))
 
     cur_text = modal.get('input_text', '')
-    count_col = YELLOW if len(cur_text) >= max_len else (170, 170, 170)
+    count_col = YELLOW if len(cur_text) >= max_len else GRAY_170
     count_surf = font_12.render(f"{len(cur_text)}/{max_len}", False, count_col)
     surface.blit(count_surf, (base_modal.modal_rect.right - pad - count_surf.get_width(), cur_y))
 
@@ -84,7 +84,7 @@ def draw_write_modal(surface, game, modal, assets, mouse_pos):
     modal['input_rect'] = input_rect
 
     is_input_hover = input_rect.collidepoint(mouse_pos)
-    bg_col = (15, 15, 15) if is_active else ((24, 24, 24) if is_editing else (28, 28, 28))
+    bg_col = GRAY_15 if is_active else (GRAY_24 if is_editing else GRAY_28)
     border_col = YELLOW if is_active else (WHITE if (is_editing and is_input_hover) else GRAY_60)
     pygame.draw.rect(surface, bg_col, input_rect, border_radius=3)
     pygame.draw.rect(surface, border_col, input_rect, 1, border_radius=3)
@@ -109,13 +109,13 @@ def draw_write_modal(surface, game, modal, assets, mouse_pos):
 
     if not cur_text and not is_active:
         ph = tr('ui', "Type text...") if is_editing else tr('ui', "Empty")
-        ph_surf = font_12.render(ph, False, (100, 100, 100))
+        ph_surf = font_12.render(ph, False, GRAY)
         surface.blit(ph_surf, (input_rect.x + 6, input_rect.y + 6))
     else:
         for idx, line_str in enumerate(wrapped_lines):
             ly = input_rect.y + 5 + (idx * line_height) - scroll_y
             if ly + line_height >= input_rect.y and ly <= input_rect.bottom:
-                l_surf = font_12.render(line_str, False, WHITE if is_editing else (200, 200, 200))
+                l_surf = font_12.render(line_str, False, WHITE if is_editing else LIGHT_GRAY)
                 surface.blit(l_surf, (input_rect.x + 6, ly))
 
     if is_active and (pygame.time.get_ticks() // 500) % 2 == 0:
@@ -142,9 +142,9 @@ def draw_write_modal(surface, game, modal, assets, mouse_pos):
 
     # Save Button (Enabled only while editing)
     is_save_hover = save_rect.collidepoint(mouse_pos) and is_editing
-    save_bg = (40, 120, 40) if is_save_hover else ((30, 90, 30) if is_editing else (38, 38, 38))
-    save_border = WHITE if is_save_hover else (GRAY_60 if is_editing else (55, 55, 55))
-    save_col = YELLOW if is_save_hover else (WHITE if is_editing else (110, 110, 110))
+    save_bg = PINE_GREEN if is_save_hover else (JUNGLE_GREEN if is_editing else GRAY_38)
+    save_border = WHITE if is_save_hover else (GRAY_60 if is_editing else GRAY_55)
+    save_col = YELLOW if is_save_hover else (WHITE if is_editing else GRAY_110)
     pygame.draw.rect(surface, save_bg, save_rect, border_radius=4)
     pygame.draw.rect(surface, save_border, save_rect, 1, border_radius=4)
     save_txt = font_12.render(tr('ui', "Save"), False, save_col)
@@ -153,9 +153,9 @@ def draw_write_modal(surface, game, modal, assets, mouse_pos):
     # Edit Button (Enabled only when saved/locked, can_write=True, and player carries Eraser)
     can_click_edit = can_write and (not is_editing) and has_eraser
     is_edit_hover = edit_rect.collidepoint(mouse_pos) and can_click_edit
-    edit_bg = (70, 95, 130) if is_edit_hover else ((45, 65, 95) if can_click_edit else (38, 38, 38))
-    edit_border = WHITE if is_edit_hover else (GRAY_60 if can_click_edit else (55, 55, 55))
-    edit_col = YELLOW if is_edit_hover else (WHITE if can_click_edit else (110, 110, 110))
+    edit_bg = STEEL_NAVY if is_edit_hover else (DARK_STEEL_BLUE if can_click_edit else GRAY_38)
+    edit_border = WHITE if is_edit_hover else (GRAY_60 if can_click_edit else GRAY_55)
+    edit_col = YELLOW if is_edit_hover else (WHITE if can_click_edit else GRAY_110)
     pygame.draw.rect(surface, edit_bg, edit_rect, border_radius=4)
     pygame.draw.rect(surface, edit_border, edit_rect, 1, border_radius=4)
     edit_txt = font_12.render(tr('ui', "Edit"), False, edit_col)
@@ -163,7 +163,7 @@ def draw_write_modal(surface, game, modal, assets, mouse_pos):
 
     # Cancel Button
     is_cancel_hover = cancel_rect.collidepoint(mouse_pos)
-    pygame.draw.rect(surface, (80, 50, 50) if is_cancel_hover else (55, 40, 40), cancel_rect, border_radius=4)
+    pygame.draw.rect(surface, DARK_ROSE if is_cancel_hover else MUTED_MAROON, cancel_rect, border_radius=4)
     pygame.draw.rect(surface, WHITE if is_cancel_hover else GRAY_60, cancel_rect, 1, border_radius=4)
     cancel_txt = font_12.render(tr('ui', "Cancel"), False, YELLOW if is_cancel_hover else WHITE)
     surface.blit(cancel_txt, cancel_txt.get_rect(center=cancel_rect.center))

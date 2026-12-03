@@ -395,9 +395,9 @@ class CraftingModal(BaseModal):
         search_h = 24
         self.search_rect = pygame.Rect(list_x, search_y, self.list_width, search_h)
         
-        s_bg = (20, 20, 20) if self.search_active else (30, 30, 30)
+        s_bg = PANEL_COLOR if self.search_active else DARK_GRAY
         pygame.draw.rect(self.surface, s_bg, self.search_rect, border_radius=4)
-        border_col = (200, 200, 200) if self.search_active else ((100,100,100) if self.search_rect.collidepoint(mouse_pos) else (60,60,60))
+        border_col = LIGHT_GRAY if self.search_active else (GRAY if self.search_rect.collidepoint(mouse_pos) else GRAY_60)
         pygame.draw.rect(self.surface, border_col, self.search_rect, 1, border_radius=4)
         
         display_text = self.search_text
@@ -405,7 +405,7 @@ class CraftingModal(BaseModal):
             
         if not self.search_text and not self.search_active:
             display_text = tr('ui', "Search...")
-            txt_col = (80, 80, 80)
+            txt_col = GRAY_80
         else:
             txt_col = WHITE
             
@@ -419,7 +419,7 @@ class CraftingModal(BaseModal):
         list_y = search_y + search_h + 10
         list_h = self.modal_h - (list_y - self.modal_y) - 20 
         
-        pygame.draw.rect(self.surface, (30, 30, 30), (list_x, list_y, self.list_width, list_h))
+        pygame.draw.rect(self.surface, DARK_GRAY, (list_x, list_y, self.list_width, list_h))
         pygame.draw.rect(self.surface, GRAY, (list_x, list_y, self.list_width, list_h), 1)
 
         active_tab = self.modal.get('active_tab', tr('tab', 'Known Recipes'))
@@ -499,7 +499,7 @@ class CraftingModal(BaseModal):
             has_ingredients_local = self._has_ingredients(recipe, player_items, None)          
             has_ingredients_global = self._has_ingredients(recipe, player_items, nearby_items) 
             
-            bg_color = (60, 60, 80) if is_selected else ((50, 50, 50) if is_hovered else (30, 30, 30))
+            bg_color = INDIGO_GRAY if is_selected else (GRAY_50 if is_hovered else DARK_GRAY)
             
             if is_selected: text_color = YELLOW
             elif has_ingredients_local: text_color = GREEN   

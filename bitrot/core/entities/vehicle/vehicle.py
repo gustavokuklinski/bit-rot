@@ -47,7 +47,7 @@ class Vehicle:
             self.images['right'] = image
         
         self.rect = pygame.Rect(x, y, width, height)
-        self.color = (0, 0, 255)
+        self.color = PURE_BLUE
         
         self.capacity = capacity
         self.inventory = items if items is not None else []
@@ -96,7 +96,7 @@ class Vehicle:
         self.update_stats_from_equipment()
         
         surf_mask = pygame.Surface((width, height), pygame.SRCALPHA)
-        pygame.draw.rect(surf_mask, (255, 255, 255, 255), pygame.Rect(2, 2, max(2, width - 4), max(2, height - 4)), border_radius=4)
+        pygame.draw.rect(surf_mask, WHITE_OPAQUE, pygame.Rect(2, 2, max(2, width - 4), max(2, height - 4)), border_radius=4)
         self.mask = pygame.mask.from_surface(surf_mask)
         
         self.engine_channel = None
@@ -142,7 +142,7 @@ class Vehicle:
                  self.height = img.get_height()
                  self.rect.size = (self.width, self.height)
                  surf_mask = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-                 pygame.draw.rect(surf_mask, (255, 255, 255, 255), pygame.Rect(2, 2, max(2, self.width - 4), max(2, self.height - 4)), border_radius=4)
+                 pygame.draw.rect(surf_mask, WHITE_OPAQUE, pygame.Rect(2, 2, max(2, self.width - 4), max(2, self.height - 4)), border_radius=4)
                  self.mask = pygame.mask.from_surface(surf_mask)
             return img
             

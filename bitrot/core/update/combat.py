@@ -1,7 +1,7 @@
 import pygame
 import math
 import random
-from core.data.config import TILE_SIZE
+from core.data.config import TILE_SIZE, BLOOD_RED
 from core.update.utils import get_nearby_obstacles
 from core.messages import display_message
 from core.data.localization import tr
@@ -52,7 +52,7 @@ def create_blood_splatter(game, target_rect, damage, direction_vector=None):
         game.blood_stains.append({
             'pos': (stain_pos_x, stain_pos_y),
             'size': stain_size,
-            'color': (139, 0, 0), 
+            'color': BLOOD_RED,
             'time': pygame.time.get_ticks(),
             'duration': random.randint(30000, 60000) 
         })

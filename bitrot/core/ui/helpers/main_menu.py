@@ -61,10 +61,10 @@ def draw_btn(surface, rect, text, mouse_pos, enabled=True):
     is_hovered = rect.collidepoint(mouse_pos)
     
     if not enabled:
-        bg_color = (40, 40, 40)
-        text_color = (100, 100, 100)
+        bg_color = GRAY_40
+        text_color = GRAY
     else:
-        bg_color = (80, 80, 80) if is_hovered else (60, 60, 60)
+        bg_color = GRAY_80 if is_hovered else GRAY_60
         text_color = WHITE
 
     pygame.draw.rect(surface, bg_color, rect, border_radius=6)
@@ -146,7 +146,7 @@ def draw_menu(screen, mouse_pos, has_save=False):
 
     current_year = datetime.now().year
     footer_str = f"Bit Rot - All Rights Reserved - 2025 - {current_year} | version: {GAME_VERSION}"
-    footer_text = font_12.render(footer_str, False, (100, 100, 100))
+    footer_text = font_12.render(footer_str, False, GRAY)
     footer_rect = footer_text.get_rect(center=(center_x, center_offset_y + S(700)))
     screen.blit(footer_text, footer_rect)
 
@@ -159,10 +159,10 @@ def draw_menu(screen, mouse_pos, has_save=False):
         help_bg_rect.bottomleft = (center_offset_x + S(20), center_offset_y + S(700)) 
         
         is_hovered_help = help_bg_rect.collidepoint(mouse_pos)
-        bg_color = (80, 80, 80) if is_hovered_help else (60, 60, 60)
+        bg_color = GRAY_80 if is_hovered_help else GRAY_60
         
         pygame.draw.rect(screen, bg_color, help_bg_rect, border_radius=6)
-        pygame.draw.rect(screen, (40, 40, 40), help_bg_rect, width=1, border_radius=6)
+        pygame.draw.rect(screen, GRAY_40, help_bg_rect, width=1, border_radius=6)
         
         img_rect = _help_img_menu.get_rect(center=help_bg_rect.center)
         screen.blit(_help_img_menu, img_rect)
@@ -178,10 +178,10 @@ def draw_menu(screen, mouse_pos, has_save=False):
             controls_bg_rect.bottomleft = (center_offset_x + S(20), center_offset_y + S(700))
             
         is_hovered_controls = controls_bg_rect.collidepoint(mouse_pos)
-        bg_color = (80, 80, 80) if is_hovered_controls else (60, 60, 60)
+        bg_color = GRAY_80 if is_hovered_controls else GRAY_60
         
         pygame.draw.rect(screen, bg_color, controls_bg_rect, border_radius=6)
-        pygame.draw.rect(screen, (40, 40, 40), controls_bg_rect, width=1, border_radius=6)
+        pygame.draw.rect(screen, GRAY_40, controls_bg_rect, width=1, border_radius=6)
         
         img_rect = _controls_img_menu.get_rect(center=controls_bg_rect.center)
         screen.blit(_controls_img_menu, img_rect)
@@ -205,14 +205,14 @@ def draw_menu(screen, mouse_pos, has_save=False):
             is_hovered = bg_rect.collidepoint(mouse_pos)
             is_selected = (lang['name'] == core.data.config.GAME_LANGUAGE)
             
-            bg_color = (80, 80, 80) if is_hovered else (60, 60, 60)
+            bg_color = GRAY_80 if is_hovered else GRAY_60
             
             pygame.draw.rect(screen, bg_color, bg_rect, border_radius=6)
             
             if is_selected:
-                pygame.draw.rect(screen, (150, 150, 150), bg_rect, width=2, border_radius=6)
+                pygame.draw.rect(screen, GRAY_150, bg_rect, width=2, border_radius=6)
             else:
-                pygame.draw.rect(screen, (40, 40, 40), bg_rect, width=1, border_radius=6)
+                pygame.draw.rect(screen, GRAY_40, bg_rect, width=1, border_radius=6)
                 
             screen.blit(lang['img'], rect)
             flag_rects.append({'rect': bg_rect, 'name': lang['name']})
@@ -229,7 +229,7 @@ def draw_menu(screen, mouse_pos, has_save=False):
         bg_rect = tooltip_rect.inflate(S(10), S(10))
         
         s = pygame.Surface((bg_rect.width, bg_rect.height), pygame.SRCALPHA)
-        s.fill((0, 0, 0, 220))
+        s.fill(BLACK_OVERLAY_220)
         screen.blit(s, bg_rect.topleft)
         pygame.draw.rect(screen, WHITE, bg_rect, 1)
         screen.blit(tooltip_text, tooltip_rect)

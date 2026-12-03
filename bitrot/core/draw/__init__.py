@@ -19,7 +19,7 @@ def draw_game(game):
         game.particle_scratch = pygame.Surface((16, 16), pygame.SRCALPHA).convert_alpha()
     
     world_view_surface = game.cached_view_surface
-    world_view_surface.fill((20, 20, 20))
+    world_view_surface.fill(PANEL_COLOR)
 
     # --- THE RENDER PIPELINE ---
     

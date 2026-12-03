@@ -225,7 +225,7 @@ def draw_help_modal(surface, game, modal, assets):
                     modal['active_help_tab'] = i
                     modal['scroll_offset_y'] = 0
                     
-                tab_color = (45, 45, 45) if is_hovered else (25, 25, 25)
+                tab_color = GRAY_45 if is_hovered else GRAY_25
                 pygame.draw.rect(surface, tab_color, tab_rect)
                 pygame.draw.rect(surface, WHITE, tab_rect, 1) 
                 
@@ -236,7 +236,7 @@ def draw_help_modal(surface, game, modal, assets):
         # 3. Draw Active Tab
         if active_tab_idx < total_tabs:
             tab_rect = tab_rects[active_tab_idx]
-            pygame.draw.rect(surface, (35, 35, 35), tab_rect)
+            pygame.draw.rect(surface, GRAY_35, tab_rect)
             pygame.draw.rect(surface, WHITE, tab_rect, 1)
             
             tab_text = font_16.render(tabs[active_tab_idx]['title'], False, WHITE)

@@ -2,7 +2,11 @@
 
 import pygame
 import random
-from core.data.config import WHITE, GRAY, GREEN, RED, YELLOW, DARK_GRAY, font_12
+from core.data.config import (
+    WHITE, GRAY, GREEN, RED, YELLOW, DARK_GRAY, PANEL_COLOR, GOLD,
+    GRAY_25, GRAY_32, GRAY_35, GRAY_45, GRAY_50, GRAY_60, GRAY_80,
+    GRAY_90, GRAY_150, LIGHT_GRAY, MAROON_RED, ROSE_RED, font_12
+)
 from core.entities.item.item import Item
 from core.messages import display_message
 from core.data.localization import tr
@@ -140,7 +144,7 @@ class CraftingCookingTab:
         header_y = after_ing_y + 6
         header_h = 22
 
-        lbl_extra = font_12.render(tr('ui', "Optional Seasonings & Add-ins:"), False, (255, 215, 0))
+        lbl_extra = font_12.render(tr('ui', "Optional Seasonings & Add-ins:"), False, GOLD)
         surface.blit(lbl_extra, (details_x, header_y + 4))
 
         # Compact Seasoning Search Box
@@ -160,9 +164,9 @@ class CraftingCookingTab:
                 self.seasoning_search_active = False
                 pygame.key.set_repeat()
 
-        s_bg = (20, 20, 20) if self.seasoning_search_active else (30, 30, 30)
+        s_bg = PANEL_COLOR if self.seasoning_search_active else DARK_GRAY
         pygame.draw.rect(surface, s_bg, self.search_rect, border_radius=3)
-        s_border = (200, 200, 200) if self.seasoning_search_active else ((100, 100, 100) if self.search_rect.collidepoint(mouse_pos) else (60, 60, 60))
+        s_border = LIGHT_GRAY if self.seasoning_search_active else (GRAY if self.search_rect.collidepoint(mouse_pos) else GRAY_60)
         pygame.draw.rect(surface, s_border, self.search_rect, 1, border_radius=3)
 
         disp_search = self.seasoning_search_text
@@ -170,7 +174,7 @@ class CraftingCookingTab:
             disp_search += "_"
 
         if not self.seasoning_search_text and not self.seasoning_search_active:
-            s_txt_surf = font_12.render(tr('ui', "Search..."), False, (100, 100, 100))
+            s_txt_surf = font_12.render(tr('ui', "Search..."), False, GRAY)
         else:
             s_txt_surf = font_12.render(disp_search, False, WHITE)
 
@@ -235,8 +239,8 @@ class CraftingCookingTab:
         self.seasoning_scroll_y = max(0, min(self.seasoning_scroll_y, max_scroll))
 
         # Background frame for seasonings box
-        pygame.draw.rect(surface, (25, 25, 25), box_rect, border_radius=4)
-        pygame.draw.rect(surface, (50, 50, 50), box_rect, 1, border_radius=4)
+        pygame.draw.rect(surface, GRAY_25, box_rect, border_radius=4)
+        pygame.draw.rect(surface, GRAY_50, box_rect, 1, border_radius=4)
 
         # Render clipped cards
         old_clip = surface.get_clip()
@@ -302,18 +306,20 @@ class CraftingCookingTab:
 
                 bg_col = (45, 45, 45) if is_hover and is_usable else (32, 32, 32)
                 pygame.draw.rect(surface, bg_col, card_rect, border_radius=3)
-                pygame.draw.rect(surface, WHITE if is_selected else (60, 60, 60), card_rect, 1, border_radius=3)
+                bg_col = GRAY_45 if is_hover and is_usable else GRAY_32
+                pygame.draw.rect(surface, bg_col, card_rect, border_radius=3)
+                pygame.draw.rect(surface, WHITE if is_selected else GRAY_60, card_rect, 1, border_radius=3)
 
-                pygame.draw.rect(surface, (20, 20, 20), cb_rect, border_radius=2)
-                pygame.draw.rect(surface, GREEN if is_selected else (80, 80, 80), cb_rect, 1, border_radius=2)
+                pygame.draw.rect(surface, PANEL_COLOR, cb_rect, border_radius=2)
+                pygame.draw.rect(surface, GREEN if is_selected else GRAY_80, cb_rect, 1, border_radius=2)
                 if is_selected:
                     pygame.draw.rect(surface, GREEN, cb_rect.inflate(-4, -4), border_radius=1)
 
                 if not is_unlocked:
-                    txt_col = (140, 60, 60)
+                    txt_col = MAROON_RED
                     info_str = f"{tr('item', ing_name)} ({missing_skill_str})"
                 elif not has_enough:
-                    txt_col = (180, 100, 100)
+                    txt_col = ROSE_RED
                     info_str = f"{tr('item', ing_name)} ({have_qty}/{needed_qty})"
                 else:
                     txt_col = YELLOW if is_selected else WHITE
@@ -326,7 +332,7 @@ class CraftingCookingTab:
 
         # Draw Scrollbar Handle
         if needs_scrollbar and bar_rect:
-            pygame.draw.rect(surface, (35, 35, 35), bar_rect, border_radius=3)
+            pygame.draw.rect(surface, GRAY_35, bar_rect, border_radius=3)
             handle_h = max(18, int((box_h / float(total_items_h)) * bar_rect.height))
             track_avail = max(1, bar_rect.height - handle_h)
             scroll_pct = self.seasoning_scroll_y / max(1, max_scroll)
@@ -334,7 +340,7 @@ class CraftingCookingTab:
             handle_rect = pygame.Rect(bar_rect.x, handle_y, bar_rect.width, handle_h)
             
             is_hover = handle_rect.collidepoint(mouse_pos)
-            h_col = (150, 150, 150) if (self.is_dragging_scrollbar or is_hover) else (90, 90, 90)
+            h_col = GRAY_150 if (self.is_dragging_scrollbar or is_hover) else GRAY_90
             pygame.draw.rect(surface, h_col, handle_rect, border_radius=3)
 
         # 6. Action Footer Rendered in its Reserved Space
