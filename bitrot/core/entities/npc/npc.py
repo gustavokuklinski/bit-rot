@@ -101,7 +101,7 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         self.max_attack = int(self.max_attack * NPC_DAMAGE_MULTIPLIER)
         
         if not hasattr(self, 'speed') or self.speed == 0:
-            self.speed = 1.1 
+            self.speed = 1.0
         self.speed = self.speed * NPC_SPEED_MULTIPLIER
 
         self.base_search_range = NPC_DETECTION_RADIUS

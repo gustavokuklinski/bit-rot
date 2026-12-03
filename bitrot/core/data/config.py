@@ -355,9 +355,10 @@ def load_settings(world_preset="world"):
 
             player_pref = root.get('player', {})
             if player_pref:
-                if 'zoom_start' in player_pref: START_ZOOM = float(player_pref['zoom_start'].get('value', 3.0))
-                if 'zoom_far' in player_pref: FAR_ZOOM = float(player_pref['zoom_far'].get('value', 2.0))
-                if 'zoom_near' in player_pref: NEAR_ZOOM = float(player_pref['zoom_near'].get('value', 3.5))
+                zoom_pref = player_pref.get('zoom') if isinstance(player_pref.get('zoom'), dict) else player_pref
+                if 'zoom_start' in zoom_pref: START_ZOOM = float(zoom_pref['zoom_start'].get('value', 3.0))
+                if 'zoom_far' in zoom_pref: FAR_ZOOM = float(zoom_pref['zoom_far'].get('value', 2.0))
+                if 'zoom_near' in zoom_pref: NEAR_ZOOM = float(zoom_pref['zoom_near'].get('value', 3.5))
     except Exception as e:
         print(f"Error loading preferences: {e}")
 

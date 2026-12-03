@@ -93,20 +93,23 @@
       }
     },
     "player": {
-      "zoom_start": {
-        "value": 3.0,
-        "name": "Zoom start",
-        "default": 3.0
-      },
-      "zoom_far": {
-        "value": 2.0,
-        "name": "Zoom max far",
-        "default": 2.0
-      },
-      "zoom_near": {
-        "value": 3.5,
-        "name": "Zoom max near",
-        "default": 3.5
+      "zoom": {
+        "name": "Scroll Zoom",
+        "zoom_start": {
+          "value": 3.0,
+          "name": "Zoom start",
+          "default": 3.0
+        },
+        "zoom_far": {
+          "value": 2.0,
+          "name": "Zoom max far",
+          "default": 2.0
+        },
+        "zoom_near": {
+          "value": 3.5,
+          "name": "Zoom max near",
+          "default": 3.5
+        }
       }
     }
   }

@@ -184,6 +184,23 @@ class PreferencesMenuUI:
             path = core.data.config.get_preferences_path()
             self.settings_data = load_preferences_data(path)
             self.available_resolutions = get_available_resolutions()
+            player_cfg = self.settings_data.get('player')
+            if isinstance(player_cfg, dict) and 'zoom' not in player_cfg:
+                if any(k in player_cfg for k in ('zoom_start', 'zoom_far', 'zoom_near')):
+                    zoom_group = {'name': 'Scroll Zoom'}
+                    defaults = {
+                        'zoom_start': ('Zoom start', 3.0),
+                        'zoom_far': ('Zoom max far', 2.0),
+                        'zoom_near': ('Zoom max near', 3.5),
+                    }
+                    for sub_k, (sub_name, sub_def) in defaults.items():
+                        old_entry = player_cfg.pop(sub_k, None)
+                        if isinstance(old_entry, dict):
+                            zoom_group[sub_k] = old_entry
+                        else:
+                            zoom_group[sub_k] = {'value': sub_def, 'name': sub_name, 'default': sub_def}
+                    player_cfg['zoom'] = zoom_group
+
             if self.settings_data and self.active_tab not in self.settings_data:
                 self.active_tab = list(self.settings_data.keys())[0]
 
@@ -243,6 +260,55 @@ class PreferencesMenuUI:
                 ]:
                     if ch and ch.get_busy():
                         ch.set_volume(0.6 * vol_atm, 0.6 * vol_atm)
+
+    ZOOM_MIN_PCT = 0.50
+    ZOOM_MAX_PCT = 2.00
+
+    @staticmethod
+    def _get_zoom_percentage(zoom_node):
+        if not isinstance(zoom_node, dict):
+            return 1.0
+        defaults = {'zoom_start': 3.0, 'zoom_far': 2.0, 'zoom_near': 3.5}
+        ratios = []
+        for sub_k, fallback_def in defaults.items():
+            sub_obj = zoom_node.get(sub_k)
+            if isinstance(sub_obj, dict):
+                try:
+                    d_val = float(sub_obj.get('default', fallback_def))
+                    v_val = float(sub_obj.get('value', d_val))
+                    if d_val > 0:
+                        ratios.append(v_val / d_val)
+                except (ValueError, TypeError):
+                    pass
+        if not ratios:
+            return 1.0
+        return max(PreferencesMenuUI.ZOOM_MIN_PCT, min(PreferencesMenuUI.ZOOM_MAX_PCT, sum(ratios) / len(ratios)))
+
+    def _update_zoom_setting(self, game, block, key, pct):
+        pct = round(max(self.ZOOM_MIN_PCT, min(self.ZOOM_MAX_PCT, float(pct))), 2)
+        zoom_node = self.settings_data.get(block, {}).get(key)
+        if not isinstance(zoom_node, dict):
+            return
+
+        defaults = {'zoom_start': 3.0, 'zoom_far': 2.0, 'zoom_near': 3.5}
+        for sub_k, fallback_def in defaults.items():
+            sub_obj = zoom_node.get(sub_k)
+            if isinstance(sub_obj, dict):
+                try:
+                    d_val = float(sub_obj.get('default', fallback_def))
+                except (ValueError, TypeError):
+                    d_val = fallback_def
+                sub_obj['value'] = round(d_val * pct, 2)
+
+        if 'zoom_start' in zoom_node and isinstance(zoom_node['zoom_start'], dict):
+            core.data.config.START_ZOOM = float(zoom_node['zoom_start'].get('value', 3.0))
+        if 'zoom_far' in zoom_node and isinstance(zoom_node['zoom_far'], dict):
+            core.data.config.FAR_ZOOM = float(zoom_node['zoom_far'].get('value', 2.0))
+        if 'zoom_near' in zoom_node and isinstance(zoom_node['zoom_near'], dict):
+            core.data.config.NEAR_ZOOM = float(zoom_node['zoom_near'].get('value', 3.5))
+
+        if game and hasattr(game, 'zoom_level'):
+            game.zoom_level = max(core.data.config.FAR_ZOOM, min(core.data.config.START_ZOOM, core.data.config.NEAR_ZOOM))
 
     def get_rects(self):
         scale = UI_SCALE
@@ -340,7 +406,11 @@ class PreferencesMenuUI:
                     slider_track_x = list_rect.right - input_w + S(8)
                     slider_track_w = input_w - S(68)
                     pct = max(0.0, min(1.0, (mouse_pos[0] - slider_track_x) / max(1, slider_track_w)))
-                    self._update_volume_setting(game, block, key, pct)
+                    if block == 'player' and key == 'zoom':
+                        zoom_pct = self.ZOOM_MIN_PCT + pct * (self.ZOOM_MAX_PCT - self.ZOOM_MIN_PCT)
+                        self._update_zoom_setting(game, block, key, zoom_pct)
+                    else:
+                        self._update_volume_setting(game, block, key, pct)
                     continue
 
                 if self.is_dragging_scrollbar:
@@ -383,7 +453,13 @@ class PreferencesMenuUI:
                 if reset_btn.collidepoint(mouse_pos):
                     for block, settings in self.settings_data.items():
                         for key, setting_obj in settings.items():
-                            if 'default' in setting_obj:
+                            if block == 'player' and key == 'zoom' and isinstance(setting_obj, dict):
+                                for sub_k in ('zoom_start', 'zoom_far', 'zoom_near'):
+                                    sub_obj = setting_obj.get(sub_k)
+                                    if isinstance(sub_obj, dict) and 'default' in sub_obj:
+                                        sub_obj['value'] = sub_obj['default']
+                                self._update_zoom_setting(game, block, key, 1.0)
+                            elif isinstance(setting_obj, dict) and 'default' in setting_obj:
                                 setting_obj['value'] = setting_obj['default']
                                 if key in ('ui_crt_filter', 'crt_filter'):
                                     bool_state = str(setting_obj['default']).lower() == 'true'
@@ -492,13 +568,17 @@ class PreferencesMenuUI:
                             input_w = S(250)
                             input_rect = pygame.Rect(row_rect.right - input_w, row_rect.centery - S(15), input_w, S(30))
                             
-                            if 'volume' in key:
+                            if 'volume' in key or (block == 'player' and key == 'zoom'):
                                 if input_rect.collidepoint(mouse_pos):
                                     self.dragging_slider = (block, key)
                                     slider_track_x = input_rect.x + S(8)
                                     slider_track_w = input_w - S(68)
                                     pct = max(0.0, min(1.0, (mouse_pos[0] - slider_track_x) / max(1, slider_track_w)))
-                                    self._update_volume_setting(game, block, key, pct)
+                                    if block == 'player' and key == 'zoom':
+                                        zoom_pct = self.ZOOM_MIN_PCT + pct * (self.ZOOM_MAX_PCT - self.ZOOM_MIN_PCT)
+                                        self._update_zoom_setting(game, block, key, zoom_pct)
+                                    else:
+                                        self._update_volume_setting(game, block, key, pct)
                                     clicked_input = True
                                     break
                             elif input_rect.collidepoint(mouse_pos):
@@ -744,19 +824,27 @@ class PreferencesMenuUI:
                     is_volume = 'volume' in key
                     is_cycle = (key in ['language', 'resolution', 'ui_resolution', 'window_mode'])
 
+                    is_zoom = (block == 'player' and key == 'zoom')
+
                     friendly_text = _get_friendly_value_display(key, val)
-                    if friendly_text and not is_bool and not is_cycle and not is_volume:
+                    if friendly_text and not is_bool and not is_cycle and not is_volume and not is_zoom:
                         info_surf = font_12.render(friendly_text, False, GRAY)
                         screen.blit(info_surf, (input_rect.x - info_surf.get_width() - S(15), row_rect.centery - info_surf.get_height()//2))
 
                     hovered = input_rect.collidepoint(mouse_pos)
 
-                    # 1. Volume Sliders
-                    if is_volume:
-                        try:
-                            val_float = max(0.0, min(1.0, float(val)))
-                        except Exception:
-                            val_float = 0.50
+                    # 1. Volume & Scroll Zoom Sliders
+                    if is_volume or is_zoom:
+                        if is_zoom:
+                            pct_val = self._get_zoom_percentage(val_data)
+                            slider_ratio = max(0.0, min(1.0, (pct_val - self.ZOOM_MIN_PCT) / (self.ZOOM_MAX_PCT - self.ZOOM_MIN_PCT)))
+                            pct_text = f"{int(round(pct_val * 100))}%"
+                        else:
+                            try:
+                                slider_ratio = max(0.0, min(1.0, float(val)))
+                            except Exception:
+                                slider_ratio = 0.50
+                            pct_text = f"{int(round(slider_ratio * 100))}%"
 
                         is_active_slider = (self.dragging_slider == (block, key)) or hovered
 
@@ -769,7 +857,7 @@ class PreferencesMenuUI:
                         pygame.draw.rect(screen, GRAY_40, track_rect, border_radius=S(4))
                         pygame.draw.rect(screen, GRAY_60, track_rect, 1, border_radius=S(4))
 
-                        fill_w = max(0, min(slider_track_w, int(val_float * slider_track_w)))
+                        fill_w = max(0, min(slider_track_w, int(slider_ratio * slider_track_w)))
                         if fill_w > 0:
                             fill_rect = pygame.Rect(slider_track_x, slider_track_y, fill_w, slider_track_h)
                             pygame.draw.rect(screen, (23, 162, 184), fill_rect, border_radius=S(4))
@@ -782,7 +870,6 @@ class PreferencesMenuUI:
                         pygame.draw.rect(screen, handle_col, handle_rect, border_radius=S(3))
                         pygame.draw.rect(screen, GRAY, handle_rect, 1, border_radius=S(3))
 
-                        pct_text = f"{int(round(val_float * 100))}%"
                         txt_surf = font_12.render(pct_text, False, YELLOW if is_active_slider else WHITE)
                         txt_rect = txt_surf.get_rect(midleft=(track_rect.right + S(12), input_rect.centery))
                         screen.blit(txt_surf, txt_rect)
