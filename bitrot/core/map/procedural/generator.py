@@ -1186,7 +1186,7 @@ class ProceduralGenerator(
 
     l1_layers = {
         k: chunk_data[k]
-        for k in ['base', 'ground', 'spawn', 'roof', 'light']
+        for k in ['base', 'ground', 'spawn', 'roof', 'light', 'protected_mask']
         if k in chunk_data
     }
     l2_layers = {

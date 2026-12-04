@@ -132,6 +132,10 @@ class ProceduralGeneratorUtils:
         def is_dirt(x, y):
             if x < 0 or x >= w or y < 0 or y >= h:
                 return True
+            if protected and protected[y][x] == 1:
+                gt = ground[y][x]
+                if gt != 'bg_grass' and not gt.startswith('water_'):
+                    return True
             return ground[y][x].startswith('dirty')
 
         changes = {}
@@ -168,6 +172,10 @@ class ProceduralGeneratorUtils:
         def is_sand_or_water(x, y):
             if x < 0 or x >= w or y < 0 or y >= h:
                 return True
+            if protected and protected[y][x] == 1:
+                gt = ground[y][x]
+                if gt != 'bg_grass' and not gt.startswith('water_'):
+                    return True
             tile = ground[y][x]
             return tile.startswith('sand_') or tile.startswith('beach_sand_')
 

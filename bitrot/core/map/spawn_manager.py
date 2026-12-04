@@ -154,12 +154,16 @@ class AsyncSpawnManager:
       if int(m_curr.group(1)) == 1 and (int(m_curr.group(2)), int(m_curr.group(3))) == game.generator.lobby_chunk:
         is_lobby_l1 = True
 
-    while not self.completed_queue.empty():
+    flushed_count = 0
+    max_flushes_per_frame = 2
+
+    while not self.completed_queue.empty() and flushed_count < max_flushes_per_frame:
       try:
         item = self.completed_queue.get_nowait()
       except queue.Empty:
         break
 
+      flushed_count += 1
       e_type = item['type']
       x, y = item['x'], item['y']
       layer = item['layer']

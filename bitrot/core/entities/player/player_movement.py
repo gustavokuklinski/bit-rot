@@ -154,7 +154,7 @@ def perform_chunk_transition(game, dir_x, dir_y, new_map, layer):
     clean_containers = [c for c in game.containers if c != getattr(game.player, 'vehicle', None)]
     game.map_states[current_map]['containers'] = clean_containers
 
-    if hasattr(game.map_manager, 'vehicles'):
+    if layer == 1 and hasattr(game.map_manager, 'vehicles'):
         clean_vehicles = [v for v in game.map_manager.vehicles if v != getattr(game.player, 'vehicle', None)]
         game.map_states[current_map]['vehicles'] = clean_vehicles
 
@@ -266,13 +266,20 @@ def perform_chunk_transition(game, dir_x, dir_y, new_map, layer):
             for c in game.containers:
                 if c.rect in obstacle_container_rects and c.rect not in game.obstacles:
                     game.obstacles.append(c.rect)
-        if 'vehicles' in game.map_states[new_map] and hasattr(game.map_manager, 'vehicles'):
+        if layer == 1 and 'vehicles' in game.map_states[new_map] and hasattr(game.map_manager, 'vehicles'):
             default_veh_rects = [v.rect for v in game.map_manager.vehicles]
             game.obstacles = [obs for obs in game.obstacles if obs not in default_veh_rects]
             game.map_manager.vehicles = game.map_states[new_map]['vehicles']
+            game.vehicles = game.map_manager.vehicles
             for v in game.map_manager.vehicles:
+                if v not in game.containers:
+                    game.containers.append(v)
                 if v.rect not in game.obstacles:
                     game.obstacles.append(v.rect)
+        elif layer != 1 and hasattr(game.map_manager, 'vehicles'):
+            game.map_manager.vehicles = []
+            game.vehicles = []
+        game.cached_obstacle_sig = None
     else:
         game.items_on_ground = []
         game.zombies = []
@@ -385,6 +392,7 @@ class PlayerMovement:
         if vehicle.rect in game.obstacles:
             game.obstacles.remove(vehicle.rect)
         
+        game.cached_obstacle_sig = None
         display_message(f"{tr('msg', 'Entered')} {vehicle.name}")
 
     def exit_vehicle(self, game):
@@ -396,7 +404,8 @@ class PlayerMovement:
 
             if self.vehicle.rect not in game.obstacles:
                 game.obstacles.append(self.vehicle.rect)
-            
+
+            game.cached_obstacle_sig = None
             exit_points = [
                 (self.vehicle.rect.right + 2, self.vehicle.rect.centery - (self.rect.height / 2)),
                 (self.vehicle.rect.left - self.rect.width - 2, self.vehicle.rect.centery - (self.rect.height / 2)),
@@ -530,8 +539,7 @@ class PlayerMovement:
 
             # 1. STRICT LAYER FILTER: Only check entities on the player's current layer
             curr_layer = getattr(game, 'current_layer_index', 1)
-            raw_entities = zombies + (list(game.npcs) if hasattr(game, 'npcs') and hasattr(game.npcs, '__iter__') else []) + getattr(game, 'active_animals', [])
-
+            raw_entities = list(getattr(game, 'active_zombies', zombies)) + list(getattr(game, 'active_npcs', getattr(game, 'npcs', []))) + list(getattr(game, 'active_animals', []))
             entities = []
             friendly_npcs = []
             for e in raw_entities:

@@ -548,6 +548,14 @@ def load_settings(world_preset="world"):
 
             player_pref = root.get('player', {})
             if player_pref:
+                val_vr = player_pref.get('view_radius')
+                if val_vr is not None:
+                    vr_num = val_vr.get('value', 8) if isinstance(val_vr, dict) else val_vr
+                    try:
+                        BASE_PLAYER_VIEW_RADIUS = int(vr_num) * TILE_SIZE
+                    except (ValueError, TypeError):
+                        pass
+
                 zoom_pref = player_pref.get('zoom') if isinstance(player_pref.get('zoom'), dict) else player_pref
                 if 'zoom_start' in zoom_pref: START_ZOOM = float(zoom_pref['zoom_start'].get('value', 3.0))
                 if 'zoom_far' in zoom_pref: FAR_ZOOM = float(zoom_pref['zoom_far'].get('value', 2.0))
@@ -589,35 +597,49 @@ def load_settings(world_preset="world"):
                 ALL_VISIBLE = str(_get_val(game_config, ['all_visible'], False)).lower() == 'true'
                 INFINITE_LIQUID = str(_get_val(game_config, ['infinite_liquid'], True)).lower() == 'true'
 
-                # Parse generate_lobby_chunk and generate_military_chunk
-                lobby_gen_val = _get_val(game_config, ['generate_lobby_chunk', 'lobby_chunk', 'spawn_lobby_chunk'], True)
-                SPAWN_LOBBY_CHUNK = str(lobby_gen_val).lower() == 'true'
-
-                mil_gen_val = _get_val(game_config, ['generate_military_chunk', 'military_chunk', 'spawn_military_chunk'], True)
-                SPAWN_MILITARY_CHUNK = str(mil_gen_val).lower() == 'true'
-
-                # If generate_lobby_chunk is false, start_at_the_lobby is forced false
-                if not SPAWN_LOBBY_CHUNK:
-                    START_AT_THE_LOBBY = False
-                    NO_BOAT_TO_LOBBY = True
-                else:
-                    START_AT_THE_LOBBY = str(_get_val(game_config, ['start_at_the_lobby', 'start_lobby'], True)).lower() == 'true'
-                    NO_BOAT_TO_LOBBY = str(_get_val(game_config, ['no_boat_to_lobby'], False)).lower() == 'true'
-
-                DISABLE_DISCOVER_ISLAND = str(_get_val(game_config, ['disable_discover_island'], False)).lower() == 'true'
-
-            map_config = root.get('map', {})
-            if map_config:
+                map_config = root.get('map', {})
+            if map_config or game_config:
                 MAP_CHUNKS = int(_get_val(map_config, ['map_chunks', 'chunks'], 3))
                 CHUNK_SIZE = int(_get_val(map_config, ['chunk_size', 'size'], 128))
                 WORLD_SEED = str(_get_val(map_config, ['seed', 'world_seed'], ''))
                 gen_img_val = _get_val(map_config, ['generate_images', 'images'], True)
                 GENERATE_IMAGES = str(gen_img_val).lower() == 'true'
 
+                lobby_gen_val = _get_val(map_config, ['generate_lobby_chunk', 'lobby_chunk', 'spawn_lobby_chunk'], None)
+                if lobby_gen_val is None:
+                    lobby_gen_val = _get_val(game_config, ['generate_lobby_chunk', 'lobby_chunk', 'spawn_lobby_chunk'], True)
+                SPAWN_LOBBY_CHUNK = str(lobby_gen_val).lower() == 'true'
+
+                mil_gen_val = _get_val(map_config, ['generate_military_chunk', 'military_chunk', 'spawn_military_chunk'], None)
+                if mil_gen_val is None:
+                    mil_gen_val = _get_val(game_config, ['generate_military_chunk', 'military_chunk', 'spawn_military_chunk'], True)
+                SPAWN_MILITARY_CHUNK = str(mil_gen_val).lower() == 'true'
+
+                if not SPAWN_LOBBY_CHUNK:
+                    START_AT_THE_LOBBY = False
+                    NO_BOAT_TO_LOBBY = True
+                else:
+                    lobby_start = _get_val(map_config, ['start_at_the_lobby', 'start_lobby'], None)
+                    if lobby_start is None:
+                        lobby_start = _get_val(game_config, ['start_at_the_lobby', 'start_lobby'], True)
+                    START_AT_THE_LOBBY = str(lobby_start).lower() == 'true'
+
+                    no_boat = _get_val(map_config, ['no_boat_to_lobby'], None)
+                    if no_boat is None:
+                        no_boat = _get_val(game_config, ['no_boat_to_lobby'], False)
+                    NO_BOAT_TO_LOBBY = str(no_boat).lower() == 'true'
+
+                dis_island = _get_val(map_config, ['disable_discover_island'], None)
+                if dis_island is None:
+                    dis_island = _get_val(game_config, ['disable_discover_island'], False)
+                DISABLE_DISCOVER_ISLAND = str(dis_island).lower() == 'true'
+
             player_config = root.get('player', {})
             if player_config:
                 PLAYER_SPEED = float(_get_val(player_config, ['player_speed', 'speed'], 1.7))
-                BASE_PLAYER_VIEW_RADIUS = int(_get_val(player_config, ['view_radius', 'player_view_radius'], 6)) * TILE_SIZE
+                # View radius fallback if omitted from preferences.json
+                if not BASE_PLAYER_VIEW_RADIUS is None:
+                    BASE_PLAYER_VIEW_RADIUS = int(_get_val(player_config, ['view_radius', 'player_view_radius'], 12)) * TILE_SIZE
                 AUTO_DRINK = str(_get_val(player_config, ['water_autodrink', 'autodrink'], True)).lower() == 'true'
                 AUTO_DRINK_THRESHOLD = int(_get_val(player_config, ['water_threshold', 'autodrink_threshold'], 100))
 

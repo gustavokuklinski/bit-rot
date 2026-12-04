@@ -11,7 +11,7 @@
           60
         ],
         "tooltips": [
-          "1 Island start",
+          "Island start",
           "Discover new islands",
           "Lot of Rotters",
           "High loot"
@@ -40,52 +40,22 @@
             "default": 6.0
           },
           "permadeath": {
-            "value": true,
+            "value": false,
             "name": "Delete save when die",
             "default": false
           },
           "all_visible": {
-            "value": false,
+            "value": true,
             "name": "All containers are opened",
             "default": false
           },
           "infinite_liquid": {
-            "value": false,
+            "value": true,
             "name": "Liquids are infinite",
-            "default": true
-          },
-          "generate_military_chunk": {
-            "value": false,
-            "name": "Generate Military Chunk",
-            "default": true
-          },
-          "disable_discover_island": {
-            "value": false,
-            "name": "Can't discover new islands",
-            "default": false
-          },
-          "generate_lobby_chunk": {
-            "value": false,
-            "name": "Generate Lobby Chunk",
-            "default": true
-          },
-          "no_boat_to_lobby": {
-            "value": false,
-            "name": "Can't navigate back Lobby",
-            "default": false
-          },
-          "start_at_the_lobby": {
-            "value": false,
-            "name": "Start game at the Lobby",
             "default": true
           }
         },
         "player": {
-          "view_radius": {
-            "value": 6,
-            "name": "View radius tiles",
-            "default": 6
-          },
           "water_autodrink": {
             "value": true,
             "name": "Allow Autodrink",
@@ -100,8 +70,8 @@
         "map": {
           "map_chunks": {
             "value": 1,
-            "name": "Map size",
-            "default": 4
+            "name": "Number of islands",
+            "default": 6
           },
           "seed": {
             "value": "",
@@ -111,6 +81,31 @@
           "generate_images": {
             "value": true,
             "name": "Generate Map JPGs",
+            "default": true
+          },
+          "generate_military_chunk": {
+            "value": false,
+            "name": "Generate Military",
+            "default": true
+          },
+          "disable_discover_island": {
+            "value": false,
+            "name": "Can't discover new islands",
+            "default": false
+          },
+          "generate_lobby_chunk": {
+            "value": false,
+            "name": "Generate Lobby",
+            "default": true
+          },
+          "no_boat_to_lobby": {
+            "value": true,
+            "name": "Can't navigate back Lobby",
+            "default": false
+          },
+          "start_at_the_lobby": {
+            "value": false,
+            "name": "Start game at the Lobby",
             "default": true
           }
         },
@@ -155,7 +150,7 @@
         },
         "zombie": {
           "zombie_spawn_per_chunk": {
-            "value": 10,
+            "value": 20,
             "name": "Max Zombie spawn on chunk",
             "default": 4
           },
@@ -182,17 +177,17 @@
         },
         "npc": {
           "npc_spawn_per_chunk": {
-            "value": 5,
+            "value": 0,
             "name": "Max NPC spawn on chunk",
             "default": 4
           },
           "static_percent": {
-            "value": 0.8,
+            "value": 0.0,
             "name": "Static NPC percentage",
             "default": 0.8
           },
           "hostile_percent": {
-            "value": 0.2,
+            "value": 0.0,
             "name": "Hostile NPC percentage",
             "default": 0.2
           },

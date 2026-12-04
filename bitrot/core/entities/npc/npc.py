@@ -15,6 +15,8 @@ from faker import Faker
 from core.entities.npc.npc_dialog import NPCDialog
 from core.systems.utils import create_smooth_entity_mask, resolve_stuck_in_obstacle
 
+_npc_faker = Faker()
+
 # Mixins
 from core.entities.npc.npc_data import NPCData
 from core.entities.npc.npc_graphics import NPCGraphics
@@ -114,12 +116,11 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         else:
             self.is_static = template_static or is_static
             try:
-                fake = Faker()
                 if self.sex == 'Male':
-                    self.name = fake.first_name_male()
+                    self.name = _npc_faker.first_name_male()
                 else:
-                    self.name = fake.first_name_female()
-            except ImportError:
+                    self.name = _npc_faker.first_name_female()
+            except Exception:
                 self.name = f"Survivor {random.randint(100, 999)}"
 
         if self.is_static:
@@ -479,14 +480,24 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         if getattr(self, 'aggro_timer', 0) > 0:
             self.aggro_timer -= game.dt_ms
 
-        nearby_entities = [
-            e for e in getattr(game, 'active_zombies', game.zombies)
-            if getattr(e, 'layer', 1) == self.layer
-        ] + [
-            n for n in getattr(game, 'npcs', [])
-            if n != self and getattr(n, 'layer', 1) == self.layer
-        ]
-        obstacles = getattr(game, 'obstacles', [])
+        if hasattr(game, 'quadtree') and game.quadtree:
+            nearby_entities = [
+                e for e in game.quadtree.query(self.rect.inflate(128, 128))
+                if e is not self and getattr(e, 'layer', 1) == self.layer
+            ]
+        else:
+            nearby_entities = [
+                e for e in getattr(game, 'active_zombies', game.zombies)
+                if getattr(e, 'layer', 1) == self.layer
+            ] + [
+                n for n in getattr(game, 'active_npcs', getattr(game, 'npcs', []))
+                if n != self and getattr(n, 'layer', 1) == self.layer
+            ]
+        if hasattr(game, 'cached_obstacle_grid') and game.cached_obstacle_grid:
+            from core.update.utils import get_nearby_obstacles
+            obstacles = get_nearby_obstacles(self.rect, game.cached_obstacle_grid, 128)
+        else:
+            obstacles = getattr(game, 'obstacles', [])
 
         self.update_ai(game.player.rect, obstacles, nearby_entities, game)
 
@@ -513,24 +524,49 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         )
         detect_radius_sq = detect_radius * detect_radius
 
-        best_zombie = None
+        best_zombie = getattr(self, '_friendly_target', None)
         best_dist_sq = float('inf')
 
-        for z in getattr(game, 'zombies', []):
-            if getattr(z, 'is_dead', False) or getattr(z, 'health', 0) <= 0:
-                continue
-            if getattr(z, 'type', 'zombie') == 'animal' or type(z).__name__ == 'NPC':
-                continue
-            if getattr(z, 'layer', 1) != self.layer:
-                continue
+        if best_zombie is not None:
+            if getattr(best_zombie, 'is_dead', False) or getattr(best_zombie, 'health', 0) <= 0 or getattr(best_zombie, 'layer', 1) != self.layer:
+                best_zombie = None
+            else:
+                dx = best_zombie.rect.centerx - self.rect.centerx
+                dy = best_zombie.rect.centery - self.rect.centery
+                best_dist_sq = dx * dx + dy * dy
+                if best_dist_sq > detect_radius_sq:
+                    best_zombie = None
 
-            dx = z.rect.centerx - self.rect.centerx
-            dy = z.rect.centery - self.rect.centery
-            dist_sq = dx * dx + dy * dy
-            if dist_sq <= detect_radius_sq and dist_sq < best_dist_sq:
+        if best_zombie is None or current_time - getattr(self, '_last_friendly_scan_time', 0) >= 200:
+            self._last_friendly_scan_time = current_time
+            if hasattr(game, 'quadtree') and game.quadtree:
+                z_pool = game.quadtree.query(self.rect.inflate(int(detect_radius * 2), int(detect_radius * 2)))
+            else:
+                z_pool = getattr(game, 'active_zombies', game.zombies)
+
+            candidates = []
+            for z in z_pool:
+                if getattr(z, 'is_dead', False) or getattr(z, 'health', 0) <= 0:
+                    continue
+                if getattr(z, 'type', 'zombie') == 'animal' or type(z).__name__ == 'NPC' or not isinstance(z, Zombie):
+                    continue
+                if getattr(z, 'layer', 1) != self.layer:
+                    continue
+                dx = z.rect.centerx - self.rect.centerx
+                dy = z.rect.centery - self.rect.centery
+                dist_sq = dx * dx + dy * dy
+                if dist_sq <= detect_radius_sq:
+                    candidates.append((dist_sq, z))
+
+            candidates.sort(key=lambda item: item[0])
+            best_zombie = None
+            best_dist_sq = float('inf')
+            for dist_sq, z in candidates:
                 if self.has_line_of_sight(z.rect, game, current_time):
                     best_zombie = z
                     best_dist_sq = dist_sq
+                    break
+            self._friendly_target = best_zombie
 
         if best_zombie is not None:
             dx = best_zombie.rect.centerx - self.rect.centerx
@@ -547,14 +583,24 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
                     self.attack(best_zombie, game)
                     self.last_attack_time = current_time
             else:
-                obstacles = getattr(game, 'obstacles', [])
-                nearby_entities = [
-                    e for e in getattr(game, 'active_zombies', game.zombies)
-                    if getattr(e, 'layer', 1) == self.layer
-                ] + [
-                    n for n in getattr(game, 'npcs', [])
-                    if n != self and getattr(n, 'layer', 1) == self.layer
-                ]
+                if hasattr(game, 'cached_obstacle_grid') and game.cached_obstacle_grid:
+                    from core.update.utils import get_nearby_obstacles
+                    obstacles = get_nearby_obstacles(self.rect, game.cached_obstacle_grid, 128)
+                else:
+                    obstacles = getattr(game, 'obstacles', [])
+                if hasattr(game, 'quadtree') and game.quadtree:
+                    nearby_entities = [
+                        e for e in game.quadtree.query(self.rect.inflate(128, 128))
+                        if e is not self and getattr(e, 'layer', 1) == self.layer
+                    ]
+                else:
+                    nearby_entities = [
+                        e for e in getattr(game, 'active_zombies', game.zombies)
+                        if getattr(e, 'layer', 1) == self.layer
+                    ] + [
+                        n for n in getattr(game, 'active_npcs', getattr(game, 'npcs', []))
+                        if n != self and getattr(n, 'layer', 1) == self.layer
+                    ]
                 self.move_towards(
                     best_zombie.rect.center, obstacles, nearby_entities, game,
                     can_see_target=True, allow_break_obstacles=False
@@ -593,8 +639,12 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
                             break
                 self.last_wander_change = current_time
             if self.wander_target:
-                obstacles = getattr(game, 'obstacles', [])
-                nearby_npcs = [n for n in getattr(game, 'npcs', []) if n != self and getattr(n, 'layer', 1) == self.layer]
+                if hasattr(game, 'cached_obstacle_grid') and game.cached_obstacle_grid:
+                    from core.update.utils import get_nearby_obstacles
+                    obstacles = get_nearby_obstacles(self.rect, game.cached_obstacle_grid, 128)
+                else:
+                    obstacles = getattr(game, 'obstacles', [])
+                nearby_npcs = [n for n in getattr(game, 'active_npcs', getattr(game, 'npcs', [])) if n != self and getattr(n, 'layer', 1) == self.layer]
                 self.move_towards(
                     self.wander_target, obstacles, nearby_npcs, game,
                     can_see_target=False, allow_break_obstacles=False
@@ -692,7 +742,11 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         self.knockback_velocity[1] *= decay_factor
 
     def _separate_overlapping_npcs(self, game):
-        obstacles = getattr(game, 'obstacles', [])
+        if hasattr(game, 'cached_obstacle_grid') and game.cached_obstacle_grid:
+            from core.update.utils import get_nearby_obstacles
+            obstacles = get_nearby_obstacles(self.rect, game.cached_obstacle_grid, 128)
+        else:
+            obstacles = getattr(game, 'obstacles', [])
         my_layer = getattr(self, 'layer', 1)
 
         def _cand_hits_obstacle(rect_check):
@@ -709,8 +763,11 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
                     return True
             return False
 
-        for other in getattr(game, 'npcs', []):
+        my_x, my_y = self.rect.x, self.rect.y
+        for other in getattr(game, 'active_npcs', getattr(game, 'npcs', [])):
             if other is self or getattr(other, 'is_dead', False) or getattr(other, 'layer', 1) != my_layer:
+                continue
+            if abs(other.rect.x - my_x) >= TILE_SIZE or abs(other.rect.y - my_y) >= TILE_SIZE:
                 continue
             if self.rect.colliderect(other.rect):
                 dx = self.rect.centerx - other.rect.centerx

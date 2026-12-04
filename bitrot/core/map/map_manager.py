@@ -126,21 +126,64 @@ class MapManager:
     def _get_adjacent_bg(self, grid, x, y):
         """Helper to find the adjacent solid terrain to fill transparent gaps in live chunks."""
         h = len(grid)
-        for dx, dy in [(0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, 1), (-1, 1), (1, -1)]:
+        current_tile = grid[y][x] if 0 <= y < h and 0 <= x < len(grid[y]) else ''
+        own_prefix = ''
+        for p in ('dirty_', 'beach_sand_', 'sand_', 'asphalt_'):
+            if current_tile.startswith(p):
+                own_prefix = p
+                break
+
+        preferred_dirs = []
+        if '_top_' in current_tile:
+            preferred_dirs.append((0, -1))
+        if '_bottom_' in current_tile:
+            preferred_dirs.append((0, 1))
+        if '_right_' in current_tile:
+            preferred_dirs.extend([(-1, 0), (1, 0)])
+        if '_left_' in current_tile:
+            preferred_dirs.extend([(1, 0), (-1, 0)])
+
+        all_dirs = preferred_dirs + [
+            d for d in [(0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, 1), (-1, 1), (1, -1)]
+            if d not in preferred_dirs
+        ]
+
+        def _is_transparent_overlay(tile):
+            return bool(tile) and (
+                (tile.startswith('dirty_') and tile != 'dirty_01') or
+                (tile.startswith('beach_sand_') and tile != 'beach_sand_01') or
+                (tile.startswith('sand_') and tile != 'sand_01') or
+                (tile.startswith('asphalt_') and tile != 'asphalt_01')
+            )
+
+        # Pass 1: Prefer adjacent solid terrain from a different terrain family
+        for dx, dy in all_dirs:
             nx, ny = x + dx, y + dy
             if 0 <= ny < h:
                 row = grid[ny]
                 if 0 <= nx < len(row):
                     neighbor = row[nx]
-                    # [UPDATED] Include asphalt in the transparency check
-                    is_transparent_overlay = neighbor and (
-                        (neighbor.startswith('dirty_') and neighbor != 'dirty_01') or 
-                        (neighbor.startswith('beach_sand_') and neighbor != 'beach_sand_01') or 
-                        (neighbor.startswith('sand_') and neighbor != 'sand_01') or 
-                        (neighbor.startswith('asphalt_') and neighbor != 'asphalt_01')
-                    )
-                    if neighbor and not is_transparent_overlay and neighbor != ' ':
-                        return neighbor
+                    if not neighbor or neighbor == ' ' or _is_transparent_overlay(neighbor):
+                        continue
+                    if own_prefix and neighbor.startswith(own_prefix):
+                        continue
+                    if own_prefix in ('sand_', 'beach_sand_') and (neighbor.startswith('sand_') or neighbor.startswith('beach_sand_')):
+                        continue
+                    return neighbor
+
+        # Pass 2: Allow sand/beach_sand cross-transition if no other solid neighbor exists
+        if own_prefix in ('sand_', 'beach_sand_'):
+            for dx, dy in all_dirs:
+                nx, ny = x + dx, y + dy
+                if 0 <= ny < h:
+                    row = grid[ny]
+                    if 0 <= nx < len(row):
+                        neighbor = row[nx]
+                        if not neighbor or neighbor == ' ' or _is_transparent_overlay(neighbor):
+                            continue
+                        if not neighbor.startswith(own_prefix):
+                            return neighbor
+
         return 'dirty_01' if getattr(self.game, 'current_layer_index', 1) in (2, 3) else 'bg_grass'
 
     def get_chunk_surface(self, cx, cy, layer_idx, layer_type='world'):
@@ -776,6 +819,7 @@ class MapManager:
         if tile_rect not in self.game.obstacles:
             self.game.obstacles.append(tile_rect)
 
+        self.game.cached_obstacle_sig = None
         self.invalidate_chunk(grid_x, grid_y)
 
     def remove_barricade(self, grid_x, grid_y):
@@ -793,6 +837,7 @@ class MapManager:
             elif is_obstacle and tile_rect not in self.game.obstacles:
                 self.game.obstacles.append(tile_rect)
 
+            self.game.cached_obstacle_sig = None
             self.invalidate_chunk(grid_x, grid_y)
             return b_data
         return None

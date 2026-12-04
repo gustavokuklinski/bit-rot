@@ -104,19 +104,28 @@ class ZombieGraphics:
         draw_rect = self.rect.move(offset_x, offset_y + wiggle_y)
 
         # Retrieve cached composite image for facing direction
+        direction = 'center'
         current_image = None
-        if self.vx < -0.1: 
+        if self.vx < -0.1:
+            direction = 'left'
             current_image = self._get_composite_image('left')
-        elif self.vx > 0.1: 
+        elif self.vx > 0.1:
+            direction = 'right'
             current_image = self._get_composite_image('right')
 
         if current_image is None:
+            direction = 'center'
             current_image = self._get_composite_image('center')
 
         if current_image:
             if opacity < 150:
-                temp_image = current_image.copy()
-                temp_image.fill((*BLACK, 255), special_flags=pygame.BLEND_RGBA_MULT)
+                if not hasattr(self, '_shadow_cache'):
+                    self._shadow_cache = {}
+                if direction not in self._shadow_cache:
+                    shadow_img = current_image.copy()
+                    shadow_img.fill((*BLACK, 255), special_flags=pygame.BLEND_RGBA_MULT)
+                    self._shadow_cache[direction] = shadow_img
+                temp_image = self._shadow_cache[direction]
             elif opacity < 255:
                 temp_image = current_image.copy()
                 temp_image.fill((*WHITE, opacity), special_flags=pygame.BLEND_RGBA_MULT)

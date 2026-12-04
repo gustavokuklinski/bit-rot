@@ -184,7 +184,15 @@ class PreferencesMenuUI:
             path = core.data.config.get_preferences_path()
             self.settings_data = load_preferences_data(path)
             self.available_resolutions = get_available_resolutions()
-            player_cfg = self.settings_data.get('player')
+            player_cfg = self.settings_data.setdefault('player', {})
+            if 'view_radius' not in player_cfg:
+                cur_vr = int(getattr(core.data.config, 'BASE_PLAYER_VIEW_RADIUS', 12 * TILE_SIZE) // TILE_SIZE)
+                player_cfg['view_radius'] = {
+                    'value': cur_vr,
+                    'name': 'View radius tiles',
+                    'default': 12
+                }
+
             if isinstance(player_cfg, dict) and 'zoom' not in player_cfg:
                 if any(k in player_cfg for k in ('zoom_start', 'zoom_far', 'zoom_near')):
                     zoom_group = {'name': 'Scroll Zoom'}
@@ -203,6 +211,14 @@ class PreferencesMenuUI:
 
             if self.settings_data and self.active_tab not in self.settings_data:
                 self.active_tab = list(self.settings_data.keys())[0]
+            
+            # Snapshot initial values to detect whether restart-tagged settings actually changed
+            self.initial_values = {}
+            for blk, settings in self.settings_data.items():
+                if isinstance(settings, dict):
+                    for k, s_obj in settings.items():
+                        if isinstance(s_obj, dict):
+                            self.initial_values[(blk, k)] = str(s_obj.get('value', ''))
 
     def _clamp_scroll(self):
         _, _, _, _, _, list_rect, _, _, _, _ = self.get_rects()
@@ -442,13 +458,50 @@ class PreferencesMenuUI:
 
                 if apply_btn.collidepoint(mouse_pos):
                     save_preferences_xml(self.settings_data, core.data.config.get_preferences_path(for_save=True))
-                    pygame.quit()
-                    if sys.argv[0].endswith('.py'):
-                        subprocess.Popen([sys.executable] + sys.argv)
+
+                    # Check if any setting marked restart=true changed value
+                    needs_restart = False
+                    for blk, settings in self.settings_data.items():
+                        if isinstance(settings, dict):
+                            for k, s_obj in settings.items():
+                                if isinstance(s_obj, dict) and s_obj.get('restart') is True:
+                                    init_v = self.initial_values.get((blk, k))
+                                    if init_v is not None and str(s_obj.get('value', '')) != init_v:
+                                        needs_restart = True
+                                        break
+                            if needs_restart:
+                                break
+
+                    if needs_restart:
+                        pygame.quit()
+                        if sys.argv[0].endswith('.py'):
+                            subprocess.Popen([sys.executable] + sys.argv)
+                        else:
+                            executable_path = os.path.abspath(sys.argv[0])
+                            subprocess.Popen([executable_path] + sys.argv[1:])
+                        sys.exit(0)
                     else:
-                        executable_path = os.path.abspath(sys.argv[0])
-                        subprocess.Popen([executable_path] + sys.argv[1:])
-                    sys.exit(0)
+                        # Apply live runtime preferences without restarting
+                        new_lang = self.settings_data.get('ui', {}).get('language', {}).get('value')
+                        if new_lang and new_lang != core.data.config.GAME_LANGUAGE:
+                            core.data.config.save_language_to_config(new_lang)
+                            core.data.localization.load_language(new_lang)
+
+                        vr_val = self.settings_data.get('player', {}).get('view_radius', {}).get('value')
+                        if vr_val is not None:
+                            try:
+                                core.data.config.BASE_PLAYER_VIEW_RADIUS = int(vr_val) * TILE_SIZE
+                                if game and hasattr(game, 'player_view_radius'):
+                                    game.player_view_radius = core.data.config.BASE_PLAYER_VIEW_RADIUS
+                            except (ValueError, TypeError):
+                                pass
+
+                        if game and hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_hover()
+
+                        self.active = False
+                        self.dragging_slider = None
+                        continue
 
                 if reset_btn.collidepoint(mouse_pos):
                     for block, settings in self.settings_data.items():
@@ -584,7 +637,7 @@ class PreferencesMenuUI:
                             elif input_rect.collidepoint(mouse_pos):
                                 str_val = str(val_data.get('value')).lower()
                                 is_bool = str_val in ('true', 'false')
-                                is_cycle = (key in ['language', 'resolution', 'ui_resolution', 'window_mode'])
+                                is_cycle = (key in ['language', 'resolution', 'ui_resolution', 'window_mode', 'view_radius'])
 
                                 dir_step = -1 if mouse_pos[0] < input_rect.centerx else 1
 
@@ -627,6 +680,22 @@ class PreferencesMenuUI:
                                         current_val = str(val_data['value']).lower()
                                         idx = modes.index(current_val) if current_val in modes else 0
                                         self.settings_data[block][key]['value'] = modes[(idx + dir_step) % len(modes)]
+                                        if game and hasattr(game, 'sound_manager'):
+                                            game.sound_manager.play_ui_hover()
+                                    elif key == 'view_radius':
+                                        try:
+                                            cur_vr = int(float(val_data.get('value', 12)))
+                                        except (ValueError, TypeError):
+                                            cur_vr = 12
+                                        new_vr = cur_vr + (1 * dir_step)
+                                        if new_vr < 6:
+                                            new_vr = 24
+                                        elif new_vr > 24:
+                                            new_vr = 6
+                                        self.settings_data[block][key]['value'] = new_vr
+                                        core.data.config.BASE_PLAYER_VIEW_RADIUS = new_vr * TILE_SIZE
+                                        if game and hasattr(game, 'player_view_radius'):
+                                            game.player_view_radius = core.data.config.BASE_PLAYER_VIEW_RADIUS
                                         if game and hasattr(game, 'sound_manager'):
                                             game.sound_manager.play_ui_hover()
                                 else:
@@ -822,7 +891,7 @@ class PreferencesMenuUI:
                     str_val = str(val).lower()
                     is_bool = str_val in ('true', 'false')
                     is_volume = 'volume' in key
-                    is_cycle = (key in ['language', 'resolution', 'ui_resolution', 'window_mode'])
+                    is_cycle = (key in ['language', 'resolution', 'ui_resolution', 'window_mode', 'view_radius'])
 
                     is_zoom = (block == 'player' and key == 'zoom')
 
@@ -889,6 +958,8 @@ class PreferencesMenuUI:
                             label_str = str(val)
                         elif key == 'window_mode':
                             label_str = tr('ui', str(val).capitalize())
+                        elif key == 'view_radius':
+                            label_str = f"{val} {tr('ui', 'tiles')}"
                         else:
                             label_str = str(val)
 

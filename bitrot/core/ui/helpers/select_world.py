@@ -168,6 +168,12 @@ def _apply_build_and_proceed(game, state, mode_id, filename):
         world_data['map']['seed'] = {'name': 'World seed', 'default': ''}
     world_data['map']['seed']['value'] = str(state['world_seed'])
 
+    world_data['map']['generate_images'] = {
+        'value': bool(state.get('generate_images', True)),
+        'name': 'Generate Map JPGs',
+        'default': True
+    }
+
     state['world_data'] = world_data
     state['chosen_mode'] = mode_id
 
@@ -303,21 +309,25 @@ def draw_select_world_screen(game, state, mouse_pos):
     if 'permadeath' not in state:
         state['permadeath'] = False
 
+    if 'generate_images' not in state:
+        state['generate_images'] = bool(getattr(core.data.config, 'GENERATE_IMAGES', True))
+
     cb_y = card_y + card_h + S(16)
 
     txt_all_vis = tr('ui', "All visible")
     txt_inf_liq = tr('ui', "Infinite liquid")
     txt_perma = tr('ui', "Permadeath")
+    txt_gen_jpg = tr('ui', "Generate JPG")
 
     w1 = box_size + S(8) + font_12.size(txt_all_vis)[0]
     w2 = box_size + S(8) + font_12.size(txt_inf_liq)[0]
     w3 = box_size + S(8) + font_12.size(txt_perma)[0]
-    total_cb_w = w1 + cb_gap + w2 + cb_gap + w3 + cb_gap
-    cb_start_x = center_x - (total_cb_w // 2)
+    w4 = box_size + S(8) + font_12.size(txt_gen_jpg)[0]
 
+    cb_start_x = start_x
     hovered_cb_tooltip = None
 
-    # Checkbox 1: All visible
+    # Checkbox 1 (Left): All visible
     cb1_click_rect = pygame.Rect(cb_start_x, cb_y, w1, box_size)
     cb1_box_rect = pygame.Rect(cb_start_x, cb_y, box_size, box_size)
     is_hover_cb1 = cb1_click_rect.collidepoint(mouse_pos)
@@ -334,7 +344,7 @@ def draw_select_world_screen(game, state, mouse_pos):
     if is_hover_cb1:
         hovered_cb_tooltip = (txt_all_vis, tr('ui', "All containers are opened"))
 
-    # Checkbox 2: Infinite liquid
+    # Checkbox 2 (Left): Infinite liquid
     cb2_x = cb_start_x + w1 + cb_gap
     cb2_click_rect = pygame.Rect(cb2_x, cb_y, w2, box_size)
     cb2_box_rect = pygame.Rect(cb2_x, cb_y, box_size, box_size)
@@ -352,7 +362,7 @@ def draw_select_world_screen(game, state, mouse_pos):
     if is_hover_cb2:
         hovered_cb_tooltip = (txt_inf_liq, tr('ui', "Liquids are infinite"))
 
-    # Checkbox 3: Permadeath
+    # Checkbox 3 (Left): Permadeath
     cb3_x = cb2_x + w2 + cb_gap
     cb3_click_rect = pygame.Rect(cb3_x, cb_y, w3, box_size)
     cb3_box_rect = pygame.Rect(cb3_x, cb_y, box_size, box_size)
@@ -370,6 +380,24 @@ def draw_select_world_screen(game, state, mouse_pos):
     if is_hover_cb3:
         hovered_cb_tooltip = (txt_perma, tr('ui', "Delete save when die"))
 
+    # Checkbox 4 (Right): Generate JPG
+    cb4_x = max(cb3_x + w3 + cb_gap, (start_x + total_w) - w4)
+    cb4_click_rect = pygame.Rect(cb4_x, cb_y, w4, box_size)
+    cb4_box_rect = pygame.Rect(cb4_x, cb_y, box_size, box_size)
+    is_hover_cb4 = cb4_click_rect.collidepoint(mouse_pos)
+
+    pygame.draw.rect(game.game_screen, GRAY_45, cb4_box_rect, border_radius=S(3))
+    pygame.draw.rect(game.game_screen, WHITE if is_hover_cb4 else GRAY, cb4_box_rect, 1, border_radius=S(3))
+    if state.get('generate_images', True):
+        inner_rect4 = cb4_box_rect.inflate(-S(6), -S(6))
+        pygame.draw.rect(game.game_screen, GREEN, inner_rect4, border_radius=S(2))
+
+    lbl4 = font_12.render(txt_gen_jpg, False, YELLOW if is_hover_cb4 else WHITE)
+    game.game_screen.blit(lbl4, (cb4_box_rect.right + S(8), cb4_box_rect.centery - lbl4.get_height() // 2))
+    clickable_rects['checkbox_generate_images'] = cb4_click_rect
+    if is_hover_cb4:
+        hovered_cb_tooltip = (txt_gen_jpg, tr('ui', "Generate Map JPGs"))
+
 
 
     # --- 4. BOTTOM BAR: BACK & SANDBOX ---
@@ -385,7 +413,7 @@ def draw_select_world_screen(game, state, mouse_pos):
     game.game_screen.blit(back_txt, back_txt.get_rect(center=back_rect.center))
     clickable_rects['back_button'] = back_rect
 
-    all_world_buttons = [back_rect, cb1_click_rect, cb2_click_rect, cb3_click_rect]
+    all_world_buttons = [back_rect, cb1_click_rect, cb2_click_rect, cb3_click_rect, cb4_click_rect]
     for _, b_rect in clickable_rects.get('cards', []):
         all_world_buttons.append(b_rect)
 
@@ -434,6 +462,10 @@ def handle_select_world_events(game, state, event, mouse_pos, clickable_rects):
             state['permadeath'] = not state.get('permadeath', False)
             return
         
+
+        if clickable_rects.get('checkbox_generate_images') and clickable_rects['checkbox_generate_images'].collidepoint(mouse_pos):
+            state['generate_images'] = not state.get('generate_images', True)
+            return
 
         if clickable_rects.get('back_button') and clickable_rects['back_button'].collidepoint(mouse_pos):
             delete_pending_world_save(game, state)

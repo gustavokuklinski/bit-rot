@@ -51,9 +51,10 @@ class ZombieAI:
             dy = z.rect.centery - self.rect.centery
             if (dx * dx + dy * dy) <= rad_sq:
                 z.aggro_timer = max(getattr(z, 'aggro_timer', 0), 8000)
-                z.state = 'chasing'
-                if hasattr(z, 'path'):
-                    z.path = []
+                if getattr(z, 'state', '') != 'chasing':
+                    z.state = 'chasing'
+                    if hasattr(z, 'path'):
+                        z.path = []
 
         npcs_to_check = getattr(game, 'active_npcs', [])
         if not npcs_to_check and hasattr(game, 'npcs'):
@@ -66,9 +67,10 @@ class ZombieAI:
             dy = n.rect.centery - self.rect.centery
             if (dx * dx + dy * dy) <= rad_sq:
                 n.aggro_timer = max(getattr(n, 'aggro_timer', 0), 8000)
-                n.state = 'chasing'
-                if hasattr(n, 'path'):
-                    n.path = []
+                if getattr(n, 'state', '') != 'chasing':
+                    n.state = 'chasing'
+                    if hasattr(n, 'path'):
+                        n.path = []
 
     def has_line_of_sight(self, target_rect, game, current_time):
         """Checks if there is an unobstructed body corridor (3-ray check) between entity and target."""
@@ -82,11 +84,11 @@ class ZombieAI:
 
         if is_player_target:
             if not hasattr(self, 'last_los_check_time'):
-                self.last_los_check_time = 0
-                self.los_check_interval = 100
+                self.last_los_check_time = current_time - random.randint(0, 100)
+                self.los_check_interval = 120
                 self.cached_los_result = True
 
-            if getattr(self, 'state', '') == 'chasing' and (current_time - self.last_los_check_time < min(self.los_check_interval, 100)):
+            if current_time - self.last_los_check_time < self.los_check_interval:
                 return self.cached_los_result
 
         start_pos = self.rect.center
@@ -217,6 +219,10 @@ class ZombieAI:
         if map_h == 0 or map_w == 0:
             return None
 
+        if getattr(game, '_astar_calls_this_frame', 0) >= 6:
+            return None
+        game._astar_calls_this_frame = getattr(game, '_astar_calls_this_frame', 0) + 1
+
         start_grid = (
             max(0, min(map_w - 1, int(start_pos[0] // TILE_SIZE))),
             max(0, min(map_h - 1, int(start_pos[1] // TILE_SIZE)))
@@ -240,32 +246,41 @@ class ZombieAI:
             return (dx + dy) + (1.414 - 2.0) * min(dx, dy)
 
         map_mgr = getattr(game, 'map_manager', None)
+        defs = game.tile_manager.definitions if hasattr(game, 'tile_manager') else {}
+        m_data = game.map_data
+        m_name = getattr(map_mgr, 'current_map_filename', '') if map_mgr else ''
+        barricades = getattr(game, 'map_states', {}).get(m_name, {}).get('barricades', {})
         my_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
         g_data = getattr(game, 'all_ground_layers', {}).get(my_layer) or getattr(game, 'ground_data', None)
+        g_len = len(g_data) if g_data else 0
         player_veh = getattr(getattr(game, 'player', None), 'vehicle', None)
-        parked_veh_rects = [
-            v.rect for v in getattr(game, 'vehicles', [])
+        parked_veh_tiles = {
+            (v.rect.x // TILE_SIZE, v.rect.y // TILE_SIZE)
+            for v in getattr(game, 'vehicles', [])
             if v is not player_veh and hasattr(v, 'rect')
-        ]
+        }
 
         def is_cell_blocked(cx_g, cy_g):
-            tile_def = map_mgr.get_tile_at(cx_g, cy_g) if map_mgr else None
+            b_char = m_data[cy_g][cx_g]
+            tile_def = defs.get(b_char)
+            if tile_def is None and g_data and cy_g < g_len and cx_g < len(g_data[cy_g]):
+                tile_def = defs.get(g_data[cy_g][cx_g])
             if tile_def and tile_def.get('is_obstacle', False):
                 return True, tile_def
-            if map_mgr and map_mgr.get_barricade(cx_g, cy_g):
+            if barricades and (cx_g, cy_g) in barricades:
                 return True, tile_def
-            if g_data and 0 <= cy_g < len(g_data) and 0 <= cx_g < len(g_data[cy_g]):
-                gt = str(g_data[cy_g][cx_g]).lower().strip()
-                if 'water' in gt or 'petrol' in gt or gt == '':
+            if g_data and cy_g < g_len and cx_g < len(g_data[cy_g]):
+                gt = g_data[cy_g][cx_g]
+                if not gt or gt == ' ':
                     return True, None
-            if parked_veh_rects:
-                px_c = cx_g * TILE_SIZE + TILE_SIZE // 2
-                py_c = cy_g * TILE_SIZE + TILE_SIZE // 2
-                if any(vr.collidepoint(px_c, py_c) for vr in parked_veh_rects):
+                gt_l = gt.lower()
+                if 'water' in gt_l or 'petrol' in gt_l:
                     return True, None
+            if parked_veh_tiles and (cx_g, cy_g) in parked_veh_tiles:
+                return True, None
             return False, tile_def
 
-        MAX_ITERATIONS = 600
+        MAX_ITERATIONS = 250
         open_set = []
         heapq.heappush(open_set, (0.0, 0.0, start_grid))
 
@@ -440,7 +455,7 @@ class ZombieAI:
                 player_is_reachable = True
             elif was_chasing and self.path:
                 player_is_reachable = True
-            elif not has_active_noise and ((not was_chasing) or (current_time - getattr(self, 'last_path_calc_time', 0) > 400)):
+            elif not has_active_noise and (current_time - getattr(self, 'last_path_calc_time', 0) > 450) and getattr(game, '_astar_calls_this_frame', 0) < 6:
                 self.last_path_calc_time = current_time
                 check_path = self._get_path_astar(self.rect.center, target_rect.center, game, allow_break_obstacles=False)
                 if check_path is not None:
@@ -596,19 +611,19 @@ class ZombieAI:
 
         if use_pathfinding:
             recalc_time = 500 if self.state == 'chasing' else 1000
-            if current_time - getattr(self, 'last_path_calc_time', 0) > recalc_time or not self.path:
+            time_since_calc = current_time - getattr(self, 'last_path_calc_time', 0)
+            if (time_since_calc > recalc_time or (not self.path and time_since_calc > 350)) and getattr(game, '_astar_calls_this_frame', 0) < 6:
+                self.last_path_calc_time = current_time
                 new_path = self._get_path_astar(self.rect.center, target_pos, game, allow_break_obstacles=allow_break_obstacles)
                 if new_path:
                     self.path = new_path
-                    self.last_path_calc_time = current_time
 
-            while len(self.path) > 1:
+            if len(self.path) > 1 and current_time - getattr(self, '_last_wp_los_time', 0) > 150:
+                self._last_wp_los_time = current_time
                 second_node = self.path[1]
                 second_rect = pygame.Rect(second_node[0] - 2, second_node[1] - 2, 4, 4)
                 if self.has_line_of_sight(second_rect, game, current_time):
                     self.path.pop(0)
-                else:
-                    break
 
             if self.path:
                 next_node = self.path[0]
@@ -784,10 +799,10 @@ class ZombieAI:
         # Register as stuck if real displacement was blocked while trying to move
         if not moved_any and (abs(move_x) > 0.05 or abs(move_y) > 0.05):
             self.stuck_timer = 200
-            self.path = []
             if self.state == 'wandering':
                 self.wander_target = None
-                self.last_wander_change = 0
+                self.last_wander_change = current_time - core.data.config.ZOMBIE_WANDER_CHANGE_INTERVAL + 400
+                self.path = []
             if allow_break_obstacles and last_collider and last_collider != getattr(game, 'player', None):
                 self._try_attack_obstacle(last_collider, game, current_time, 1.0)
 

@@ -19,6 +19,7 @@ def run_playing(game):
     game.world_time.update()
     handle_input(game)
     game.frame_count += 1
+    game._astar_calls_this_frame = 0
 
     # Update Discord Rich Presence
     if hasattr(game, 'discord_rpc') and game.player:
@@ -94,9 +95,11 @@ def run_playing(game):
             game.active_animals.append(item)
 
     if len(game.active_zombies) > MAX_ACTIVE_ZOMBIES:
+        game.active_zombies.sort(key=lambda z: (z.rect.centerx - px) ** 2 + (z.rect.centery - py) ** 2)
         game.active_zombies = game.active_zombies[:MAX_ACTIVE_ZOMBIES]
     
     if len(game.active_animals) > MAX_ACTIVE_ANIMALS:
+        game.active_animals.sort(key=lambda a: (a.rect.centerx - px) ** 2 + (a.rect.centery - py) ** 2)
         game.active_animals = game.active_animals[:MAX_ACTIVE_ANIMALS]
 
     # Dormancy culling for NPCs: ONLY select NPCs on the current layer!
@@ -124,6 +127,7 @@ def run_playing(game):
 
     MAX_ACTIVE_NPCS = 40
     if len(game.active_npcs) > MAX_ACTIVE_NPCS:
+        game.active_npcs.sort(key=lambda n: (n.rect.centerx - px) ** 2 + (n.rect.centery - py) ** 2)
         game.active_npcs = game.active_npcs[:MAX_ACTIVE_NPCS]
 
     quadtree_needs_rebuild = False

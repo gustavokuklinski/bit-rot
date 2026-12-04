@@ -35,6 +35,35 @@
         "value": true,
         "name": "Liquids are infinite",
         "default": true
+      }
+    },
+    "player": {
+      "water_autodrink": {
+        "value": true,
+        "name": "Allow Autodrink",
+        "default": true
+      },
+      "water_threshold": {
+        "value": 100,
+        "name": "Minimum % to start autodrink",
+        "default": 100
+      }
+    },
+    "map": {
+      "map_chunks": {
+        "value": 6,
+        "name": "Number of islands",
+        "default": 6
+      },
+      "seed": {
+        "value": "",
+        "name": "World seed",
+        "default": ""
+      },
+      "generate_images": {
+        "value": true,
+        "name": "Generate Map JPGs",
+        "default": true
       },
       "generate_military_chunk": {
         "value": true,
@@ -59,40 +88,6 @@
       "start_at_the_lobby": {
         "value": true,
         "name": "Start game at the Lobby",
-        "default": true
-      }
-    },
-    "player": {
-      "view_radius": {
-        "value": 6,
-        "name": "View radius tiles",
-        "default": 6
-      },
-      "water_autodrink": {
-        "value": true,
-        "name": "Allow Autodrink",
-        "default": true
-      },
-      "water_threshold": {
-        "value": 100,
-        "name": "Minimum % to start autodrink",
-        "default": 100
-      }
-    },
-    "map": {
-      "map_chunks": {
-        "value": 4,
-        "name": "Number of islands",
-        "default": 4
-      },
-      "seed": {
-        "value": "",
-        "name": "World seed",
-        "default": ""
-      },
-      "generate_images": {
-        "value": true,
-        "name": "Generate Map JPGs",
         "default": true
       }
     },
@@ -157,7 +152,7 @@
         "default": 0.4
       },
       "respawn": {
-        "value": false,
+        "value": true,
         "name": "Zombie respawn on death",
         "default": true
       }
@@ -179,7 +174,7 @@
         "default": 0.2
       },
       "respawn": {
-        "value": false,
+        "value": true,
         "name": "NPC respawn on death",
         "default": true
       }

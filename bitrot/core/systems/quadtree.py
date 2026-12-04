@@ -1,13 +1,15 @@
 import pygame
 
 class Quadtree:
-    def __init__(self, bounds, capacity=8):
+    def __init__(self, bounds, capacity=8, max_depth=6, depth=0):
         """
         bounds: pygame.Rect representing the area this quadtree covers.
         capacity: Maximum number of objects per node before splitting.
         """
         self.bounds = bounds
         self.capacity = capacity
+        self.max_depth = max_depth
+        self.depth = depth
         self.entities = []
         self.divided = False
         self.northeast = None
@@ -22,7 +24,7 @@ class Quadtree:
         if not hasattr(entity, 'rect') or not self.bounds.colliderect(entity.rect):
             return False
 
-        if len(self.entities) < self.capacity:
+        if len(self.entities) < self.capacity or self.depth >= self.max_depth:
             self.entities.append(entity)
             return True
         else:
@@ -45,11 +47,12 @@ class Quadtree:
         y = self.bounds.y
         w = self.bounds.width / 2
         h = self.bounds.height / 2
+        next_depth = self.depth + 1
 
-        self.northwest = Quadtree(pygame.Rect(x, y, w, h), self.capacity)
-        self.northeast = Quadtree(pygame.Rect(x + w, y, w, h), self.capacity)
-        self.southwest = Quadtree(pygame.Rect(x, y + h, w, h), self.capacity)
-        self.southeast = Quadtree(pygame.Rect(x + w, y + h, w, h), self.capacity)
+        self.northwest = Quadtree(pygame.Rect(x, y, w, h), self.capacity, self.max_depth, next_depth)
+        self.northeast = Quadtree(pygame.Rect(x + w, y, w, h), self.capacity, self.max_depth, next_depth)
+        self.southwest = Quadtree(pygame.Rect(x, y + h, w, h), self.capacity, self.max_depth, next_depth)
+        self.southeast = Quadtree(pygame.Rect(x + w, y + h, w, h), self.capacity, self.max_depth, next_depth)
         self.divided = True
 
     def query(self, range_rect, found=None):

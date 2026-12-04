@@ -69,7 +69,17 @@ def _update_entity_batch(entity_list, player_x, player_y, view_radius, grid_size
 
         # --- DORMANT SLEEP STATE ---
         # When outside the view radius and not actively in combat, skip all simulation
-        if dist_sq > dormant_radius_sq and not is_chasing and not is_aggroed:
+        max_chase_dist_sq = (view_radius + (8 * TILE_SIZE)) ** 2
+        if dist_sq > max_chase_dist_sq:
+            entity.vx = 0
+            entity.vy = 0
+            entity.walk_anim_angle = 0
+            entity.state = 'wandering'
+            entity.aggro_timer = 0
+            entity.path = []
+            entity.is_dormant = True
+            continue
+        elif dist_sq > dormant_radius_sq and not is_chasing and not is_aggroed:
             entity.vx = 0
             entity.vy = 0
             entity.walk_anim_angle = 0
@@ -82,7 +92,7 @@ def _update_entity_batch(entity_list, player_x, player_y, view_radius, grid_size
         nearby = [e for e in game.quadtree.query(entity.rect.inflate(grid_size, grid_size)) if e != entity]
         obstacles = get_nearby_obstacles(entity.rect, game.cached_obstacle_grid, grid_size)
 
-        # Soft entity repulsion
+        # Soft entity repulsion (direct position offset instead of physical knockback timer churn)
         for other in nearby:
             if getattr(other, 'is_friendly', False) or getattr(entity, 'is_friendly', False):
                 continue
@@ -92,13 +102,11 @@ def _update_entity_batch(entity_list, player_x, player_y, view_radius, grid_size
                 ody = entity.rect.centery - other.rect.centery
                 overlap_dist_sq = odx * odx + ody * ody
                 if overlap_dist_sq < TILE_SIZE * TILE_SIZE:
-                    if not hasattr(entity, 'knockback_velocity') or isinstance(entity.knockback_velocity, tuple):
-                        entity.knockback_velocity = [0.0, 0.0]
                     dist = math.sqrt(overlap_dist_sq) if overlap_dist_sq > 0.001 else 0.001
-                    push = max(0.2, min(2.0, (TILE_SIZE - dist) / TILE_SIZE))
-                    entity.knockback_velocity[0] += (odx / dist) * push
-                    entity.knockback_velocity[1] += (ody / dist) * push
-                    entity.knockback_timer = max(getattr(entity, 'knockback_timer', 0), 50)
+                    push = max(0.2, min(1.0, (TILE_SIZE - dist) / TILE_SIZE)) * 0.4
+                    entity.x += (odx / dist) * push
+                    entity.y += (ody / dist) * push
+                    entity.rect.topleft = (round(entity.x), round(entity.y))
 
         if getattr(entity, 'aggro_timer', 0) > 0:
             entity.aggro_timer -= game.dt_ms

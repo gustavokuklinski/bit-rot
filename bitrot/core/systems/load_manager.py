@@ -248,6 +248,10 @@ def load_map(game, map_filename):
     game.map_manager.vehicles = map_vehicles
     game.vehicles = map_vehicles
     game.is_giant_map = False
+
+    game.cached_obstacle_grid = {}
+    game.cached_obstacle_count = -1
+    game.cached_obstacle_sig = None
     
     return None
 
@@ -1647,10 +1651,16 @@ def load_game(game, save_folder_name):
                 if 'lights' in v_data:
                     vehicle.lights = v_data['lights']
 
-                game.map_manager.vehicles.append(vehicle)
-                game.vehicles.append(vehicle)
-                game.containers.append(vehicle)
-                game.obstacles.append(vehicle.rect)
+                if active_layer == 1:
+                    game.map_manager.vehicles.append(vehicle)
+                    game.vehicles.append(vehicle)
+                    game.containers.append(vehicle)
+                    game.obstacles.append(vehicle.rect)
+                else:
+                    l1_map_name = re.sub(r'map_L\d+_', 'map_L1_', active_map)
+                    game.map_states.setdefault(l1_map_name, {})
+                    game.map_states[l1_map_name].setdefault('vehicles', []).append(vehicle)
+                    game.map_states[l1_map_name].setdefault('containers', []).append(vehicle)
 
         game.logger.info("Game loaded successfully!")
 

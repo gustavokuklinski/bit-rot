@@ -260,7 +260,8 @@ class MilestoneTooltipDummy:
 
 def draw_quests_tab(surface, player, modal, assets, mouse_pos):
     modal_rect = modal['rect']
-    quests = load_quests()
+    show_next_petrol = getattr(core.data.config, 'SPAWN_LOBBY_CHUNK', True)
+    quests = load_quests() if show_next_petrol else []
     
     if NPCDialog.MILESTONES is None:
         NPCDialog.load_dialogs(getattr(player, 'game', None))
@@ -523,7 +524,8 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
         return y_offset + (rows * (slot_size + gap)) + 15
         
     # Render the 3 unified sections
-    current_y = draw_quest_section(f"{tr('ui', 'Next Petrol')} ({np_comp}/{np_total})", all_quests_display, current_y)
+    if show_next_petrol:
+        current_y = draw_quest_section(f"{tr('ui', 'Next Petrol')} ({np_comp}/{np_total})", all_quests_display, current_y)
     current_y = draw_quest_section(f"{tr('ui', 'Recipe Books')} ({read_books_count}/{total_books_count})", recipe_books_display, current_y)
     current_y = draw_quest_section(f"{tr('ui', 'Milestones')} ({ms_comp_count}/{len(milestones)})", all_milestones_display, current_y)
 

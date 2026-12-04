@@ -53,39 +53,9 @@
             "value": true,
             "name": "Liquids are infinite",
             "default": true
-          },
-          "generate_military_chunk": {
-            "value": true,
-            "name": "Generate Military Chunk",
-            "default": true
-          },
-          "disable_discover_island": {
-            "value": false,
-            "name": "Can't discover new islands",
-            "default": false
-          },
-          "generate_lobby_chunk": {
-            "value": true,
-            "name": "Generate Lobby Chunk",
-            "default": true
-          },
-          "no_boat_to_lobby": {
-            "value": true,
-            "name": "Can't navigate back Lobby",
-            "default": false
-          },
-          "start_at_the_lobby": {
-            "value": false,
-            "name": "Start game at the Lobby",
-            "default": true
           }
         },
         "player": {
-          "view_radius": {
-            "value": 6,
-            "name": "View radius tiles",
-            "default": 6
-          },
           "water_autodrink": {
             "value": true,
             "name": "Allow Autodrink",
@@ -99,9 +69,9 @@
         },
         "map": {
           "map_chunks": {
-            "value": 20,
-            "name": "Map size",
-            "default": 20
+            "value": 24,
+            "name": "Number of islands",
+            "default": 6
           },
           "seed": {
             "value": "",
@@ -111,6 +81,31 @@
           "generate_images": {
             "value": true,
             "name": "Generate Map JPGs",
+            "default": true
+          },
+          "generate_military_chunk": {
+            "value": true,
+            "name": "Generate Military",
+            "default": true
+          },
+          "disable_discover_island": {
+            "value": false,
+            "name": "Can't discover new islands",
+            "default": false
+          },
+          "generate_lobby_chunk": {
+            "value": true,
+            "name": "Generate Lobby",
+            "default": true
+          },
+          "no_boat_to_lobby": {
+            "value": true,
+            "name": "Can't navigate back Lobby",
+            "default": false
+          },
+          "start_at_the_lobby": {
+            "value": false,
+            "name": "Start game at the Lobby",
             "default": true
           }
         },
@@ -165,7 +160,7 @@
             "default": true
           },
           "sight_check": {
-            "value": true,
+            "value": false,
             "name": "Sight player",
             "default": true
           },
@@ -182,17 +177,17 @@
         },
         "npc": {
           "npc_spawn_per_chunk": {
-            "value": 12,
+            "value": 4,
             "name": "Max NPC spawn on chunk",
-            "default": 12
+            "default": 10
           },
           "static_percent": {
-            "value": 0.2,
+            "value": 0.4,
             "name": "Static NPC percentage",
             "default": 0.3
           },
           "hostile_percent": {
-            "value": 0.8,
+            "value": 0.6,
             "name": "Hostile NPC percentage",
             "default": 0.7
           },

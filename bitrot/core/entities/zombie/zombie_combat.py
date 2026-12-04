@@ -224,21 +224,24 @@ class ZombieCombat:
         except Exception:
             pass
 
-        # 3. Dynamic Instant Circular Zombie Respawn (10 tiles from view radius)
+        # 3. Dynamic Circular Zombie Respawn via background async spawner
         if getattr(core.data.config, 'ZOMBIE_RESPAWN', True) and getattr(self, 'type', 'zombie') != 'animal':
-            from core.map.spawn_manager import get_out_of_sight_spawn_pos
-            from core.entities.zombie.zombie import Zombie
-            
             max_spawn = getattr(core.data.config, 'ZOMBIES_PER_SPAWN', 1)
             num_to_spawn = max(1, int(max_spawn))
-            
-            for _ in range(num_to_spawn):
-                if len(game.zombies) >= core.data.config.MAX_ZOMBIES_GLOBAL:
-                    break
-                spawn_pos = get_out_of_sight_spawn_pos(game)
-                if spawn_pos:
-                    new_zombie = Zombie.create_random(spawn_pos[0], spawn_pos[1])
-                    game.zombies.append(new_zombie)
+
+            if len(game.zombies) < core.data.config.MAX_ZOMBIES_GLOBAL:
+                from core.map.spawn_manager import async_spawner
+                p_pos = game.player.rect.center if getattr(game, 'player', None) else (0, 0)
+                async_spawner.request_spawn(
+                    'zombie',
+                    count=num_to_spawn,
+                    layer=corpse_layer,
+                    obstacles=getattr(game, 'obstacles', []),
+                    map_w=getattr(game, 'map_width_pixels', 3000),
+                    map_h=getattr(game, 'map_height_pixels', 3000),
+                    view_radius=getattr(game, 'player_view_radius', 240),
+                    player_pos=p_pos
+                )
 
         if hasattr(game, 'spatial_manager'):
             game.spatial_manager.rebuild_zombie_grid(force=True)

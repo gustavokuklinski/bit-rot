@@ -64,6 +64,8 @@ class ProceduralGeneratorRendering:
             
     def _save_chunk(self, fname, layers):
         for name, data in layers.items():
+            if name == 'protected_mask':
+                continue
             suffix = f"_{name}.csv" if name != 'base' else "_map.csv"
             with open(os.path.join(self.output_folder, fname + suffix), 'w', newline='') as f:
                 csv.writer(f).writerows(data)

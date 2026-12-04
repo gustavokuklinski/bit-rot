@@ -1,4 +1,4 @@
-<map name="garden_stone_powder" type="maptile" char="garden_stone_powder" is_obstacle="false" destructible="true" is_visible="true">
+<map name="garden_stone_powder" type="maptile" char="garden_stone_powder" is_obstacle="true" destructible="true" is_visible="true">
     <visuals>
         <sprite file="stones/garden_stone_powder.png" />
     </visuals>

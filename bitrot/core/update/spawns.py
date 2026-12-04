@@ -7,7 +7,7 @@ from core.data.config import TILE_SIZE
 from core.map.spawn_manager import async_spawner
 
 def check_dynamic_zombie_spawns(game, grid_size=128):
-    if not getattr(game, 'player', None):
+    if not getattr(game, 'player', None) or (game.frame_count % 15 != 0):
         return
 
     curr_map = getattr(game.map_manager, 'current_map_filename', '')
@@ -56,7 +56,7 @@ def check_dynamic_zombie_spawns(game, grid_size=128):
             break
 
 def check_dynamic_animal_spawns(game, grid_size=128):
-    if not getattr(game, 'player', None):
+    if not getattr(game, 'player', None) or (game.frame_count % 15 != 0):
         return
 
     curr_map = getattr(game.map_manager, 'current_map_filename', '')

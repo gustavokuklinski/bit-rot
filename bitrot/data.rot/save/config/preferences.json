@@ -27,6 +27,8 @@
       },
       "ui_resolution": {
         "value": "1280x720",
+        "name": "Game resolution (require restart)",
+        "restart": true,
         "default": "1280x720"
       },
       "language": {
@@ -36,7 +38,8 @@
       },
       "window_mode": {
         "value": "windowed",
-        "name": "Window",
+        "name": "Window mode (require restart)",
+        "restart": true,
         "default": "windowed"
       }
     },
@@ -93,6 +96,11 @@
       }
     },
     "player": {
+      "view_radius": {
+        "value": 8,
+        "name": "View radius tiles",
+        "default": 8
+      },
       "zoom": {
         "name": "Scroll Zoom",
         "zoom_start": {

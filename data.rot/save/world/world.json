@@ -35,39 +35,9 @@
         "value": true,
         "name": "Liquids are infinite",
         "default": true
-      },
-      "generate_military_chunk": {
-        "value": true,
-        "name": "Generate Military Chunk",
-        "default": true
-      },
-      "disable_discover_island": {
-        "value": false,
-        "name": "Can't discover new islands",
-        "default": false
-      },
-      "generate_lobby_chunk": {
-        "value": true,
-        "name": "Generate Lobby Chunk",
-        "default": true
-      },
-      "no_boat_to_lobby": {
-        "value": false,
-        "name": "Can't navigate back Lobby",
-        "default": false
-      },
-      "start_at_the_lobby": {
-        "value": true,
-        "name": "Start game at the Lobby",
-        "default": true
       }
     },
     "player": {
-      "view_radius": {
-        "value": 6,
-        "name": "View radius tiles",
-        "default": 6
-      },
       "water_autodrink": {
         "value": true,
         "name": "Allow Autodrink",
@@ -82,7 +52,7 @@
     "map": {
       "map_chunks": {
         "value": 6,
-        "name": "Map size",
+        "name": "Number of islands",
         "default": 6
       },
       "seed": {
@@ -93,6 +63,31 @@
       "generate_images": {
         "value": true,
         "name": "Generate Map JPGs",
+        "default": true
+      },
+      "generate_military_chunk": {
+        "value": true,
+        "name": "Generate Military",
+        "default": true
+      },
+      "disable_discover_island": {
+        "value": false,
+        "name": "Can't discover new islands",
+        "default": false
+      },
+      "generate_lobby_chunk": {
+        "value": true,
+        "name": "Generate Lobby",
+        "default": true
+      },
+      "no_boat_to_lobby": {
+        "value": false,
+        "name": "Can't navigate back Lobby",
+        "default": false
+      },
+      "start_at_the_lobby": {
+        "value": true,
+        "name": "Start game at the Lobby",
         "default": true
       }
     },
@@ -106,7 +101,7 @@
     "vehicle": {
       "vehicle_spawn_per_chunk": {
         "value": 6,
-        "name": "Max vehicle spawn on chunk",
+        "name": "Max vehicle spawn",
         "default": 6
       },
       "has_fuel_chance": {
@@ -138,7 +133,7 @@
     "zombie": {
       "zombie_spawn_per_chunk": {
         "value": 4,
-        "name": "Max Zombie spawn on chunk",
+        "name": "Max Zombie spawn",
         "default": 4
       },
       "wander": {
@@ -187,7 +182,7 @@
     "animal": {
       "animal_spawn_per_chunk": {
         "value": 8,
-        "name": "Max Animal spawn on chunk",
+        "name": "Max Animal spawn",
         "default": 8
       },
       "respawn": {

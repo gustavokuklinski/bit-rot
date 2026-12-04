@@ -20,12 +20,13 @@ from core.update.vehicles import update_vehicles
 def update_game_state(game):
   GRID_SIZE = 128
 
-  current_obstacle_count = len(game.obstacles)
+  current_obstacle_sig = (id(game.obstacles), len(game.obstacles))
   if not hasattr(game, 'cached_obstacle_grid') or getattr(
-      game, 'cached_obstacle_count', -1
-  ) != current_obstacle_count:
+      game, 'cached_obstacle_sig', None
+  ) != current_obstacle_sig:
     game.cached_obstacle_grid = build_obstacle_grid(game.obstacles, GRID_SIZE)
-    game.cached_obstacle_count = current_obstacle_count
+    game.cached_obstacle_count = len(game.obstacles)
+    game.cached_obstacle_sig = current_obstacle_sig
 
   if getattr(game, 'player', None):
     nearby_player_obstacles = get_nearby_obstacles(

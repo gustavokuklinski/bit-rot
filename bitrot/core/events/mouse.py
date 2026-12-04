@@ -192,6 +192,7 @@ def handle_mouse_down(game, event, mouse_pos):
                             if tile_def.get('is_obstacle', False):
                                 if test_rect not in game.obstacles:
                                     game.obstacles.append(test_rect)
+                                    game.cached_obstacle_sig = None
 
                             is_container = (
                                 getattr(item, 'item_type', '') == 'maptile_container' or 

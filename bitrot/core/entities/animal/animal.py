@@ -152,12 +152,12 @@ class Animal(Zombie):
                 flee_y -= dy
                 threat_detected = True
 
-        for entity in other_zombies + list(getattr(game, 'npcs', [])):
+        for entity in other_zombies + getattr(game, 'active_npcs', []):
             if entity is self or getattr(entity, 'is_dead', False): 
                 continue
 
             # Animals ignore FNPCs (do not flee from them)
-            if hasattr(game, 'npcs') and entity in game.npcs and getattr(entity, 'is_friendly', False):
+            if getattr(entity, 'is_friendly', False) and type(entity).__name__ == 'NPC':
                 continue
 
             # Non-predator animals should not panic-flee from other passive animals
@@ -268,7 +268,7 @@ class Animal(Zombie):
                 self.move_towards(self.wander_target, obstacles, other_zombies, game, can_see_target=clear_los, allow_break_obstacles=False)
                 if self.vx == 0 and self.vy == 0 and not self.path:
                     self.wander_target = None
-                    self.last_wander_change = 0
+                    self.last_wander_change = current_time - wander_interval + 400
     def take_damage(self, amount, game, attacker=None):
         
             

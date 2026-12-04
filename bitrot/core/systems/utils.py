@@ -63,7 +63,8 @@ def teleport_player_to_chunk(game, dest_gx, dest_gy, dest_layer=1):
     clean_containers = [c for c in game.containers if c != getattr(game.player, 'vehicle', None)]
     game.map_states[current_map]['containers'] = clean_containers
 
-    if hasattr(game.map_manager, 'vehicles'):
+    curr_layer = getattr(game, 'current_layer_index', 1)
+    if curr_layer == 1 and hasattr(game.map_manager, 'vehicles'):
         clean_vehicles = [v for v in game.map_manager.vehicles if v != getattr(game.player, 'vehicle', None)]
         game.map_states[current_map]['vehicles'] = clean_vehicles
 
@@ -123,10 +124,18 @@ def teleport_player_to_chunk(game, dest_gx, dest_gy, dest_layer=1):
         if 'vehicles' in dest_state and hasattr(game.map_manager, 'vehicles'):
             default_veh_rects = [v.rect for v in game.map_manager.vehicles]
             game.obstacles = [obs for obs in game.obstacles if obs not in default_veh_rects]
-            game.map_manager.vehicles = dest_state['vehicles']
-            for v in game.map_manager.vehicles:
-                if v.rect not in game.obstacles:
-                    game.obstacles.append(v.rect)
+            if dest_layer == 1:
+                game.map_manager.vehicles = dest_state['vehicles']
+                game.vehicles = game.map_manager.vehicles
+                for v in game.map_manager.vehicles:
+                    if v not in game.containers:
+                        game.containers.append(v)
+                    if v.rect not in game.obstacles:
+                        game.obstacles.append(v.rect)
+            else:
+                game.map_manager.vehicles = []
+                game.vehicles = []
+            game.cached_obstacle_sig = None
     else:
         game.items_on_ground = []
         game.zombies = []

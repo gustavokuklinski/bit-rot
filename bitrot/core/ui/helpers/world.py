@@ -290,7 +290,9 @@ def _draw_world_screen(game, state, mouse_pos):
                 if is_bool:
                     is_disabled = False
                     if key in ('start_at_the_lobby', 'start_lobby', 'no_boat_to_lobby'):
-                        lobby_gen_val = config_data.get('game', {}).get('generate_lobby_chunk', {}).get('value', True)
+                        lobby_gen_val = config_data.get('map', {}).get('generate_lobby_chunk', {}).get('value')
+                        if lobby_gen_val is None:
+                            lobby_gen_val = config_data.get('game', {}).get('generate_lobby_chunk', {}).get('value', True)
                         if str(lobby_gen_val).lower() not in ('true', '1') and lobby_gen_val is not True:
                             str_val = "false"
                             is_disabled = True
@@ -688,7 +690,9 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
                     current_val = setting_obj['value']
 
                     if key in ('start_at_the_lobby', 'start_lobby', 'no_boat_to_lobby'):
-                        lobby_gen_val = state['world_data'].get('game', {}).get('generate_lobby_chunk', {}).get('value', True)
+                        lobby_gen_val = state['world_data'].get('map', {}).get('generate_lobby_chunk', {}).get('value')
+                        if lobby_gen_val is None:
+                            lobby_gen_val = state['world_data'].get('game', {}).get('generate_lobby_chunk', {}).get('value', True)
                         if str(lobby_gen_val).lower() not in ('true', '1') and lobby_gen_val is not True:
                             clicked_input = True
                             break
@@ -697,13 +701,14 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
                     new_val = not is_true
 
                     if key in ('generate_lobby_chunk', 'spawn_lobby_chunk') and not new_val:
-                        if 'game' in state['world_data']:
-                            if 'start_at_the_lobby' in state['world_data']['game']:
-                                if isinstance(state['world_data']['game']['start_at_the_lobby'], dict):
-                                    state['world_data']['game']['start_at_the_lobby']['value'] = False
-                            if 'no_boat_to_lobby' in state['world_data']['game']:
-                                if isinstance(state['world_data']['game']['no_boat_to_lobby'], dict):
-                                    state['world_data']['game']['no_boat_to_lobby']['value'] = False
+                        for parent_k in ('map', 'game'):
+                            if parent_k in state['world_data']:
+                                if 'start_at_the_lobby' in state['world_data'][parent_k]:
+                                    if isinstance(state['world_data'][parent_k]['start_at_the_lobby'], dict):
+                                        state['world_data'][parent_k]['start_at_the_lobby']['value'] = False
+                                if 'no_boat_to_lobby' in state['world_data'][parent_k]:
+                                    if isinstance(state['world_data'][parent_k]['no_boat_to_lobby'], dict):
+                                        state['world_data'][parent_k]['no_boat_to_lobby']['value'] = False
 
                     state['world_data'][block][key]['value'] = new_val
                     _clone_to_custom(state)

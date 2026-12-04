@@ -388,7 +388,7 @@ def set_active_layer(game, layer_index, skip_cache_save=False):
         clean_containers = [c for c in game.containers if c != getattr(getattr(game, 'player', None), 'vehicle', None)]
         game.map_states[current_filename]['containers'] = clean_containers
         
-        if hasattr(game.map_manager, 'vehicles'):
+        if from_layer == 1 and hasattr(game.map_manager, 'vehicles'):
             clean_vehicles = [v for v in game.map_manager.vehicles if v != getattr(getattr(game, 'player', None), 'vehicle', None)]
             game.map_states[current_filename]['vehicles'] = clean_vehicles
 
@@ -485,13 +485,19 @@ def set_active_layer(game, layer_index, skip_cache_save=False):
                 if c.rect in obstacle_container_rects and c.rect not in game.obstacles:
                     game.obstacles.append(c.rect)
                     
-        if 'vehicles' in game.map_states[new_filename] and hasattr(game.map_manager, 'vehicles'):
+        if layer_index == 1 and 'vehicles' in game.map_states[new_filename] and hasattr(game.map_manager, 'vehicles'):
             default_veh_rects = [v.rect for v in game.map_manager.vehicles]
             game.obstacles = [obs for obs in game.obstacles if obs not in default_veh_rects]
             game.map_manager.vehicles = game.map_states[new_filename]['vehicles']
+            game.vehicles = game.map_manager.vehicles
             for v in game.map_manager.vehicles:
+                if v not in game.containers:
+                    game.containers.append(v)
                 if v.rect not in game.obstacles:
                     game.obstacles.append(v.rect)
+        elif layer_index != 1 and hasattr(game.map_manager, 'vehicles'):
+            game.map_manager.vehicles = []
+            game.vehicles = []
     else:
         
         game.items_on_ground = spawn_initial_items(game.obstacles, item_spawns)
@@ -602,10 +608,9 @@ def set_active_layer(game, layer_index, skip_cache_save=False):
     game.layer_items[layer_index] = game.items_on_ground
     game.layer_zombies[layer_index] = game.zombies
 
-    if hasattr(game, 'tiles_dirty'):
-        game.tiles_dirty = True
-    if hasattr(game, 'map_manager'):
-        game.map_manager.clear_cache()
+    game.cached_obstacle_grid = {}
+    game.cached_obstacle_count = -1
+    game.cached_obstacle_sig = None
 
     # Rebuild spatial grids immediately so ground items and lights update for the new layer
     if hasattr(game, 'spatial_manager'):

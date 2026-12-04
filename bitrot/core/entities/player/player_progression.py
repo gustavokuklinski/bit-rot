@@ -237,7 +237,7 @@ class PlayerProgression:
     def update_anxiety(self, player, game):
         nearby_zombies = 0
         det_radius_sq = core.data.config.ZOMBIE_DETECTION_RADIUS ** 2
-        for zombie in getattr(game, 'zombies', []):
+        for zombie in getattr(game, 'active_zombies', getattr(game, 'zombies', [])):
             dx = player.rect.centerx - zombie.rect.centerx
             dy = player.rect.centery - zombie.rect.centery
             if (dx*dx + dy*dy) < det_radius_sq:
