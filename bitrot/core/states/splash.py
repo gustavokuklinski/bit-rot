@@ -4,7 +4,7 @@ import os
 import math
 import pygame
 import core.data.config
-from core.data.config import GAME_WIDTH, GAME_HEIGHT, BASE_DIR, SOUND_PATH, DARK_GRAY
+from core.data.config import GAME_WIDTH, GAME_HEIGHT, BASE_DIR, SOUND_PATH, WHITE, DARK_GRAY
 
 def _resolve_asset_path(candidates):
     for path in candidates:

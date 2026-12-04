@@ -4,7 +4,7 @@ import pygame
 import math
 import random
 import core.data.config
-from core.data.config import GAME_OFFSET_X, GAME_WIDTH, GAME_HEIGHT, TILE_SIZE, TAN_SAND, DARK_UMBER, GRAY_35
+from core.data.config import GAME_OFFSET_X, GAME_WIDTH, GAME_HEIGHT, TILE_SIZE, TAN_SAND, DARK_UMBER, WHITE, GRAY_35
 from core.messages import display_message
 from core.placement import find_free_tile
 from core.data.localization import tr

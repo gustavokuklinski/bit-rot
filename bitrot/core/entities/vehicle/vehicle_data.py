@@ -2,7 +2,7 @@ import os
 import xml.etree.ElementTree as ET
 import pygame
 import random
-from core.data.config import DATA_PATH, SPRITE_PATH
+from core.data.config import DATA_PATH, SPRITE_PATH, TILE_SIZE
 
 class VehicleData:
     VEHICLE_TEMPLATES = []
@@ -41,7 +41,10 @@ class VehicleData:
                             if sprite_file:
                                 img_path = os.path.join(sprite_path, sprite_file)
                                 if os.path.exists(img_path):
-                                    images[sprite_id] = pygame.image.load(img_path).convert_alpha()
+                                    loaded_img = pygame.image.load(img_path).convert_alpha()
+                                    if loaded_img.get_size() != (TILE_SIZE, TILE_SIZE):
+                                        loaded_img = pygame.transform.scale(loaded_img, (TILE_SIZE, TILE_SIZE))
+                                    images[sprite_id] = loaded_img
                                 else:
                                     print(f"Vehicle sprite not found: {img_path}")
 

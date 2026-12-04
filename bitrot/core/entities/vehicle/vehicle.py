@@ -42,11 +42,19 @@ class Vehicle:
         self.facing = facing
         
         if isinstance(image, dict):
-            self.images = image
+            self.images = {
+                k: (pygame.transform.scale(v, (TILE_SIZE, TILE_SIZE)) if v and v.get_size() != (TILE_SIZE, TILE_SIZE) else v)
+                for k, v in image.items()
+            }
         elif image:
-            self.images['right'] = image
-        
-        self.rect = pygame.Rect(x, y, width, height)
+            scaled_img = pygame.transform.scale(image, (TILE_SIZE, TILE_SIZE)) if image.get_size() != (TILE_SIZE, TILE_SIZE) else image
+            self.images['right'] = scaled_img
+
+        if self.images:
+            self.width = TILE_SIZE
+            self.height = TILE_SIZE
+
+        self.rect = pygame.Rect(x, y, self.width, self.height)
         self.color = PURE_BLUE
         
         self.capacity = capacity
@@ -95,8 +103,9 @@ class Vehicle:
         self.generate_trunk_loot(loot_table)
         self.update_stats_from_equipment()
         
-        surf_mask = pygame.Surface((width, height), pygame.SRCALPHA)
-        pygame.draw.rect(surf_mask, WHITE_OPAQUE, pygame.Rect(2, 2, max(2, width - 4), max(2, height - 4)), border_radius=4)
+
+        surf_mask = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+        pygame.draw.rect(surf_mask, WHITE_OPAQUE, pygame.Rect(2, 2, max(2, self.width - 4), max(2, self.height - 4)), border_radius=4)
         self.mask = pygame.mask.from_surface(surf_mask)
         
         self.engine_channel = None
@@ -151,8 +160,13 @@ class Vehicle:
     @image.setter
     def image(self, value):
         if isinstance(value, dict):
-            self.images = value
+            self.images = {
+                k: (pygame.transform.scale(v, (TILE_SIZE, TILE_SIZE)) if v and v.get_size() != (TILE_SIZE, TILE_SIZE) else v)
+                for k, v in value.items()
+            }
         else:
+            if value and value.get_size() != (TILE_SIZE, TILE_SIZE):
+                value = pygame.transform.scale(value, (TILE_SIZE, TILE_SIZE))
             self.images = {'right': value}
             self.facing = 'right'
             if value:
