@@ -344,9 +344,12 @@ class ProceduralGenerator(
         self.chunk_path = [tuple(c) for c in meta.get('chunk_path', [])]
         self.active_chunks = {tuple(c) for c in meta.get('active_chunks', self.chunk_path)}
         self.isolated_island_chunks = {tuple(c) for c in meta.get('isolated_island_chunks', [])}
-        self.start_chunk = tuple(meta.get('start_chunk', self.chunk_path[0]))
-        self.military_chunk = tuple(meta.get('military_chunk', self.chunk_path[-1]))
-        self.lobby_chunk = tuple(meta.get('lobby_chunk', self.start_chunk))
+        start_c = meta.get('start_chunk')
+        self.start_chunk = tuple(start_c) if start_c else (self.chunk_path[0] if self.chunk_path else (0, 0))
+        mil_c = meta.get('military_chunk')
+        self.military_chunk = tuple(mil_c) if mil_c else None
+        lobby_c = meta.get('lobby_chunk')
+        self.lobby_chunk = tuple(lobby_c) if lobby_c else None
         self.connections_grid = meta.get('connections_grid', [])
         self.chunk_priority_map = {
             tuple(map(int, k.split('_'))): v

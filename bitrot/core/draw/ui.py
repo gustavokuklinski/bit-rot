@@ -528,10 +528,8 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
 
     is_hovered = box_rect.collidepoint(mouse_pos)
 
-    # 1. Background Box & Border
-    bg_surf = pygame.Surface((box_w, box_h), pygame.SRCALPHA)
-    bg_surf.fill(PANEL_OVERLAY_235)
-    surface.blit(bg_surf, (start_x, start_y))
+    # 1. Background Box & Border (Opaque solid panel, no per-frame alpha surface)
+    pygame.draw.rect(surface, PANEL_COLOR, box_rect, border_radius=4)
 
     border_color = YELLOW if is_hovered else GRAY_70
     pygame.draw.rect(surface, border_color, box_rect, 1, border_radius=4)
@@ -653,11 +651,12 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     # Show chunk coordinates at the top-right of mini GPS map in small font (font_14)
     hud_coord = f"L{current_layer} {match.group(1)}_{match.group(2)}" if match else f"L{current_layer}"
     hc_surf = font_14.render(hud_coord, False, YELLOW)
-    hc_pill = pygame.Surface((hc_surf.get_width() + 6, hc_surf.get_height() + 4), pygame.SRCALPHA)
-    hc_pill.fill(GRAY_15_OVERLAY_195)
-    hc_x = map_rect.right - hc_pill.get_width() - 2
+    hc_w = hc_surf.get_width() + 6
+    hc_h = hc_surf.get_height() + 4
+    hc_x = map_rect.right - hc_w - 2
     hc_y = map_rect.y + 2
-    surface.blit(hc_pill, (hc_x, hc_y))
+    hc_rect = pygame.Rect(hc_x, hc_y, hc_w, hc_h)
+    pygame.draw.rect(surface, GRAY_25, hc_rect, border_radius=2)
     surface.blit(hc_surf, (hc_x + 3, hc_y + 2))
 
     return (box_rect, f"{tr('ui', 'GPS Minimap')} ({tr('ui', 'Click to open')})")
@@ -803,10 +802,8 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
         max_text_w = max((font_12.size(txt)[0] for txt, _ in wrapped_lines), default=100)
         bg_rect = pygame.Rect(start_x - pad, start_y - pad, max_text_w + (pad * 2), total_h + (pad * 2))
 
-        bg_surf = pygame.Surface((bg_rect.width, bg_rect.height), pygame.SRCALPHA)
-        bg_surf.fill(GRAY_15_OVERLAY_160)
-        surface.blit(bg_surf, bg_rect.topleft)
-        pygame.draw.rect(surface, GRAY_60_OVERLAY_180, bg_rect, 1, border_radius=4)
+        pygame.draw.rect(surface, PANEL_COLOR, bg_rect, border_radius=4)
+        pygame.draw.rect(surface, GRAY_60, bg_rect, 1, border_radius=4)
 
         curr_y = start_y
         for txt, color in wrapped_lines:

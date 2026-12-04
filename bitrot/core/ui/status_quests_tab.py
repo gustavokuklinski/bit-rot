@@ -3,6 +3,7 @@
 import pygame
 import os
 import json
+import core.data.config
 from core.data.config import *
 from core.ui.tooltip import draw_tooltip
 from core.entities.item.item import Item

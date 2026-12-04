@@ -475,7 +475,7 @@ def respawn_player_in_world(game, new_player_data, save_folder_name):
 
         if not respawned_at_custom:
             start_at_lobby = getattr(core.data.config, 'START_AT_THE_LOBBY', True)
-            if start_at_lobby and hasattr(game, 'generator') and hasattr(game.generator, 'lobby_chunk'):
+            if start_at_lobby and getattr(game, 'generator', None) and getattr(game.generator, 'lobby_chunk', None) is not None:
                 lobby_gx, lobby_gy = game.generator.lobby_chunk
                 teleport_player_to_chunk(game, lobby_gx, lobby_gy)
             else:
@@ -712,7 +712,7 @@ def start_new_game(game, player_data, save_dir_name=None, spawn_entities=True):
     if hasattr(game, 'map_width_pixels') and hasattr(game, 'map_height_pixels'):
         game.quadtree = Quadtree(pygame.Rect(0, 0, game.map_width_pixels, game.map_height_pixels))
     
-    is_in_lobby = getattr(game, 'generator', None) and hasattr(game.generator, 'lobby_chunk') and \
+    is_in_lobby = getattr(game, 'generator', None) and getattr(game.generator, 'lobby_chunk', None) is not None and \
                   game.generator.start_chunk == game.generator.lobby_chunk
 
     if spawn_entities:

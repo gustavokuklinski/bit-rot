@@ -1,0 +1,26 @@
+{
+  "player_builds": {
+    "mercenary": {
+      "name": "Mercenary",
+      "subtitle": "Kill or be Killed",
+      "description": "The mission's above everything.",
+      "color": [255, 206, 149],
+      "profession": "Military",
+      "clothes": {
+        "head": "Balaclava",
+        "feet": "Military Boots",
+        "body": "Military Tshirt",
+        "arms": "Special Force Jacket",
+        "legs": "Special Force Pants"
+      },
+      "items": [
+        "ID",
+        "Mobile off",
+        "USP",
+        "UMP",
+        "Ammo Box ACP45",
+        "Cartography Sector [MAP_POS]"
+      ]
+    }
+  }
+}

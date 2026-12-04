@@ -2,14 +2,12 @@
   "player_builds": {
     "civilian": {
       "name": "Civilian",
-      "subtitle": "Main Work Force",
+      "subtitle": "Cheap work force",
       "description": "The main work force who paid to be safe and get a part of the new world.",
       "color": [255, 206, 149],
       "profession": "Civilian",
       "clothes": {
-        "feet": "Sneakers",
-        "body": "Next Petrol Tshirt",
-        "legs": "Jeans Short"
+        "feet": "Sneakers"
       },
       "items": [
         "ID",

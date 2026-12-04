@@ -566,9 +566,9 @@ def draw_select_character_screen(game, state, mouse_pos):
     sub_text = font_12.render(tr('ui', "Select your origin to begin your journey"), False, GRAY_160)
 
     id_bar_h = S(28)
-    card_w = S(270)
+    card_w = S(255)
     card_h = S(350)
-    spacing = S(25)
+    spacing = S(20)
     btn_h = S(42)
 
     total_screen_h = (
@@ -635,7 +635,7 @@ def draw_select_character_screen(game, state, mouse_pos):
     game.game_screen.blit(f_surf, f_surf.get_rect(center=female_rect.center))
 
     # 3. Cards Carousel Layout
-    total_w = (card_w * 3) + (spacing * 2)
+    total_w = (card_w * 4) + (spacing * 3)
     start_x = center_x - (total_w // 2)
     card_y = id_bar_y + id_bar_h + S(14)
 
@@ -652,11 +652,11 @@ def draw_select_character_screen(game, state, mouse_pos):
     }
 
     # 6 Preset Classes (3 visible at once in carousel)
-    max_carousel_idx = max(0, len(CHARACTER_CLASSES) - 3)
+    max_carousel_idx = max(0, len(CHARACTER_CLASSES) - 4)
     carousel_idx = max(0, min(state['char_carousel_index'], max_carousel_idx))
     state['char_carousel_index'] = carousel_idx
 
-    visible_classes = CHARACTER_CLASSES[carousel_idx : carousel_idx + 3]
+    visible_classes = CHARACTER_CLASSES[carousel_idx : carousel_idx + 4]
     hovered_class = None
 
     # Navigation Arrows
@@ -667,7 +667,7 @@ def draw_select_character_screen(game, state, mouse_pos):
     can_prev = carousel_idx > 0
     can_next = carousel_idx < max_carousel_idx
 
-    if len(CHARACTER_CLASSES) > 3:
+    if len(CHARACTER_CLASSES) > 4:
         prev_hover = prev_arrow_rect.collidepoint(mouse_pos) and can_prev
         next_hover = next_arrow_rect.collidepoint(mouse_pos) and can_next
 
@@ -931,7 +931,7 @@ def handle_select_character_events(game, state, event, mouse_pos, clickable_rect
     # Mouse Wheel for Cards Carousel
     elif event.type == pygame.MOUSEWHEEL:
         cur_idx = state.get('char_carousel_index', 0)
-        max_idx = max(0, len(CHARACTER_CLASSES) - 3)
+        max_idx = max(0, len(CHARACTER_CLASSES) - 4)
         if event.y < 0:
             state['char_carousel_index'] = min(max_idx, cur_idx + 1)
         elif event.y > 0:
@@ -945,7 +945,7 @@ def handle_select_character_events(game, state, event, mouse_pos, clickable_rect
             return
 
         if clickable_rects.get('next_arrow') and clickable_rects['next_arrow'].collidepoint(mouse_pos):
-            max_idx = max(0, len(CHARACTER_CLASSES) - 3)
+            max_idx = max(0, len(CHARACTER_CLASSES) - 4)
             state['char_carousel_index'] = min(max_idx, state.get('char_carousel_index', 0) + 1)
             return
 

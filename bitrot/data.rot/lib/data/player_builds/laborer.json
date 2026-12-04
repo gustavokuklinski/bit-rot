@@ -1,9 +1,9 @@
 {
   "player_builds": {
-    "worker": {
-      "name": "Worker",
-      "subtitle": "Deep Extraction and Refine",
-      "description": "The tech to deep explore the rocks and wells to refine and distribuite vaccines to the world.",
+    "laborer": {
+      "name": "Laborer",
+      "subtitle": "Skilled maintenance",
+      "description": "Next Petrol work force.",
       "color": [255, 206, 149],
       "profession": "Maintenance",
       "clothes": {
@@ -15,8 +15,7 @@
       "items": [
         "ID",
         "Wallet",
-        "38 Revolver",
-        "Crowbar",
+        "Toolkit",
         "Cartography Sector [MAP_POS]"
       ]
     }
