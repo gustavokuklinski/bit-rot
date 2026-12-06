@@ -163,6 +163,50 @@ class ModManager:
         except Exception as e:
             print(f"[ModManager] Error saving mod preferences: {e}")
 
+    @staticmethod
+    def normalize_lang_code(raw_code):
+        raw = str(raw_code).strip()
+        if "_" in raw:
+            parts = raw.split("_", 1)
+            return f"{parts[0].lower()}_{parts[1].upper()}"
+        return raw.lower()
+
+    def get_enabled_languages(self):
+        """
+        Returns default 'en_US' followed by all enabled mods prefixed with 'language_'.
+        Each entry is {'code': str, 'label': str, 'mod_name': str | None}.
+        """
+        languages = [{'code': 'en_US', 'label': 'en_US', 'mod_name': None}]
+        seen_codes = {'en_us'}
+
+        for mod_name in self.enabled_mods:
+            mod_info = self.available_mods.get(mod_name)
+            if not mod_info:
+                continue
+            folder = mod_info.get("folder", "")
+            cfg = mod_info.get("config", {})
+
+            raw_code = None
+            if folder.lower().startswith("language_"):
+                raw_code = folder[len("language_"):]
+            elif mod_name.lower().startswith("language_"):
+                raw_code = mod_name[len("language_"):]
+
+            if not raw_code:
+                continue
+
+            code = self.normalize_lang_code(cfg.get("language") or cfg.get("lang_code") or raw_code)
+            if code.lower() in seen_codes:
+                continue
+            seen_codes.add(code.lower())
+            languages.append({
+                'code': code,
+                'label': code,
+                'mod_name': mod_name
+            })
+
+        return languages
+
     def get_mod_translation_files(self, mod_name, lang_code):
         """Discovers all XML translation files provided by a specific mod for lang_code."""
         if mod_name not in self.available_mods:
@@ -185,16 +229,20 @@ class ModManager:
                 for f in sorted(os.listdir(c_dir)):
                     full_p = os.path.join(c_dir, f)
                     if os.path.isfile(full_p) and f.endswith(".xml"):
-                        if lang_code in f or f.startswith(lang_code):
+                        f_low = f.lower()
+                        lang_low = lang_code.lower()
+                        if lang_low in f_low or f_low.startswith(lang_low):
                             norm = os.path.normpath(full_p)
                             if norm not in seen:
                                 seen.add(norm)
                                 found_files.append(norm)
 
         if not found_files and os.path.exists(mod_path):
+            lang_low = lang_code.lower()
             for root, _, files in os.walk(mod_path):
                 for f in sorted(files):
-                    if f.endswith(".xml") and (lang_code in f or f.startswith(lang_code)):
+                    f_low = f.lower()
+                    if f.endswith(".xml") and (lang_low in f_low or f_low.startswith(lang_low)):
                         norm = os.path.normpath(os.path.join(root, f))
                         if norm not in seen:
                             seen.add(norm)

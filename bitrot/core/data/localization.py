@@ -34,6 +34,18 @@ def load_language(lang_code="pt_BR"):
     global translations
     translations.clear()
 
+    # Validate requested language against default ('en_US') + enabled language_* mods
+    enabled_langs = mod_manager.get_enabled_languages()
+    matched_code = next(
+        (item['code'] for item in enabled_langs if item['code'].lower() == str(lang_code).lower()),
+        None
+    )
+    if matched_code is None:
+        matched_code = 'en_US'
+        import core.data.config as config
+        config.GAME_LANGUAGE = matched_code
+    lang_code = matched_code
+
     lang_dir = os.path.join(BASE_DIR, "data.rot", "lib", "lang")
 
     standard_files = [
@@ -43,9 +55,17 @@ def load_language(lang_code="pt_BR"):
         f"{lang_code}_traits.xml"
     ]
 
+    # Case-insensitive filename lookup in base lang_dir
+    base_files_lower = {}
+    if os.path.isdir(lang_dir):
+        for fname in os.listdir(lang_dir):
+            base_files_lower[fname.lower()] = os.path.join(lang_dir, fname)
+
     # 1. Parse base language files first as the baseline
     for filename in standard_files:
         base_path = os.path.join(lang_dir, filename)
+        if not os.path.exists(base_path):
+            base_path = base_files_lower.get(filename.lower(), base_path)
         if os.path.exists(base_path):
             try:
                 _parse_xml_to_dict(base_path)

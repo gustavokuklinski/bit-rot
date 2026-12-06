@@ -5,7 +5,7 @@ import os
 import subprocess
 import core.data.config
 from core.data.config import *
-from core.data.localization import tr
+from core.data.localization import tr, load_language
 from core.ui.modals import draw_scrollbar
 from core.systems.mod_manager import mod_manager
 from core.ui.helpers.trait_config_loader import sanitize_config_dict
@@ -175,15 +175,51 @@ class PreferencesMenuUI:
         self.dragging_slider = None
         self.available_resolutions = []
 
+        self.lang_dd_open = False
+        self.lang_dd_scroll = 0
+        self.lang_dd_rect = None
+        self.lang_dd_popup_rect = None
+        self.lang_dd_option_rects = []
+        self.lang_dd_max_scroll = 0
+
+    def _sync_language_with_enabled_mods(self, apply_live=False):
+        enabled_langs = mod_manager.get_enabled_languages()
+        enabled_codes = [l['code'] for l in enabled_langs]
+
+        ui_lang_node = self.settings_data.get('ui', {}).get('language')
+        if isinstance(ui_lang_node, dict):
+            cur_val = str(ui_lang_node.get('value', 'en_US'))
+            matched = next((c for c in enabled_codes if c.lower() == cur_val.lower()), None)
+            ui_lang_node['value'] = matched if matched else 'en_US'
+
+        if apply_live:
+            cur_global = str(getattr(core.data.config, 'GAME_LANGUAGE', 'en_US'))
+            if not any(c.lower() == cur_global.lower() for c in enabled_codes):
+                core.data.config.save_language_to_config('en_US')
+                load_language('en_US')
+
     def toggle(self):
         self.active = not self.active
         self.scroll_offset_y = 0
         self.dragging_slider = None
         self.active_setting = None
+        self.lang_dd_open = False
+        self.lang_dd_scroll = 0
+        self.lang_dd_rect = None
+        self.lang_dd_popup_rect = None
+        self.lang_dd_option_rects = []
         if self.active:
             path = core.data.config.get_preferences_path()
             self.settings_data = load_preferences_data(path)
             self.available_resolutions = get_available_resolutions()
+            ui_cfg = self.settings_data.setdefault('ui', {})
+            if 'language' not in ui_cfg:
+                ui_cfg['language'] = {
+                    'value': getattr(core.data.config, 'GAME_LANGUAGE', 'en_US'),
+                    'name': 'Language',
+                    'default': 'en_US'
+                }
+            self._sync_language_with_enabled_mods(apply_live=True)
             player_cfg = self.settings_data.setdefault('player', {})
             if 'view_radius' not in player_cfg:
                 cur_vr = int(getattr(core.data.config, 'BASE_PLAYER_VIEW_RADIUS', 12 * TILE_SIZE) // TILE_SIZE)
@@ -393,8 +429,11 @@ class PreferencesMenuUI:
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
-                    self.active = False
-                    self.dragging_slider = None
+                    if self.lang_dd_open:
+                        self.lang_dd_open = False
+                    else:
+                        self.active = False
+                        self.dragging_slider = None
                     continue
 
                 if self.active_setting:
@@ -410,6 +449,9 @@ class PreferencesMenuUI:
                     continue
 
             if event.type == pygame.MOUSEWHEEL:
+                if self.lang_dd_open and self.lang_dd_popup_rect and self.lang_dd_popup_rect.collidepoint(mouse_pos):
+                    self.lang_dd_scroll = max(0, min(self.lang_dd_scroll - event.y, self.lang_dd_max_scroll))
+                    continue
                 self.scroll_offset_y -= event.y * int(30 * UI_SCALE)
                 self._clamp_scroll()
                 continue
@@ -451,12 +493,39 @@ class PreferencesMenuUI:
                 self.active_setting = None
                 _, _, _, _, tab_rects, list_rect, bar_rect, apply_btn, reset_btn, back_btn = self.get_rects()
 
+                if self.lang_dd_open and self.active_tab == 'ui':
+                    picked_lang = None
+                    for opt_code, opt_rect in self.lang_dd_option_rects:
+                        if opt_rect.collidepoint(mouse_pos):
+                            picked_lang = opt_code
+                            break
+
+                    if picked_lang:
+                        self.settings_data.setdefault('ui', {}).setdefault('language', {})['value'] = picked_lang
+                        self.lang_dd_open = False
+                        if game and hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_hover()
+                        continue
+
+                    if self.lang_dd_popup_rect and self.lang_dd_popup_rect.collidepoint(mouse_pos):
+                        continue
+
+                    self.lang_dd_open = False
+                    if self.lang_dd_rect and self.lang_dd_rect.collidepoint(mouse_pos):
+                        if game and hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_hover()
+                        continue
+                    continue
+
                 if back_btn.collidepoint(mouse_pos):
+                    self.lang_dd_open = False
                     self.active = False
                     self.dragging_slider = None
                     continue
 
                 if apply_btn.collidepoint(mouse_pos):
+                    self.lang_dd_open = False
+                    self._sync_language_with_enabled_mods(apply_live=False)
                     save_preferences_xml(self.settings_data, core.data.config.get_preferences_path(for_save=True))
 
                     # Check if any setting marked restart=true changed value
@@ -483,9 +552,9 @@ class PreferencesMenuUI:
                     else:
                         # Apply live runtime preferences without restarting
                         new_lang = self.settings_data.get('ui', {}).get('language', {}).get('value')
-                        if new_lang and new_lang != core.data.config.GAME_LANGUAGE:
+                        if new_lang and str(new_lang).lower() != str(core.data.config.GAME_LANGUAGE).lower():
                             core.data.config.save_language_to_config(new_lang)
-                            core.data.localization.load_language(new_lang)
+                            load_language(new_lang)
 
                         vr_val = self.settings_data.get('player', {}).get('view_radius', {}).get('value')
                         if vr_val is not None:
@@ -504,6 +573,7 @@ class PreferencesMenuUI:
                         continue
 
                 if reset_btn.collidepoint(mouse_pos):
+                    self.lang_dd_open = False
                     for block, settings in self.settings_data.items():
                         for key, setting_obj in settings.items():
                             if block == 'player' and key == 'zoom' and isinstance(setting_obj, dict):
@@ -525,6 +595,10 @@ class PreferencesMenuUI:
                                     except Exception:
                                         pass
                     save_preferences_xml(self.settings_data, core.data.config.get_preferences_path(for_save=True))
+                    def_lang = self.settings_data.get('ui', {}).get('language', {}).get('value', 'en_US')
+                    if str(def_lang).lower() != str(core.data.config.GAME_LANGUAGE).lower():
+                        core.data.config.save_language_to_config(def_lang)
+                        load_language(def_lang)
 
                     continue
 
@@ -537,6 +611,7 @@ class PreferencesMenuUI:
                             self.scroll_offset_y = 0
                             self.dragging_slider = None
                             self.active_setting = None
+                            self.lang_dd_open = False
                             if game and hasattr(game, 'sound_manager'):
                                 game.sound_manager.play_ui_hover()
                         tab_clicked = True
@@ -579,6 +654,7 @@ class PreferencesMenuUI:
                                         'enabled': mod_manager.enabled_mods,
                                         'order': mod_manager.mods_order
                                     }
+                                    self._sync_language_with_enabled_mods(apply_live=True)
                                     if game and hasattr(game, 'sound_manager'):
                                         game.sound_manager.play_ui_hover()
                                     clicked_input = True
@@ -637,11 +713,16 @@ class PreferencesMenuUI:
                             elif input_rect.collidepoint(mouse_pos):
                                 str_val = str(val_data.get('value')).lower()
                                 is_bool = str_val in ('true', 'false')
-                                is_cycle = (key in ['language', 'resolution', 'ui_resolution', 'window_mode', 'view_radius'])
+                                is_cycle = (key in ['resolution', 'ui_resolution', 'window_mode', 'view_radius'])
 
                                 dir_step = -1 if mouse_pos[0] < input_rect.centerx else 1
 
-                                if is_bool:
+                                if key == 'language':
+                                    self.lang_dd_open = not self.lang_dd_open
+                                    self.lang_dd_scroll = 0
+                                    if game and hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_hover()
+                                elif is_bool:
                                     new_val = "false" if str_val == "true" else "true"
                                     self.settings_data[block][key]['value'] = new_val
 
@@ -664,14 +745,6 @@ class PreferencesMenuUI:
                                                 break
                                         new_idx = (idx + dir_step) % len(res_list)
                                         self.settings_data[block][key]['value'] = res_list[new_idx]
-                                        if game and hasattr(game, 'sound_manager'):
-                                            game.sound_manager.play_ui_hover()
-
-                                    elif key == 'language':
-                                        langs = ['en_US', 'pt_BR']
-                                        idx = langs.index(str(val_data['value'])) if str(val_data['value']) in langs else 0
-                                        new_val = langs[(idx + dir_step) % len(langs)]
-                                        self.settings_data[block][key]['value'] = new_val
                                         if game and hasattr(game, 'sound_manager'):
                                             game.sound_manager.play_ui_hover()
 
@@ -888,12 +961,13 @@ class PreferencesMenuUI:
                     str_val = str(val).lower()
                     is_bool = str_val in ('true', 'false')
                     is_volume = 'volume' in key
-                    is_cycle = (key in ['language', 'resolution', 'ui_resolution', 'window_mode', 'view_radius'])
+                    is_lang_dd = (key == 'language')
+                    is_cycle = (key in ['resolution', 'ui_resolution', 'window_mode', 'view_radius'])
 
                     is_zoom = (block == 'player' and key == 'zoom')
 
                     friendly_text = _get_friendly_value_display(key, val)
-                    if friendly_text and not is_bool and not is_cycle and not is_volume and not is_zoom:
+                    if friendly_text and not is_bool and not is_cycle and not is_lang_dd and not is_volume and not is_zoom:
                         info_surf = font_12.render(friendly_text, False, GRAY)
                         screen.blit(info_surf, (input_rect.x - info_surf.get_width() - S(15), row_rect.centery - info_surf.get_height()//2))
 
@@ -942,6 +1016,38 @@ class PreferencesMenuUI:
 
                     # 2. Carousels & Selectors (Resolution, Language, Window Mode, Booleans)
                     # Rendered with exact standard polygon arrows matching world.py and player_setup.py
+                    elif is_lang_dd:
+                        self.lang_dd_rect = input_rect
+                        enabled_langs = mod_manager.get_enabled_languages()
+                        matched_lang = next(
+                            (l for l in enabled_langs if l['code'].lower() == str(val).lower()),
+                            enabled_langs[0]
+                        )
+                        if matched_lang['code'].lower() != str(val).lower():
+                            val_data['value'] = matched_lang['code']
+
+                        bg_color = GRAY_70 if (hovered or self.lang_dd_open) else GRAY_50
+                        border_col = YELLOW if self.lang_dd_open else WHITE
+                        pygame.draw.rect(screen, bg_color, input_rect, border_radius=3)
+                        pygame.draw.rect(screen, border_col, input_rect, 1, border_radius=3)
+
+                        txt_surf = font_12.render(matched_lang['label'], False, YELLOW if self.lang_dd_open else WHITE)
+                        screen.blit(txt_surf, (input_rect.centerx - txt_surf.get_width()//2, input_rect.centery - txt_surf.get_height()//2))
+
+                        arrow_cx = input_rect.right - S(12)
+                        if self.lang_dd_open:
+                            pygame.draw.polygon(screen, YELLOW, [
+                                (arrow_cx, input_rect.centery - S(3)),
+                                (arrow_cx - S(5), input_rect.centery + S(3)),
+                                (arrow_cx + S(5), input_rect.centery + S(3)),
+                            ])
+                        else:
+                            pygame.draw.polygon(screen, WHITE, [
+                                (arrow_cx, input_rect.centery + S(3)),
+                                (arrow_cx - S(5), input_rect.centery - S(3)),
+                                (arrow_cx + S(5), input_rect.centery - S(3)),
+                            ])
+
                     elif is_bool or is_cycle:
                         bg_color = GRAY_70 if hovered else GRAY_50
                         pygame.draw.rect(screen, bg_color, input_rect, border_radius=3)
@@ -950,8 +1056,6 @@ class PreferencesMenuUI:
                         if is_bool:
                             label_str = tr('ui', "True") if str_val == "true" else tr('ui', "False")
                         elif key in ['resolution', 'ui_resolution']:
-                            label_str = str(val)
-                        elif key == 'language':
                             label_str = str(val)
                         elif key == 'window_mode':
                             label_str = tr('ui', str(val).capitalize())
@@ -989,6 +1093,59 @@ class PreferencesMenuUI:
 
         screen.set_clip(old_clip)
         draw_scrollbar(screen, {}, bar_rect, list_rect.height, self._get_total_content_height(), self.scroll_offset_y)
+
+        self.lang_dd_popup_rect = None
+        self.lang_dd_option_rects = []
+        if self.active_tab == 'ui' and self.lang_dd_open and self.lang_dd_rect:
+            enabled_langs = mod_manager.get_enabled_languages()
+            cur_val = str(self.settings_data.get('ui', {}).get('language', {}).get('value', 'en_US'))
+            opt_h = S(28)
+            max_visible = 6
+            self.lang_dd_max_scroll = max(0, len(enabled_langs) - max_visible)
+            self.lang_dd_scroll = max(0, min(self.lang_dd_scroll, self.lang_dd_max_scroll))
+
+            vis_count = min(len(enabled_langs), max_visible)
+            popup_h = vis_count * opt_h
+            if self.lang_dd_rect.bottom + popup_h + S(4) > bg_rect.bottom - S(10) and self.lang_dd_rect.top - popup_h - S(2) >= list_rect.top:
+                popup_y = self.lang_dd_rect.top - popup_h - S(2)
+            else:
+                popup_y = self.lang_dd_rect.bottom + S(2)
+
+            popup_rect = pygame.Rect(self.lang_dd_rect.x, popup_y, self.lang_dd_rect.width, popup_h)
+            self.lang_dd_popup_rect = popup_rect
+
+            pygame.draw.rect(screen, DARK_GRAY, popup_rect, border_radius=4)
+            pygame.draw.rect(screen, WHITE, popup_rect, width=1, border_radius=4)
+
+            needs_bar = len(enabled_langs) > max_visible
+            opt_w = popup_rect.width - (S(10) if needs_bar else 0)
+
+            for i in range(vis_count):
+                idx = self.lang_dd_scroll + i
+                if idx >= len(enabled_langs):
+                    break
+                entry = enabled_langs[idx]
+                opt_rect = pygame.Rect(popup_rect.x, popup_rect.y + i * opt_h, opt_w, opt_h)
+                is_opt_hover = opt_rect.collidepoint(mouse_pos)
+                is_selected = (entry['code'].lower() == cur_val.lower())
+
+                if is_opt_hover:
+                    pygame.draw.rect(screen, GRAY_70, opt_rect, border_radius=3)
+                    hovered_pref_id = f"lang_opt_{entry['code']}"
+
+                txt_col = YELLOW if is_opt_hover else (LIGHT_GREEN if is_selected else WHITE)
+                opt_surf = font_12.render(entry['label'], False, txt_col)
+                screen.blit(opt_surf, (opt_rect.centerx - opt_surf.get_width() // 2, opt_rect.centery - opt_surf.get_height() // 2))
+                self.lang_dd_option_rects.append((entry['code'], opt_rect))
+
+            if needs_bar:
+                b_x = popup_rect.right - S(8)
+                b_track = pygame.Rect(b_x, popup_rect.y + S(3), S(5), popup_rect.height - S(6))
+                pygame.draw.rect(screen, GRAY_40, b_track, border_radius=2)
+                h_h = max(S(14), int((vis_count / len(enabled_langs)) * b_track.height))
+                pct = self.lang_dd_scroll / max(1, self.lang_dd_max_scroll)
+                h_y = b_track.y + int(pct * (b_track.height - h_h))
+                pygame.draw.rect(screen, GRAY_150, pygame.Rect(b_x, h_y, S(5), h_h), border_radius=2)
 
         # Hover audio tracker
         if apply_btn.collidepoint(mouse_pos):

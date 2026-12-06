@@ -73,7 +73,7 @@ def draw_btn(surface, rect, text, mouse_pos, enabled=True):
     txt_rect = txt_surf.get_rect(center=rect.center)
     surface.blit(txt_surf, txt_rect)
 
-def draw_menu(screen, mouse_pos, has_save=False):
+def draw_menu(screen, mouse_pos, has_save=False, lang_dd_open=False, lang_dd_scroll=0):
     scale = UI_SCALE
     def S(val): return int(val * scale)
 
@@ -188,50 +188,97 @@ def draw_menu(screen, mouse_pos, has_save=False):
         
         controls_rect = controls_bg_rect
 
-    langs = get_available_languages()
-    flag_rects = []
-    
-    flag_x = center_offset_x + S(1260)
-    flag_y = center_offset_y + S(20)
-    hovered_wip = False
-    
-    for lang in reversed(langs):
-        if lang['img']:
-            bg_rect = pygame.Rect(0, 0, lang['img'].get_width() + S(16), lang['img'].get_height() + S(12))
-            bg_rect.topright = (flag_x, flag_y)
-            
-            rect = lang['img'].get_rect(center=bg_rect.center)
-            
-            is_hovered = bg_rect.collidepoint(mouse_pos)
-            is_selected = (lang['name'] == core.data.config.GAME_LANGUAGE)
-            
-            bg_color = GRAY_80 if is_hovered else GRAY_60
-            
-            pygame.draw.rect(screen, bg_color, bg_rect, border_radius=6)
-            
-            if is_selected:
-                pygame.draw.rect(screen, GRAY_150, bg_rect, width=2, border_radius=6)
-            else:
-                pygame.draw.rect(screen, GRAY_40, bg_rect, width=1, border_radius=6)
-                
-            screen.blit(lang['img'], rect)
-            flag_rects.append({'rect': bg_rect, 'name': lang['name']})
-            
-            if bg_rect.collidepoint(mouse_pos) and lang['wip']:
-                hovered_wip = True
-                
-            flag_x -= (bg_rect.width + S(15))
-            
-    if hovered_wip:
-        wip_text = "Some translations may be incomplete"
-        tooltip_text = font_16.render(wip_text, False, WHITE)
-        tooltip_rect = tooltip_text.get_rect(topright=(center_offset_x + S(1260), flag_y + S(45)))
-        bg_rect = tooltip_rect.inflate(S(10), S(10))
-        
-        s = pygame.Surface((bg_rect.width, bg_rect.height), pygame.SRCALPHA)
-        s.fill(BLACK_OVERLAY_220)
-        screen.blit(s, bg_rect.topleft)
-        pygame.draw.rect(screen, WHITE, bg_rect, 1)
-        screen.blit(tooltip_text, tooltip_rect)
+    enabled_langs = mod_manager.get_enabled_languages()
+    cur_lang = core.data.config.GAME_LANGUAGE
+    active_lang_entry = next(
+        (l for l in enabled_langs if l['code'].lower() == str(cur_lang).lower()),
+        enabled_langs[0]
+    )
+    if active_lang_entry['code'].lower() != str(cur_lang).lower():
+        core.data.config.save_language_to_config(active_lang_entry['code'])
+        import core.data.localization as localization
+        localization.load_language(active_lang_entry['code'])
 
-    return start_rect, sandbox_rect, load_rect, settings_rect, quit_rect, flag_rects, help_rect, controls_rect
+    dd_w, dd_h = S(150), S(32)
+    dd_rect = pygame.Rect(0, 0, dd_w, dd_h)
+    dd_rect.topright = (center_offset_x + S(1260), center_offset_y + S(20))
+
+    lbl_surf = font_12.render(f"{tr('ui', 'Language')}:", False, GRAY_180)
+    screen.blit(lbl_surf, lbl_surf.get_rect(midright=(dd_rect.left - S(10), dd_rect.centery)))
+
+    is_dd_hover = dd_rect.collidepoint(mouse_pos)
+    dd_bg = GRAY_80 if (is_dd_hover or lang_dd_open) else GRAY_60
+    dd_border = YELLOW if lang_dd_open else (WHITE if is_dd_hover else GRAY_40)
+    pygame.draw.rect(screen, dd_bg, dd_rect, border_radius=6)
+    pygame.draw.rect(screen, dd_border, dd_rect, width=1, border_radius=6)
+
+    cur_txt_surf = font_12.render(active_lang_entry['label'], False, YELLOW if lang_dd_open else WHITE)
+    cur_txt_rect = cur_txt_surf.get_rect(midleft=(dd_rect.x + S(12), dd_rect.centery))
+    screen.blit(cur_txt_surf, cur_txt_rect)
+
+    arrow_cx = dd_rect.right - S(14)
+    if lang_dd_open:
+        pygame.draw.polygon(screen, YELLOW, [
+            (arrow_cx, dd_rect.centery - S(3)),
+            (arrow_cx - S(5), dd_rect.centery + S(3)),
+            (arrow_cx + S(5), dd_rect.centery + S(3)),
+        ])
+    else:
+        pygame.draw.polygon(screen, WHITE, [
+            (arrow_cx, dd_rect.centery + S(3)),
+            (arrow_cx - S(5), dd_rect.centery - S(3)),
+            (arrow_cx + S(5), dd_rect.centery - S(3)),
+        ])
+
+    popup_rect = None
+    option_rects = []
+    max_visible = 6
+    max_scroll = max(0, len(enabled_langs) - max_visible)
+    clamped_scroll = max(0, min(lang_dd_scroll, max_scroll))
+
+    if lang_dd_open and enabled_langs:
+        opt_h = S(30)
+        vis_count = min(len(enabled_langs), max_visible)
+        popup_h = vis_count * opt_h
+        popup_rect = pygame.Rect(dd_rect.x, dd_rect.bottom + S(4), dd_rect.width, popup_h)
+
+        pygame.draw.rect(screen, DARK_GRAY, popup_rect, border_radius=4)
+        pygame.draw.rect(screen, WHITE, popup_rect, width=1, border_radius=4)
+
+        needs_bar = len(enabled_langs) > max_visible
+        opt_w = popup_rect.width - (S(10) if needs_bar else 0)
+
+        for i in range(vis_count):
+            idx = clamped_scroll + i
+            if idx >= len(enabled_langs):
+                break
+            entry = enabled_langs[idx]
+            opt_rect = pygame.Rect(popup_rect.x, popup_rect.y + i * opt_h, opt_w, opt_h)
+            is_opt_hover = opt_rect.collidepoint(mouse_pos)
+            is_selected = (entry['code'].lower() == active_lang_entry['code'].lower())
+
+            if is_opt_hover:
+                pygame.draw.rect(screen, GRAY_70, opt_rect, border_radius=3)
+
+            txt_col = YELLOW if is_opt_hover else (LIGHT_GREEN if is_selected else WHITE)
+            opt_surf = font_12.render(entry['label'], False, txt_col)
+            screen.blit(opt_surf, opt_surf.get_rect(midleft=(opt_rect.x + S(12), opt_rect.centery)))
+            option_rects.append((entry['code'], opt_rect))
+
+        if needs_bar:
+            bar_x = popup_rect.right - S(8)
+            bar_track = pygame.Rect(bar_x, popup_rect.y + S(3), S(5), popup_rect.height - S(6))
+            pygame.draw.rect(screen, GRAY_40, bar_track, border_radius=2)
+            handle_h = max(S(14), int((vis_count / len(enabled_langs)) * bar_track.height))
+            pct = clamped_scroll / max(1, max_scroll)
+            handle_y = bar_track.y + int(pct * (bar_track.height - handle_h))
+            pygame.draw.rect(screen, GRAY_150, pygame.Rect(bar_x, handle_y, S(5), handle_h), border_radius=2)
+
+    lang_dd_info = {
+        'button_rect': dd_rect,
+        'popup_rect': popup_rect,
+        'option_rects': option_rects,
+        'max_scroll': max_scroll
+    }
+
+    return start_rect, sandbox_rect, load_rect, settings_rect, quit_rect, lang_dd_info, help_rect, controls_rect

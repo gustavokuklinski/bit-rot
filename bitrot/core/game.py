@@ -306,7 +306,7 @@ class Game:
 
         scaled_events = []
         for ev in events:
-            if ev.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and not getattr(ev, 'from_joystick', False):
+            if ev.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEWHEEL) and not getattr(ev, 'from_joystick', False):
                 ev_dict = dict(ev.__dict__)
                 if 'pos' in ev_dict:
                     px, py = ev_dict['pos']

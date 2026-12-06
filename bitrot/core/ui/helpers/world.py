@@ -237,7 +237,8 @@ def _draw_world_screen(game, state, mouse_pos):
     total_h = len(draw_items) * line_h
     max_scroll = max(0, total_h - content_rect.height)
     state['world_max_scroll'] = max_scroll
-    scroll_y = state.get('world_scroll_y', 0)
+    scroll_y = max(0, min(state.get('world_scroll_y', 0), max_scroll))
+    state['world_scroll_y'] = scroll_y
     
     clip_rect = game.game_screen.get_rect().clip(content_rect)
     if clip_rect.width > 0 and clip_rect.height > 0:
@@ -391,6 +392,8 @@ def _draw_world_screen(game, state, mouse_pos):
     
     # --- RIGHT PANEL (WORLD PRESET, SAVE/DELETE, DROPDOWN, WORLD SEED) ---
     preset_rect = pygame.Rect(col4_x, base_y, col4_width, S(550))
+    state['world_settings_rect'] = settings_rect
+    state['world_preset_rect'] = preset_rect
     preset_header = pygame.Rect(preset_rect.x, preset_rect.y, preset_rect.width, header_height)
     preset_body = pygame.Rect(preset_rect.x, preset_rect.y + header_height, preset_rect.width, preset_rect.height - header_height)
 
@@ -532,14 +535,16 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
     if clickable_rects is None:
         clickable_rects = _draw_world_screen(game, state, mouse_pos)
 
-    if event.type == pygame.MOUSEWHEEL:
-        rect = state.get('world_content_rect')
+    if event.type == pygame.MOUSEWHEEL or (event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', None) in (4, 5)):
+        dy = event.y if event.type == pygame.MOUSEWHEEL else (1 if event.button == 4 else -1)
+        settings_rect = state.get('world_settings_rect') or state.get('world_content_rect')
+        preset_rect = state.get('world_preset_rect')
         list_rect = state.get('config_list_rect')
         if state.get('config_dd_active') and list_rect and list_rect.collidepoint(mouse_pos):
-            state['config_scroll_y'] = max(0, min(state.get('config_scroll_y', 0) - (event.y * S(30)), state.get('config_max_scroll', 0)))
-        elif rect and rect.collidepoint(mouse_pos):
-            state['world_scroll_y'] = max(0, min(state.get('world_scroll_y', 0) - (event.y * S(30)), state.get('world_max_scroll', 0)))
-    
+            state['config_scroll_y'] = max(0, min(state.get('config_scroll_y', 0) - (dy * S(30)), state.get('config_max_scroll', 0)))
+        elif (settings_rect and settings_rect.collidepoint(mouse_pos)) or not (preset_rect and preset_rect.collidepoint(mouse_pos)):
+            state['world_scroll_y'] = max(0, min(state.get('world_scroll_y', 0) - (dy * S(30)), state.get('world_max_scroll', 0)))
+            
     elif event.type == pygame.KEYDOWN:
         if state.get('name_input_active'):
             current_val = state.get('world_preset_name', '')

@@ -23,18 +23,36 @@ def run_menu(game):
     saves = sorted(glob.glob(os.path.join(save_dir, "save_*"))) if os.path.exists(save_dir) else []
     has_save = len(saves) > 0
 
-    start_btn, sandbox_btn, load_btn, settings_btn, quit_btn, flag_rects, help_rect, controls_rect = draw_menu(game.game_screen, mouse_pos, has_save)
-
     is_sub_menu_open = (
         getattr(keybinds_ui, 'active', False) or 
         getattr(preferences_ui, 'active', False) or 
         getattr(help_ui, 'active', False)
     )
+    if is_sub_menu_open:
+        game._menu_lang_dd_open = False
+
+    lang_dd_open = getattr(game, '_menu_lang_dd_open', False)
+    lang_dd_scroll = getattr(game, '_menu_lang_dd_scroll', 0)
+
+    start_btn, sandbox_btn, load_btn, settings_btn, quit_btn, lang_dd_info, help_rect, controls_rect = draw_menu(
+        game.game_screen,
+        mouse_pos,
+        has_save,
+        lang_dd_open=lang_dd_open,
+        lang_dd_scroll=lang_dd_scroll
+    )
 
     if not is_sub_menu_open:
-        menu_buttons = [b for b in [start_btn, sandbox_btn, load_btn if has_save else None, settings_btn, quit_btn, help_rect, controls_rect] if b is not None]
-        for flag in flag_rects:
-            menu_buttons.append(flag['rect'])
+        menu_buttons = [
+            b for b in [
+                start_btn, sandbox_btn, load_btn if has_save else None,
+                settings_btn, quit_btn, help_rect, controls_rect,
+                lang_dd_info.get('button_rect')
+            ] if b is not None
+        ]
+        if lang_dd_open:
+            for _, opt_rect in lang_dd_info.get('option_rects', []):
+                menu_buttons.append(opt_rect)
 
         hovered_idx = None
         for idx, b_rect in enumerate(menu_buttons):
@@ -78,34 +96,67 @@ def run_menu(game):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
             pygame.display.toggle_fullscreen()
 
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            if getattr(game, '_menu_lang_dd_open', False):
+                game._menu_lang_dd_open = False
+                continue
+
+        if event.type == pygame.MOUSEWHEEL and getattr(game, '_menu_lang_dd_open', False):
+            popup_rect = lang_dd_info.get('popup_rect')
+            if popup_rect and popup_rect.collidepoint(mouse_pos):
+                max_s = lang_dd_info.get('max_scroll', 0)
+                cur_s = getattr(game, '_menu_lang_dd_scroll', 0)
+                game._menu_lang_dd_scroll = max(0, min(cur_s - event.y, max_s))
+                continue
+
         if event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', 1) == 1:
             mouse_pos = game._get_scaled_mouse_pos()
-            
+
+            if getattr(game, '_menu_lang_dd_open', False):
+                dd_btn_rect = lang_dd_info.get('button_rect')
+                popup_rect = lang_dd_info.get('popup_rect')
+                selected_code = None
+                for opt_code, opt_rect in lang_dd_info.get('option_rects', []):
+                    if opt_rect.collidepoint(mouse_pos):
+                        selected_code = opt_code
+                        break
+
+                if selected_code:
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_hover()
+                    core.data.config.save_language_to_config(selected_code)
+                    core.data.localization.load_language(selected_code)
+                    game._menu_lang_dd_open = False
+                    continue
+
+                game._menu_lang_dd_open = False
+                if (dd_btn_rect and dd_btn_rect.collidepoint(mouse_pos)) or (popup_rect and popup_rect.collidepoint(mouse_pos)):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_hover()
+                    continue
+
+            dd_btn_rect = lang_dd_info.get('button_rect')
+            if dd_btn_rect and dd_btn_rect.collidepoint(mouse_pos):
+                if hasattr(game, 'sound_manager'):
+                    game.sound_manager.play_ui_hover()
+                game._menu_lang_dd_open = True
+                game._menu_lang_dd_scroll = 0
+                continue
+
             # Toggle Help Menu
             if help_rect and help_rect.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
                     game.sound_manager.play_ui_hover()
+                game._menu_lang_dd_open = False
                 help_ui.toggle()
                 continue
 
             if controls_rect and controls_rect.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
                     game.sound_manager.play_ui_hover()
+                game._menu_lang_dd_open = False
                 keybinds_ui.toggle()
                 continue
-
-            flag_clicked = False
-            for flag_info in flag_rects:
-                if flag_info['rect'].collidepoint(mouse_pos):
-                    if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
-                    lang_code = flag_info['name']
-                    core.data.config.save_language_to_config(lang_code)
-                    core.data.localization.load_language(lang_code)
-                    flag_clicked = True
-                    break
-            
-            if flag_clicked: continue
             
             if start_btn.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
