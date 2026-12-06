@@ -1,4 +1,4 @@
-<item name="Civilians Registry" type="sd_card" tip="Civilian personel track\nUse with Mobile > Apps">
+<item name="Civilians Registry" type="sd_card" tip="Friendly survivors\nUse with Mobile > Apps">
     <properties>
         <sprite file="sd_card/sd_card.png" />
         

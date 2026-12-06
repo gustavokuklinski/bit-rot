@@ -1,57 +1,60 @@
 
-**=== Guia de sobrevivência do Bit Rot ===**
+**=== Guia de Sobrevivência de Bit Rot ===**
 
-Bem-vindo ao Guia de Sobrevivência! Use as abas para navegar por aqui.  
+Bem-vindo ao Guia do Sobrevivente! Use as abas para navegar pelo manual.
 
----
-
-**A História**
-
-O MUNDO ESTÁ MORTO. OS NEGÓCIOS ESTÃO A TODO VAPOR.
-
-80% da humanidade foi dizimada em semanas. A Praga não se importou com fronteiras ou contas bancárias. Mas, no meio do Pacífico, um último reduto resiste.
-
-Você está no **Arquipélago Next Petrol**, um aglomerado de ilhas fortificadas pelas últimas gigantes de energia e distribuidoras farmacêuticas brasileiras. Por anos, este lugar foi a bateria e a farmácia do mundo — fornecendo petróleo e vacinas para um globo agonizante.
-
-Geridas por uma aliança frágil de titãs corporativos: **Rosskrild & Silva (40%)**, **Gethulius (30%)** e **Exxoil (20%)**. As ilhas eram seguras. Até que eles ficaram gananciosos.
-
-Uma missão de resgate militar trouxe "sobreviventes" do continente. Um era assintomático. O restante eram bombas-relógio. Agora, a instalação militar caiu, a infecção está à solta e o paraíso corporativo se transformou em um inferno tropical.
-
-**VOCÊ NÃO É NINGUÉM.**
-
-Você é um prestador de serviços terceirizado. O cara dos "consertos". Você não tem nível de autorização, não tem um esquadrão e nem sabe qual dos sócios ocultos realmente assinou seu contracheque.
-
-Você tem três objetivos. Escolha com sabedoria, pois a ilha está ouvindo.
-
-* **MORRER:** Sucumbir ao apodrecimento, aos renegados ou à selva.
-* **DOMINAR:** Construir uma base, fabricar armas, limpar as matas e transformar este inferno em seu lar.
-* **ESCAPAR:** Navegar pela teia corporativa, completar missões de NPCs e sinalizar para o continente em busca de um resgate que pode nunca chegar.
+**Dicas Rápidas**
+* Passe o mouse sobre os itens para ver dicas e detalhes.
+* Clique com o botão esquerdo e arraste os itens para movê-los ou equipá-los; clique com o botão direito para abrir as ações de contexto.
+* Conclua sua primeira missão clicando com o botão direito em um NPC amigável e selecionando **Conversar**.
 
 ---
 
+### [ Jogador ]
 
-### [ INVENTÁRIO ]
+* **Itens**: Clique com o botão direito em um item para abrir seu menu de contexto (`Equipar`, `Usar`, `Soltar`, `Enviar para`, `Criações`). Clique com o botão esquerdo e arraste para mover itens entre espaços, ou solte-os fora de qualquer janela para descartá-los no chão.
+* **Dividir Pilhas**: Segure `Shift` enquanto arrasta um item empilhável para separar **1 unidade** da pilha.
+* **Cinto**: Arraste armas ou ferramentas essenciais para os espaços inferiores do **Cinto** para equipá-las rapidamente. Equipar uma arma no cinto define-a como sua arma de combate ativa.
+* **Equipamento e Armadura**: Coloque roupas e mochilas na janela de **Equipamento**. Equipar itens utilitários (espaços `util`) expande seu HUD do Cinto além dos 2 espaços básicos. As roupas vestidas funcionam como um escudo de armadura — o dano recebido consome primeiro a durabilidade das roupas antes de reduzir sua Vida (`HP`).
+* **Contêineres e Ao Redor**: Mochilas carregadas e roupas com bolsos adicionam abas extras de contêineres. Pressione `F9` para abrir a **Visão Geral de Espaços** e gerenciar todos os contêineres carregados de uma só vez, ou confira **Ao Redor** para saquear itens no chão, baús e cadáveres.
+* **Líquidos**: Líquidos exigem um recipiente válido para líquidos (`Enviar para` ou arrastar para um recipiente). Soltar ou derramar um líquido no chão sem recipiente faz com que ele vaze e seja perdido.
 
-* **Gerenciamento de Itens**: Clique com o botão esquerdo e segure um item para arrastá-lo pelos espaços do inventário. Solte os itens fora da interface (no mundo) para descartá-los.
-* **Cinto de Acesso Rápido**: Solte ferramentas essenciais ou armas nos espaços do seu Cinto para equipá-las rapidamente usando as teclas de **1 a 5**.
-* **Trajes e Armadura**: Solte os itens no menu de Equipamentos (Gear) para vestir roupas. As roupas não mudam apenas a sua aparência; elas funcionam como um escudo de armadura. O dano recebido reduz a durabilidade da sua roupa primeiro, antes de ferir você.
-* **Peso de Carga**: Fique de olho no seu peso total! Carregar mais do que a sua capacidade máxima o deixará sobrecarregado (over-encumbered). Isso aumentará drasticamente o consumo do seu fôlego (stamina) ao correr e drenará lentamente a sua saúde com o tempo.
+### [ Habilidades ]
 
-### [ STATUS ]
+* **Habilidades S.C.A.R.**: Suas 14 habilidades (`Força`, `Condicionamento`, `Agilidade`, `Corpo a Corpo`, `À Distância`, `Manutenção`, `Inteligência`, `Culinária`, `Pesca`, `Agricultura`, `Mecânica`, `Soldagem`, `Construção`, `Sorte`) sobem do nível `0` ao `10` automaticamente conforme você realiza ações relacionadas.
+* **Sinais Vitais**: Mantenha **Comida** e **Água** acima de `20%` para evitar perda passiva de Vida (`HP`). A morte ocorre quando `HP <= 1`.
+* **Estamina e Descanso**: Correr e atacar desarmado consomem **Estamina**. Pare de se mover para recuperá-la, ou descanse perto de uma **cama** ou **banco** para uma recuperação `3x` mais rápida e metade do raio de detecção dos zumbis. Com `0%` de Estamina, o movimento cai para `1/3` da velocidade, a mira treme, o HP drena e a Ansiedade sobe.
+* **Infecção e Clima**: Mordidas de zumbi e ficar na chuva sem defesa suficiente nas roupas (`5+` de defesa total garante proteção completa contra chuva) aumentam a **Infecção**. Uma vez acima de `0%`, a Infecção cresce com o tempo e é fatal ao atingir `100%`.
+* **Ansiedade e Drogas**: A **Ansiedade** aumenta perto de hordas ou durante a exaustão (sendo aliviada ao ler ou dormir), causando tremor na tela acima de `30%`. **Drogas/Álcool** acima de `30%` causam desfoque na tela e balanço na câmera.
 
-* **Saúde**: Sua força vital. Ela cai devido a ataques físicos, fome, desidratação, infecção grave ou ao carregar muito peso. Use suprimentos médicos ou durma em uma cama adequada para se recuperar.
-* **Fôlego (Stamina)**: Esgota-se ao correr ou ao golpear com armas brancas. Ele se recupera naturalmente ao descansar ou caminhar. *Aviso:* Níveis altos de Infecção limitarão permanentemente seu fôlego máximo até que você seja curado!
-* **Fome e Sede**: Procure por comida e água para se manter vivo. Cair abaixo de 20% em qualquer um desses status causa inanição ou desidratação, o que suga continuamente a sua saúde.
-* **Cansaço (Energia)**: Seu estado de vigília se esgota naturalmente, drenando ainda mais rápido à noite ou quando seu fôlego está completamente vazio. Se o seu Cansaço chegar a zero, você desmaiará na hora! Encontre um lugar seguro para dormir e restaurá-lo.
-* **Infecção**: Uma condição letal e progressiva contraída por mordidas de zumbis ou exposição à chuva congelante. Uma vez infectado, age como um vírus — piorando lentamente com o tempo, drenando sua saúde a cada segundo e limitando severamente seu fôlego. Atingir 100% de infecção significa zumbificação irreversível.
-* **Ansiedade**: Estar cercado por hordas de mortos-vivos fará com que seu personagem entre em pânico. A alta ansiedade drena seu Cansaço muito mais rápido, exaurindo você rapidamente em situações tensas.
+### [ Combate ]
 
-### [ DICAS ]
+* **Mira e Barulho**: Mirar reduz pela metade o raio de detecção dos zumbis (`0.5x`), enquanto correr o aumenta (`1.4x`). Tiros, explosões, veículos ligados e rádios emitem barulho que atrai zumbis e NPCs hostis.
+* **Corpo a Corpo e À Distância**: `Força` e `Corpo a Corpo` aumentam o dano corpo a corpo; `À Distância` acelera a convergência da mira e reduz a dispersão dos tiros. `Condicionamento` reduz o gasto de estamina ao correr e em ataques desarmados.
+* **Munição e Durabilidade**: Fique atento à durabilidade da sua arma — armas podem quebrar no meio da luta. Clique com o botão direito em armas de fogo para **Recarregar** ou **Retirar munição**.
 
-* **Morte Permanente (Permadeath)**: É assim que você apodrece. Se você morrer, perde tudo. Jogue com cuidado.
-* **Perigos Climáticos**: A chuva não é apenas estética. Ficar exposto em um temporal sem roupas grossas fará com que você pegue uma doença que aumenta rapidamente seu nível de Infecção. Use várias camadas de roupa para aumentar sua proteção contra o clima!
-* **Descanso Seguro**: Nem todo sono é igual. Dormir em uma cama ou banco adequado restaura sua energia significativamente mais rápido do que dormir no chão, e é a única maneira de regenerar lentamente a saúde perdida enquanto descansa.
-* **Táticas de Combate**: Sempre mire antes de atacar. O combate corpo a corpo é exaustivo; fique de olho no seu fôlego, pois lutar exausto torna suas armas menos eficazes e drena sua energia.
-* **Veículos**: Aproxime-se de um veículo e pressione 'E' para entrar. Lembre-se de verificar a saúde do motor e esteja ciente de que atropelar os inimigos danificará o carro com o tempo!
-* **Criação (Crafting) e Manutenção**: Abra o menu de Criação para combinar itens, desmontar sucata e sobreviver. Fique de olho na durabilidade da sua arma, pois ela pode quebrar no meio de uma luta.
-* **Iluminação**: Ligue o Celular em seu inventário ou cinto para enxergar com clareza à noite, mas saiba que a luz pode atrair atenção indesejada.
+### [ Celular ]
+
+* **Celular**: Carregar um **Celular** desbloqueia informações ao vivo de hora e clima, a aba de mensagens do **Rádio** e o Minimapa GPS no HUD com rastreamento de Névoa de Guerra.
+* **Cartões SD**: Abra a aba **Apps** do Celular e arraste **Cartões SD** para os 5 espaços de aplicativos para desbloquear radares de entidades (zumbis, animais, veículos, NPCs), visualizações detalhadas de status/habilidades/missões, abertura instantânea de contêineres ou bônus passivos de habilidades e XP. Remover um cartão SD reverte seus bônus imediatamente.
+* **Rádio e LAN**: Sintonize frequências (`110.42–120.42 MHz`) em passos de `0.01 MHz` para transmissões e alertas climáticos, ou use a aba **LAN** para hospedar ou entrar em sessões de rádio multijogador (`porta 7170`).
+
+### [ Viagem ]
+
+* **Acesso ao Veículo**: Clique com o botão direito em um veículo para abrir **Opções do Veículo** ou o **Porta-malas**. Você deve colocar a **Chave** correspondente no espaço da Chave na aba **Mecânica** antes de poder instalar, remover ou abastecer peças (`Motor`, `Bateria`, `Pneus`, `Combustível`).
+* **Direção e Cuidados**: Use a janela do Veículo para alternar os faróis, ligar o motor e monitorar velocidade, combustível e bateria. Atropelamentos danificam o veículo com o tempo, e motores ligados atraem inimigos próximos.
+* **Barcos e Camadas do Mundo**: Clique com o botão direito em um barco em um porto ou margem para **Viajar para** setores de ilhas alcançáveis ou para o Lobby usando Combustível. Use escadas, pontes e mapas de Cartografia para navegar por todas as 3 camadas do mundo (superfície e cavernas/bunkers subterrâneos).
+
+### [ Criação ]
+
+* **Criação e Receitas**: Abra a janela de **Criação** (ou clique com o botão direito em um item e selecione **Criações**) para fabricar itens, cozinhar refeições temperadas, reparar equipamentos ou desmontar sucata. Leia revistas de receitas para desbloquear novas receitas e treinar `Inteligência`.
+* **Portas, Janelas e Construção**: Clique com o botão direito em portas ou janelas para abrir, fechar, colocar barricadas, remover barricadas ou reparar estruturas quebradas. Use **Posicionar** em fogueiras ou barricadas para encaixá-las em espaços próximos no chão.
+* **NPCs e Pesca**: Clique com o botão direito em NPCs amigáveis para **Conversar**, aceitar missões e negociar usando *Money WBRL*. Equipe uma **Vara de Pesca** no seu Cinto e clique com o botão direito em espaços de água para pescar.
+
+### [ Dicas ]
+
+* **Clima**: A chuva não é apenas cosmética. Ficar exposto a um temporal sem roupas grossas fará seu nível de Infecção subir. Vista várias camadas (`5+` de defesa) para se manter protegido.
+* **Descanso**: Recupere a Estamina mais rápido descansando ao lado de um banco ou cama, ou ficando parado.
+* **Combate**: Mire antes de atacar para reduzir o barulho e melhorar a precisão. Fique de olho na Estamina e na durabilidade da arma para não ser pego exausto ou desarmado.
+* **Veículos**: Sempre verifique a Chave, Motor, Bateria, Pneus e Combustível antes de partir, e evite atropelamentos desnecessários.
+* **Morte e Cadáveres**: Com a Morte Permanente desativada, morrer deixa um **cadáver do jogador** amarelo por 30 minutos contendo seu inventário, cinto e equipamentos utilitários para que um novo sobrevivente possa recuperá-los. Com a Morte Permanente ativada, o jogo salvo é excluído ao morrer.

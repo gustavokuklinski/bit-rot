@@ -1,47 +1,63 @@
 
 **=== Bit Rot Survival Guide ===**
 
-Welcome to the Survivor Guide! Use the tabs to navigate over this.
+Welcome to the Survivor Guide! Use the tabs to navigate through the manual.
 
-**Fast Tips** 
-- Hover to get item tooltips and info
-- Click-Drag and place on player slots
-- Complete your first quest talking to a NPC
-
----
-
-**The Lore**
-
-THE WORLD IS DEAD. BUSINESS IS BOOMING.
-
-80% of humanity was wiped out in weeks. The Plague didn’t care about borders or bank accounts. But in the middle of the Pacific, one stronghold remains.
-
-You are on the Next Petrol Archipelago, a cluster of islands fortified by the last surviving Brazilian energy giants and pharmaceutical distributors. For years, this was the world's battery and its pharmacy—supplying oil and vaccines to a dying globe.
-
-Managed by a fragile alliance of corporate titans: Rosskrild & Silva, Gethulius and Exxoil. The island were safe. Until they got greedy.
-
-A military rescue mission brought back "survivors" from the continent. One was asymptomatic. The rest were time bombs. Now, the military facility has fallen, the infection is loose, and the corporate paradise has turned into a tropical hell.
+**Fast Tips**
+* Hover over items to view tooltips and details.
+* Left-click and drag items to move or equip them; right-click for context actions.
+* Complete your first quest by right-clicking a friendly NPC and selecting **Talk**.
 
 ---
 
+### [ Player ]
 
-### [ Inventory ]
+* **Items**: Right-click an item to open its context menu (`Equip`, `Use`, `Drop`, `Send to`, `Crafts`). Left-click and drag to move items between slots, or drop them outside any window to discard them onto the ground.
+* **Split Stacks**: Hold `Shift` while dragging a stackable item to split **1 unit** from the stack.
+* **Belt**: Drag essential weapons or tools into the bottom **Belt** slots to equip them quickly. Equipping a weapon to the belt sets it as your active combat weapon.
+* **Gear & Armor**: Place clothing and bags into the **Gear** modal. Equipping utility items (`util` slots) expands your Belt HUD beyond the base 2 slots. Worn clothing acts as your armor shield—incoming damage drains clothing durability first before hurting your Health (`HP`).
+* **Containers & Nearby**: Carried bags and pocketed gear add extra container tabs. Press `F9` to open **Slots Overview** to manage all carried containers at once, or check **Nearby** to loot ground items, chests, and corpses.
+* **Liquids**: Liquids require a valid liquid container (`Send to` or drag into a container). Dropping or pouring a liquid onto the ground without a container spills and destroys it.
 
-* **Items** : Left-click to open context menu and click hold an item to drag it across inventory slots. Drop items outside the UI (into the world) to discard them. 
-* **Belt** : Drop essential weapons into your Belt slots to quickly equip.
-* **Gear** : Place clothes into the Gear modal to equip and expand belt. Clothes don't just change your appearance; they act as an armor shield. Incoming damage depletes your clothing's durability first before hurting you. 
+### [ Skills ]
+
+* **S.C.A.R. Skills**: Your 14 skills (`Strength`, `Fitness`, `Agility`, `Melee`, `Ranged`, `Maintenance`, `Intelligence`, `Cooking`, `Fishing`, `Farming`, `Mechanics`, `Weld`, `Builder`, `Lucky`) level up from `0` to `10` automatically as you perform related actions.
+* **Vitals**: Keep **Food** and **Water** above `20%` to avoid passive Health (`HP`) drain. Death occurs at `HP <= 1`.
+* **Stamina & Resting**: Sprinting and unarmed attacks consume **Stamina**. Stop moving to recover, or rest by a **bed** or **bench** for `3x` faster recovery and halved zombie detection radius. At `0%` Stamina, movement slows to `1/3` speed, aim trembles, HP drains, and Anxiety rises.
+* **Infection & Weather**: Zombie bites and standing in rain without enough clothing defense (`5+` total defense grants full rain protection) raise **Infection**. Once above `0%`, Infection grows over time and is fatal at `100%`.
+* **Anxiety & Drugs**: **Anxiety** builds near hordes or while exhausted (soothed by reading or sleeping), causing screen jitter above `30%`. **Drugs/Alcohol** above `30%` cause screen blur and camera sway.
+
+### [ Combat ]
+
+* **Aiming & Noise**: Aiming halves zombie detection radius (`0.5x`), while sprinting increases it (`1.4x`). Gunshots, explosions, running vehicles, and radios emit noise that attracts zombies and hostile NPCs.
+* **Melee & Ranged**: `Strength` and `Melee` increase melee damage; `Ranged` speeds up aim convergence and tightens bullet spread. `Fitness` reduces sprinting and unarmed stamina drain.
+* **Ammunition & Durability**: Watch your weapon durability—weapons can break mid-fight. Right-click firearms to **Reload** or **Get bullets**.
+
+### [ Mobile ]
+
+* **Mobile Phone**: Carrying a **Mobile** unlocks live time and weather info, the **Radio** message tab, and the GPS Minimap HUD with Fog-of-War tracking.
+* **SD Cards**: Open the Mobile's **Apps** tab and drag **SD Cards** into the 5 app slots to unlock entity radars (zombies, animals, vehicles, NPCs), detailed bio-status/skill/quest views, instant container opening, or passive skill and XP boosts. Removing an SD card immediately reverts its boosts.
+* **Radio & LAN**: Tune frequencies (`110.42–120.42 MHz`) in `0.01 MHz` steps for broadcasts and weather alerts, or use the **Lan** tab to host or join multiplayer radio sessions (`port 7170`).
+
+### [ Travel ]
+
+* **Vehicle Access**: Right-click a vehicle to open **Vehicle options** or its **Trunk**. You must place the matching **Key** into the Key slot in the **Mechanics** tab before you can install, remove, or refuel parts (`Engine`, `Battery`, `Tires`, `Fuel`).
+* **Driving & Care**: Use the Vehicle modal to toggle headlights, start the engine, and monitor speed, fuel, and battery. Roadkills damage the vehicle over time, and running engines attract nearby enemies.
+* **Boats & World Layers**: Right-click a boat at a port or shore to **Travel to** reachable island sectors or the Lobby using Fuel. Use stairs, bridges, and Cartography maps to navigate all 3 world layers (surface and underground caves/bunkers).
+
+### [ Craft ]
+
+* **Crafting & Recipes**: Open the **Crafting** modal (or right-click an item and select **Crafts**) to craft items, cook seasoned meals, repair gear, or dismantle junk. Read recipe magazines to unlock new recipes and train `Intelligence`.
+* **Doors, Windows & Building**: Right-click doors or windows to open, close, barricade, remove barricades, or repair broken frames. Use **Place** on campfires or barricades to snap them onto nearby tiles.
+* **NPCs & Fishing**: Right-click friendly NPCs to **Talk**, accept quests, and trade using *Money WBRL*. Equip a **Fishing Rod** on your Belt and right-click water tiles to fish.
 
 ### [ Tips ]
 
-* **Weather**: Rain isn't just cosmetic. Standing out in a downpour without thick clothing will cause you to catch a sickness that rapidly increases your Infection level. Layer up to increase your weather protection!
-
-* **Resting**: Restore your stamina steping by a bench or bed or stop moving. 
-
-* **Combat**: Always aim before attacking. Melee combat is exhausting; keep an eye on your stamina because fighting while exhausted makes your weapons less effective and drains your energy.
-
-* **Vehicles**: Approach a vehicle and enter. Remember to check the motor, key, fuel and battery, and be aware that roadkills will damage the car over time!
-
-* **Crafting**: Open the Crafting menu to combine items, dismantle junk, and survive. Keep an eye on your weapon's durability, as it can break in the middle of a fight. 
+* **Weather**: Rain isn't just cosmetic. Standing out in a downpour without thick clothing will raise your Infection level. Layer up (`5+` defense) to stay protected.
+* **Resting**: Restore Stamina faster by resting beside a bench or bed, or by standing still.
+* **Combat**: Aim before attacking to reduce noise and improve accuracy. Keep an eye on Stamina and weapon durability so you aren't caught exhausted or unarmed.
+* **Vehicles**: Always verify the Key, Motor, Battery, Tires, and Fuel before setting off, and avoid unnecessary roadkills.
+* **Death & Corpses**: With Permadeath disabled, dying leaves behind a yellow **player corpse** for 30 minutes containing your inventory, belt, and utility gear so a new survivor can recover it. With Permadeath enabled, the save is deleted on death.
 
 
 ### [ Credits ]
@@ -79,10 +95,10 @@ Special thanks for the players:
 * VSCode
 
 **AI/LLM (Code)**
-* Gemma 3/4 (Local via llama.cpp/Ollama)
-* Gemini Pro/4 Hydrogen/3.8 Flash/3.1 Pro Preview/2.5 Pro
+* Gemini Pro / Hydrogen / 3.8 Flash / 3.1 Pro Preview / 2.5 Pro
 * Deepseek R1
-* Qwen 3.5
-* Claude Sonnet
+* Qwen 2.5 / 3.5
+* Claude Opus / Sonnet
 * GLM 5.2
-* Llama 3.1/3.2 (Local via llama.cpp/Ollama)
+* Gemma 3 / 4 (Local via llama.cpp/Ollama)
+* Llama 3.1 / 3.2 (Local via llama.cpp/Ollama)

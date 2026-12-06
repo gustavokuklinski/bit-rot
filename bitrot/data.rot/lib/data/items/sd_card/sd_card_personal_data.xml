@@ -1,4 +1,4 @@
-<item name="Personal Data" type="sd_card" allow_belt="false" tip="Track your bio-stats\nUse with Mobile > Apps">
+<item name="Personal Data" type="sd_card" allow_belt="false" tip="Player status, skills and Quests\nUse with Mobile > Apps">
     <properties>
         
         <map value="personal_data" />
