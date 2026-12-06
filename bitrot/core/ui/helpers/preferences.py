@@ -873,10 +873,7 @@ class PreferencesMenuUI:
                     pygame.draw.line(screen, GRAY_55, (row_rect.left, row_rect.bottom - 1), (row_rect.right, row_rect.bottom - 1), 1)
 
                     raw_label = val_data.get('name', key)
-                    if key in ['ui_resolution', 'resolution']:
-                        raw_label = "Resolution"
-                    elif key in ['ui_crt_filter', 'crt_filter']:
-                        raw_label = "CRT Filter"
+                    
                     display_label = tr('ui', raw_label)
                     lbl = font_12.render(display_label + ":", False, WHITE)
                     screen.blit(lbl, (row_rect.x + S(10), row_rect.centery - lbl.get_height()//2))

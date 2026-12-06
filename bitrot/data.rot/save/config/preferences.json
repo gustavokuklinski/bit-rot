@@ -11,6 +11,11 @@
       ]
     },
     "ui": {
+      "language": {
+        "value": "en_US",
+        "name": "Language",
+        "default": "en_US"
+      },
       "ui_background_music": {
         "value": true,
         "name": "Background music",
@@ -23,6 +28,7 @@
       },
       "ui_crt_filter": {
         "value": true,
+        "name": "CRT filter",
         "default": true
       },
       "ui_resolution": {
@@ -30,11 +36,6 @@
         "name": "Game resolution (require restart)",
         "restart": true,
         "default": "1280x720"
-      },
-      "language": {
-        "value": "en_US",
-        "name": "Language",
-        "default": "en_US"
       },
       "window_mode": {
         "value": "windowed",
