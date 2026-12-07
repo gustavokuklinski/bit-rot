@@ -2088,19 +2088,40 @@ def handle_context_menu_click(game, mouse_pos):
                     game.context_menu['active'] = False
                     return
 
-                from core.events.mouse_context_helpers import find_player_shovel
-                if not find_player_shovel(game.player):
-                    display_message(tr('msg', "Requires a Shovel to plant seeds!"))
-                    game.context_menu['active'] = False
-                    return
-
+                game.item_to_place = None
+                game.item_to_destroy = None
+                game.item_to_pickup = None
+                game.item_to_create_soil = None
                 game.item_to_plant = {
                     'item': item,
                     'source': source,
                     'index': index,
                     'container': container_item
                 }
-                display_message(tr('msg', "Select soil (grass/dirt) to plant the seed."))
+                display_message(tr('msg', "Select farm soil to plant the seed."))
+                clicked_on_menu = True
+
+            elif option == 'Create soil':
+                if 'shovel' not in getattr(item, 'name', '').lower():
+                    game.context_menu['active'] = False
+                    return
+
+                if hasattr(item, 'durability') and item.durability is not None and item.durability <= 0:
+                    display_message(f"{tr('item', item.name)} {tr('msg', 'is broken.')}")
+                    game.context_menu['active'] = False
+                    return
+
+                game.item_to_place = None
+                game.item_to_destroy = None
+                game.item_to_pickup = None
+                game.item_to_plant = None
+                game.item_to_create_soil = {
+                    'item': item,
+                    'source': source,
+                    'index': index,
+                    'container': container_item
+                }
+                display_message(tr('msg', "Select grass or dirt to create farm soil."))
                 clicked_on_menu = True
 
             elif option == 'Place':

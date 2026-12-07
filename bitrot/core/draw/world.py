@@ -13,7 +13,8 @@ def _is_transparent_overlay(char):
         (char.startswith('dirty_') and char != 'dirty_01') or
         (char.startswith('sand_') and char != 'sand_01') or
         (char.startswith('beach_sand_') and char != 'beach_sand_01') or
-        (char.startswith('asphalt_') and char != 'asphalt_01')
+        (char.startswith('asphalt_') and char != 'asphalt_01') or
+        char == 'farm_soil'
     )
 
 def draw_world(game, surface, offset_x, offset_y, view_w, view_h):

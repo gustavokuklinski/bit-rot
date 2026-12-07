@@ -1238,7 +1238,8 @@ def handle_right_click(game, mouse_pos):
                 'Read', 'Write', 'Drink', 'Use', 'Eat', 'Turn on', 'Turn off', 
                 'Toggle Light', 'Crafts', 'Travel to', 'Open door/window', 
                 'Close door/window', 'Barricate', 'Unbarricade',
-                'Add Alias', 'Erase Alias', 'Sleep', 'Set Respawn', 'Destroy', 'Pickup', 'Delete all'
+                'Add Alias', 'Erase Alias', 'Sleep', 'Set Respawn', 'Destroy', 'Pickup', 'Delete all',
+                'Create soil', 'Plant'
             ]
             filtered_options = []
             for o in new_options:

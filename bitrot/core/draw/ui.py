@@ -1474,14 +1474,12 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             mouse_ty = int(world_mouse_pos[1] // TILE_SIZE)
 
             from core.events.mouse import is_valid_soil_tile
-            from core.events.mouse_context_helpers import find_player_shovel
 
-            has_shovel = find_player_shovel(game.player) is not None
             in_range = abs(mouse_tx - p_tx) <= 1 and abs(mouse_ty - p_ty) <= 1
             is_soil = is_valid_soil_tile(game, mouse_tx, mouse_ty)
             test_rect = pygame.Rect(mouse_tx * TILE_SIZE, mouse_ty * TILE_SIZE, TILE_SIZE, TILE_SIZE)
             is_free = not any(ob.colliderect(test_rect) for ob in getattr(game, 'obstacles', []))
-            can_plant = in_range and is_soil and is_free and has_shovel
+            can_plant = in_range and is_soil and is_free
 
             snap_x = mouse_tx * TILE_SIZE
             snap_y = mouse_ty * TILE_SIZE
@@ -1494,6 +1492,72 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             grid_surf.fill(col)
             game.game_screen.blit(grid_surf, grid_rect.topleft)
             pygame.draw.rect(game.game_screen, (col[0], col[1], col[2]), grid_rect, 2)
+
+        elif getattr(game, 'item_to_create_soil', None):
+            pygame.mouse.set_visible(False)
+
+            p_tx = int(game.player.rect.centerx // TILE_SIZE)
+            p_ty = int(game.player.rect.centery // TILE_SIZE)
+
+            adj_mouse = (mouse_pos[0] - game.viewport_left_offset, mouse_pos[1])
+            world_mouse_pos = game.screen_to_world(adj_mouse)
+            mouse_tx = int(world_mouse_pos[0] // TILE_SIZE)
+            mouse_ty = int(world_mouse_pos[1] // TILE_SIZE)
+
+            from core.events.mouse import is_valid_terrain_for_soil
+            from core.systems.utils import is_door_or_window_tile
+
+            for dx in range(-1, 2):
+                for dy in range(-1, 2):
+                    tx = p_tx + dx
+                    ty = p_ty + dy
+                    t_rect = pygame.Rect(tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                    t_valid = (
+                        is_valid_terrain_for_soil(game, tx, ty)
+                        and not any(ob.colliderect(t_rect) for ob in getattr(game, 'obstacles', []))
+                        and not is_door_or_window_tile(game, tx, ty)
+                        and not any(hasattr(c, 'rect') and c.rect.colliderect(t_rect) for c in getattr(game, 'containers', []))
+                    )
+                    sx = ((tx * TILE_SIZE + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
+                    sy = ((ty * TILE_SIZE + offset_y) * zoom)
+                    g_rect = pygame.Rect(sx, sy, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
+                    g_col = (*LIME_GREEN, 45) if t_valid else (*BRIGHT_RED, 45)
+                    g_surf = pygame.Surface((g_rect.width, g_rect.height), pygame.SRCALPHA)
+                    g_surf.fill(g_col)
+                    game.game_screen.blit(g_surf, g_rect.topleft)
+                    pygame.draw.rect(game.game_screen, (g_col[0], g_col[1], g_col[2]), g_rect, 1)
+
+            in_range = abs(mouse_tx - p_tx) <= 1 and abs(mouse_ty - p_ty) <= 1
+            test_rect = pygame.Rect(mouse_tx * TILE_SIZE, mouse_ty * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+            is_valid_terrain = is_valid_terrain_for_soil(game, mouse_tx, mouse_ty)
+            is_free = (
+                not any(ob.colliderect(test_rect) for ob in getattr(game, 'obstacles', []))
+                and not is_door_or_window_tile(game, mouse_tx, mouse_ty)
+                and not any(hasattr(c, 'rect') and c.rect.colliderect(test_rect) for c in getattr(game, 'containers', []))
+            )
+            can_create = in_range and is_valid_terrain and is_free
+
+            snap_x = mouse_tx * TILE_SIZE
+            snap_y = mouse_ty * TILE_SIZE
+            screen_snap_x = ((snap_x + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
+            screen_snap_y = ((snap_y + offset_y) * zoom)
+            tile_px_w = max(1, int(TILE_SIZE * zoom))
+            tile_px_h = max(1, int(TILE_SIZE * zoom))
+
+            soil_def = game.tile_manager.definitions.get('farm_soil') if hasattr(game, 'tile_manager') else None
+            if soil_def and soil_def.get('image'):
+                preview_img = pygame.transform.scale(soil_def['image'], (tile_px_w, tile_px_h))
+                game.game_screen.blit(preview_img, (screen_snap_x, screen_snap_y))
+                tint = pygame.Surface((tile_px_w, tile_px_h), pygame.SRCALPHA)
+                tint.fill((*PURE_GREEN, 80) if can_create else (*PURE_RED, 80))
+                game.game_screen.blit(tint, (screen_snap_x, screen_snap_y))
+            else:
+                preview_rect = pygame.Rect(screen_snap_x, screen_snap_y, tile_px_w, tile_px_h)
+                col = (*LIME_GREEN, 80) if can_create else (*BRIGHT_RED, 80)
+                p_surf = pygame.Surface((preview_rect.width, preview_rect.height), pygame.SRCALPHA)
+                p_surf.fill(col)
+                game.game_screen.blit(p_surf, preview_rect.topleft)
+                pygame.draw.rect(game.game_screen, PURE_GREEN if can_create else PURE_RED, preview_rect, 2)
 
         else:
             pygame.mouse.set_visible(True)

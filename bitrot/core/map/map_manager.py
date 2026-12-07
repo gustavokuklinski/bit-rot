@@ -153,7 +153,8 @@ class MapManager:
                 (tile.startswith('dirty_') and tile != 'dirty_01') or
                 (tile.startswith('beach_sand_') and tile != 'beach_sand_01') or
                 (tile.startswith('sand_') and tile != 'sand_01') or
-                (tile.startswith('asphalt_') and tile != 'asphalt_01')
+                (tile.startswith('asphalt_') and tile != 'asphalt_01') or
+                tile == 'farm_soil'
             )
 
         # Pass 1: Prefer adjacent solid terrain from a different terrain family
@@ -260,7 +261,8 @@ class MapManager:
                             # [UPDATED] Add Asphalt overlay check
                             is_asphalt_overlay = char.startswith('asphalt_') and char != 'asphalt_01'
                             
-                            if is_dirty_overlay or is_sand_overlay or is_beach_sand_overlay or is_asphalt_overlay:
+                            is_farm_soil_overlay = (char == 'farm_soil')
+                            if is_dirty_overlay or is_sand_overlay or is_beach_sand_overlay or is_asphalt_overlay or is_farm_soil_overlay:
                                 bg_tile = self._get_adjacent_bg(ground_data, x, y)
                                 if bg_tile in tm.definitions:
                                     surface.blit(tm.definitions[bg_tile]['image'], ((x - min_x) * TILE_SIZE, (y - min_y) * TILE_SIZE))
@@ -647,6 +649,20 @@ class MapManager:
             if 0 <= grid_y < len(self.game.map_data) and 0 <= grid_x < len(self.game.map_data[0]):
                 cur_char = self.game.map_data[grid_y][grid_x]
                 self._replace_tile(grid_x, grid_y, cur_char, harvest_char)
+        return True
+
+    def create_farm_soil(self, grid_x, grid_y):
+        if not self.game.ground_data or not (0 <= grid_y < len(self.game.ground_data) and 0 <= grid_x < len(self.game.ground_data[0])):
+            return False
+
+        curr_layer = getattr(self.game, 'current_layer_index', 1)
+        self.game.ground_data[grid_y][grid_x] = 'farm_soil'
+        if hasattr(self.game, 'all_ground_layers') and curr_layer in self.game.all_ground_layers:
+            layer_g = self.game.all_ground_layers[curr_layer]
+            if 0 <= grid_y < len(layer_g) and 0 <= grid_x < len(layer_g[0]):
+                layer_g[grid_y][grid_x] = 'farm_soil'
+
+        self.invalidate_chunk(grid_x, grid_y)
         return True
 
     def plant_seed(self, grid_x, grid_y, seed_item):

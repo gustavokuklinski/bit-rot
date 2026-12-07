@@ -963,11 +963,12 @@ def handle_keyboard_events(game, event, action_triggered=None):
             return
 
         if event.key == pygame.K_ESCAPE:
-            if getattr(game, 'item_to_place', None) or getattr(game, 'item_to_destroy', None) or getattr(game, 'item_to_pickup', None) or getattr(game, 'item_to_plant', None):
+            if getattr(game, 'item_to_place', None) or getattr(game, 'item_to_destroy', None) or getattr(game, 'item_to_pickup', None) or getattr(game, 'item_to_plant', None) or getattr(game, 'item_to_create_soil', None):
                 game.item_to_place = None
                 game.item_to_destroy = None
                 game.item_to_pickup = None
                 game.item_to_plant = None
+                game.item_to_create_soil = None
                 return
             if getattr(game, 'context_menu', {}).get('active', False):
                 game.context_menu['active'] = False
