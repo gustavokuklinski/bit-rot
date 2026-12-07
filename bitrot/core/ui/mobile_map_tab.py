@@ -381,9 +381,10 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
             is_view_only = True
         else:
             # GPS (Live) mode
-            full_map = False
-            target_chunk = None
             target_layer = getattr(game, 'current_layer_index', 1)
+            from core.entities.item.item_helpers import has_app
+            full_map = has_app(game, f'gps_l{target_layer}')
+            target_chunk = None
             is_view_only = False
 
         # Dropdown button dimensions
@@ -434,10 +435,14 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
     current_map_file = getattr(game.map_manager, 'current_map_filename', '')
     cache_key = f'cached_minimap_L{current_layer}_F{full_map}_C{target_chunk}'
 
+    map_count = len(getattr(getattr(game, 'map_manager', None), 'map_files', {}) or {})
+
     needs_update = False
     if cache_key not in modal:
         needs_update = True
     elif modal.get(f'{cache_key}_layer') != current_layer:
+        needs_update = True
+    elif full_map and modal.get(f'{cache_key}_map_count') != map_count:
         needs_update = True
     elif not full_map and not target_chunk and modal.get(f'{cache_key}_file') != current_map_file:
         needs_update = True
@@ -446,10 +451,12 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
         modal[cache_key] = generate_minimap_cache(game, full_map=full_map, target_chunk=target_chunk, target_layer=current_layer)
         modal[f'{cache_key}_layer'] = current_layer
         modal[f'{cache_key}_file'] = current_map_file
+        modal[f'{cache_key}_map_count'] = map_count
 
     cached_surf = modal.get(cache_key)
 
-    if cached_surf and not is_view_only:
+    has_gps_full = (not is_view_only) and (not target_chunk) and full_map
+    if cached_surf and not is_view_only and not has_gps_full:
         cached_surf = get_fogged_minimap_surface(game, cached_surf, current_layer, current_map_file)
 
     if cached_surf:

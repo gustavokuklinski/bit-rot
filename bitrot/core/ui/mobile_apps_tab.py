@@ -12,7 +12,10 @@ APP_MODULE_NAMES = {
     'show_vehicles': ('Vehicle Registry', BLUE),
     'personal_data': ('Bio-Status Tracker', WHITE),
     'open_container_instant': ('Expanded Bright', CYAN),
-    'welding_ght_49': ('Welding GHT-49', ORANGE)
+    'welding_ght_49': ('Welding GHT-49', ORANGE),
+    'gps_l1': ('GPS Map L1', LIGHT_GREEN),
+    'gps_l2': ('GPS Map L2', LIGHT_GREEN),
+    'gps_l3': ('GPS Map L3', LIGHT_GREEN)
 }
 
 def get_card_map_value(item):

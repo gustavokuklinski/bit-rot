@@ -31,7 +31,10 @@ from core.data.localization import tr
 from core.ui.helpers.keybinds import keybind_manager
 from core.ui.notifications import draw_notifications
 from core.events.mouse_drag import check_recursive_containment
-from core.entities.item.item_helpers import does_allow_liquid, get_container_available_liquid, is_container_closed_or_locked, get_container_liquid_capacity_units, player_has_mobile
+from core.entities.item.item_helpers import (
+    does_allow_liquid, get_container_available_liquid, is_container_closed_or_locked,
+    get_container_liquid_capacity_units, player_has_mobile, has_app, get_active_sd_cards
+)
 from core.ui.mobile_map_tab import generate_minimap_cache, get_fogged_minimap_surface, MINIMAP_PLAYER_COLOR
 
 # Hardcoded default English fallbacks for interaction tooltips
@@ -492,25 +495,33 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     current_layer = getattr(game, 'current_layer_index', 1)
     current_map_file = getattr(game.map_manager, 'current_map_filename', '')
 
-    # Cache chunk surface on game instance (invalidated on chunk transition or layer change)
+    has_gps_full = has_app(game, f'gps_l{current_layer}')
+    map_count = len(getattr(getattr(game, 'map_manager', None), 'map_files', {}) or {})
+
+    # Cache chunk/world surface on game instance (invalidated on chunk, layer, mode, or discovered map change)
     if (getattr(game, '_hud_gps_cache', None) is None or
         getattr(game, '_hud_gps_layer', None) != current_layer or
-        getattr(game, '_hud_gps_map_file', None) != current_map_file):
+        getattr(game, '_hud_gps_full', None) != has_gps_full or
+        (has_gps_full and getattr(game, '_hud_gps_map_count', None) != map_count) or
+        (not has_gps_full and getattr(game, '_hud_gps_map_file', None) != current_map_file)):
 
-        cache_surf = generate_minimap_cache(game, full_map=False, target_chunk=None, target_layer=current_layer)
+        cache_surf = generate_minimap_cache(game, full_map=has_gps_full, target_chunk=None, target_layer=current_layer)
         game._hud_gps_cache = cache_surf
         game._hud_gps_layer = current_layer
         game._hud_gps_map_file = current_map_file
+        game._hud_gps_full = has_gps_full
+        game._hud_gps_map_count = map_count
 
     cache_surf = getattr(game, '_hud_gps_cache', None)
     if not cache_surf:
         game.mini_gps_rect = None
         return None
-    
-    cache_surf = get_fogged_minimap_surface(game, cache_surf, current_layer, current_map_file)
-    if not cache_surf:
-        game.mini_gps_rect = None
-        return None
+
+    if not has_gps_full:
+        cache_surf = get_fogged_minimap_surface(game, cache_surf, current_layer, current_map_file)
+        if not cache_surf:
+            game.mini_gps_rect = None
+            return None
 
     # --- Enlarged Geometry (160x160 map area, 168x188 box) ---
     map_size = 160
@@ -555,9 +566,17 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     tiles_in_view_w = map_size / map_zoom
     tiles_in_view_h = map_size / map_zoom
 
-    # Player's tile coordinates in current chunk
-    p_tile_x = player.rect.centerx / float(TILE_SIZE)
-    p_tile_y = player.rect.centery / float(TILE_SIZE)
+    gx_offset, gy_offset = 0, 0
+    if has_gps_full and not getattr(game, 'is_giant_map', False):
+        m_off = re.search(r'map_L\d+_(\d+)_(\d+)_map\.csv', current_map_file)
+        if m_off:
+            chunk_sz = getattr(game, 'CHUNK_SIZE', 128)
+            gx_offset = int(m_off.group(1)) * chunk_sz
+            gy_offset = int(m_off.group(2)) * chunk_sz
+
+    # Player's tile coordinates in cached map surface
+    p_tile_x = (player.rect.centerx / float(TILE_SIZE)) + gx_offset
+    p_tile_y = (player.rect.centery / float(TILE_SIZE)) + gy_offset
 
     # Center camera on player and clamp to chunk boundaries
     src_x = p_tile_x - (tiles_in_view_w / 2.0)
@@ -595,8 +614,7 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
 
     # --- 4. Entity Radar Dots (Active SD Card Apps) ---
     active_caps = set()
-    for card in getattr(game, 'app_state', {}).get('slots', []):
-        if not card: continue
+    for card in get_active_sd_cards(game):
         map_val = getattr(card, 'map_value', None)
         if not map_val and hasattr(card, 'properties') and isinstance(card.properties, dict):
             map_val = card.properties.get('map', {}).get('value')
@@ -613,26 +631,26 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     if 'show_zombies' in active_caps:
         for z in getattr(game, 'active_zombies', game.zombies):
             if not getattr(z, 'is_dead', False) and getattr(z, 'layer', 1) == current_layer:
-                draw_zoomed_dot(z.rect.centerx / float(TILE_SIZE), z.rect.centery / float(TILE_SIZE), RADAR_RED)
+                draw_zoomed_dot((z.rect.centerx / float(TILE_SIZE)) + gx_offset, (z.rect.centery / float(TILE_SIZE)) + gy_offset, RADAR_RED)
 
     if 'show_animals' in active_caps:
         for a in getattr(game, 'active_animals', []):
             if not getattr(a, 'is_dead', False) and getattr(a, 'layer', 1) == current_layer:
-                draw_zoomed_dot(a.rect.centerx / float(TILE_SIZE), a.rect.centery / float(TILE_SIZE), ANIMAL_YELLOW)
+                draw_zoomed_dot((a.rect.centerx / float(TILE_SIZE)) + gx_offset, (a.rect.centery / float(TILE_SIZE)) + gy_offset, ANIMAL_YELLOW)
 
     if 'show_vehicles' in active_caps:
         for v in getattr(game, 'vehicles', []):
-            draw_zoomed_dot(v.rect.centerx / float(TILE_SIZE), v.rect.centery / float(TILE_SIZE), RADAR_BLUE)
+            draw_zoomed_dot((v.rect.centerx / float(TILE_SIZE)) + gx_offset, (v.rect.centery / float(TILE_SIZE)) + gy_offset, RADAR_BLUE)
 
     if 'show_friendly_npc' in active_caps or 'show_static_npc' in active_caps:
         for n in getattr(game, 'npcs', []):
             if not getattr(n, 'is_dead', False) and getattr(n, 'is_friendly', True) and getattr(n, 'layer', 1) == current_layer:
-                draw_zoomed_dot(n.rect.centerx / float(TILE_SIZE), n.rect.centery / float(TILE_SIZE), ORANGE)
+                draw_zoomed_dot((n.rect.centerx / float(TILE_SIZE)) + gx_offset, (n.rect.centery / float(TILE_SIZE)) + gy_offset, ORANGE)
 
     if 'show_hostile_npc' in active_caps:
         for n in getattr(game, 'npcs', []):
             if not getattr(n, 'is_dead', False) and not getattr(n, 'is_friendly', True) and getattr(n, 'layer', 1) == current_layer:
-                draw_zoomed_dot(n.rect.centerx / float(TILE_SIZE), n.rect.centery / float(TILE_SIZE), BRIGHT_RED)
+                draw_zoomed_dot((n.rect.centerx / float(TILE_SIZE)) + gx_offset, (n.rect.centery / float(TILE_SIZE)) + gy_offset, BRIGHT_RED)
 
     # --- 5. Live Player Marker ---
     px = map_rect.x + int((p_tile_x - src_x) * map_zoom)
