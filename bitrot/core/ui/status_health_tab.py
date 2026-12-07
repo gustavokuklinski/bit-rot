@@ -5,11 +5,13 @@ from core.data.config import *
 from core.ui.tooltip import draw_tooltip
 from core.entities.item.item_data import ITEM_TEMPLATES
 from core.data.localization import tr
+from core.ui.helpers.trait_config_loader import TRAIT_DEFINITIONS
 
 class StatusTooltipItem:
-    def __init__(self, name, text=None):
+    def __init__(self, name, text=None, tooltip_lines=None):
         self.name = name
         self.tooltip_text = text
+        self.tooltip_lines = tooltip_lines or []
         self.item_type = None
         self.durability = None
         self.defence = None
@@ -44,14 +46,7 @@ def draw_health_tab(surface, player, modal, assets, game=None):
     mouse_pos = game._get_scaled_mouse_pos() if (game and hasattr(game, '_get_scaled_mouse_pos')) else pygame.mouse.get_pos()
     active_tooltip_item = None
 
-    # --- 1. PLAYER NAME (Centered) ---
-    section_title = font_12.render(f"{player.name}", False, WHITE)
-    # Center horizontally relative to the modal rect
-    name_x = modal['rect'].x + (modal['rect'].width - section_title.get_width()) // 2
-    surface.blit(section_title, (name_x, current_y))
-    current_y += 35 
-
-    # --- 2. PLAYER IMAGE ---
+    # --- 1. PLAYER IMAGE ---
     if player.image:
         char_surface = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
         char_surface.blit(player.image, (0, 0))
@@ -78,7 +73,63 @@ def draw_health_tab(surface, player, modal, assets, game=None):
         
         sprite_x = start_x + (content_width - new_w) // 2
         surface.blit(big_sprite, (sprite_x, current_y))
-        current_y += new_h + 20
+        current_y += new_h + 10
+
+    # --- 2. PLAYER NAME & TRAITS (Below image, above health status) ---
+    traits_label = tr('ui', "Traits")
+    traits_text_w = font_12.size(traits_label)[0]
+    traits_box_w = traits_text_w + 10
+    pair_gap = 8
+    max_name_w = max(40, content_width - traits_box_w - pair_gap)
+
+    disp_name = str(player.name)
+    if font_12.size(disp_name)[0] > max_name_w:
+        while len(disp_name) > 3 and font_12.size(disp_name + "..")[0] > max_name_w:
+            disp_name = disp_name[:-1]
+        disp_name += ".."
+
+    name_surf = font_12.render(disp_name, False, WHITE)
+    total_row_w = name_surf.get_width() + pair_gap + traits_box_w
+    row_x = modal['rect'].x + (modal['rect'].width - total_row_w) // 2
+    row_h = max(name_surf.get_height() + 4, 18)
+
+    surface.blit(name_surf, (row_x, current_y + (row_h - name_surf.get_height()) // 2))
+
+    traits_rect = pygame.Rect(row_x + name_surf.get_width() + pair_gap, current_y, traits_box_w, row_h)
+    is_traits_hovered = traits_rect.collidepoint(mouse_pos)
+    pygame.draw.rect(surface, GRAY_50 if is_traits_hovered else GRAY_35, traits_rect, border_radius=3)
+    pygame.draw.rect(surface, YELLOW if is_traits_hovered else GRAY_60, traits_rect, 1, border_radius=3)
+
+    traits_surf = font_12.render(traits_label, False, YELLOW if is_traits_hovered else LIGHT_GRAY)
+    surface.blit(traits_surf, traits_surf.get_rect(center=traits_rect.center))
+
+    if is_traits_hovered:
+        player_traits = list(getattr(player, 'traits', []))
+        trait_lines = []
+        if not player_traits:
+            trait_lines.append((tr('ui', "None"), GRAY))
+        else:
+            for t_id in player_traits:
+                t_def = TRAIT_DEFINITIONS.get(t_id, {})
+                base_name = t_def.get('name', str(t_id).capitalize())
+                t_name = tr('trait', base_name)
+                cost = t_def.get('cost', 0)
+                if t_def.get('is_profession', False):
+                    t_col = GOLD
+                    prefix = "• "
+                elif cost > 0:
+                    t_col = PASTEL_GREEN
+                    prefix = "+ "
+                elif cost < 0:
+                    t_col = SALMON_RED
+                    prefix = "- "
+                else:
+                    t_col = WHITE
+                    prefix = "• "
+                trait_lines.append([(f"{prefix}{t_name}", t_col)])
+        active_tooltip_item = StatusTooltipItem(tr('ui', "Traits"), tooltip_lines=trait_lines)
+
+    current_y += row_h + 10
 
     # --- 3. PLAYER STATS ---
     stat_icons = {}

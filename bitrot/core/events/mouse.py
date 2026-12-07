@@ -872,6 +872,19 @@ def handle_mouse_down(game, event, mouse_pos):
                 game.modals.remove(topmost_modal)
                 game.modals.append(topmost_modal)
 
+            # 2.5 Delegate Messages -> Debug tab interactions before chat buttons, scrollbars, or drag handlers
+            if topmost_modal.get('type') == 'messages' and topmost_modal.get('active_tab') == 'Debug':
+                for tab_rect in topmost_modal.get('tab_rects', []):
+                    if tab_rect.collidepoint(mouse_pos):
+                        break
+                else:
+                    modal_header_rect = pygame.Rect(topmost_modal['position'][0], topmost_modal['position'][1], topmost_modal['rect'].width, 35)
+                    if not modal_header_rect.collidepoint(mouse_pos):
+                        from core.ui.messages_debug_tab import handle_messages_debug_click
+                        if handle_messages_debug_click(game, topmost_modal, mouse_pos):
+                            return
+                        return
+                        
             flat_buttons = []
             def _flatten_buttons(items):
                 if isinstance(items, dict):

@@ -2,7 +2,7 @@
     <properties>
         <load min="1" max="5" />
         
-        <capacity value="5" />
+        <capacity value="20" />
         <damage min="15" max="25" />
         <explosion value="5" />
         <skill type="range" />

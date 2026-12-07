@@ -53,14 +53,14 @@ def draw_status_modal(surface, player, modal, assets, zombies_killed, mouse_pos,
 
     # 1. By default, the player can only access the Health/Overview tab
     tabs_data = [
-        {'label': 'Health', 'icon_path': SPRITE_PATH + 'ui/hp.png'}
+        {'label': 'Health', 'icon_path': SPRITE_PATH + 'ui/hp.png'},
+        {'label': 'Status', 'icon_path': SPRITE_PATH + 'ui/status.png'},
+        {'label': 'Record', 'icon_path': SPRITE_PATH + 'ui/xp.png'},
     ]
 
     # 2. If the Mobile has the Personal Data SD Card installed
     if _has_app(game, 'personal_data'):
         tabs_data.extend([
-            {'label': 'Status', 'icon_path': SPRITE_PATH + 'ui/status.png'},
-            {'label': 'Record', 'icon_path': SPRITE_PATH + 'ui/xp.png'},
             {'label': 'Quests', 'icon_path': SPRITE_PATH + 'ui/quest.png'}
         ])
 

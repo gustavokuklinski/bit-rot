@@ -9,7 +9,8 @@
           "Profession_Maintenance",
           "Profession_Mechanic",
           "Profession_Military",
-          "Profession_Doctor"
+          "Profession_Doctor",
+          "Profession_Mercenary"
         ],
         "attributes": {
           "level": {
@@ -26,7 +27,8 @@
           "Profession_Maintenance",
           "Profession_Mechanic",
           "Profession_Civilian",
-          "Profession_Doctor"
+          "Profession_Doctor",
+          "Profession_Mercenary"
         ],
         "attributes": {
           "level": {
@@ -49,7 +51,8 @@
           "Profession_Maintenance",
           "Profession_Doctor",
           "Profession_Civilian",
-          "Profession_Military"
+          "Profession_Military",
+          "Profession_Mercenary"
         ],
         "attributes": {
           "level": {
@@ -72,7 +75,8 @@
           "Profession_Doctor",
           "Profession_Mechanic",
           "Profession_Civilian",
-          "Profession_Military"
+          "Profession_Military",
+          "Profession_Mercenary"
         ],
         "attributes": {
           "level": {
@@ -95,7 +99,8 @@
           "Profession_Maintenance",
           "Profession_Mechanic",
           "Profession_Civilian",
-          "Profession_Military"
+          "Profession_Military",
+          "Profession_Mercenary"
         ],
         "attributes": {
           "level": {
@@ -104,6 +109,31 @@
             "agility": 2,
             "maintenance": 2,
             "intelligence": 4
+          }
+        },
+        "recipe": [
+          "Survivor Guide Basic"
+        ]
+      },
+      "Profession_Mercenary": {
+        "name": "Mercenary",
+        "cost": 2,
+        "tooltip": "Handy with tools and physical labor.",
+        "disable": [
+          "Profession_Maintenance",
+          "Profession_Mechanic",
+          "Profession_Civilian",
+          "Profession_Military",
+          "Profession_Doctor"
+        ],
+        "attributes": {
+          "level": {
+            "strength": 5,
+            "fitness": 5,
+            "agility": 2,
+            "maintenance": 2,
+            "intelligence": 4,
+            "ranged": 2
           }
         },
         "recipe": [

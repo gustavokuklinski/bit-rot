@@ -1,4 +1,4 @@
-<item name="Welding GHT-49" type="sd_card" tip="Player boost:\n+2 Level and boost 30% Intelligence\n+1 Level and boost 10% Maintenance\n+2 Level and boost 50% Weld\n+1 Level Builder\n">
+<item name="Welding GHT-49" type="sd_card" tip="Player boost:\n+2 Level and boost 30%: Intelligence\n+1 Level and boost 10%: Maintenance\n+2 Level and boost 50%: Weld\n+1 Level and boost 10%: Builder\nUse with Mobile > Apps">
     <properties>
         <sprite file="sd_card/sd_card.png" />
         

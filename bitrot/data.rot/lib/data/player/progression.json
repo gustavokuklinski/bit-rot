@@ -269,12 +269,17 @@
         "effects": [
           {
             "target": "to_plant",
-            "value": 1.0,
+            "value": 3.0,
             "type": "flat"
           },
           {
             "target": "harvest",
             "value": 2.0,
+            "type": "flat"
+          },
+          {
+            "target": "create_soil",
+            "value": 5.0,
             "type": "flat"
           }
         ]

@@ -1,6 +1,7 @@
 # core/ui/messages_debug_tab.py
 
 import pygame
+import re
 from core.data.config import *
 from core.data.localization import tr
 from core.entities.item.item_data import ITEM_TEMPLATES, load_item_templates_data
@@ -32,6 +33,47 @@ def _populate_item_caches():
         if not VehicleData.VEHICLE_TEMPLATES:
             VehicleData.load_templates()
         _CACHED_VEHICLE_NAMES = sorted([v['name'] for v in VehicleData.VEHICLE_TEMPLATES if v.get('name')])
+
+def _get_available_map_sectors(game):
+    """Collects all available (layer, gx, gy) map sectors for debug teleportation."""
+    sectors = set()
+    pattern = re.compile(r'map_L(\d+)_(\d+)_(\d+)_map\.csv')
+
+    map_files = getattr(getattr(game, 'map_manager', None), 'map_files', {}) or {}
+    for fname in map_files.keys():
+        m = pattern.match(fname)
+        if m:
+            sectors.add((int(m.group(1)), int(m.group(2)), int(m.group(3))))
+
+    gen = getattr(game, 'generator', None)
+    if gen:
+        for gx, gy in getattr(gen, 'active_chunks', set()) or set():
+            for l_idx in (1, 2, 3):
+                sectors.add((l_idx, int(gx), int(gy)))
+
+    lobby = getattr(gen, 'lobby_chunk', None) if gen else None
+    mil = getattr(gen, 'military_chunk', None) if gen else None
+    islands = getattr(gen, 'isolated_island_chunks', set()) if gen else set()
+    forests = getattr(gen, 'forest_chunks', set()) if gen else set()
+
+    entries = []
+    for layer, gx, gy in sorted(sectors):
+        tags = []
+        if layer == 1:
+            if lobby and (gx, gy) == tuple(lobby):
+                tags.append("Lobby")
+            elif mil and (gx, gy) == tuple(mil):
+                tags.append("Military")
+            elif (gx, gy) in islands:
+                tags.append("Island")
+            elif (gx, gy) in forests:
+                tags.append("Forest")
+        tag_str = f" ({', '.join(tags)})" if tags else ""
+        label = f"L{layer} {gx}_{gy}{tag_str}"
+        cmd_arg = f"L{layer} {gx}_{gy}"
+        entries.append((label, cmd_arg))
+
+    return entries
 
 def _draw_button(surface, rect, text, mouse_pos, font=None, bg_col=GRAY_50, hover_col=GRAY_80):
     f = font or font_12
@@ -82,15 +124,117 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
     # SUBTAB 1: PLAYER
     # ==============================================================
     if active_sub == 'Player':
-        btn_w, btn_h = 200, 36
-        btn_rect = pygame.Rect(body_rect.x + (body_rect.width - btn_w) // 2, body_rect.y + 40, btn_w, btn_h)
+        btn_w, btn_h = 200, 34
+        btn_rect = pygame.Rect(body_rect.x + (body_rect.width - btn_w) // 2, body_rect.y + 10, btn_w, btn_h)
         _draw_button(surface, btn_rect, "God Mode (%rot god)", mouse_pos)
         modal['debug_clickable_buttons'].append((btn_rect, "%rot god"))
+
+        # Teleport Sector Selector + Go to button
+        tp_y = btn_rect.bottom + 20
+        lbl_surf = font_12.render("Teleport:", False, GRAY_220)
+        surface.blit(lbl_surf, (body_rect.x + 8, tp_y + 7))
+
+        field_x = body_rect.x + 8 + lbl_surf.get_width() + 10
+        goto_btn_w = 70
+        field_w = max(120, body_rect.right - 8 - goto_btn_w - 8 - field_x)
+
+        sel_box = pygame.Rect(field_x, tp_y, field_w, 28)
+        modal['debug_box_teleport'] = sel_box
+
+        sector_entries = _get_available_map_sectors(game)
+        sector_cmd_map = {lbl: cmd for lbl, cmd in sector_entries}
+        sector_labels = [lbl for lbl, _ in sector_entries]
+        modal['debug_teleport_cmd_map'] = sector_cmd_map
+
+        open_dd = modal.get('debug_open_dropdown', None)
+        cur_sel = modal.get('debug_sel_teleport', '')
+        search_str = modal.get('debug_search_teleport', '')
+        is_active_input = (modal.get('debug_active_input') == 'teleport')
+
+        box_bg = GRAY_35 if not is_active_input else PANEL_COLOR
+        pygame.draw.rect(surface, box_bg, sel_box, border_radius=3)
+        pygame.draw.rect(surface, YELLOW if is_active_input else GRAY_60, sel_box, 1, border_radius=3)
+
+        disp_txt = search_str if is_active_input else (cur_sel or "Select Sector...")
+        txt_col = WHITE if (is_active_input or cur_sel) else GRAY_140
+
+        old_clip = surface.get_clip()
+        surface.set_clip(sel_box.inflate(-18, -4))
+        t_surf = font_12.render(disp_txt, False, txt_col)
+        surface.blit(t_surf, (sel_box.x + 6, sel_box.centery - t_surf.get_height() // 2))
+        if is_active_input and (pygame.time.get_ticks() // 500) % 2 == 0:
+            cx = sel_box.x + 6 + t_surf.get_width()
+            pygame.draw.line(surface, WHITE, (cx, sel_box.y + 4), (cx, sel_box.bottom - 4), 1)
+        surface.set_clip(old_clip)
+
+        arrow_txt = "^" if open_dd == 'teleport' else "v"
+        a_surf = font_12.render(arrow_txt, False, GRAY_180)
+        surface.blit(a_surf, (sel_box.right - 14, sel_box.centery - a_surf.get_height() // 2))
+
+        goto_btn = pygame.Rect(sel_box.right + 8, tp_y, goto_btn_w, 28)
+        _draw_button(surface, goto_btn, "Go to", mouse_pos)
+        if cur_sel and cur_sel in sector_cmd_map:
+            modal['debug_clickable_buttons'].append((goto_btn, f"%rot teleport {sector_cmd_map[cur_sel]}"))
+
+        if open_dd == 'teleport':
+            s_low = search_str.strip().lower()
+            filtered_pool = [n for n in sector_labels if s_low in n.lower()] if s_low else list(sector_labels)
+
+            opt_h = 20
+            max_visible = 6
+            visible_count = min(len(filtered_pool), max_visible)
+            popup_h = max(24, visible_count * opt_h)
+
+            space_below = content_rect.bottom - sel_box.bottom
+            if space_below < popup_h + 4:
+                popup_y = max(4, sel_box.top - popup_h - 1)
+            else:
+                popup_y = sel_box.bottom + 1
+
+            popup_rect = pygame.Rect(sel_box.x, popup_y, sel_box.width, popup_h)
+            modal['debug_dd_popup_rect'] = popup_rect
+            modal['debug_dd_filtered'] = filtered_pool
+
+            pygame.draw.rect(surface, PANEL_COLOR, popup_rect, border_radius=3)
+            pygame.draw.rect(surface, WHITE, popup_rect, 1, border_radius=3)
+
+            scroll_offset = modal.get('debug_dd_scroll_teleport', 0)
+            max_s = max(0, len(filtered_pool) - max_visible)
+            scroll_offset = max(0, min(scroll_offset, max_s))
+            modal['debug_dd_scroll_teleport'] = scroll_offset
+
+            old_clip = surface.get_clip()
+            surface.set_clip(popup_rect.inflate(-2, -2))
+            modal['debug_dd_option_rects'] = []
+            for i in range(min(len(filtered_pool), max_visible)):
+                idx = i + scroll_offset
+                if idx >= len(filtered_pool):
+                    break
+                row_name = filtered_pool[idx]
+                r_rect = pygame.Rect(popup_rect.x, popup_rect.y + (i * opt_h), popup_rect.width, opt_h)
+                modal['debug_dd_option_rects'].append((r_rect, row_name, 'teleport'))
+
+                is_h = r_rect.collidepoint(mouse_pos)
+                if is_h:
+                    pygame.draw.rect(surface, GRAY_50, r_rect)
+                r_txt = font_12.render(row_name, False, YELLOW if is_h else WHITE)
+                surface.blit(r_txt, (r_rect.x + 6, r_rect.centery - r_txt.get_height() // 2))
+            surface.set_clip(old_clip)
+
+            if len(filtered_pool) > max_visible:
+                bar_r = pygame.Rect(popup_rect.right - 8, popup_rect.y + 2, 6, popup_rect.height - 4)
+                draw_scrollbar(surface, modal, bar_r, max_visible, len(filtered_pool), scroll_offset)
+        else:
+            modal['debug_dd_popup_rect'] = None
+            modal['debug_dd_option_rects'] = []
 
     # ==============================================================
     # SUBTAB 2: ITEM (Item, Cloth, Vehicle search + dropdowns)
     # ==============================================================
     elif active_sub == 'Item':
+        modal['debug_dd_popup_rect'] = None
+        modal['debug_dd_option_rects'] = []
+
         categories = [
             ('item', 'Item', _CACHED_ITEM_NAMES, 'item'),
             ('cloth', 'Cloth', _CACHED_CLOTH_NAMES, 'cloth'),
@@ -98,7 +242,7 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
         ]
 
         row_h = 30
-        gap_y = 10
+        gap_y = 6
         cur_y = body_rect.y + 4
 
         open_dd = modal.get('debug_open_dropdown', None)
@@ -207,14 +351,13 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
             if len(filtered_pool) > max_visible:
                 bar_r = pygame.Rect(popup_rect.right - 8, popup_rect.y + 2, 6, popup_rect.height - 4)
                 draw_scrollbar(surface, modal, bar_r, max_visible, len(filtered_pool), scroll_offset)
-        else:
-            modal['debug_dd_popup_rect'] = None
-            modal['debug_dd_option_rects'] = []
 
     # ==============================================================
     # SUBTAB 3: WEATHER
     # ==============================================================
     elif active_sub == 'Weather':
+        modal['debug_dd_popup_rect'] = None
+        modal['debug_dd_option_rects'] = []
         w_buttons = [
             ("Rain", "%rot weather rain"),
             ("Fog", "%rot weather fog"),
@@ -230,7 +373,7 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
             col = idx % 2
             row = idx // 2
             bx = body_rect.x + 8 + (col * (grid_w + 8))
-            by = body_rect.y + 12 + (row * (btn_h + 10))
+            by = body_rect.y + 8 + (row * (btn_h + 8))
             b_rect = pygame.Rect(bx, by, grid_w, btn_h)
             _draw_button(surface, b_rect, label, mouse_pos)
             modal['debug_clickable_buttons'].append((b_rect, cmd))
@@ -239,6 +382,8 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
     # SUBTAB 4: ZAN (Zombies, Animals, NPCs)
     # ==============================================================
     elif active_sub == 'ZAN':
+        modal['debug_dd_popup_rect'] = None
+        modal['debug_dd_option_rects'] = []
         zan_rows = [
             [("Remove Zombies", "%rot remove zombies"), ("Spawn Zombies", "%rot spawn zombies"), ("Show Radius", "%rot radius all")],
             [("Remove NPC", "%rot remove npc"), ("Spawn NPC", "%rot spawn npc"), ("Show Radius", "%rot radius hostilenpc")],
@@ -247,8 +392,8 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
 
         btn_h = 26
         gap_x = 6
-        gap_y = 8
-        cur_y = body_rect.y + 6
+        gap_y = 6
+        cur_y = body_rect.y + 4
         col_w = (body_rect.width - 16 - (gap_x * 2)) // 3
 
         for row in zan_rows:
@@ -259,7 +404,7 @@ def draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect):
                 modal['debug_clickable_buttons'].append((b_rect, cmd))
             cur_y += btn_h + gap_y
 
-        cur_y += 4
+        cur_y += 2
         off_w = body_rect.width - 16
         off_rect = pygame.Rect(body_rect.x + 8, cur_y, off_w, 28)
         _draw_button(surface, off_rect, "Turn off Radius (%rot radius off)", mouse_pos, bg_col=DUSK_RED, hover_col=DEEP_ROSE)
@@ -285,21 +430,26 @@ def handle_messages_debug_click(game, modal, mouse_pos):
         return True
 
     # 2. Check clicks on the 3 Selector Boxes (allows seamless opening & switching between Item, Cloth, Vehicle)
+    selector_keys = ()
     if modal.get('debug_subtab') == 'Item':
-        for cat_key in ('item', 'cloth', 'vehicle'):
-            sel_box = modal.get(f'debug_box_{cat_key}')
-            if sel_box and sel_box.collidepoint(mouse_pos):
-                if modal.get('debug_open_dropdown') == cat_key:
-                    # Toggle closed
-                    modal['debug_open_dropdown'] = None
-                    modal['debug_active_input'] = None
-                else:
-                    # Switch immediately to this category dropdown
-                    modal['debug_open_dropdown'] = cat_key
-                    modal['debug_active_input'] = cat_key
-                if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
-                return True
+        selector_keys = ('item', 'cloth', 'vehicle')
+    elif modal.get('debug_subtab') == 'Player':
+        selector_keys = ('teleport',)
+
+    for cat_key in selector_keys:
+        sel_box = modal.get(f'debug_box_{cat_key}')
+        if sel_box and sel_box.collidepoint(mouse_pos):
+            if modal.get('debug_open_dropdown') == cat_key:
+                # Toggle closed
+                modal['debug_open_dropdown'] = None
+                modal['debug_active_input'] = None
+            else:
+                # Switch immediately to this category dropdown
+                modal['debug_open_dropdown'] = cat_key
+                modal['debug_active_input'] = cat_key
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_hover()
+            return True
 
     # 3. Sub-tab navigation
     for st_name, tab_r in modal.get('debug_subtab_rects', []):

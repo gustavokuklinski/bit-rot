@@ -114,8 +114,23 @@ def draw_messages_modal(surface, game, modal, assets):
     # RENDER TAB: DEBUG
     # ==============================================================
     if modal['active_tab'] == 'Debug' and has_debug:
-        draw_messages_debug_tab(surface, game, modal, mouse_pos, content_rect)
-        return None, close_button, send_button, input_button
+        modal['max_scroll_offset'] = 0
+        modal['scrollbar_handle_rect'] = None
+        modal['is_scrolling_content'] = False
+        modal['is_dragging_scrollbar'] = False
+        debug_content_rect = pygame.Rect(
+            base_modal.modal_x + padding,
+            content_y_start,
+            content_width,
+            modal['rect'].bottom - content_y_start - padding
+        )
+        modal['content_rect'] = debug_content_rect
+        draw_messages_debug_tab(surface, game, modal, mouse_pos, debug_content_rect)
+        return None, close_button
+
+    modal['debug_open_dropdown'] = None
+    modal['debug_dd_popup_rect'] = None
+    modal['debug_active_input'] = None
 
     # ==============================================================
     # RENDER TAB: ALL OR RADIO
