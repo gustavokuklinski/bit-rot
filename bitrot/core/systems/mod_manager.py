@@ -382,6 +382,8 @@ class ModManager:
                             elif m_file.endswith('.json'):
                                 if folder_name in ('npc', 'animals', 'world_builds', 'player_builds', 'npc_dialogs', 'radio', 'radios'):
                                     belongs = True
+                                elif folder_name in ('friendly', 'hostile') and 'npc' in top_rel_base.split('/'):
+                                    belongs = True
                             elif m_file.endswith('.csv') and folder_name == 'buildings':
                                 belongs = True
 

@@ -1,0 +1,44 @@
+{
+  "zombies": {
+    "skeleton": {
+      "spawn_weight": 20,
+      "name": "RANDOM",
+      "sex": "RANDOM",
+      "xp": { "min": 1, "max": 15 },
+      "stats": {
+        "health": { "min": 10, "max": 20 },
+        "speed": { "min": 1, "max": 1 },
+        "attack": { "min": 5, "max": 15 },
+        "infection": { "min": 15, "max": 25 }
+      },
+      "clothes": {
+        "head": null,
+        "util": null,
+        "hair": null,
+        "facial": null,
+        "feet": null,
+        "hand": null,
+        "body": null,
+        "arms": null,
+        "legs": null
+      },
+      "visuals": {
+        "center": "zombie_skeleton.png",
+        "left": "zombie_skeleton_left.png",
+        "right": "zombie_skeleton_right.png"
+      },
+      "loot": [
+        { "item": "Money WBRL", "chance": 1.0 },
+        { "item": "Coin WBRL", "chance": 0.5 },
+        { "item": "Kukaroach (Bit Rot publisher)", "min": 1, "max": 1, "chance": 0.5 }
+      ],
+      "sound": {
+        "hit": "zombie_hit.ogg",
+        "wander": "zombie_wandering.ogg",
+        "dead": "zombie_dead.ogg",
+        "attack": "zombie_attack.ogg",
+        "steps": "zombie_steps.ogg"
+      }
+    }
+  }
+}

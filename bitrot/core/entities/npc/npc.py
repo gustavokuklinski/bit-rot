@@ -32,21 +32,16 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
             NPCDialog.load_dialogs(game)
 
         if NPCData.NPC_TEMPLATES:
-            available_templates = []
-            template_weights = []
-            for t in NPCData.NPC_TEMPLATES:
-                t_static = t.get('is_static', False)
-                
-                if is_static and not t_static:
-                    continue
-                if not is_static and t_static:
-                    continue
-                    
-                available_templates.append(t)
-                template_weights.append(t.get('spawn_weight', 10))
-                
-            if available_templates:
-                template = random.choices(available_templates, weights=template_weights, k=1)[0]
+            preferred_pool = NPCData.FRIENDLY_TEMPLATES if is_static else NPCData.HOSTILE_TEMPLATES
+            if not preferred_pool:
+                preferred_pool = [
+                    t for t in NPCData.NPC_TEMPLATES
+                    if bool(t.get('is_friendly', False) or t.get('is_static', False)) == bool(is_static)
+                ]
+
+            if preferred_pool:
+                template_weights = [t.get('spawn_weight', 10) for t in preferred_pool]
+                template = random.choices(preferred_pool, weights=template_weights, k=1)[0]
             else:
                 template = random.choices(NPCData.NPC_TEMPLATES, weights=[t.get('spawn_weight', 10) for t in NPCData.NPC_TEMPLATES], k=1)[0]
         else:
@@ -112,9 +107,7 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
 
         if name_val != 'RANDOM' and name_val != 'Zombie':
             self.name = name_val
-            self.is_static = True
         else:
-            self.is_static = template_static or is_static
             try:
                 if self.sex == 'Male':
                     self.name = _npc_faker.first_name_male()
@@ -123,14 +116,15 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
             except Exception:
                 self.name = f"Survivor {random.randint(100, 999)}"
 
-        if self.is_static:
-            self.is_friendly = True
-        else:
-            self.is_friendly = False
-        
-        if getattr(self, 'layer', 1) in (2, 3):
+        if layer in (2, 3):
             self.is_static = False
             self.is_friendly = False
+        elif is_static or template_friendly or template_static:
+            self.is_friendly = True
+            self.is_static = bool(template_static or is_static)
+        else:
+            self.is_friendly = False
+            self.is_static = False
             
         self.state = 'wandering' if not self.is_static else 'idle'
 
@@ -880,18 +874,16 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
                     spawn_pos = get_out_of_sight_spawn_pos(game)
                     if spawn_pos:
                         respawn_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
+                        is_friendly_respawn = (respawn_layer not in (2, 3)) and (random.random() > getattr(core.data.config, 'NPC_HOSTILE_PERCENT', 0.6))
                         new_npc = NPC(
                             spawn_pos[0], 
                             spawn_pos[1], 
                             game, 
-                            is_static=False, 
+                            is_static=is_friendly_respawn, 
                             layer=respawn_layer
                         )
-                        if respawn_layer in (2, 3):
-                            new_npc.is_friendly = False
-                            new_npc.is_static = False
-                        else:
-                            new_npc.is_friendly = random.random() > getattr(core.data.config, 'NPC_HOSTILE_PERCENT', 0.6)
+                        new_npc.is_friendly = is_friendly_respawn
+                        new_npc.is_static = is_friendly_respawn
                         game.npcs.add(new_npc)
 
         max_zombies = getattr(core.data.config, 'MAX_ZOMBIES_GLOBAL', 500)

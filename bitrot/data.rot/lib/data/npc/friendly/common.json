@@ -1,6 +1,6 @@
 {
   "npcs": {
-    "static": {
+    "common": {
       "spawn_weight": 55,
       "is_friendly": true,
       "is_static": true,
@@ -38,13 +38,7 @@
       "trade": {
         "limit": 15,
         "allowed_types": [
-          "consumable_drugs",
-          "consumable_food",
-          "consumable_ammo",
-          "consumable_medication",
-          "weapon_ranged",
-          "weapon_melee",
-          "weapon_throw",
+          "consumable_food",         
           "map"
         ]
       },

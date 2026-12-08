@@ -8,12 +8,16 @@ from core.entities.zombie.zombie_data import ZombieData
 from core.data.config import DATA_PATH
 
 class NPCData:
-    NPC_TEMPLATES = [] 
-    
+    NPC_TEMPLATES = []
+    FRIENDLY_TEMPLATES = []
+    HOSTILE_TEMPLATES = []
+
     @staticmethod
     def load_templates():
         npc_folder = os.path.join(DATA_PATH, 'npc')
         NPCData.NPC_TEMPLATES = []
+        NPCData.FRIENDLY_TEMPLATES = []
+        NPCData.HOSTILE_TEMPLATES = []
 
         if not os.path.exists(npc_folder):
             print(f"[NPCData] Warning: Folder not found at {npc_folder}")
@@ -22,10 +26,24 @@ class NPCData:
         from core.systems.mod_manager import mod_manager
 
         loaded_count = 0
-        for root_dir, _, full_paths in mod_manager.vfs_walk(npc_folder):
-            for filepath in full_paths:
-                if filepath.endswith('.json'):
+        loaded_paths = set()
+
+        def _load_dir(target_dir, forced_category=None):
+            nonlocal loaded_count
+            for _, _, full_paths in mod_manager.vfs_walk(target_dir):
+                for filepath in full_paths:
+                    if not filepath.endswith('.json'):
+                        continue
+                    norm_path = os.path.normpath(filepath)
+                    if norm_path in loaded_paths:
+                        continue
+                    loaded_paths.add(norm_path)
+
                     filename = os.path.basename(filepath)
+                    path_low = norm_path.replace('\\', '/').lower()
+                    in_friendly = (forced_category == 'friendly') or ('/friendly/' in path_low)
+                    in_hostile = (forced_category == 'hostile') or ('/hostile/' in path_low)
+
                     try:
                         with open(filepath, 'r', encoding='utf-8') as f:
                             raw_data = json.load(f)
@@ -40,8 +58,18 @@ class NPCData:
 
                         for npc_type, n_info in raw_npcs.items():
                             spawn_weight = int(n_info.get('spawn_weight', 10))
-                            is_friendly = bool(n_info.get('is_friendly', False))
-                            is_static = bool(n_info.get('is_static', False))
+                            if in_friendly:
+                                is_friendly = bool(n_info.get('is_friendly', True))
+                                is_static = bool(n_info.get('is_static', True))
+                                category = 'friendly'
+                            elif in_hostile:
+                                is_friendly = bool(n_info.get('is_friendly', False))
+                                is_static = bool(n_info.get('is_static', False))
+                                category = 'hostile'
+                            else:
+                                is_friendly = bool(n_info.get('is_friendly', False))
+                                is_static = bool(n_info.get('is_static', False))
+                                category = 'friendly' if (is_friendly or is_static) else 'hostile'
 
                             try:
                                 mult_val = n_info.get('spawn_zombies_multiplier')
@@ -142,6 +170,7 @@ class NPCData:
                             template = {
                                 'type': npc_type.lower(),
                                 'spawn_weight': spawn_weight,
+                                'category': category,
                                 'is_friendly': is_friendly,
                                 'is_static': is_static,
                                 'spawn_zombies_multiplier': spawn_zombies_multiplier,
@@ -169,12 +198,23 @@ class NPCData:
                             }
 
                             NPCData.NPC_TEMPLATES.append(template)
+                            if category == 'friendly':
+                                NPCData.FRIENDLY_TEMPLATES.append(template)
+                            else:
+                                NPCData.HOSTILE_TEMPLATES.append(template)
                             loaded_count += 1
 
                     except Exception as e:
                         print(f"[NPCData] Error loading NPC JSON '{filepath}': {e}")
 
-        print(f"[NPCData] Successfully loaded {loaded_count} NPC templates from '{npc_folder}'.")
+        _load_dir(os.path.join(npc_folder, 'friendly'), forced_category='friendly')
+        _load_dir(os.path.join(npc_folder, 'hostile'), forced_category='hostile')
+        _load_dir(npc_folder, forced_category=None)
+
+        print(
+            f"[NPCData] Successfully loaded {loaded_count} NPC templates "
+            f"({len(NPCData.FRIENDLY_TEMPLATES)} friendly, {len(NPCData.HOSTILE_TEMPLATES)} hostile) from '{npc_folder}'."
+        )
 
     def _assign_random_clothes(self):
         self.clothes = {}

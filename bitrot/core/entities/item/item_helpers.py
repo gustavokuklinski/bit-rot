@@ -481,6 +481,42 @@ def get_sd_card_attr_info(player, attr_id):
 
     return info
 
+def get_charm_attr_boost(player, attr_id):
+    """
+    Recursively sums passive percentage boosts from all Charm items carried
+    in player inventory, belt, clothes, and nested containers for attr_id.
+    """
+    if not player:
+        return 0.0
+
+    attr_key = str(attr_id).lower().strip()
+    total = 0.0
+
+    def scan_item(item):
+        nonlocal total
+        if not item:
+            return
+        if getattr(item, 'item_type', '') == 'charm' and getattr(item, 'attribute_modifiers', None):
+            for k, v in item.attribute_modifiers.items():
+                if str(k).lower().strip() == attr_key:
+                    try:
+                        total += float(v)
+                    except (ValueError, TypeError):
+                        pass
+        if hasattr(item, 'inventory') and item.inventory:
+            for sub in item.inventory:
+                scan_item(sub)
+
+    for it in getattr(player, 'inventory', []):
+        scan_item(it)
+    for it in getattr(player, 'belt', []):
+        scan_item(it)
+    if hasattr(player, 'clothes') and player.clothes:
+        for it in player.clothes.values():
+            scan_item(it)
+
+    return total
+
 def update_sd_card_progression(player, game):
     """
     Called every frame. Ticks live points on interval.

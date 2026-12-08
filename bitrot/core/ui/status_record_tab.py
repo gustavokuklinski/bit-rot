@@ -4,7 +4,7 @@ import pygame
 from core.data.config import *
 from core.ui.tooltip import draw_tooltip
 from core.data.localization import tr
-from core.entities.item.item_helpers import get_sd_card_attr_info
+from core.entities.item.item_helpers import get_sd_card_attr_info, get_charm_attr_boost
 
 _SKILL_ICON_CACHE = {}
 
@@ -39,7 +39,13 @@ def draw_record_tab(surface, player, modal, assets, mouse_pos):
         # Check live SD card boosts
         boost_info = get_sd_card_attr_info(player, attr_id)
         level_boost = boost_info.get('level_boost', 0)
-        is_boosted = level_boost > 0 or boost_info.get('xp_boost', 0) > 0 or boost_info.get('passive_amount', 0) > 0
+        charm_boost = get_charm_attr_boost(player, attr_id)
+        is_boosted = (
+            level_boost > 0
+            or boost_info.get('xp_boost', 0) > 0
+            or boost_info.get('passive_amount', 0) > 0
+            or charm_boost > 0
+        )
 
         attr_config = player.progression.config.attributes.get(attr_id, {})
         image_rel_path = attr_config.get('image')
@@ -66,15 +72,8 @@ def draw_record_tab(surface, player, modal, assets, mouse_pos):
 
         # --- LIVE LEVEL NUMBER: Highlight Green if Boosted ---
         value_x = text_x + 145
-        if level_boost > 0:
-            value_str = f"{level}/10 (+{level_boost})"
-            value_col = LIGHT_GREEN  # Vibrant Green
-        elif is_boosted:
-            value_str = f"{level}/10"
-            value_col = LIGHT_GREEN  # Vibrant Green
-        else:
-            value_str = f"{level}/10"
-            value_col = WHITE
+        value_str = f"{level}/10"
+        value_col = LIGHT_GREEN if is_boosted else WHITE
 
         value_surf = font_12.render(value_str, False, value_col)
         surface.blit(value_surf, (value_x, current_y + 2))
@@ -86,7 +85,8 @@ def draw_record_tab(surface, player, modal, assets, mouse_pos):
                 "label": label, 
                 "curr_xp": curr_xp, 
                 "req_xp": req_xp,
-                "boost_info": boost_info
+                "boost_info": boost_info,
+                "charm_boost": charm_boost
             }
 
     if pending_tooltip:
@@ -100,16 +100,25 @@ def draw_record_tab(surface, player, modal, assets, mouse_pos):
                 ]
 
                 b = data.get('boost_info', {})
-                # Level Boost in GREEN
+                # Card Level Boost in GREEN
                 if b.get('level_boost', 0) > 0:
                     self.tooltip_lines.append([
-                        (f"{tr('ui', 'Card Boost:')} +{b['level_boost']} Level", LIGHT_GREEN)
+                        (f"{tr('ui', 'Card boost Level:')} +{b['level_boost']}", LIGHT_GREEN)
                     ])
 
-                # XP % Multiplier in GREEN
+                # Card XP % Multiplier in GREEN
                 if b.get('xp_boost', 0) > 0:
+                    xp_val = round(float(b['xp_boost']), 2)
                     self.tooltip_lines.append([
-                        (f"{tr('ui', 'Card XP Boost:')} +{int(b['xp_boost'])}%", LIGHT_GREEN)
+                        (f"{tr('ui', 'Card Boost XP:')} +{xp_val:g}%", LIGHT_GREEN)
+                    ])
+
+                # Charm XP % Boost in GREEN
+                c_boost = data.get('charm_boost', 0.0)
+                if c_boost > 0:
+                    c_val = round(float(c_boost), 2)
+                    self.tooltip_lines.append([
+                        (f"{tr('ui', 'Charm XP Boost:')} +{c_val:g}%", LIGHT_GREEN)
                     ])
 
                 # Live learning interval counter in GREEN
