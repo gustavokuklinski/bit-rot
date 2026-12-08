@@ -156,8 +156,8 @@ class Game:
             'text': (MESSAGES_MODAL_WIDTH, GAME_HEIGHT - SLOTS_MODAL_HEIGHT),
             'mobile': (MESSAGES_MODAL_WIDTH, GAME_HEIGHT - SLOTS_MODAL_HEIGHT),
             'vehicle': (MESSAGES_MODAL_WIDTH, GAME_HEIGHT - MESSAGES_MODAL_HEIGHT),
-            'crafting': (GAME_WIDTH / 2 - CRAFTING_MODAL_WIDTH / 2, GAME_HEIGHT / 2 - CRAFTING_MODAL_HEIGHT / 2),
-            'help': (GAME_WIDTH / 2 - CRAFTING_MODAL_WIDTH / 2, GAME_HEIGHT / 2 - CRAFTING_MODAL_HEIGHT / 2),
+            'crafting': (STATUS_MODAL_WIDTH, 0),
+            'help': (STATUS_MODAL_WIDTH, 0),
         }
         if UI_SHOW_TUTORIAL_DEFAULT:
             help_pos = self.last_modal_positions['help']

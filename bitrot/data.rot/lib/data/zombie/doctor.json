@@ -29,7 +29,6 @@
       },
       "loot": [
         { "item": "Money WBRL", "chance": 1.0 },
-        { "item": "Coin WBRL", "chance": 0.5 },
         { "item": "Rotter Meat", "chance": 1.0 },
         { "item": "Vaccine", "chance": 0.4 },
         { "item": "Morphine", "chance": 0.2 },

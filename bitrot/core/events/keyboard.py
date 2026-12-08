@@ -110,7 +110,14 @@ def toggle_gear_modal(game):
 def toggle_crafting_modal(game):
     if _focus_or_toggle_modal(game, 'crafting', None):
         return
-    pos = getattr(game, 'last_modal_positions', {}).get('crafting', (GAME_WIDTH / 2 - CRAFTING_MODAL_WIDTH / 2, GAME_HEIGHT / 2 - CRAFTING_MODAL_HEIGHT / 2))
+    for m in list(game.modals):
+        if m.get('type') in ('big_map', 'help'):
+            if 'rect' in m and hasattr(game, 'last_modal_positions'):
+                game.last_modal_positions[m['type']] = (m['rect'].x, m['rect'].y)
+            game.modals.remove(m)
+    pygame.key.set_repeat()
+
+    pos = getattr(game, 'last_modal_positions', {}).get('crafting', (STATUS_MODAL_WIDTH, 0))
     modal_data = {
         'id': uuid.uuid4(),
         'type': 'crafting',
@@ -142,7 +149,14 @@ def toggle_slots_modal(game):
 def toggle_help_modal(game):
     if _focus_or_toggle_modal(game, 'help', None):
         return
-    pos = (GAME_WIDTH / 2 - HELP_MODAL_WIDTH / 2, GAME_HEIGHT / 2 - HELP_MODAL_HEIGHT / 2)
+    for m in list(game.modals):
+        if m.get('type') in ('crafting', 'big_map'):
+            if 'rect' in m and hasattr(game, 'last_modal_positions'):
+                game.last_modal_positions[m['type']] = (m['rect'].x, m['rect'].y)
+            game.modals.remove(m)
+    pygame.key.set_repeat()
+
+    pos = getattr(game, 'last_modal_positions', {}).get('help', (STATUS_MODAL_WIDTH, 0))
     new_modal = {
         'id': uuid.uuid4(),
         'type': 'help',
@@ -714,8 +728,8 @@ DEFAULT_MODAL_POSITIONS = {
     'text': (MESSAGES_MODAL_WIDTH, GAME_HEIGHT - SLOTS_MODAL_HEIGHT),
     'mobile': (MESSAGES_MODAL_WIDTH, GAME_HEIGHT - SLOTS_MODAL_HEIGHT),
     'vehicle': (MESSAGES_MODAL_WIDTH, GAME_HEIGHT - MESSAGES_MODAL_HEIGHT),
-    'crafting': (GAME_WIDTH / 2 - CRAFTING_MODAL_WIDTH / 2, GAME_HEIGHT / 2 - CRAFTING_MODAL_HEIGHT / 2),
-    'help': (GAME_WIDTH / 2 - CRAFTING_MODAL_WIDTH / 2, GAME_HEIGHT / 2 - CRAFTING_MODAL_HEIGHT / 2),
+    'crafting': (STATUS_MODAL_WIDTH, 0),
+    'help': (STATUS_MODAL_WIDTH, 0),
 }
 
 def reset_modal_positions(game):
@@ -739,11 +753,17 @@ def toggle_default_ui(game):
         game.notifications = [n for n in game.notifications if not n.get('persistent')]
         
     MAIN_PANEL_TYPES = {'gear', 'inventory', 'nearby', 'messages', 'status', 'slots'}
+    HIDE_ON_TAB_TYPES = MAIN_PANEL_TYPES | {'big_map', 'crafting', 'help', 'mobile'}
     is_main_ui_open = any(m.get('type') in MAIN_PANEL_TYPES for m in getattr(game, 'modals', []))
 
     if is_main_ui_open:
-        # Hide only the standard panels; keep Vehicle, Mobile, NPC dialogs, etc. open
-        game.modals = [m for m in game.modals if m.get('type') not in MAIN_PANEL_TYPES]
+        # Hide standard panels plus crafting, big_map, help, and mobile; keep Vehicle, NPC dialogs, etc. open
+        for m in getattr(game, 'modals', []):
+            m_type = m.get('type')
+            if m_type in HIDE_ON_TAB_TYPES and 'rect' in m and hasattr(game, 'last_modal_positions'):
+                game.last_modal_positions[m_type] = (m['rect'].x, m['rect'].y)
+        game.modals = [m for m in game.modals if m.get('type') not in HIDE_ON_TAB_TYPES]
+        pygame.key.set_repeat()
         if hasattr(game, 'saved_modals'):
             game.saved_modals.clear()
     else:

@@ -258,14 +258,14 @@ VEHICLE_MODAL_WIDTH = 256
 VEHICLE_MODAL_HEIGHT = 240
 MESSAGES_MODAL_WIDTH = 512
 MESSAGES_MODAL_HEIGHT = 240
-CRAFTING_MODAL_WIDTH = 920
-CRAFTING_MODAL_HEIGHT = 600
-MAP_MODAL_WIDTH = 720
-MAP_MODAL_HEIGHT = 600
-HELP_MODAL_WIDTH = 720
-HELP_MODAL_HEIGHT = 600
-NPC_DIALOG_MODAL_WIDTH = 720
-NPC_DIALOG_MODAL_HEIGHT = 450
+CRAFTING_MODAL_WIDTH = 768
+CRAFTING_MODAL_HEIGHT = 480
+MAP_MODAL_WIDTH = 768
+MAP_MODAL_HEIGHT = 480
+HELP_MODAL_WIDTH = 768
+HELP_MODAL_HEIGHT = 480
+NPC_DIALOG_MODAL_WIDTH = 768
+NPC_DIALOG_MODAL_HEIGHT = 480
 
 font_16 = None
 font_14 = None
@@ -330,7 +330,7 @@ CHUNK_SIZE = 128
 WORLD_SEED = ""
 SPAWN_LOBBY_CHUNK = True
 SPAWN_MILITARY_CHUNK = True
-GENERATE_IMAGES = True
+GENERATE_IMAGES = False
 
 ANIMAL_MAX_CHUNK = 6
 ANIMAL_SPAWN_COUNT = 6
@@ -602,7 +602,7 @@ def load_settings(world_preset="world"):
                 MAP_CHUNKS = int(_get_val(map_config, ['map_chunks', 'chunks'], 3))
                 CHUNK_SIZE = int(_get_val(map_config, ['chunk_size', 'size'], 128))
                 WORLD_SEED = str(_get_val(map_config, ['seed', 'world_seed'], ''))
-                gen_img_val = _get_val(map_config, ['generate_images', 'images'], True)
+                gen_img_val = _get_val(map_config, ['generate_images', 'images'], False)
                 GENERATE_IMAGES = str(gen_img_val).lower() == 'true'
 
                 lobby_gen_val = _get_val(map_config, ['generate_lobby_chunk', 'lobby_chunk', 'spawn_lobby_chunk'], None)

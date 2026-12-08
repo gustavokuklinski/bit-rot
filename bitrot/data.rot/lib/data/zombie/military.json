@@ -29,7 +29,6 @@
       },
       "loot": [
         { "item": "Money WBRL", "chance": 1.0 },
-        { "item": "Coin WBRL", "chance": 0.5 },
         { "item": "Lighter off", "chance": 0.2 },
         { "item": "Rotter Meat", "chance": 1.0 },
         { "item": "Knife", "chance": 1.0 },

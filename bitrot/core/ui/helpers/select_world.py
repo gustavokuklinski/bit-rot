@@ -169,9 +169,9 @@ def _apply_build_and_proceed(game, state, mode_id, filename):
     world_data['map']['seed']['value'] = str(state['world_seed'])
 
     world_data['map']['generate_images'] = {
-        'value': bool(state.get('generate_images', True)),
+        'value': bool(state.get('generate_images', False)),
         'name': 'Generate Map JPGs',
-        'default': True
+        'default': False
     }
 
     state['world_data'] = world_data
@@ -310,7 +310,7 @@ def draw_select_world_screen(game, state, mouse_pos):
         state['permadeath'] = False
 
     if 'generate_images' not in state:
-        state['generate_images'] = bool(getattr(core.data.config, 'GENERATE_IMAGES', True))
+        state['generate_images'] = False
 
     cb_y = card_y + card_h + S(16)
 
@@ -388,7 +388,7 @@ def draw_select_world_screen(game, state, mouse_pos):
 
     pygame.draw.rect(game.game_screen, GRAY_45, cb4_box_rect, border_radius=S(3))
     pygame.draw.rect(game.game_screen, WHITE if is_hover_cb4 else GRAY, cb4_box_rect, 1, border_radius=S(3))
-    if state.get('generate_images', True):
+    if state.get('generate_images', False):
         inner_rect4 = cb4_box_rect.inflate(-S(6), -S(6))
         pygame.draw.rect(game.game_screen, GREEN, inner_rect4, border_radius=S(2))
 
@@ -464,7 +464,7 @@ def handle_select_world_events(game, state, event, mouse_pos, clickable_rects):
         
 
         if clickable_rects.get('checkbox_generate_images') and clickable_rects['checkbox_generate_images'].collidepoint(mouse_pos):
-            state['generate_images'] = not state.get('generate_images', True)
+            state['generate_images'] = not state.get('generate_images', False)
             return
 
         if clickable_rects.get('back_button') and clickable_rects['back_button'].collidepoint(mouse_pos):

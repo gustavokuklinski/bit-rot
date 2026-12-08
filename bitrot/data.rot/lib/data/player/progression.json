@@ -28,7 +28,7 @@
       "maintenance": {
         "name": "Maintenance",
         "image": "ui/maintenance.png",
-        "base_xp": 150,
+        "base_xp": 200,
         "effects": [
           {
             "target": "durability_save_chance",
@@ -230,7 +230,7 @@
         "effects": [
           {
             "target": "motor",
-            "value": 2.0,
+            "value": 1.0,
             "type": "flat"
           },
           {
@@ -240,12 +240,12 @@
           },
           {
             "target": "tire",
-            "value": 1.0,
+            "value": 0.5,
             "type": "flat"
           },
           {
             "target": "battery",
-            "value": 1.0,
+            "value": 0.5,
             "type": "flat"
           }
         ]

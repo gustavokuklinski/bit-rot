@@ -2458,14 +2458,21 @@ def handle_context_menu_click(game, mouse_pos):
 
             elif option in ('Open', 'Inspect'):
                 if getattr(item, 'item_type', None) == 'map':
-                    game.modals = [m for m in game.modals if m['type'] != 'big_map']
+                    for m in list(game.modals):
+                        if m.get('type') in ('big_map', 'crafting', 'help'):
+                            if 'rect' in m and hasattr(game, 'last_modal_positions'):
+                                game.last_modal_positions[m['type']] = (m['rect'].x, m['rect'].y)
+                            game.modals.remove(m)
+                    pygame.key.set_repeat()
+
                     default_pos = (GAME_WIDTH / 2 - CRAFTING_MODAL_WIDTH / 2, GAME_HEIGHT / 2 - CRAFTING_MODAL_HEIGHT / 2)
+                    pos = getattr(game, 'last_modal_positions', {}).get('big_map', default_pos)
                     new_map_modal = {
                         'id': uuid.uuid4(), 
                         'type': 'big_map', 
                         'item': item,
-                        'position': default_pos,
-                        'rect': pygame.Rect(default_pos, (MAP_MODAL_WIDTH, MAP_MODAL_HEIGHT)),
+                        'position': pos,
+                        'rect': pygame.Rect(pos, (MAP_MODAL_WIDTH, MAP_MODAL_HEIGHT)),
                         'is_dragging': False, 
                         'drag_offset': (0, 0),
                         'map_zoom': 6,
@@ -2661,6 +2668,7 @@ def handle_context_menu_click(game, mouse_pos):
                         toggle_crafting_modal(game)
                         crafting_modal = next((m for m in game.modals if m.get('type') == 'crafting'), None)
                     else:
+                        game.modals = [m for m in game.modals if m.get('type') not in ('big_map', 'help')]
                         game.modals.remove(crafting_modal)
                         game.modals.append(crafting_modal)
 
