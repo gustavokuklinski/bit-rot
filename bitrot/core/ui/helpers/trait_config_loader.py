@@ -85,8 +85,6 @@ def load_config_data(filepath):
     from core.systems.mod_manager import mod_manager
     filepath = mod_manager.get_override_path(filepath)
 
-    if filepath.endswith('.xml'):
-        filepath = os.path.splitext(filepath)[0] + '.json'
     if not os.path.exists(filepath):
         print(f"Config file not found: {filepath}")
         return {}
@@ -153,8 +151,6 @@ def sanitize_config_dict(data):
     return cleaned
 
 def save_config_json(data, filepath):
-    if filepath.endswith('.xml'):
-        filepath = os.path.splitext(filepath)[0] + '.json'
     root_tag = "world" if "world" in os.path.basename(filepath).lower() else "preferences"
 
     # Sanitize values to eliminate quotes around numbers and booleans
@@ -168,8 +164,6 @@ def save_config_json(data, filepath):
         print(f"Config saved to {filepath}")
     except Exception as e:
         print(f"Error saving config JSON: {e}")
-
-save_config_xml = save_config_json
 
 def _load_config_presets(state):
     preset_dir = os.path.join(get_writable_dir(), "data.rot", "save", "world")

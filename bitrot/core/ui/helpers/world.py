@@ -662,9 +662,9 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
                         state['world_data'] = load_config_data(path)
                         state['world_unsaved'] = False
                         
-                        xml_seed = state['world_data'].get('map', {}).get('seed', {}).get('value', '')
-                        if xml_seed and str(xml_seed).strip():
-                            state['world_seed'] = str(xml_seed).strip()
+                        json_seed = state['world_data'].get('map', {}).get('seed', {}).get('value', '')
+                        if json_seed and str(json_seed).strip():
+                            state['world_seed'] = str(json_seed).strip()
                         break
                 return 
             elif clickable_rects.get('load_dropdown_button') and clickable_rects['load_dropdown_button'].collidepoint(mouse_pos):

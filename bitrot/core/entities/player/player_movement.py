@@ -400,6 +400,8 @@ class PlayerMovement:
             if self.vehicle.active:
                 self.vehicle.toggle_engine(game=game)
 
+            self.vehicle.velocity = [0, 0]
+            self.vehicle._last_actual_speed = 0.0
             self.vehicle.driver = None
 
             if self.vehicle.rect not in game.obstacles:
@@ -443,6 +445,8 @@ class PlayerMovement:
     def update_position(self, obstacles, zombies, game):
         if self.vehicle:
             if not self.vehicle.is_driveable():
+                self.vehicle.velocity = [0, 0]
+                self.vehicle._last_actual_speed = 0.0
                 return
 
             current_max_speed = self.vehicle.max_speed
@@ -472,61 +476,107 @@ class PlayerMovement:
                 self.vehicle.velocity[0] *= scale
                 self.vehicle.velocity[1] *= scale
             
-            move_x = self.vehicle.velocity[0]
-            move_y = self.vehicle.velocity[1]
+            curr_layer = getattr(game, 'current_layer_index', 1)
+            overlapping_zombies = any(
+                not getattr(z, 'is_dead', False)
+                and getattr(z, 'health', 0) > 0
+                and getattr(z, 'layer', 1) == curr_layer
+                and self.vehicle.rect.colliderect(z.rect)
+                for z in zombies
+            )
+            speed_mult = 0.35 if overlapping_zombies else 1.0
+
+            move_x = self.vehicle.velocity[0] * speed_mult
+            move_y = self.vehicle.velocity[1] * speed_mult
 
             if self.vehicle.active and speed > 0.1:
                 self.vehicle.battery = min(1.0, self.vehicle.battery + 0.0005 * game.dt_mult)
 
             # move() now performs the single authoritative fuel and tire deduction
+            prev_vx_pos, prev_vy_pos = self.vehicle.x, self.vehicle.y
             self.vehicle.move(move_x, move_y, obstacles, game=game)
             vehicle_rect = self.vehicle.rect
-            
+            actual_dx = self.vehicle.x - prev_vx_pos
+            actual_dy = self.vehicle.y - prev_vy_pos
+            impact_speed = math.hypot(actual_dx, actual_dy)
+            self.vehicle._last_actual_speed = impact_speed
+            current_time = pygame.time.get_ticks()
+
+            from core.update.combat import create_blood_splatter, handle_zombie_death
+
             for zombie in zombies[:]:
                 if getattr(zombie, 'is_dead', False) or getattr(zombie, 'health', 0) <= 0:
                     continue
+                if getattr(zombie, 'layer', 1) != curr_layer:
+                    continue
                 if vehicle_rect.colliderect(zombie.rect):
-                    self.vehicle.damage_motor(1.5)
-                    damage_to_zombie = 100
-                    if zombie.take_damage(damage_to_zombie, game):
-                        zombie.die(game)
-                        display_message(tr('msg', "Roadkill! Zombie splattered."))
-                        if hasattr(game, 'zombies_killed'):
-                            game.zombies_killed += 1
-                        if zombie in game.zombies:
-                            try: game.zombies.remove(zombie)
-                            except ValueError: pass
-                    self.vehicle.velocity[0] *= 0.5
-                    self.vehicle.velocity[1] *= 0.5
+                    if impact_speed > 0.5 and (current_time - getattr(zombie, 'last_vehicle_hit_time', 0) >= 500):
+                        zombie.last_vehicle_hit_time = current_time
+                        self.vehicle.damage_motor(1.5)
+                        damage_to_zombie = max(2, min(15, int(impact_speed * 3.0)))
+                        vel_dir = [actual_dx / impact_speed, actual_dy / impact_speed]
+                        create_blood_splatter(game, zombie.rect, damage_to_zombie, vel_dir)
+
+                        if zombie.take_damage(damage_to_zombie, game):
+                            handle_zombie_death(game, zombie, game.items_on_ground, game.obstacles, None)
+                            display_message(tr('msg', "Roadkill! Zombie splattered."))
+                            if hasattr(game, 'zombies_killed'):
+                                game.zombies_killed += 1
+                            if zombie in game.zombies:
+                                try: game.zombies.remove(zombie)
+                                except ValueError: pass
+                        else:
+                            zombie.knockback_velocity = [vel_dir[0] * 10, vel_dir[1] * 10]
+                            zombie.knockback_timer = 200
+                            zombie.aggro_timer = max(getattr(zombie, 'aggro_timer', 0), 10000)
+                            zombie.state = 'chasing'
+
+                        self.vehicle.velocity[0] *= 0.5
+                        self.vehicle.velocity[1] *= 0.5
 
             animals_to_check = getattr(game, 'active_animals', [])
             for animal in list(animals_to_check):
+                if getattr(animal, 'is_dead', False) or getattr(animal, 'health', 0) <= 0:
+                    continue
+                if getattr(animal, 'layer', 1) != curr_layer:
+                    continue
                 if vehicle_rect.colliderect(animal.rect):
-                    self.vehicle.damage_motor(1.5)
-                    damage_to_animal = 2
-                    if animal.take_damage(damage_to_animal, game):
-                        animal.die(game)
-                        if animal in game.items_on_ground:
-                            game.items_on_ground.remove(animal)
-                        if animal in game.active_animals:
-                            game.active_animals.remove(animal)
-                        display_message(tr('msg', "Roadkill! Animal splattered."))
-                    self.vehicle.velocity[0] *= 0.5
-                    self.vehicle.velocity[1] *= 0.5
+                    if impact_speed > 0.5 and (current_time - getattr(animal, 'last_vehicle_hit_time', 0) >= 500):
+                        animal.last_vehicle_hit_time = current_time
+                        self.vehicle.damage_motor(1.5)
+                        damage_to_animal = max(2, min(8, int(impact_speed * 1.5)))
+                        vel_dir = [actual_dx / impact_speed, actual_dy / impact_speed]
+                        create_blood_splatter(game, animal.rect, damage_to_animal, vel_dir)
+
+                        if animal.take_damage(damage_to_animal, game, attacker=self):
+                            animal.die(game)
+                            if animal in game.items_on_ground:
+                                game.items_on_ground.remove(animal)
+                            if animal in game.active_animals:
+                                game.active_animals.remove(animal)
+                            display_message(tr('msg', "Roadkill! Animal splattered."))
+                        else:
+                            animal.knockback_velocity = [vel_dir[0] * 10, vel_dir[1] * 10]
+                            animal.knockback_timer = 200
+
+                        self.vehicle.velocity[0] *= 0.5
+                        self.vehicle.velocity[1] *= 0.5
 
             if hasattr(game, 'npcs'):
                 npcs_to_check = game.npcs.sprites() if hasattr(game.npcs, 'sprites') else game.npcs
                 for npc in list(npcs_to_check):
                     is_lobby_npc = npc.is_in_lobby(game) if hasattr(npc, 'is_in_lobby') else (getattr(npc, 'is_at_lobby', False) or getattr(npc, 'saved', False))
-                    if not npc.is_dead and not is_lobby_npc and vehicle_rect.colliderect(npc.rect):
-                        self.vehicle.damage_motor(1.5)
-                        damage_to_npc = 2
-                        is_dead = npc.take_damage(damage_to_npc, game, attacker=self)
-                        self.vehicle.velocity[0] *= 0.5
-                        self.vehicle.velocity[1] *= 0.5
-                        if is_dead:
-                            npc.die(game)
-                            display_message(f"{tr('msg', 'You ran over')} {npc.name}!")
+                    if not npc.is_dead and not is_lobby_npc and getattr(npc, 'layer', 1) == curr_layer and vehicle_rect.colliderect(npc.rect):
+                        if impact_speed > 0.5 and (current_time - getattr(npc, 'last_vehicle_hit_time', 0) >= 500):
+                            npc.last_vehicle_hit_time = current_time
+                            self.vehicle.damage_motor(1.5)
+                            damage_to_npc = 2
+                            is_dead = npc.take_damage(damage_to_npc, game, attacker=self)
+                            self.vehicle.velocity[0] *= 0.5
+                            self.vehicle.velocity[1] *= 0.5
+                            if is_dead:
+                                npc.die(game)
+                                display_message(f"{tr('msg', 'You ran over')} {npc.name}!")
 
             self.x = self.vehicle.x
             self.y = self.vehicle.y

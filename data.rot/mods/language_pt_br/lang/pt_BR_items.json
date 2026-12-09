@@ -1,0 +1,1826 @@
+{
+    "language": {
+        "name": "pt_BR",
+        "item_type": [
+            {
+                "name": "recipe",
+                "translation_type": "receita"
+            },
+            {
+                "name": "weapon_ranged",
+                "translation_type": "arma_distancia"
+            },
+            {
+                "name": "weapon_melee",
+                "translation_type": "arma_corpo"
+            },
+            {
+                "name": "weapon_throw",
+                "translation_type": "arma_lançamento"
+            },
+            {
+                "name": "utility",
+                "translation_type": "utilitario"
+            },
+            {
+                "name": "resource",
+                "translation_type": "recurso"
+            },
+            {
+                "name": "text",
+                "translation_type": "texto"
+            },
+            {
+                "name": "sd_card",
+                "translation_type": "cartao_memoria_sd"
+            },
+            {
+                "name": "quest",
+                "translation_type": "missao"
+            },
+            {
+                "name": "mobile",
+                "translation_type": "celular"
+            },
+            {
+                "name": "map",
+                "translation_type": "mapa"
+            },
+            {
+                "name": "liquid",
+                "translation_type": "liquido"
+            },
+            {
+                "name": "currency",
+                "translation_type": "dinheiro"
+            },
+            {
+                "name": "charm",
+                "translation_type": "amuleto"
+            },
+            {
+                "name": "container",
+                "translation_type": "recipiente"
+            },
+            {
+                "name": "container_disposable",
+                "translation_type": "recipiente descartável"
+            },
+            {
+                "name": "consumable_ammo",
+                "translation_type": "arma_municao"
+            },
+            {
+                "name": "consumable_book",
+                "translation_type": "livro_literatura"
+            },
+            {
+                "name": "consumable_drink",
+                "translation_type": "bebida"
+            },
+            {
+                "name": "consumable_drugs",
+                "translation_type": "drogas"
+            },
+            {
+                "name": "consumable_food",
+                "translation_type": "comida"
+            },
+            {
+                "name": "consumable_medication",
+                "translation_type": "medicamento"
+            },
+            {
+                "name": "camp",
+                "translation_type": "acampamento"
+            },
+            {
+                "name": "car_battery",
+                "translation_type": "bateria_veiculo"
+            },
+            {
+                "name": "car_tire",
+                "translation_type": "pneu_veiculo"
+            },
+            {
+                "name": "car_fuel",
+                "translation_type": "gasolina_veiculo_liquido"
+            },
+            {
+                "name": "car_key",
+                "translation_type": "chave_veiculo"
+            },
+            {
+                "name": "car_motor",
+                "translation_type": "motor_veiculo"
+            },
+            {
+                "name": "tool",
+                "translation_type": "ferramenta"
+            },
+            {
+                "name": "cloth",
+                "translation_type": "roupa"
+            },
+            {
+                "name": "consumable",
+                "translation_type": "consumivel"
+            },
+            {
+                "name": "farm_seed",
+                "translation_type": "semente"
+            },
+            {
+                "name": "maptile",
+                "translation_type": "construcao"
+            },
+            {
+                "name": "maptile_container",
+                "translation_type": "recipiente_mapa"
+            },
+            {
+                "name": "trash",
+                "translation_type": "lixo"
+            },
+            {
+                "name": "maptile_teleport",
+                "translation_type": "teleporte"
+            },
+            {
+                "name": "maptile_plant",
+                "translation_type": "planta"
+            },
+            {
+                "name": "maptile_harvest",
+                "translation_type": "colheita"
+            }
+        ],
+        "item": [
+            {
+                "name": "Mace",
+                "translation_item": "Maça",
+                "translation_tips": "Maça"
+            },
+            {
+                "name": "Metal Hammer",
+                "translation_item": "Martelo de Metal",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Metal Axe",
+                "translation_item": "Machado de Metal",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Crowbar",
+                "translation_item": "Pé de Cabra",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wrench",
+                "translation_item": "Chave Inglesa",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Hammer",
+                "translation_item": "Martelo",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Lug Wrench",
+                "translation_item": "Chave de Roda",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Metal Bar",
+                "translation_item": "Barra de Metal",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Scissor",
+                "translation_item": "Tesoura",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Screwdriver",
+                "translation_item": "Chave de Fenda",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Stone Blade",
+                "translation_item": "Lâmina de Pedra",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Tree Branch",
+                "translation_item": "Galho de Árvore",
+                "translation_tips": "Use como arma ou recurso de criação"
+            },
+            {
+                "name": "Knife",
+                "translation_item": "Faca",
+                "translation_tips": ""
+            },
+            {
+                "name": "Improvised Spear",
+                "translation_item": "Lança Improvisada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Batton",
+                "translation_item": "Cassetete",
+                "translation_tips": ""
+            },
+            {
+                "name": "Primitive Axe",
+                "translation_item": "Machado Primitivo",
+                "translation_tips": ""
+            },
+            {
+                "name": "Primitive Hammer",
+                "translation_item": "Martelo Primitivo",
+                "translation_tips": ""
+            },
+            {
+                "name": "Primitive Knife",
+                "translation_item": "Faca Primitiva",
+                "translation_tips": ""
+            },
+            {
+                "name": "Primitive Spear",
+                "translation_item": "Lança Primitiva",
+                "translation_tips": ""
+            },
+            {
+                "name": "Baseball Bat with Nails",
+                "translation_item": "Taco de Beisebol com Pregos",
+                "translation_tips": ""
+            },
+            {
+                "name": "Baseball Bat",
+                "translation_item": "Taco de Beisebol",
+                "translation_tips": ""
+            },
+            {
+                "name": "Picaxe",
+                "translation_item": "Picareta",
+                "translation_tips": ""
+            },
+            {
+                "name": "Axe",
+                "translation_item": "Machado",
+                "translation_tips": ""
+            },
+            {
+                "name": "Tactical Shotgun",
+                "translation_item": "Espingarda Tática",
+                "translation_tips": ""
+            },
+            {
+                "name": "UMP",
+                "translation_item": "UMP",
+                "translation_tips": ""
+            },
+            {
+                "name": "USP",
+                "translation_item": "USP",
+                "translation_tips": ""
+            },
+            {
+                "name": "Pistol 1911",
+                "translation_item": "Pistola 1911",
+                "translation_tips": ""
+            },
+            {
+                "name": "M4A1",
+                "translation_item": "Rifle M4A1",
+                "translation_tips": ""
+            },
+            {
+                "name": "AK47",
+                "translation_item": "Rifle AK47",
+                "translation_tips": ""
+            },
+            {
+                "name": "38 Revolver",
+                "translation_item": "Revólver .38",
+                "translation_tips": ""
+            },
+            {
+                "name": "Double Barrel Shotgun",
+                "translation_item": "Espingarda de Cano Duplo",
+                "translation_tips": ""
+            },
+            {
+                "name": "MAC10",
+                "translation_item": "Submetralhadora MAC-10",
+                "translation_tips": ""
+            },
+            {
+                "name": "MPK5",
+                "translation_item": "Submetralhadora MPK5",
+                "translation_tips": ""
+            },
+            {
+                "name": "Slingshot",
+                "translation_item": "Estilingue",
+                "translation_tips": ""
+            },
+            {
+                "name": "Bow",
+                "translation_item": "Arco",
+                "translation_tips": ""
+            },
+            {
+                "name": "Shotgun",
+                "translation_item": "Espingarda",
+                "translation_tips": ""
+            },
+            {
+                "name": "Pistol 9mm",
+                "translation_item": "Pistola 9mm",
+                "translation_tips": ""
+            },
+            {
+                "name": "Glock 9mm",
+                "translation_item": "Glock 9mm",
+                "translation_tips": ""
+            },
+            {
+                "name": "Molotov",
+                "translation_item": "Molotov",
+                "translation_tips": ""
+            },
+            {
+                "name": "Grenade",
+                "translation_item": "Granada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Improvised Bomb",
+                "translation_item": "Bomba Improvisada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Shotgun Shells",
+                "translation_item": "Cartuchos de Espingarda",
+                "translation_tips": ""
+            },
+            {
+                "name": "ACP45 Ammo",
+                "translation_item": "Munição ACP45",
+                "translation_tips": ""
+            },
+            {
+                "name": "9mm Ammo",
+                "translation_item": "Munição 9mm",
+                "translation_tips": ""
+            },
+            {
+                "name": "38 Ammo",
+                "translation_item": "Munição .38",
+                "translation_tips": ""
+            },
+            {
+                "name": "556 Ammo",
+                "translation_item": "Munição 556",
+                "translation_tips": ""
+            },
+            {
+                "name": "762 Ammo",
+                "translation_item": "Munição 762",
+                "translation_tips": ""
+            },
+            {
+                "name": "Arrow",
+                "translation_item": "Flecha",
+                "translation_tips": ""
+            },
+            {
+                "name": "Slingshot Rock",
+                "translation_item": "Pedra de Estilingue",
+                "translation_tips": ""
+            },
+            {
+                "name": "556 Bullet",
+                "translation_item": "Projétil 556",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "ACP45 Capsule",
+                "translation_item": "Estojo ACP45",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "38 Bullet",
+                "translation_item": "Projétil .38",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "9mm Capsule",
+                "translation_item": "Estojo 9mm",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Shells Capsule",
+                "translation_item": "Estojo de Cartucho",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "ACP45 Bullet",
+                "translation_item": "Projétil ACP45",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "762 Bullet",
+                "translation_item": "Projétil 762",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "762 Capsule",
+                "translation_item": "Estojo 762",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "556 Capsule",
+                "translation_item": "Estojo 556",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "38 Capsule",
+                "translation_item": "Estojo .38",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "9mm Bullet",
+                "translation_item": "Projétil 9mm",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Zombie Meat",
+                "translation_item": "Carne de Zumbi",
+                "translation_tips": ""
+            },
+            {
+                "name": "Rot Meat",
+                "translation_item": "Carne Podre",
+                "translation_tips": ""
+            },
+            {
+                "name": "Potato",
+                "translation_item": "Batata",
+                "translation_tips": ""
+            },
+            {
+                "name": "MRE",
+                "translation_item": "Ração Militar (MRE)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Meat",
+                "translation_item": "Carne",
+                "translation_tips": ""
+            },
+            {
+                "name": "Fish",
+                "translation_item": "Peixe",
+                "translation_tips": ""
+            },
+            {
+                "name": "Coffee",
+                "translation_item": "Café",
+                "translation_tips": "Crie seu Café"
+            },
+            {
+                "name": "Chicken",
+                "translation_item": "Frango",
+                "translation_tips": ""
+            },
+            {
+                "name": "Cheese",
+                "translation_item": "Queijo",
+                "translation_tips": ""
+            },
+            {
+                "name": "Apple",
+                "translation_item": "Maçã",
+                "translation_tips": ""
+            },
+            {
+                "name": "Carrot",
+                "translation_item": "Cenoura",
+                "translation_tips": ""
+            },
+            {
+                "name": "Canned Food",
+                "translation_item": "Comida Enlatada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Kukaroach (Bit Rot publisher)",
+                "translation_item": "Kukaroach (Bit Rot publisher)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Chocolate Black",
+                "translation_item": "Chocolate Amargo",
+                "translation_tips": ""
+            },
+            {
+                "name": "Red Wine Unit",
+                "translation_item": "Unidade de Vinho Tinto",
+                "translation_tips": ""
+            },
+            {
+                "name": "White Wine Unit",
+                "translation_item": "Unidade de Vinho Branco",
+                "translation_tips": ""
+            },
+            {
+                "name": "Whiskey Unit",
+                "translation_item": "Unidade de Uísque",
+                "translation_tips": ""
+            },
+            {
+                "name": "Coffee Unit",
+                "translation_item": "Unidade de Café",
+                "translation_tips": ""
+            },
+            {
+                "name": "Water Unit",
+                "translation_item": "Unidade de Água",
+                "translation_tips": ""
+            },
+            {
+                "name": "Dirty Water Unit",
+                "translation_item": "Unidade de Água Suja",
+                "translation_tips": ""
+            },
+            {
+                "name": "Coffee Cup",
+                "translation_item": "Xícara de Café",
+                "translation_tips": ""
+            },
+            {
+                "name": "Cola Drink",
+                "translation_item": "Refrigerante de Cola",
+                "translation_tips": ""
+            },
+            {
+                "name": "Energy Drink",
+                "translation_item": "Bebida Energética",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sparkling Water",
+                "translation_item": "Água com Gás",
+                "translation_tips": ""
+            },
+            {
+                "name": "Medkit",
+                "translation_item": "Kit de Primeiros Socorros",
+                "translation_tips": ""
+            },
+            {
+                "name": "Medical Bandage",
+                "translation_item": "Bandagem Médica",
+                "translation_tips": ""
+            },
+            {
+                "name": "Vaccine",
+                "translation_item": "Vacina",
+                "translation_tips": ""
+            },
+            {
+                "name": "Infection Pills",
+                "translation_item": "Pílulas de Infecção",
+                "translation_tips": ""
+            },
+            {
+                "name": "Caffeine Pills",
+                "translation_item": "Pílulas de Cafeína",
+                "translation_tips": ""
+            },
+            {
+                "name": "Cigarette",
+                "translation_item": "Cigarro",
+                "translation_tips": ""
+            },
+            {
+                "name": "Campfire on",
+                "translation_item": "Fogueira Acesa",
+                "translation_tips": "Use Fósforos ou Isqueiro aceso para Recarregar/Ligar"
+            },
+            {
+                "name": "Campfire off",
+                "translation_item": "Fogueira Apagada",
+                "translation_tips": "Use Fósforos ou Isqueiro aceso para Recarregar/Ligar"
+            },
+            {
+                "name": "Lantern on",
+                "translation_item": "Lampeão Ligado",
+                "translation_tips": "Use Fósforos ou Isqueiro aceso para Recarregar/Ligar"
+            },
+            {
+                "name": "Lantern off",
+                "translation_item": "Lampeão Desligado",
+                "translation_tips": "Use Fósforos ou Isqueiro aceso para Recarregar/Ligar"
+            },
+            {
+                "name": "Lighter on",
+                "translation_item": "Isqueiro Aceso",
+                "translation_tips": "Use Fluido de Isqueiro para Recarregar"
+            },
+            {
+                "name": "Lighter off",
+                "translation_item": "Isqueiro Apagado",
+                "translation_tips": "Use Fluido de Isqueiro para Recarregar"
+            },
+            {
+                "name": "Lighter Fluid",
+                "translation_item": "Fluido de Isqueiro",
+                "translation_tips": "Use para recarregar o Isqueiro"
+            },
+            {
+                "name": "Powerbank",
+                "translation_item": "Carregador Portátil",
+                "translation_tips": "Use para recarregar o Celular"
+            },
+            {
+                "name": "Matches",
+                "translation_item": "Fósforos",
+                "translation_tips": ""
+            },
+            {
+                "name": "Pen",
+                "translation_item": "Caneta",
+                "translation_tips": "Use para escrever ou adicionar apelidos em itens e mapas"
+            },
+            {
+                "name": "Pencil",
+                "translation_item": "Lápis",
+                "translation_tips": "Use para escrever ou adicionar apelidos em itens e mapas"
+            },
+            {
+                "name": "Eraser",
+                "translation_item": "Borracha",
+                "translation_tips": "Use para apagar textos e desenhos em itens e mapas"
+            },
+            {
+                "name": "Fishing Rod",
+                "translation_item": "Vara de Pesca",
+                "translation_tips": "Equipe e clique com o botão direito na água para pescar"
+            },
+            {
+                "name": "Shovel",
+                "translation_item": "Pá",
+                "translation_tips": "Necessária para plantar sementes"
+            },
+            {
+                "name": "Sleeping Pills",
+                "translation_item": "Pílulas para Dormir",
+                "translation_tips": ""
+            },
+            {
+                "name": "Crude Oil Unit",
+                "translation_item": "Unidade de Petróleo Bruto",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wood Barricade",
+                "translation_item": "Barricada de Madeira",
+                "translation_tips": ""
+            },
+            {
+                "name": "Personal Data",
+                "translation_item": "Dados Pessoais",
+                "translation_tips": "Instale no Celular para desbloquear abas de Status, Habilidades e Missões"
+            },
+            {
+                "name": "Sleeping Bag",
+                "translation_item": "Saco de Dormir",
+                "translation_tips": "Coloque o item para criar um raio de zona segura"
+            },
+            {
+                "name": "Camp Tent",
+                "translation_item": "Barraca de Acampamento",
+                "translation_tips": "Coloque o item para criar um raio de zona segura"
+            },
+            {
+                "name": "Mobile on",
+                "translation_item": "Celular Ligado",
+                "translation_tips": "Use Carregador Portátil para Recarregar"
+            },
+            {
+                "name": "Mobile off",
+                "translation_item": "Celular Desligado",
+                "translation_tips": "Use Carregador Portátil para Recarregar"
+            },
+            {
+                "name": "Duck Tape",
+                "translation_item": "Fita Adesiva",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Iron",
+                "translation_item": "Ferro",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Alcohol Bottle",
+                "translation_item": "Garrafa de Álcool",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Powder",
+                "translation_item": "Pólvora",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Motor Repair Kit",
+                "translation_item": "Kit de Reparo de Motor",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Weapon Repair Kit",
+                "translation_item": "Kit de Reparo de Armas",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Blueprint",
+                "translation_item": "Planta de Projeto",
+                "translation_tips": "Usado para Reparar e Desmontar"
+            },
+            {
+                "name": "Denim Stripes",
+                "translation_item": "Tiras de Jeans",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Engine Parts",
+                "translation_item": "Peças de Motor",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Half Stick",
+                "translation_item": "Graveto Curto",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Leather Piece",
+                "translation_item": "Pedaço de Couro",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Line Twine",
+                "translation_item": "Barbante",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Log",
+                "translation_item": "Tora de Madeira",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Metal Scrap",
+                "translation_item": "Sucata de Metal",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Nails",
+                "translation_item": "Pregos",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Needle",
+                "translation_item": "Agulha",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Plank",
+                "translation_item": "Tábua de Madeira",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Portable Hand Saw",
+                "translation_item": "Serra de Mão Portátil",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Ragged Cloth",
+                "translation_item": "Pano Esfarrapado",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Saw",
+                "translation_item": "Serra",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Screws",
+                "translation_item": "Parafusos",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Slice Rubber",
+                "translation_item": "Pedaço de Borracha",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Stick",
+                "translation_item": "Graveto",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Stone",
+                "translation_item": "Pedra",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Weld",
+                "translation_item": "Solda",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Car Engine",
+                "translation_item": "Motor de Carro",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Battery",
+                "translation_item": "Bateria de Carro",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Tire",
+                "translation_item": "Pneu de Carro",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Tire Rim",
+                "translation_item": "Aro de Pneu",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Car Tire Rubber",
+                "translation_item": "Borracha de Pneu",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Car Oil",
+                "translation_item": "Óleo de Motor",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Fuel Unit",
+                "translation_item": "Unidade de Combustível",
+                "translation_tips": ""
+            },
+            {
+                "name": "Fuel Canister",
+                "translation_item": "Galão de Combustível",
+                "translation_tips": "Apenas líquidos permitidos"
+            },
+            {
+                "name": "Car Key Motorcycle",
+                "translation_item": "Chave da Moto",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Key Ambulance",
+                "translation_item": "Chave da Ambulância",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Key Jeep",
+                "translation_item": "Chave do Jeep",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Key Pickup",
+                "translation_item": "Chave da Caminhonete",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Key Truck",
+                "translation_item": "Chave do Caminhão",
+                "translation_tips": ""
+            },
+            {
+                "name": "White Wine Bottle",
+                "translation_item": "Garrafa de Vinho Branco",
+                "translation_tips": "Apenas líquidos permitidos"
+            },
+            {
+                "name": "Whiskey Bottle",
+                "translation_item": "Garrafa de Whiskey",
+                "translation_tips": "Apenas líquidos permitidos"
+            },
+            {
+                "name": "Red Wine Bottle",
+                "translation_item": "Garrafa de Vinho Tinto",
+                "translation_tips": "Apenas líquidos permitidos"
+            },
+            {
+                "name": "Plastic Bottle",
+                "translation_item": "Garrafa de Plástico",
+                "translation_tips": "Apenas líquidos permitidos"
+            },
+            {
+                "name": "Ammo Box Shotgun Shells",
+                "translation_item": "Caixa de Cartuchos de Espingarda",
+                "translation_tips": "Este recipiente será destruído quando estiver vazio"
+            },
+            {
+                "name": "Ammo Box ACP45",
+                "translation_item": "Caixa de Munição ACP45",
+                "translation_tips": "Este recipiente será destruído quando estiver vazio"
+            },
+            {
+                "name": "Ammo Box 762",
+                "translation_item": "Caixa de Munição 762",
+                "translation_tips": "Este recipiente será destruído quando estiver vazio"
+            },
+            {
+                "name": "Ammo Box 556",
+                "translation_item": "Caixa de Munição 556",
+                "translation_tips": "Este recipiente será destruído quando estiver vazio"
+            },
+            {
+                "name": "Ammo Box 38",
+                "translation_item": "Caixa de Munição .38",
+                "translation_tips": "Este recipiente será destruído quando estiver vazio"
+            },
+            {
+                "name": "Ammo Box 9mm",
+                "translation_item": "Caixa de Munição 9mm",
+                "translation_tips": "Este recipiente será destruído quando estiver vazio"
+            },
+            {
+                "name": "Ammo Canister ACP45",
+                "translation_item": "Lata de Munição ACP45",
+                "translation_tips": ""
+            },
+            {
+                "name": "Ammo Canister 762",
+                "translation_item": "Lata de Munição 762",
+                "translation_tips": ""
+            },
+            {
+                "name": "Ammo Canister 556",
+                "translation_item": "Lata de Munição 556",
+                "translation_tips": ""
+            },
+            {
+                "name": "Ammo Canister 9mm",
+                "translation_item": "Lata de Munição 9mm",
+                "translation_tips": ""
+            },
+            {
+                "name": "Cup",
+                "translation_item": "Copo",
+                "translation_tips": "Use para criar. Apenas líquidos permitidos"
+            },
+            {
+                "name": "Suitcase",
+                "translation_item": "Mala",
+                "translation_tips": ""
+            },
+            {
+                "name": "Quiver",
+                "translation_item": "Aljava",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wallet",
+                "translation_item": "Carteira",
+                "translation_tips": ""
+            },
+            {
+                "name": "Small Backpack",
+                "translation_item": "Mochila Pequena",
+                "translation_tips": ""
+            },
+            {
+                "name": "Large Backpack",
+                "translation_item": "Mochila Grande",
+                "translation_tips": ""
+            },
+            {
+                "name": "Bag",
+                "translation_item": "Sacola",
+                "translation_tips": ""
+            },
+            {
+                "name": "Small Satchel",
+                "translation_item": "Pochete Pequena",
+                "translation_tips": ""
+            },
+            {
+                "name": "Medium Satchel",
+                "translation_item": "Bolsa Média",
+                "translation_tips": ""
+            },
+            {
+                "name": "Large Satchel",
+                "translation_item": "Bolsa Grande",
+                "translation_tips": ""
+            },
+            {
+                "name": "Medical Kit",
+                "translation_item": "Kit Médico",
+                "translation_tips": ""
+            },
+            {
+                "name": "Toolkit",
+                "translation_item": "Caixa de Ferramentas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Survivor Kit",
+                "translation_item": "Kit de Sobrevivência",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sewing Kit",
+                "translation_item": "Kit de Costura",
+                "translation_tips": ""
+            },
+            {
+                "name": "Cigarette Pack",
+                "translation_item": "Maço de Cigarros",
+                "translation_tips": "Este recipiente será destruído quando estiver vazio"
+            },
+            {
+                "name": "Chocolate Bar",
+                "translation_item": "Barra de Chocolate",
+                "translation_tips": "Este recipiente será destruído quando estiver vazio"
+            },
+            {
+                "name": "Keyring Default",
+                "translation_item": "Chaveiro",
+                "translation_tips": ""
+            },
+            {
+                "name": "Flask",
+                "translation_item": "Cantil",
+                "translation_tips": "Apenas líquidos permitidos"
+            },
+            {
+                "name": "Magazine",
+                "translation_item": "Revista",
+                "translation_tips": ""
+            },
+            {
+                "name": "Night of the Living Dead (Literature)",
+                "translation_item": "A Noite dos Mortos-Vivos (Literatura)",
+                "translation_tips": "Livro clássico de zumbis"
+            },
+            {
+                "name": "The Posthumous Memoirs of Bras Cubas (Literature)",
+                "translation_item": "Memórias Póstumas de Brás Cubas (Literatura)",
+                "translation_tips": "História de vida do além-túmulo"
+            },
+            {
+                "name": "World War Z (Literature)",
+                "translation_item": "Guerra Mundial Z (Literatura)",
+                "translation_tips": "Livro de zumbis"
+            },
+            {
+                "name": "Survivor Guide Basic",
+                "translation_item": "Guia de Sobrevivência Básico",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sewing Vol.1",
+                "translation_item": "Revista de Costura Vol. 1",
+                "translation_tips": ""
+            },
+            {
+                "name": "Carpentary Vol.1",
+                "translation_item": "Revista de Carpintaria Vol. 1",
+                "translation_tips": ""
+            },
+            {
+                "name": "Vehicle Engineering Vol.1",
+                "translation_item": "Engenharia de Veículos Vol. 1",
+                "translation_tips": ""
+            },
+            {
+                "name": "Vehicle Engineering Vol.2",
+                "translation_item": "Engenharia de Veículos Vol. 2",
+                "translation_tips": ""
+            },
+            {
+                "name": "Vehicle Engineering Vol.3",
+                "translation_item": "Engenharia de Veículos Vol. 3",
+                "translation_tips": ""
+            },
+            {
+                "name": "Medicine Vol.1",
+                "translation_item": "Revista de Medicina Vol. 1",
+                "translation_tips": ""
+            },
+            {
+                "name": "Guns and Ammo Almanach",
+                "translation_item": "Almanaque de Armas e Munições",
+                "translation_tips": ""
+            },
+            {
+                "name": "Family Photo",
+                "translation_item": "Foto de Família",
+                "translation_tips": ""
+            },
+            {
+                "name": "Bible",
+                "translation_item": "Bíblia",
+                "translation_tips": ""
+            },
+            {
+                "name": "Almanach",
+                "translation_item": "Almanaque",
+                "translation_tips": ""
+            },
+            {
+                "name": "Island Map",
+                "translation_item": "Mapa da Ilha",
+                "translation_tips": ""
+            },
+            {
+                "name": "Dungeon Map [LYR_N]",
+                "translation_item": "Mapa da Caverna [LYR_N]",
+                "translation_tips": ""
+            },
+            {
+                "name": "Dungeon Sector [LYR_N] [MAP_POS]",
+                "translation_item": "Setor da Caverna [LYR_N] [MAP_POS]",
+                "translation_tips": ""
+            },
+            {
+                "name": "Cartography Sector [MAP_POS]",
+                "translation_item": "Cartografia do setor [MAP_POS]",
+                "translation_tips": "Utilize para navegar com bote"
+            },
+            {
+                "name": "Money WBRL",
+                "translation_item": "Dinheiro WBRL",
+                "translation_tips": ""
+            },
+            {
+                "name": "ID",
+                "translation_item": "Identidade",
+                "translation_tips": "Contém: Jogador: Nome, Sexo, Traços e Receitas Conhecidas; Zumbi e NPC: Nome, Sexo"
+            },
+            {
+                "name": "Reports",
+                "translation_item": "Relatórios",
+                "translation_tips": "Este item é usado para missões"
+            },
+            {
+                "name": "Radio",
+                "translation_item": "Rádio",
+                "translation_tips": "Este item é usado para missões"
+            },
+            {
+                "name": "Laptop",
+                "translation_item": "Laptop",
+                "translation_tips": "Este item é usado para missões"
+            },
+            {
+                "name": "Harddrive",
+                "translation_item": "Disco Rígido",
+                "translation_tips": "Este item é usado para missões"
+            },
+            {
+                "name": "Pendrive",
+                "translation_item": "Pendrive",
+                "translation_tips": "Este item é usado para missões"
+            },
+            {
+                "name": "Military Memo #20260707",
+                "translation_item": "Memorando Militar #20260707",
+                "translation_tips": "Memorando Militar - # 20260707"
+            },
+            {
+                "name": "Military Document #20260807",
+                "translation_item": "Documento Militar #20260807",
+                "translation_tips": "Documento Militar - # 20260807"
+            },
+            {
+                "name": "TGWT-20260731",
+                "translation_item": "TGWT-20260731",
+                "translation_tips": ""
+            },
+            {
+                "name": "GWBC-20260731",
+                "translation_item": "GWBC-20260731",
+                "translation_tips": ""
+            },
+            {
+                "name": "Mixtape #0731",
+                "translation_item": "Mixtape #0731",
+                "translation_tips": "The Cringe\\nPulso da Roda\\nCalçadas de Água Preta\\n Use com Celular > MP3"
+            },
+            {
+                "name": "Emergency Maldives #0802",
+                "translation_item": "Emergência Maldivas #0802",
+                "translation_tips": "Transmissão Militar #0802"
+            },
+            {
+                "name": "Military Record #20260807",
+                "translation_item": "Registro Militar #20260807",
+                "translation_tips": "Apenas pessoal de Nível-A\\n Use com Celular > MP3"
+            },
+            {
+                "name": "Emergency Channel Record",
+                "translation_item": "Registro do Canal de Emergência",
+                "translation_tips": "Use com Celular > MP3"
+            },
+            {
+                "name": "The Cringe by Brexit Mate",
+                "translation_item": "The Cringe por Brexit Mate",
+                "translation_tips": "Produto da Grã-Bretanha\\n Use com Celular > MP3"
+            },
+            {
+                "name": "GPS L1",
+                "translation_item": "GPS L1",
+                "translation_tips": "Mapa GPS L1\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "GPS L2",
+                "translation_item": "GPS L2",
+                "translation_tips": "Mapa GPS L2\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "GPS L3",
+                "translation_item": "GPS L3",
+                "translation_tips": "Mapa GPS L3\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "Welding GHT-49",
+                "translation_item": "Soldagem GHT-49",
+                "translation_tips": "Bônus do jogador:\\n+2 Níveis e bônus de 30%: Inteligência\\n+1 Nível e bônus de 10%: Manutenção\\n+2 Níveis e bônus de 50%: Soldagem\\n+1 Nível e bônus de 10%: Construção\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "Civilians Registry",
+                "translation_item": "Registro de Civis",
+                "translation_tips": "Sobreviventes amigáveis\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "Military Registry",
+                "translation_item": "Registro Militar",
+                "translation_tips": "Inimigos hostis\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "Next Petrol Fauna",
+                "translation_item": "Fauna Next Petrol",
+                "translation_tips": "Fauna da ilha\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "Personel Registry",
+                "translation_item": "Registro de Pessoal",
+                "translation_tips": "Mostrar rotters no mapa\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "Vehicle Registry",
+                "translation_item": "Registro de Veículos",
+                "translation_tips": "Registro de Veículos\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "Expanded Bright",
+                "translation_item": "Brilho Expandido",
+                "translation_tips": "Abrir recipientes instantaneamente\\nUse em Celular > Aplicativos"
+            },
+            {
+                "name": "Anxiolytic Pills",
+                "translation_item": "Pílulas Ansiolíticas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Morphine",
+                "translation_item": "Morfina",
+                "translation_tips": ""
+            },
+            {
+                "name": "Adrenaline",
+                "translation_item": "Adrenalina",
+                "translation_tips": ""
+            },
+            {
+                "name": "Vitamine Pills",
+                "translation_item": "Pílulas de Vitamina",
+                "translation_tips": ""
+            },
+            {
+                "name": "Antibiotics Pills",
+                "translation_item": "Pílulas Antibióticas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Painkiller Pills",
+                "translation_item": "Pílulas Analgésicas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Bowl",
+                "translation_item": "Tigela",
+                "translation_tips": ""
+            },
+            {
+                "name": "Cooking Pan",
+                "translation_item": "Frigideira",
+                "translation_tips": ""
+            },
+            {
+                "name": "Cooking Pot",
+                "translation_item": "Panela",
+                "translation_tips": ""
+            },
+            {
+                "name": "Camp Kit",
+                "translation_item": "Kit de Acampamento",
+                "translation_tips": ""
+            },
+            {
+                "name": "Corn Seed",
+                "translation_item": "Semente de Milho",
+                "translation_tips": "Use para Plantar"
+            },
+            {
+                "name": "Tomato Seed",
+                "translation_item": "Semente de Tomate",
+                "translation_tips": "Use para Plantar"
+            },
+            {
+                "name": "Carrot Seed",
+                "translation_item": "Semente de Cenoura",
+                "translation_tips": "Use para Plantar"
+            },
+            {
+                "name": "Potato Seed",
+                "translation_item": "Semente de Batata",
+                "translation_tips": "Use para Plantar"
+            },
+            {
+                "name": "Car Key Rust Jeep",
+                "translation_item": "Chave do Jeep Enferrujado",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Key Rust Pickup",
+                "translation_item": "Chave da Caminhonete Enferrujada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Car Key Military Truck",
+                "translation_item": "Chave do Caminhão Militar",
+                "translation_tips": ""
+            },
+            {
+                "name": "Carpentary Beginner",
+                "translation_item": "Carpintaria para Iniciantes",
+                "translation_tips": ""
+            },
+            {
+                "name": "Carpentary Builder",
+                "translation_item": "Carpintaria de Construção",
+                "translation_tips": ""
+            },
+            {
+                "name": "Carpentary Weapons",
+                "translation_item": "Carpintaria de Armas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Carpentary Wood",
+                "translation_item": "Carpintaria em Madeira",
+                "translation_tips": ""
+            },
+            {
+                "name": "Chemistry Fuel",
+                "translation_item": "Química de Combustíveis",
+                "translation_tips": ""
+            },
+            {
+                "name": "Bartender Cooking",
+                "translation_item": "Culinária de Bartender",
+                "translation_tips": ""
+            },
+            {
+                "name": "Fry Cooking",
+                "translation_item": "Culinária de Frituras",
+                "translation_tips": ""
+            },
+            {
+                "name": "Seasoning Cooking",
+                "translation_item": "Culinária de Temperos",
+                "translation_tips": ""
+            },
+            {
+                "name": "Stew and Boil Cooking",
+                "translation_item": "Culinária de Ensopados e Cozidos",
+                "translation_tips": ""
+            },
+            {
+                "name": "Medicine Drugs",
+                "translation_item": "Medicina: Drogas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Medicine Kits",
+                "translation_item": "Medicina: Kits Médicos",
+                "translation_tips": ""
+            },
+            {
+                "name": "Medicine Nature",
+                "translation_item": "Medicina Natural",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sewing Backpacks",
+                "translation_item": "Costura de Mochilas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sewing Camp",
+                "translation_item": "Costura de Acampamento",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sewing Cloth",
+                "translation_item": "Costura de Roupas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Vehicle Engineering Engine",
+                "translation_item": "Engenharia de Veículos: Motor",
+                "translation_tips": ""
+            },
+            {
+                "name": "Vehicle Engineering General",
+                "translation_item": "Engenharia de Veículos: Geral",
+                "translation_tips": ""
+            },
+            {
+                "name": "Weapons Ammo Almanach",
+                "translation_item": "Almanaque de Munições",
+                "translation_tips": ""
+            },
+            {
+                "name": "Weapons Guns Almanach",
+                "translation_item": "Almanaque de Armas de Fogo",
+                "translation_tips": ""
+            },
+            {
+                "name": "Weld Beginner",
+                "translation_item": "Soldagem para Iniciantes",
+                "translation_tips": ""
+            },
+            {
+                "name": "Weld Builder",
+                "translation_item": "Soldagem de Construção",
+                "translation_tips": ""
+            },
+            {
+                "name": "Weld Weapons",
+                "translation_item": "Soldagem de Armas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Skou Beer",
+                "translation_item": "Cerveja Skou",
+                "translation_tips": ""
+            },
+            {
+                "name": "Juice Box",
+                "translation_item": "Caixinha de Suco",
+                "translation_tips": ""
+            },
+            {
+                "name": "Notepad",
+                "translation_item": "Bloco de Notas",
+                "translation_tips": "Use para escrever"
+            },
+            {
+                "name": "Sheet of paper",
+                "translation_item": "Folha de Papel",
+                "translation_tips": "Use para escrever"
+            },
+            {
+                "name": "Crumpled Paper",
+                "translation_item": "Papel Amassado",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Literature Collection",
+                "translation_item": "Coleção de Literatura",
+                "translation_tips": "Coleção de Literatura"
+            },
+            {
+                "name": "Pocket Flashlight on",
+                "translation_item": "Lanterna de Bolso Ligada",
+                "translation_tips": "Fonte de luz"
+            },
+            {
+                "name": "Pocket Flashlight off",
+                "translation_item": "Lanterna de Bolso Desligada",
+                "translation_tips": "Fonte de luz"
+            },
+            {
+                "name": "Can Opener",
+                "translation_item": "Abridor de Latas",
+                "translation_tips": ""
+            },
+            {
+                "name": "Tomato",
+                "translation_item": "Tomate",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sliced Tomato",
+                "translation_item": "Tomate Fatiado",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sliced Potato",
+                "translation_item": "Batata Fatiada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sliced Carrot",
+                "translation_item": "Cenoura Fatiada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Corn (Raw)",
+                "translation_item": "Milho (Cru)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Corn (Cooked)",
+                "translation_item": "Milho (Cozido)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Corn Cob (Raw)",
+                "translation_item": "Espiga de Milho (Crua)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Corn Cob (Cooked)",
+                "translation_item": "Espiga de Milho (Cozida)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Popcorn",
+                "translation_item": "Pipoca",
+                "translation_tips": ""
+            },
+            {
+                "name": "Rice (Raw)",
+                "translation_item": "Arroz (Cru)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Rice (Cooked)",
+                "translation_item": "Arroz (Cozido)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Egg (Raw)",
+                "translation_item": "Ovo (Cru)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Egg (Fried)",
+                "translation_item": "Ovo (Frito)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Egg (Boiled)",
+                "translation_item": "Ovo (Cozido)",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Olive Oil",
+                "translation_item": "Azeite de Oliva",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Butter",
+                "translation_item": "Manteiga",
+                "translation_tips": "Use para criar"
+            },
+            {
+                "name": "Pepper",
+                "translation_item": "Pimenta",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Sugar",
+                "translation_item": "Açúcar",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Salt",
+                "translation_item": "Sal",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Meat (Raw)",
+                "translation_item": "Carne (Crua)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Meat (Cooked)",
+                "translation_item": "Carne (Cozida)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Meat Filet (Raw)",
+                "translation_item": "Filé de Carne (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Meat Filet (Cooked)",
+                "translation_item": "Filé de Carne (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Chicken (Raw)",
+                "translation_item": "Frango (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Chicken (Cooked)",
+                "translation_item": "Frango (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Chicken Filet (Raw)",
+                "translation_item": "Filé de Frango (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Chicken Filet (Cooked)",
+                "translation_item": "Filé de Frango (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Fish Tuna (Raw)",
+                "translation_item": "Atum (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Tuna (Cooked)",
+                "translation_item": "Atum (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Tuna Filet (Raw)",
+                "translation_item": "Filé de Atum (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Tuna Filet (Cooked)",
+                "translation_item": "Filé de Atum (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Fish Tilapia (Raw)",
+                "translation_item": "Tilápia (Crua)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Tilapia (Cooked)",
+                "translation_item": "Tilápia (Cozida)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Tilapia Filet (Raw)",
+                "translation_item": "Filé de Tilápia (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Tilapia Filet (Cooked)",
+                "translation_item": "Filé de Tilápia (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Fish Sardine (Raw)",
+                "translation_item": "Sardinha (Crua)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sardine (Cooked)",
+                "translation_item": "Sardinha (Cozida)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sardine Filet (Raw)",
+                "translation_item": "Filé de Sardinha (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Sardine Filet (Cooked)",
+                "translation_item": "Filé de Sardinha (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Fish Catfish (Raw)",
+                "translation_item": "Bagre (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Catfish (Cooked)",
+                "translation_item": "Bagre (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Catfish Filet (Raw)",
+                "translation_item": "Filé de Bagre (Cru)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Catfish Filet (Cooked)",
+                "translation_item": "Filé de Bagre (Cozido)",
+                "translation_tips": ""
+            },
+            {
+                "name": "Canned Vegetables",
+                "translation_item": "Vegetais Enlatados",
+                "translation_tips": "Mistura de vegetais\\nUse para cozinhar"
+            },
+            {
+                "name": "Canned Salsage",
+                "translation_item": "Salsicha Enlatada",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Canned Meat",
+                "translation_item": "Carne Enlatada",
+                "translation_tips": "Use para cozinhar"
+            },
+            {
+                "name": "Canned Fish",
+                "translation_item": "Peixe Enlatado",
+                "translation_tips": ""
+            },
+            {
+                "name": "Canned Beans",
+                "translation_item": "Feijão Enlatado",
+                "translation_tips": ""
+            },
+            {
+                "name": "Rotter Meat",
+                "translation_item": "Carne de Rotter",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wooden Window Close",
+                "translation_item": "Janela de Madeira Fechada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wooden Wall",
+                "translation_item": "Parede de Madeira",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wooden Door Close",
+                "translation_item": "Porta de Madeira Fechada",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wooden Roof Tile",
+                "translation_item": "Telhado de Madeira",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wooden Roof Detail",
+                "translation_item": "Detalhe de Telhado de Madeira",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wooden Fence Short",
+                "translation_item": "Cerca de Madeira Baixa",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wooden Fence Tall",
+                "translation_item": "Cerca de Madeira Alta",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wooden Door Outside",
+                "translation_item": "Porta de Madeira Externa",
+                "translation_tips": ""
+            },
+            {
+                "name": "Wood Crate",
+                "translation_item": "Caixote de Madeira",
+                "translation_tips": ""
+            }
+        ]
+    }
+}

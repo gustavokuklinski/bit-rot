@@ -282,7 +282,7 @@ def add_craft_results_to_player(player, game, recipe, count=1, inherited_seasoni
                     unit_item.rect.topleft = (unit_item.x, unit_item.y)
                     game.items_on_ground.append(unit_item)
 
-        # Log clean human-readable name instead of raw XML brackets
+        # Log clean human-readable name instead of raw JSON brackets
         display_res_name = getattr(dummy_item, 'name', sample_name)
         if is_wildcard_item_spec(display_res_name):
             parsed_spec = parse_wildcard_spec(display_res_name)

@@ -1,4 +1,4 @@
-# core/data/player_xml_parser.py
+# core/data/player_json_parser.py
 
 import json
 import os

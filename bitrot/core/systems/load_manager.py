@@ -4,7 +4,6 @@ import os
 import json
 import re
 import uuid
-import xml.etree.ElementTree as ET
 import pygame
 import random
 from datetime import datetime
@@ -35,7 +34,7 @@ from core.systems.utils import teleport_player_to_chunk
 from core.ui.notifications import add_notification
 from core.data.localization import tr
 from core.ui.helpers.keybinds import get_open_ui_prompt_text
-from core.data.player_xml_parser import parse_player_data
+from core.data.player_json_parser import parse_player_data
 from core.ui.helpers.trait_config_loader import TRAIT_DEFINITIONS, load_config_data
 
 def _resolve_cli_path(raw_path):
@@ -82,17 +81,31 @@ def _load_debug_world_data(world_path):
         print(f"[Debug] Error loading world JSON '{resolved}': {e}")
         return load_config_data(core.data.config.get_world_config_path("world"))
 
-def _extract_name_from_item_xml(raw_arg):
+def _extract_name_from_item_json(raw_arg):
     resolved = _resolve_cli_path(raw_arg)
-    if resolved and os.path.exists(resolved) and resolved.lower().endswith('.xml'):
+    if resolved and os.path.exists(resolved) and resolved.lower().endswith('.json'):
         try:
-            tree = ET.parse(resolved)
-            root = tree.getroot()
-            name = root.attrib.get('name')
-            if name:
-                return name
+            with open(resolved, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            if isinstance(data, list) and data and isinstance(data[0], dict):
+                node = data[0].get('item', data[0].get('cloth', data[0]))
+                if isinstance(node, dict) and node.get('name'):
+                    return node['name']
+            elif isinstance(data, dict):
+                if data.get('name'):
+                    return data['name']
+                for key in ('item', 'cloth', 'items', 'clothes'):
+                    sub = data.get(key)
+                    if isinstance(sub, dict):
+                        if sub.get('name'):
+                            return sub['name']
+                        first_val = next(iter(sub.values()), None)
+                        if isinstance(first_val, dict) and first_val.get('name'):
+                            return first_val['name']
+                    elif isinstance(sub, list) and sub and isinstance(sub[0], dict) and sub[0].get('name'):
+                        return sub[0]['name']
         except Exception as e:
-            print(f"[Debug] Error parsing XML '{resolved}': {e}")
+            print(f"[Debug] Error parsing JSON '{resolved}': {e}")
     return str(raw_arg).strip()
 
 def prepare_debug_game(game, debug_config):
@@ -151,11 +164,11 @@ def prepare_debug_game(game, debug_config):
     # Collect CLI spawned items and clothes
     spawn_names = []
     for raw_item in debug_config.get('spawn_items', []) or []:
-        iname = _extract_name_from_item_xml(raw_item)
+        iname = _extract_name_from_item_json(raw_item)
         if iname:
             spawn_names.append(iname)
     for raw_cloth in debug_config.get('spawn_clothes', []) or []:
-        cname = _extract_name_from_item_xml(raw_cloth)
+        cname = _extract_name_from_item_json(raw_cloth)
         if cname:
             spawn_names.append(cname)
 

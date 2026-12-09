@@ -2,11 +2,9 @@
   "preferences": {
     "mods": {
       "enabled": [
-        "BitRot_Extras",
         "language_pt_br"
       ],
       "order": [
-        "BitRot_Extras",
         "language_pt_br"
       ]
     },

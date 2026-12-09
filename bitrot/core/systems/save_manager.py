@@ -49,13 +49,13 @@ def delete_pending_world_save(game, state=None):
     # Reset save folder references
     if state:
         state['save_folder_name'] = None
-        state['world_xml_path'] = None
+        state['world_json_path'] = None
     if hasattr(game, 'world_setup_state'):
         game.world_setup_state['save_folder_name'] = None
-        game.world_setup_state['world_xml_path'] = None
+        game.world_setup_state['world_json_path'] = None
     if hasattr(game, 'player_setup_state'):
         game.player_setup_state['save_folder_name'] = None
-        game.player_setup_state['world_xml_path'] = None
+        game.player_setup_state['world_json_path'] = None
     game.current_save_folder_name = None
     
 def save_game(game):

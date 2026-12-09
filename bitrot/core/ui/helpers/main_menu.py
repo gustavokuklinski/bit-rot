@@ -1,6 +1,6 @@
 import pygame
 import os
-import xml.etree.ElementTree as ET
+import json
 import core.data.config
 from core.data.config import *
 from datetime import datetime
@@ -8,54 +8,9 @@ from core.data.localization import tr
 from core.systems.mod_manager import mod_manager
 
 _logo_img = None
-_language_cache = None
 _help_img_menu = None
 _controls_img_menu = None  # NEW: global for the controls icon
 
-def get_available_languages():
-    global _language_cache
-    if _language_cache is not None:
-        return _language_cache
-    
-    _language_cache = []
-    xml_path = os.path.join(BASE_DIR, 'data.rot', 'lib', 'lang', 'languages.xml')
-    
-    if os.path.exists(xml_path):
-        try:
-            tree = ET.parse(xml_path)
-            root = tree.getroot()
-            for lang_node in root.findall('language'):
-                name = lang_node.get('name')
-                props = lang_node.find('properties')
-                if props is not None:
-                    sprite_node = props.find('sprite')
-                    wip_node = props.find('wip')
-                    
-                    sprite_file = sprite_node.get('file') if sprite_node is not None else None
-                    wip_val = wip_node.get('value').lower() == 'true' if wip_node is not None else False
-                    
-                    if sprite_file:
-                        full_path = os.path.join(BASE_DIR, 'data.rot', 'lib', 'sprites', 'ui', sprite_file)
-                        _language_cache.append({'name': name, 'sprite_path': full_path, 'wip': wip_val, 'img': None})
-        except Exception as e:
-            print(f"Error parsing languages.xml: {e}")
-    
-    if not _language_cache:
-        _language_cache = [
-            {'name': 'en_US', 'sprite_path': os.path.join(BASE_DIR, 'data.rot', 'lib', 'sprites', 'ui', 'lang_en.png'), 'wip': False, 'img': None},
-            {'name': 'pt_BR', 'sprite_path': os.path.join(BASE_DIR, 'data.rot', 'lib', 'sprites', 'ui', 'lang_pt_BR.png'), 'wip': True, 'img': None}
-        ]
-            
-    for lang in _language_cache:
-        try:
-            o_path = mod_manager.get_override_path(lang['sprite_path'])
-            if os.path.exists(o_path):
-                img = pygame.image.load(o_path).convert_alpha()
-                lang['img'] = pygame.transform.scale(img, (int(32 * UI_SCALE), int(24 * UI_SCALE)))
-        except Exception:
-            pass
-            
-    return _language_cache
 
 def draw_btn(surface, rect, text, mouse_pos, enabled=True):
     is_hovered = rect.collidepoint(mouse_pos)

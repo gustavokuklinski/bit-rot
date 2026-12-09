@@ -28,7 +28,7 @@ class Vehicle:
                     merged_stats.update(stats)
                 stats = merged_stats
 
-        # Dynamically map required tires from the XML stats
+        # Dynamically map required tires from the JSON stats
         self.required_tires = [k for k in stats.keys() if k.startswith('tire_')]
         if not self.required_tires:
             self.required_tires = ['tire_front_left', 'tire_front_right', 'tire_back_left', 'tire_back_right']
@@ -436,10 +436,13 @@ class Vehicle:
                     return True, None
 
             if game:
+                curr_layer = getattr(game, 'current_layer_index', 1)
                 entities = game.zombies + (list(game.npcs) if hasattr(game.npcs, '__iter__') else []) + [game.player]
                 for entity in entities:
                     if entity == self: continue 
                     if entity == self.driver: continue 
+                    if getattr(entity, 'is_dead', False) or getattr(entity, 'health', 1) <= 0: continue
+                    if getattr(entity, 'layer', curr_layer) != curr_layer: continue
                     
                     if rect_check.colliderect(entity.rect):
                         if hasattr(entity, 'mask') and entity.mask:
@@ -460,7 +463,6 @@ class Vehicle:
                 is_entity = True
             
             if is_entity:
-                self.damage_motor(1.0)
                 if collider not in self.hit_entities:
                     self.hit_entities.append(collider)
             else:
@@ -478,7 +480,6 @@ class Vehicle:
                 is_entity = True
 
             if is_entity:
-                self.damage_motor(1.0)
                 if collider not in self.hit_entities:
                     self.hit_entities.append(collider)
             else:
@@ -937,6 +938,8 @@ class Vehicle:
             else:
                 self.active = False
                 self.car_state = "Off"
+                self.velocity = [0, 0]
+                self._last_actual_speed = 0.0
                 display_message(tr('msg', "Engine died (No Fuel)."))
 
             for t_slot in self.required_tires:
@@ -944,6 +947,8 @@ class Vehicle:
                 if not tire or getattr(tire, 'durability', 0) <= 0:
                     self.active = False
                     self.car_state = "Off"
+                    self.velocity = [0, 0]
+                    self._last_actual_speed = 0.0
                     display_message(tr('msg', "Engine stopped (Missing Tire)."))
                     break
 
@@ -962,6 +967,8 @@ class Vehicle:
                 if self.active:
                     self.active = False
                     self.car_state = "Off"
+                    self.velocity = [0, 0]
+                    self._last_actual_speed = 0.0
                     display_message(tr('msg', "Engine died (No Battery)."))
 
         has_key = self.equipment.get('key') is not None
@@ -971,12 +978,20 @@ class Vehicle:
             if self.active:
                 self.active = False
                 self.car_state = "Off"
+                self.velocity = [0, 0]
+                self._last_actual_speed = 0.0
                 display_message(tr('msg', "Engine stopped (Key removed)."))
              
         if not battery_item and self.active:
              self.active = False
              self.car_state = "Off"
+             self.velocity = [0, 0]
+             self._last_actual_speed = 0.0
              display_message(tr('msg', "Engine stopped (Battery removed)."))
+
+        if self.driver is None:
+             self.velocity = [0, 0]
+             self._last_actual_speed = 0.0
 
     def draw(self, surface, offset_x, offset_y):
         if self.image:

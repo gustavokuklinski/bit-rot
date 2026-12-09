@@ -2,7 +2,6 @@
 
 import os
 import json
-import xml.etree.ElementTree as ET
 import core.data.config as config
 
 class ModManager:
@@ -208,7 +207,7 @@ class ModManager:
         return languages
 
     def get_mod_translation_files(self, mod_name, lang_code):
-        """Discovers all XML translation files provided by a specific mod for lang_code."""
+        """Discovers all JSON translation files provided by a specific mod for lang_code."""
         if mod_name not in self.available_mods:
             return []
 
@@ -228,7 +227,7 @@ class ModManager:
             if os.path.exists(c_dir) and os.path.isdir(c_dir):
                 for f in sorted(os.listdir(c_dir)):
                     full_p = os.path.join(c_dir, f)
-                    if os.path.isfile(full_p) and f.endswith(".xml"):
+                    if os.path.isfile(full_p) and f.endswith(".json") and f.lower() != "config.json":
                         f_low = f.lower()
                         lang_low = lang_code.lower()
                         if lang_low in f_low or f_low.startswith(lang_low):
@@ -242,7 +241,7 @@ class ModManager:
             for root, _, files in os.walk(mod_path):
                 for f in sorted(files):
                     f_low = f.lower()
-                    if f.endswith(".xml") and (lang_low in f_low or f_low.startswith(lang_low)):
+                    if f.endswith(".json") and f_low != "config.json" and (lang_low in f_low or f_low.startswith(lang_low)):
                         norm = os.path.normpath(os.path.join(root, f))
                         if norm not in seen:
                             seen.add(norm)
@@ -364,22 +363,7 @@ class ModManager:
                                 continue
 
                             belongs = False
-                            if m_file.endswith('.xml'):
-                                try:
-                                    tree = ET.parse(full_m_path)
-                                    tag = tree.getroot().tag.lower()
-                                    if tag == 'cloth' and folder_name == 'clothes': belongs = True
-                                    elif tag == 'item' and folder_name == 'items': belongs = True
-                                    elif tag == 'recipe' and folder_name in ('craft', 'cooking', 'building'): belongs = True
-                                    elif tag == 'map' and folder_name in ('map', 'maps'): belongs = True
-                                    elif tag in ('radio', 'radios', 'station') and folder_name in ('radio', 'radios'): belongs = True
-                                    elif tag == 'vehicle' and folder_name == 'vehicle': belongs = True
-                                    elif folder_name == 'lang':
-                                        if tag in ('languages', 'language', 'translations') or any(code in m_file for code in ('pt_BR', 'en_US', 'lang')):
-                                            belongs = True
-                                except Exception:
-                                    pass
-                            elif m_file.endswith('.json'):
+                            if m_file.endswith('.json'):
                                 if folder_name in ('npc', 'animals', 'world_builds', 'player_builds', 'npc_dialogs', 'radio', 'radios'):
                                     belongs = True
                                 elif folder_name in ('friendly', 'hostile') and 'npc' in top_rel_base.split('/'):
@@ -423,6 +407,15 @@ class ModManager:
                                         with open(full_m_path, 'r', encoding='utf-8') as mf:
                                             m_data = json.load(mf)
                                         if isinstance(m_data, dict) and any(k in m_data for k in ('vehicle', 'vehicles')):
+                                            belongs = True
+                                    except Exception:
+                                        pass
+                                
+                                elif folder_name == 'lang':
+                                    try:
+                                        with open(full_m_path, 'r', encoding='utf-8') as mf:
+                                            m_data = json.load(mf)
+                                        if isinstance(m_data, dict) and 'language' in m_data:
                                             belongs = True
                                     except Exception:
                                         pass

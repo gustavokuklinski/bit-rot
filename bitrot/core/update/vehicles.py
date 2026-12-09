@@ -21,9 +21,15 @@ def update_vehicles(game, zombies_to_remove):
                 if entity not in detected_entities and vehicle.rect.colliderect(entity.rect) and entity != vehicle:
                      detected_entities.append(entity)
             
+            if getattr(vehicle, 'driver', None) is None:
+                vehicle.velocity = [0, 0]
+                vehicle._last_actual_speed = 0.0
+                continue
+
             if detected_entities:
-                speed = math.hypot(vehicle.velocity[0], vehicle.velocity[1])
+                speed = getattr(vehicle, '_last_actual_speed', 0.0)
                 if speed > 0.5: 
+                    vel_mag = math.hypot(vehicle.velocity[0], vehicle.velocity[1])
                     for entity in detected_entities:
                         if entity in roadkill_zombies or getattr(entity, 'is_dead', False): continue
 
@@ -37,30 +43,33 @@ def update_vehicles(game, zombies_to_remove):
                         entity.last_vehicle_hit_time = current_time
 
                         impact_damage = 100
+                        zombie_damage = max(2, min(15, int(speed * 3.0)))
+                        animal_damage = max(2, min(8, int(speed * 1.5)))
                         vehicle.damage_motor(2.0)
                         
-                        velocity_dir = [vehicle.velocity[0]/speed, vehicle.velocity[1]/speed] if speed > 0 else None
-                        create_blood_splatter(game, entity.rect, 20, velocity_dir)
+                        velocity_dir = [vehicle.velocity[0]/vel_mag, vehicle.velocity[1]/vel_mag] if vel_mag > 0 else None
+                        splat_dmg = zombie_damage if entity in game.zombies else (animal_damage if getattr(entity, 'type', '') == 'animal' else 20)
+                        create_blood_splatter(game, entity.rect, splat_dmg, velocity_dir)
 
                         if entity in game.zombies:
-                             if entity.take_damage(impact_damage, game):
+                             if entity.take_damage(zombie_damage, game):
                                 roadkill_zombies.append(entity)
                                 handle_zombie_death(game, entity, game.items_on_ground, game.obstacles, None)
                                 game.zombies_killed += 1
                              else:
-                                 if speed > 0:
-                                     entity.knockback_velocity = [(vehicle.velocity[0] / speed) * 15, (vehicle.velocity[1] / speed) * 15]
+                                 if velocity_dir:
+                                     entity.knockback_velocity = [velocity_dir[0] * 15, velocity_dir[1] * 15]
                                      entity.knockback_timer = 200
 
                         elif getattr(entity, 'type', 'zombie') == 'animal':
-                             if entity.take_damage(impact_damage, game):
+                             if entity.take_damage(animal_damage, game, attacker=game.player):
                                  entity.die(game)
                                  if entity in game.items_on_ground: game.items_on_ground.remove(entity)
                                  if entity in getattr(game, 'active_animals', []): game.active_animals.remove(entity)
                                  display_message(tr('msg', "You ran over an animal!"))
                              else:
-                                 if speed > 0:
-                                     entity.knockback_velocity = [(vehicle.velocity[0] / speed) * 15, (vehicle.velocity[1] / speed) * 15]
+                                 if velocity_dir:
+                                     entity.knockback_velocity = [velocity_dir[0] * 15, velocity_dir[1] * 15]
                                      entity.knockback_timer = 200
 
                         elif hasattr(game, 'npcs') and entity in game.npcs:

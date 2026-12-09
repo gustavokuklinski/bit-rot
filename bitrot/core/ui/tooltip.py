@@ -250,7 +250,7 @@ def draw_tooltip(surface, item, pos, parent_rect=None):
         lines.append(f"- {', '.join(item.remove_items)}")
 
     if hasattr(item, 'tip') and item.tip:
-        # FIX: Use item.name as the key, because that's what is in the XML 'name' attribute
+        # FIX: Use item.name as the key, because that's what is in the JSON 'name' attribute
         translated_tip = tr('tips', item.name)
         
         # FALLBACK: If tr() didn't find a translation, it returns the key (item.name).

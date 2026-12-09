@@ -83,4 +83,3 @@ def load_progression_json():
 
 # Global instance matching existing imports
 PROGRESSION_CONFIG = load_progression_json()
-load_progression_xml = load_progression_json

@@ -1,13 +1,13 @@
 # core/data/localization.py
 
-import xml.etree.ElementTree as ET
+import json
 import os
 import re
 from core.data.config import BASE_DIR
 
 translations = {}
 
-# Dynamic item template keys matching your translation XML definitions
+# Dynamic item template keys matching your translation JSON definitions
 DYNAMIC_ITEM_PATTERNS = [
     # 1. "Dungeon Sector {layer} {gx}_{gy}" -> "Dungeon Sector [LYR_N] [MAP_POS]"
     (
@@ -49,10 +49,10 @@ def load_language(lang_code="pt_BR"):
     lang_dir = os.path.join(BASE_DIR, "data.rot", "lib", "lang")
 
     standard_files = [
-        f"{lang_code}.xml",
-        f"{lang_code}_items.xml",
-        f"{lang_code}_clothes.xml",
-        f"{lang_code}_traits.xml"
+        f"{lang_code}.json",
+        f"{lang_code}_items.json",
+        f"{lang_code}_clothes.json",
+        f"{lang_code}_traits.json"
     ]
 
     # Case-insensitive filename lookup in base lang_dir
@@ -68,7 +68,7 @@ def load_language(lang_code="pt_BR"):
             base_path = base_files_lower.get(filename.lower(), base_path)
         if os.path.exists(base_path):
             try:
-                _parse_xml_to_dict(base_path)
+                _parse_json_to_dict(base_path)
             except Exception as e:
                 print(f"[Localization] Error loading base language file {filename}: {e}")
 
@@ -78,56 +78,78 @@ def load_language(lang_code="pt_BR"):
         mod_files = mod_manager.get_mod_translation_files(mod_name, lang_code)
         for filepath in mod_files:
             try:
-                _parse_xml_to_dict(filepath)
+                _parse_json_to_dict(filepath)
             except Exception as e:
                 print(f"[Localization] Error loading mod translation file '{filepath}' from mod '{mod_name}': {e}")
 
-def _parse_xml_to_dict(filepath):
+def _normalize_tr_category(cat):
+    if cat == 'type':
+        return 'item_type'
+    if cat == 'items':
+        return 'item'
+    if cat == 'clothes':
+        return 'cloth'
+    if cat == 'traits':
+        return 'trait'
+    return cat
+
+def _parse_json_to_dict(filepath):
     global translations
     try:
-        tree = ET.parse(filepath)
-        root = tree.getroot()
+        with open(filepath, 'r', encoding='utf-8') as f:
+            raw_data = json.load(f)
     except Exception as e:
-        print(f"[Localization] XML parse error in {filepath}: {e}")
+        print(f"[Localization] JSON parse error in {filepath}: {e}")
         return
 
-    def parse_element(element, category_hint=None):
-        key = element.get('name') or element.get('id')
-        if not key:
-            return
+    if not isinstance(raw_data, dict):
+        return
 
-        text_val = element.text.strip() if element.text and element.text.strip() else None
+    root = raw_data.get('language', raw_data)
+    if not isinstance(root, dict):
+        return
 
-        for attr_name, attr_val in element.attrib.items():
-            if attr_name.startswith('translation_'):
-                real_cat = attr_name.replace('translation_', '')
-                if real_cat == 'type': real_cat = 'item_type'
-                translations.setdefault(real_cat, {})[key] = attr_val
-                if real_cat == 'cloth':
-                    translations.setdefault('item', {})[key] = attr_val
-                if element.tag == 'cloth_id':
-                    translations.setdefault('cloth_id', {})[key] = attr_val
-                    translations.setdefault('ui', {})[key.capitalize()] = attr_val.capitalize()
-            elif attr_name in ('translation', 'trans', 'value'):
-                cat = category_hint or element.tag or 'ui'
-                if cat == 'type': cat = 'item_type'
-                translations.setdefault(cat, {})[key] = attr_val
-                if cat == 'cloth':
-                    translations.setdefault('item', {})[key] = attr_val
+    for raw_cat, entries in root.items():
+        if raw_cat == 'name' and isinstance(entries, str):
+            continue
 
-        if text_val:
-            cat = category_hint or element.tag or 'ui'
-            if cat == 'type': cat = 'item_type'
-            translations.setdefault(cat, {})[key] = text_val
-            if cat == 'cloth':
-                translations.setdefault('item', {})[key] = text_val
+        cat_hint = _normalize_tr_category(raw_cat)
 
-    for node in root:
-        if len(node) > 0:
-            for child in node:
-                parse_element(child, category_hint=node.tag)
-        else:
-            parse_element(node, category_hint=root.tag)
+        if isinstance(entries, dict):
+            for k, v in entries.items():
+                if v is not None:
+                    translations.setdefault(cat_hint, {})[k] = str(v)
+                    if cat_hint == 'cloth':
+                        translations.setdefault('item', {})[k] = str(v)
+                    if raw_cat == 'cloth_id':
+                        translations.setdefault('cloth_id', {})[k] = str(v)
+                        translations.setdefault('ui', {})[k.capitalize()] = str(v).capitalize()
+        elif isinstance(entries, list):
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                key = entry.get('name') or entry.get('id')
+                if not key:
+                    continue
+
+                for attr_name, attr_val in entry.items():
+                    if attr_name in ('name', 'id') or attr_val is None:
+                        continue
+                    if attr_name.startswith('translation_'):
+                        real_cat = _normalize_tr_category(attr_name.replace('translation_', ''))
+                        translations.setdefault(real_cat, {})[key] = str(attr_val)
+                        if real_cat == 'cloth':
+                            translations.setdefault('item', {})[key] = str(attr_val)
+                        if raw_cat == 'cloth_id':
+                            translations.setdefault('cloth_id', {})[key] = str(attr_val)
+                            translations.setdefault('ui', {})[key.capitalize()] = str(attr_val).capitalize()
+                    elif attr_name in ('translation', 'trans', 'value', 'text'):
+                        translations.setdefault(cat_hint, {})[key] = str(attr_val)
+                        if cat_hint == 'cloth':
+                            translations.setdefault('item', {})[key] = str(attr_val)
+                        if raw_cat == 'cloth_id':
+                            translations.setdefault('cloth_id', {})[key] = str(attr_val)
+                            translations.setdefault('ui', {})[key.capitalize()] = str(attr_val).capitalize()
 
 def tr(category, key):
     """Translates a key within a given category, handling dynamic parameterized items."""

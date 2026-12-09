@@ -103,9 +103,6 @@ WORLD_MODES = load_world_builds()
 
 def _load_world_build_config(filename, mode_id=None):
     """Parses the 'world' block from the chosen JSON file."""
-    if filename.endswith(".xml"):
-        filename = os.path.splitext(filename)[0] + ".json"
-
     path = os.path.join(BASE_DIR, "data.rot", "lib", "data", "world_builds", filename)
     if not os.path.exists(path):
         return {}
@@ -197,7 +194,7 @@ def _apply_build_and_proceed(game, state, mode_id, filename):
     game.world_setup_state['chosen_mode'] = mode_id
     game.world_setup_state['world_seed'] = state['world_seed']
     game.world_setup_state['save_folder_name'] = save_name
-    game.world_setup_state['world_xml_path'] = world_json_path
+    game.world_setup_state['world_json_path'] = world_json_path
     game.world_setup_state['world_unsaved'] = False
 
     state['current_tab'] = 'SelectCharacter'

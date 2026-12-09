@@ -503,8 +503,8 @@ def _start_with_class(game, state, class_def):
         if not world_data:
             from core.ui.helpers.trait_config_loader import load_config_data
             world_data = load_config_data(core.data.config.get_world_config_path("world"))
-        from core.ui.helpers.trait_config_loader import save_config_xml
-        save_config_xml(world_data, world_json_path)
+        from core.ui.helpers.trait_config_loader import save_config_json
+        save_config_json(world_data, world_json_path)
     elif save_folder:
         save_path = os.path.join(get_writable_dir(), "data.rot", "save", "game", save_folder)
         world_json_path = os.path.join(save_path, "world.json")
@@ -516,7 +516,7 @@ def _start_with_class(game, state, class_def):
 
     game.current_save_folder_name = save_folder
     final_player_data['save_folder_name'] = save_folder
-    final_player_data['world_xml_path'] = world_json_path
+    final_player_data['world_json_path'] = world_json_path
     final_player_data['selected_config_preset'] = preset_to_load
     final_player_data['game_settings'] = world_data
 

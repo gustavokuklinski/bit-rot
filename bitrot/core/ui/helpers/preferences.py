@@ -121,8 +121,6 @@ def _get_friendly_value_display(key, value):
     return ""
 
 def load_preferences_data(filepath):
-    if filepath.endswith('.xml'):
-        filepath = os.path.splitext(filepath)[0] + '.json'
     if not os.path.exists(filepath):
         return {}
     try:
@@ -136,8 +134,6 @@ def load_preferences_data(filepath):
 def save_preferences_json(data, filepath=None):
     if filepath is None:
         filepath = core.data.config.get_preferences_path(for_save=True)
-    if filepath.endswith('.xml'):
-        filepath = os.path.splitext(filepath)[0] + '.json'
 
     existing_prefs = {}
     if os.path.exists(filepath):
@@ -148,7 +144,6 @@ def save_preferences_json(data, filepath=None):
         except Exception:
             existing_prefs = {}
 
-    
     merged = dict(existing_prefs)
     merged.update(data)
     out = {"preferences": sanitize_config_dict(merged)}
@@ -158,8 +153,6 @@ def save_preferences_json(data, filepath=None):
             json.dump(out, f, indent=2)
     except Exception as e:
         print(f"Error saving preferences JSON: {e}")
-
-save_preferences_xml = save_preferences_json
 
 class PreferencesMenuUI:
     def __init__(self):
@@ -483,7 +476,7 @@ class PreferencesMenuUI:
             if event.type == pygame.MOUSEBUTTONUP and getattr(event, 'button', 1) == 1:
                 if self.dragging_slider:
                     self.dragging_slider = None
-                    save_preferences_xml(self.settings_data, core.data.config.get_preferences_path(for_save=True))
+                    save_preferences_json(self.settings_data, core.data.config.get_preferences_path(for_save=True))
 
                 self.is_dragging_scrollbar = False
                 self.is_scrolling_content = False
@@ -526,7 +519,7 @@ class PreferencesMenuUI:
                 if apply_btn.collidepoint(mouse_pos):
                     self.lang_dd_open = False
                     self._sync_language_with_enabled_mods(apply_live=False)
-                    save_preferences_xml(self.settings_data, core.data.config.get_preferences_path(for_save=True))
+                    save_preferences_json(self.settings_data, core.data.config.get_preferences_path(for_save=True))
 
                     # Check if any setting marked restart=true changed value
                     needs_restart = False
@@ -594,7 +587,7 @@ class PreferencesMenuUI:
                                         self._update_volume_setting(game, block, key, def_val)
                                     except Exception:
                                         pass
-                    save_preferences_xml(self.settings_data, core.data.config.get_preferences_path(for_save=True))
+                    save_preferences_json(self.settings_data, core.data.config.get_preferences_path(for_save=True))
                     def_lang = self.settings_data.get('ui', {}).get('language', {}).get('value', 'en_US')
                     if str(def_lang).lower() != str(core.data.config.GAME_LANGUAGE).lower():
                         core.data.config.save_language_to_config(def_lang)

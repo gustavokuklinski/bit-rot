@@ -283,7 +283,7 @@ class NPCDialog:
             if is_quest_node:
                 for opt in valid_options:
                     c_opt = opt.copy()
-                    # Turn-in options get highest priority (1100); offer options keep their XML priority
+                    # Turn-in options get highest priority (1100); offer options keep their JSON priority
                     if c_opt.get('stage') == 'turn_in' or c_opt.get('complete_flag'):
                         c_opt['priority'] = max(1100, int(opt.get('priority', 1100)))
                     else:

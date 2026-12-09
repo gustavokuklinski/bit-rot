@@ -93,7 +93,7 @@ def handle_movement(game):
                 game.player.is_running = False
                 return
 
-    # --- Dynamic Speed Calculation using XML Config ---
+    # --- Dynamic Speed Calculation using JSON Config ---
     base_move_speed = core.data.config.PLAYER_SPEED
     speed_multiplier = 0.8
 

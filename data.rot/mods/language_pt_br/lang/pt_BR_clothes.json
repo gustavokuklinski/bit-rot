@@ -1,0 +1,269 @@
+{
+    "language": {
+        "name": "pt_BR",
+        "cloth_id": [
+            {
+                "name": "arms",
+                "translation_type": "braços"
+            },
+            {
+                "name": "util",
+                "translation_type": "utilitário"
+            },
+            {
+                "name": "legs",
+                "translation_type": "pernas"
+            },
+            {
+                "name": "head",
+                "translation_type": "cabeça"
+            },
+            {
+                "name": "hair",
+                "translation_type": "cabelo"
+            },
+            {
+                "name": "foot",
+                "translation_type": "pés"
+            },
+            {
+                "name": "feet",
+                "translation_type": "pés"
+            },
+            {
+                "name": "facial",
+                "translation_type": "rosto"
+            },
+            {
+                "name": "body",
+                "translation_type": "torso"
+            },
+            {
+                "name": "hands",
+                "translation_type": "mãos"
+            }
+        ],
+        "cloth": [
+            {
+                "name": "Jacket",
+                "translation_cloth": "Jaqueta"
+            },
+            {
+                "name": "Leather Black Jacket",
+                "translation_cloth": "Jaqueta de Couro Preta"
+            },
+            {
+                "name": "Medical Vest",
+                "translation_cloth": "Colete Médico"
+            },
+            {
+                "name": "Military Jacket",
+                "translation_cloth": "Jaqueta Militar"
+            },
+            {
+                "name": "Special Force Jacket",
+                "translation_cloth": "Jaqueta de Forças Especiais"
+            },
+            {
+                "name": "Tshirt",
+                "translation_cloth": "Camiseta"
+            },
+            {
+                "name": "TShirt",
+                "translation_cloth": "Camiseta"
+            },
+            {
+                "name": "Exxoil Tshirt",
+                "translation_cloth": "Camiseta Exxoil"
+            },
+            {
+                "name": "Gethulius Tshirt",
+                "translation_cloth": "Camiseta Gethulius"
+            },
+            {
+                "name": "Medical Tshirt",
+                "translation_cloth": "Camiseta Médica"
+            },
+            {
+                "name": "Military Tshirt",
+                "translation_cloth": "Camiseta Militar"
+            },
+            {
+                "name": "Next Petrol Tshirt",
+                "translation_cloth": "Camiseta Next Petrol"
+            },
+            {
+                "name": "Pants",
+                "translation_cloth": "Calça"
+            },
+            {
+                "name": "Jeans Pants",
+                "translation_cloth": "Calça Jeans"
+            },
+            {
+                "name": "Jeans Short",
+                "translation_cloth": "Bermuda Jeans"
+            },
+            {
+                "name": "Leather Black Pants",
+                "translation_cloth": "Calça de Couro Preta"
+            },
+            {
+                "name": "Military Pants",
+                "translation_cloth": "Calça Militar"
+            },
+            {
+                "name": "Special Force Pants",
+                "translation_cloth": "Calça de Forças Especiais"
+            },
+            {
+                "name": "Sneakers",
+                "translation_cloth": "Tênis"
+            },
+            {
+                "name": "Shoes",
+                "translation_cloth": "Sapatos"
+            },
+            {
+                "name": "Military Boots",
+                "translation_cloth": "Botas Militares"
+            },
+            {
+                "name": "Balaclava",
+                "translation_cloth": "Balaclava"
+            },
+            {
+                "name": "Beret",
+                "translation_cloth": "Boina"
+            },
+            {
+                "name": "Black Hat",
+                "translation_cloth": "Chapéu Preto"
+            },
+            {
+                "name": "Cowboy Hat",
+                "translation_cloth": "Chapéu de Cowboy"
+            },
+            {
+                "name": "Cowbow Hat",
+                "translation_cloth": "Chapéu de Cowboy"
+            },
+            {
+                "name": "Cowboy Leather Hat",
+                "translation_cloth": "Chapéu de Cowboy de Couro"
+            },
+            {
+                "name": "Medical Mask",
+                "translation_cloth": "Máscara Cirúrgica"
+            },
+            {
+                "name": "Military Helmet",
+                "translation_cloth": "Capacete Militar"
+            },
+            {
+                "name": "Special Force Helmet",
+                "translation_cloth": "Capacete de Forças Especiais"
+            },
+            {
+                "name": "Worker Helmet",
+                "translation_cloth": "Capacete de Operário"
+            },
+            {
+                "name": "Bald",
+                "translation_cloth": "Careca"
+            },
+            {
+                "name": "Crew",
+                "translation_cloth": "Militar"
+            },
+            {
+                "name": "Cut",
+                "translation_cloth": "Curto"
+            },
+            {
+                "name": "Long",
+                "translation_cloth": "Longo"
+            },
+            {
+                "name": "Mowalk",
+                "translation_cloth": "Moicano"
+            },
+            {
+                "name": "Chop",
+                "translation_cloth": "Costeletas"
+            },
+            {
+                "name": "Full Beard",
+                "translation_cloth": "Barba Cheia"
+            },
+            {
+                "name": "Leather Black Gloves",
+                "translation_cloth": "Luvas de Couro Pretas"
+            },
+            {
+                "name": "Belt",
+                "translation_cloth": "Cinto"
+            },
+            {
+                "name": "Belt Holster",
+                "translation_cloth": "Coldre de Cinto"
+            },
+            {
+                "name": "Body Holster",
+                "translation_cloth": "Coldre Peitoral"
+            },
+            {
+                "name": "Leg Holster",
+                "translation_cloth": "Coldre de Perna"
+            },
+            {
+                "name": "Sling Bullets",
+                "translation_cloth": "Bandoleira de Balas"
+            },
+            {
+                "name": "Sling Shells",
+                "translation_cloth": "Bandoleira de Cartuchos"
+            },
+            {
+                "name": "Military Vest",
+                "translation_cloth": "Colete Tático Militar"
+            },
+            {
+                "name": "None",
+                "translation_cloth": "Nenhum"
+            },
+            {
+                "name": "Empty Arms",
+                "translation_cloth": "Braços Vazios"
+            },
+            {
+                "name": "Empty Body",
+                "translation_cloth": "Torso Vazio"
+            },
+            {
+                "name": "Empty Facial",
+                "translation_cloth": "Sem Barba"
+            },
+            {
+                "name": "Empty Feet",
+                "translation_cloth": "Pés Descalços"
+            },
+            {
+                "name": "Empty Hair",
+                "translation_cloth": "Sem Cabelo"
+            },
+            {
+                "name": "Empty Hands",
+                "translation_cloth": "Mãos Vazias"
+            },
+            {
+                "name": "Empty Head",
+                "translation_cloth": "Sem Chapéu"
+            },
+            {
+                "name": "Empty Legs",
+                "translation_cloth": "Sem Calça"
+            }
+        ]
+    }
+}

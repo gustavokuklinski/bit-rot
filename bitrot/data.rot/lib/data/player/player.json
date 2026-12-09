@@ -53,8 +53,8 @@
     ],
     "visuals": {
       "center": "player.png",
-      "left": "player_left.png",
-      "right": "player_right.png"
+      "left": "player.png",
+      "right": "player.png"
     },
     "clothes": {
       "head": null,

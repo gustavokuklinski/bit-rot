@@ -250,7 +250,7 @@ def get_targeted_slot_info(game, mouse_pos, dynamic_h=GAME_HEIGHT):
     return None, None, None, None
 
 def get_tooltip_tr(key, default=None):
-    """Returns the translation from the XML if present, otherwise falls back to the hardcoded English text."""
+    """Returns the translation from the JSON if present, otherwise falls back to the hardcoded English text."""
     translated = tr('tooltip', key)
     if translated == key:
         return default if default is not None else DEFAULT_TOOLTIPS.get(key, key)

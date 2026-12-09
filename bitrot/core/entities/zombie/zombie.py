@@ -45,7 +45,7 @@ class Zombie(ZombieData, ZombieGraphics, ZombieAI, ZombieCombat, pygame.sprite.S
         self.health = self.max_health
         self.speed = template.get('speed', core.data.config.ZOMBIE_SPEED)
         
-        # --- FIX: Prevent default XML loot tables from dropping duplicate white clothes ---
+        # --- FIX: Prevent default JSON loot tables from dropping duplicate white clothes ---
         self.loot_table = template.get('loot', [])
         self.loot_table = [loot for loot in self.loot_table if loot.get('item') not in ["Pants", "Jacket", "Tshirt", "TShirt", "Sneakers"]]
 
@@ -233,12 +233,11 @@ class Zombie(ZombieData, ZombieGraphics, ZombieAI, ZombieCombat, pygame.sprite.S
         total_defense = 0
 
         # Enforce predefined clothes on Zombies and Pre-Tint them randomly
-        # Enforce predefined clothes on Zombies and Pre-Tint them randomly
         hair_options = ['Bald', 'Mowalk', 'Cut', 'Crew', 'Long']
         predefined_clothes = template.get('predefined_clothes', {})
         selected_hair = predefined_clothes.get('hair', random.choice(hair_options))
         
-        # Base fallback logic combined with XML predefined rules
+        # Base fallback logic combined with JSON predefined rules
         clothes_to_equip = {
             "feet": predefined_clothes.get("feet", "Sneakers" if random.random() < 0.8 else None), # 80% chance of Sneakers
             "legs": predefined_clothes.get("legs", "Pants" if random.random() < 0.9 else None),    # 90% chance of Pants
@@ -257,7 +256,7 @@ class Zombie(ZombieData, ZombieGraphics, ZombieAI, ZombieCombat, pygame.sprite.S
                 continue
             item = Item.create_from_name(cloth_name)
             if item:
-                # Check if this specific item was explicitly defined in the XML for this slot
+                # Check if this specific item was explicitly defined in the JSON for this slot
                 is_explicitly_defined = (slot_name in predefined_clothes and predefined_clothes[slot_name] == cloth_name)
 
                 # Only apply random tint to fallback/randomized clothing

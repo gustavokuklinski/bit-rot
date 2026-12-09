@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from core.data.config import *
 import core.data.config
-import core.data.player_xml_parser  # Points to the updated parser
+import core.data.player_json_parser  # Points to the updated parser
 from core.entities.item.item import Item, ITEM_TEMPLATES
 from core.entities.zombie.zombie import Zombie
 from core.ui.tooltip import draw_tooltip
@@ -623,9 +623,9 @@ def _draw_player_build_screen(game, state, mouse_pos):
             lvl_mod = level_modifiers.get(attr, 0)    
             
             attr_config = PROGRESSION_CONFIG.attributes.get(attr, {})
-            xml_name = attr_config.get('name', attr.capitalize())
+            attr_name = attr_config.get('name', attr.capitalize())
             
-            stat_name_str = f"{tr('ui', xml_name)}:"
+            stat_name_str = f"{tr('ui', attr_name)}:"
             
             text_surf = font_12.render(stat_name_str, False, WHITE)
             content_surface.blit(text_surf, (text_x, y_offset + S(3)))
@@ -1093,7 +1093,7 @@ def run_player_setup(game):
     if 'base_data' not in game.player_setup_state:
         state = game.player_setup_state
         try:
-            state['base_data'], trait_names = core.data.player_xml_parser.parse_player_data()
+            state['base_data'], trait_names = core.data.player_json_parser.parse_player_data()
         except Exception as e:
             print(f"FATAL: Could not parse player.json: {e}")
             game.running = False
@@ -1379,89 +1379,6 @@ def _save_preset(state):
             "clothes_colors": {
                 slot: list(col) for slot, col in state.get('clothes_colors', {}).items()
             }
-        }
-    }
-
-    try:
-        with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(preset_dict, f, indent=2)
-            
-        print(f"Preset saved: {filepath}")
-        _load_presets(state) 
-        state['selected_preset'] = player_name 
-    except Exception as e:
-        print(f"Error saving preset: {e}")
-
-def _save_preset(state):
-    player_name = state.get('player_name')
-    if not player_name or player_name == "Survivor" or player_name == tr('ui', 'Survivor'):
-        print("Cannot save preset with default name.")
-        return 
-
-    preset_dir = "./data.rot/save/player"
-    if not os.path.exists(preset_dir):
-        os.makedirs(preset_dir)
-        
-    filepath = os.path.join(preset_dir, f"{player_name}.json")
-    
-    root = ET.Element("preset")
-    
-    ET.SubElement(root, "name").text = player_name
-    ET.SubElement(root, "sex").text = state['base_data'].get('sex', 'Male')
-
-    traits_node = ET.SubElement(root, "traits")
-    for trait in state['chosen_traits']:
-        ET.SubElement(traits_node, "trait").text = trait
-        
-    clothes_node = ET.SubElement(root, "clothes")
-    for slot, item_name in state['chosen_clothes'].items():
-        color = state['clothes_colors'].get(slot, WHITE)
-        ET.SubElement(clothes_node, "slot", name=slot, r=str(color[0]), g=str(color[1]), b=str(color[2])).text = item_name
-
-    try:
-        raw_xml = ET.tostring(root, 'utf-8')
-        pretty_xml = xml.dom.minidom.parseString(raw_xml).toprettyxml(indent="    ")
-        
-        with open(filepath, "w") as f:
-            f.write(pretty_xml)
-            
-        print(f"Preset saved: {filepath}")
-        _load_presets(state) 
-        state['selected_preset'] = player_name 
-    except Exception as e:
-        print(f"Error saving preset: {e}")
-
-def _load_presets(state):
-    preset_dir = os.path.join(get_writable_dir(), "data.rot", "save", "player")
-    if not os.path.exists(preset_dir):
-        os.makedirs(preset_dir, exist_ok=True)
-    
-    presets = ["None"]
-    try:
-        files = [f for f in os.listdir(preset_dir) if f.endswith('.json')]
-        presets.extend([f[:-5] for f in sorted(files)])
-    except Exception as e:
-        print(f"Error loading presets: {e}")
-        
-    state['preset_list'] = presets
-
-def _save_preset(state):
-    player_name = state.get('player_name')
-    if not player_name or player_name == "Survivor" or player_name == tr('ui', 'Survivor'):
-        print("Cannot save preset with default name.")
-        return 
-
-    preset_dir = os.path.join(get_writable_dir(), "data.rot", "save", "player")
-    os.makedirs(preset_dir, exist_ok=True)
-    filepath = os.path.join(preset_dir, f"{player_name}.json")
-
-    preset_dict = {
-        "name": player_name,
-        "sex": state['base_data'].get('sex', 'Male'),
-        "traits": list(state.get('chosen_traits', [])),
-        "clothes": dict(state.get('chosen_clothes', {})),
-        "clothes_colors": {
-            slot: list(col) for slot, col in state.get('clothes_colors', {}).items()
         }
     }
 
