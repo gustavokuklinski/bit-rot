@@ -1,8 +1,8 @@
 {
     "cloth": {
-        "name": "Empty Arms",
+        "name": "Empty Body,
         "type": "cloth",
-        "id": "arms",
+        "id": "Body",
         "properties": {
             "sprite": "empty.png"
         },

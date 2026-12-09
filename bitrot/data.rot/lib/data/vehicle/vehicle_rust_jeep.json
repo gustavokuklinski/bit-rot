@@ -1,0 +1,62 @@
+{
+    "vehicle": {
+        "name": "car_rust_jeep",
+        "type": "car",
+        "is_obstacle": true,
+        "spawn_weight": 40,
+        "capacity": 10,
+        "car": {
+            "max_speed": 7,
+            "key": "Car Key Rust Jeep",
+            "fuel": 0.1,
+            "motor": 0.3,
+            "battery": 0.5,
+            "tire_front_left": "Car Tire",
+            "tire_front_right": "Car Tire",
+            "tire_back_left": "Car Tire",
+            "tire_back_right": "Car Tire",
+            "lights": {
+                "min": 5,
+                "max": 20,
+                "radius": 5
+            }
+        },
+        "loot": [
+            {
+                "item": "Fuel Canister",
+                "chance": 0.1
+            },
+            {
+                "item": "Kukaroach (Bit Rot publisher)",
+                "chance": 0.3
+            }
+        ],
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "top",
+                    "file": "car_rust_jeep/car_rust_jeep_top.png"
+                },
+                {
+                    "id": "down",
+                    "file": "car_rust_jeep/car_rust_jeep_down.png"
+                },
+                {
+                    "id": "left",
+                    "file": "car_rust_jeep/car_rust_jeep_left.png"
+                },
+                {
+                    "id": "right",
+                    "file": "car_rust_jeep/car_rust_jeep_right.png"
+                }
+            ]
+        },
+        "sound": {
+            "idle": "vehicle_idle.ogg",
+            "on": "vehicle_on.ogg",
+            "off": "vehicle_on.ogg",
+            "fail": "vehicle_fail.ogg",
+            "moving": "vehicle_moving.ogg"
+        }
+    }
+}

@@ -3,7 +3,6 @@
 import os
 import random
 import json
-import xml.etree.ElementTree as ET
 from core.data.config import DATA_PATH, BASE_DIR
 
 class RadioManager:
@@ -173,42 +172,8 @@ class RadioManager:
                                 found_files += 1
 
                         except Exception as e:
-                            print(f"[RadioManager] Error loading JSON radio '{filename}': {e}")
+                            print(f"[RadioManager] Error loading radio '{filename}': {e}")
 
-                    # --- 2. BACKWARD-COMPATIBLE XML FALLBACK ---
-                    elif full_path.endswith('.xml'):
-                        try:
-                            tree = ET.parse(full_path)
-                            root = tree.getroot()
-
-                            nodes = []
-                            if root.tag in ('radio', 'station'):
-                                nodes.append(root)
-                            else:
-                                nodes.extend(root.findall('.//radio') + root.findall('.//station'))
-
-                            for node in nodes:
-                                name = node.get('name') or node.get('id') or fallback_name
-                                freq = node.get('frequency') or node.get('freq') or 'random'
-                                stream_raw = node.get('stream') or node.get('schedule') or ''
-                                schedule = RadioManager._parse_schedule(stream_raw)
-
-                                messages = []
-                                for stream_node in (node.findall('stream') + node.findall('message') + node.findall('msg')):
-                                    text = stream_node.get('text') or stream_node.text or ''
-                                    text = text.replace('\\n', '\n').strip()
-                                    if text:
-                                        messages.append(text)
-
-                                RadioManager.STATIONS[name] = {
-                                    'name': name,
-                                    'frequency': freq,
-                                    'schedule': schedule,
-                                    'messages': messages
-                                }
-                                found_files += 1
-
-                        except Exception as e:
-                            print(f"[RadioManager] Error loading XML radio '{filename}': {e}")
+                    
 
         print(f"[RadioManager] Loaded {len(RadioManager.STATIONS)} Radio Stations from {found_files} definitions.")

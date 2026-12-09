@@ -168,13 +168,60 @@ def resolve_item_metadata(name, tab_type="Items"):
                         try:
                             with open(p, 'r', encoding='utf-8') as jf:
                                 jd = json.load(jf)
-                            if stem in name_alts or (isinstance(jd, dict) and jd.get('char') == clean_name):
-                                resolved_sp = _find_sprite_in_dir(s_map_dir, rel_sub, f"{stem}.png")
-                                if not resolved_sp:
-                                    resolved_sp = os.path.join(s_map_dir, rel_sub, f"{stem}.png") if rel_sub else os.path.join(s_map_dir, f"{stem}.png")
-                                res = {"category": "Map", "xml_filename": f, "xml_path": p, "sprite_path": resolved_sp}
-                                if fallback_match is None:
-                                    fallback_match = res
+                            map_nodes = []
+                            if isinstance(jd, list):
+                                map_nodes = [e.get('map', e) for e in jd if isinstance(e, dict)]
+                            elif isinstance(jd, dict):
+                                if 'map' in jd:
+                                    mv = jd['map']
+                                    map_nodes = mv if isinstance(mv, list) else [mv]
+                                elif 'maps' in jd:
+                                    mv = jd['maps']
+                                    map_nodes = list(mv.values()) if isinstance(mv, dict) else (mv if isinstance(mv, list) else [])
+                                elif 'char' in jd:
+                                    map_nodes = [jd]
+
+                            for m_info in map_nodes:
+                                if not isinstance(m_info, dict):
+                                    continue
+                                char_attr = str(m_info.get('char', ''))
+                                m_name = str(m_info.get('name', ''))
+                                exact_char = (char_attr == clean_name)
+                                soft_match = (
+                                    char_attr.lower() == clean_name.lower()
+                                    or m_name.lower() in name_alts
+                                    or stem in name_alts
+                                )
+                                if exact_char or soft_match:
+                                    state = m_info.get('state')
+                                    sp_file = None
+                                    visuals = m_info.get('visuals', {}) or {}
+                                    if isinstance(visuals, dict):
+                                        sp_list = visuals.get('sprites')
+                                        if isinstance(sp_list, list) and sp_list:
+                                            chosen = next((s for s in sp_list if isinstance(s, dict) and state and s.get('id') == state), None) or sp_list[0]
+                                            sp_file = chosen.get('file') if isinstance(chosen, dict) else chosen
+                                        elif 'sprite' in visuals:
+                                            sp_v = visuals['sprite']
+                                            sp_file = sp_v.get('file') if isinstance(sp_v, dict) else sp_v
+                                        elif 'file' in visuals:
+                                            sp_file = visuals['file']
+                                    if not sp_file:
+                                        sp_file = f"{stem}.png"
+                                    elif not str(sp_file).lower().endswith('.png'):
+                                        sp_file = f"{sp_file}.png"
+
+                                    resolved_sp = _find_sprite_in_dir(s_map_dir, rel_sub, sp_file)
+                                    if not resolved_sp and os.path.normpath(content_root) != os.path.normpath(LIB_ROOT):
+                                        resolved_sp = _find_sprite_in_dir(os.path.join(LIB_ROOT, 'sprites', 'map'), rel_sub, sp_file)
+                                    if not resolved_sp:
+                                        resolved_sp = os.path.join(s_map_dir, rel_sub, sp_file) if rel_sub else os.path.join(s_map_dir, sp_file)
+
+                                    res = {"category": "Map", "xml_filename": f, "xml_path": p, "sprite_path": resolved_sp}
+                                    if exact_char:
+                                        return res
+                                    if fallback_match is None:
+                                        fallback_match = res
                         except Exception:
                             pass
         if fallback_match is not None:
@@ -213,11 +260,40 @@ def resolve_item_metadata(name, tab_type="Items"):
                             try:
                                 with open(p, 'r', encoding='utf-8') as jf:
                                     jd = json.load(jf)
-                                if stem in name_alts or any(stem in k.lower() for k in jd.keys()):
-                                    resolved_sp = _find_sprite_in_dir(s_item_dir, rel_sub, f"{stem}.png")
-                                    if not resolved_sp:
-                                        resolved_sp = os.path.join(s_item_dir, rel_sub, f"{stem}.png") if rel_sub else os.path.join(s_item_dir, f"{stem}.png")
-                                    return {"category": "Items", "xml_filename": f, "xml_path": p, "sprite_path": resolved_sp}
+                                nodes = []
+                                if isinstance(jd, list):
+                                    nodes = [e.get('item', e.get('cloth', e)) for e in jd if isinstance(e, dict)]
+                                elif isinstance(jd, dict):
+                                    for rk in ('item', 'items', 'cloth', 'clothes'):
+                                        if rk in jd:
+                                            val = jd[rk]
+                                            if isinstance(val, list):
+                                                nodes.extend(val)
+                                            elif isinstance(val, dict):
+                                                nodes.extend([val] if ('name' in val or 'type' in val) else val.values())
+                                            break
+                                    else:
+                                        if 'name' in jd:
+                                            nodes = [jd]
+
+                                for node in nodes:
+                                    if not isinstance(node, dict):
+                                        continue
+                                    n_name = str(node.get('name', ''))
+                                    if n_name.lower() in name_alts or stem in name_alts:
+                                        props = node.get('properties', {}) or {}
+                                        sp_raw = props.get('sprite') if isinstance(props, dict) else None
+                                        sp_file = sp_raw.get('file') if isinstance(sp_raw, dict) else sp_raw
+                                        if not sp_file:
+                                            sp_file = f"{stem}.png"
+                                        elif not str(sp_file).lower().endswith('.png'):
+                                            sp_file = f"{sp_file}.png"
+                                        resolved_sp = _find_sprite_in_dir(s_item_dir, rel_sub, sp_file)
+                                        if not resolved_sp and os.path.normpath(content_root) != os.path.normpath(LIB_ROOT):
+                                            resolved_sp = _find_sprite_in_dir(os.path.join(LIB_ROOT, 'sprites', sprite_sub), rel_sub, sp_file)
+                                        if not resolved_sp:
+                                            resolved_sp = os.path.join(s_item_dir, rel_sub, sp_file) if rel_sub else os.path.join(s_item_dir, sp_file)
+                                        return {"category": "Items", "xml_filename": f, "xml_path": p, "sprite_path": resolved_sp}
                             except Exception:
                                 pass
 
@@ -359,10 +435,18 @@ def editor():
         s_map = os.path.join(active_root, 'sprites', 'map')
         x_item = os.path.join(active_root, 'data', 'items')
         s_item = os.path.join(active_root, 'sprites', 'items')
-        
+        x_cloth = os.path.join(active_root, 'data', 'clothes')
+        s_cloth = os.path.join(active_root, 'sprites', 'clothes')
+
         map_tiles = load_map_tiles_from_xml(x_map, s_map if os.path.exists(s_map) else os.path.join(vanilla_sprites, 'map'))
         item_tiles = load_items_from_xml(x_item, s_item if os.path.exists(s_item) else os.path.join(vanilla_sprites, 'items')) if os.path.exists(x_item) else {}
+        if os.path.exists(x_cloth):
+            item_tiles.update(load_items_from_xml(x_cloth, s_cloth if os.path.exists(s_cloth) else os.path.join(vanilla_sprites, 'clothes')))
         all_render_tiles = {**map_tiles, **item_tiles}
+
+        sidebar.all_tiles = map_tiles.copy()
+        sidebar.all_items = item_tiles.copy()
+        sidebar._filter_content()
 
         building_file_tree.root_dir = b_dir
         building_file_tree.refresh()
@@ -583,7 +667,10 @@ def editor():
                             if not os.path.exists(x_p):
                                 os.makedirs(os.path.dirname(x_p), exist_ok=True)
                                 with open(x_p, 'w', encoding='utf-8') as f:
-                                    f.write(f'<!-- {item_name} -->\n<item name="{item_name}" />\n')
+                                    if x_p.lower().endswith('.json'):
+                                        json.dump({"item": {"name": item_name}}, f, indent=4)
+                                    else:
+                                        f.write(f'<!-- {item_name} -->\n<item name="{item_name}" />\n')
                                 code_editor.file_tree.refresh()
                             code_editor.open_file(x_p)
                             editor_mode = "Code"
@@ -717,7 +804,10 @@ def editor():
                             if not os.path.exists(x_p):
                                 os.makedirs(os.path.dirname(x_p), exist_ok=True)
                                 with open(x_p, 'w', encoding='utf-8') as f:
-                                    f.write(f'<!-- {item_name} -->\n<item name="{item_name}" />\n')
+                                    if x_p.lower().endswith('.json'):
+                                        json.dump({"item": {"name": item_name}}, f, indent=4)
+                                    else:
+                                        f.write(f'<!-- {item_name} -->\n<item name="{item_name}" />\n')
                                 code_editor.file_tree.refresh()
                             code_editor.open_file(x_p)
                             editor_mode = "Code"

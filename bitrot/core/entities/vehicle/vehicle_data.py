@@ -1,8 +1,9 @@
 import os
-import xml.etree.ElementTree as ET
+import json
 import pygame
 import random
 from core.data.config import DATA_PATH, SPRITE_PATH, TILE_SIZE
+from core.systems.mod_manager import mod_manager
 
 class VehicleData:
     VEHICLE_TEMPLATES = []
@@ -11,35 +12,72 @@ class VehicleData:
     def load_templates():
         vehicle_path = os.path.join(DATA_PATH, 'vehicle')
         sprite_path = os.path.join(SPRITE_PATH, 'vehicle')
-        
+
         VehicleData.VEHICLE_TEMPLATES = []
 
         if not os.path.exists(vehicle_path):
             print(f"Vehicle Warning: Folder not found at {vehicle_path}")
             return
 
-        for filename in os.listdir(vehicle_path):
-            if filename.endswith('.xml'):
+        for _, _, full_paths in mod_manager.vfs_walk(vehicle_path):
+            for filepath in full_paths:
+                if not filepath.endswith('.json'):
+                    continue
                 try:
-                    filepath = os.path.join(vehicle_path, filename)
-                    tree = ET.parse(filepath)
-                    root = tree.getroot()
+                    with open(filepath, 'r', encoding='utf-8') as f:
+                        raw_data = json.load(f)
 
-                    name = root.get('name')
-                    # [NEW] Extract the spawn weight from the XML root attribute
-                    spawn_weight = int(root.get('spawn_weight', 10))
-                    
-                    # Visuals
-                    visuals = root.find('visuals')
-                    images = {}
-                    
-                    if visuals is not None:
-                        for sprite_node in visuals.findall('sprite'):
-                            sprite_id = sprite_node.get('id', 'right') 
+                    vehicle_nodes = []
+                    if isinstance(raw_data, list):
+                        for entry in raw_data:
+                            if isinstance(entry, dict):
+                                vehicle_nodes.append(entry.get('vehicle', entry))
+                    elif isinstance(raw_data, dict):
+                        if 'vehicle' in raw_data:
+                            v_val = raw_data['vehicle']
+                            vehicle_nodes = v_val if isinstance(v_val, list) else [v_val]
+                        elif 'vehicles' in raw_data:
+                            v_val = raw_data['vehicles']
+                            if isinstance(v_val, dict):
+                                vehicle_nodes = list(v_val.values())
+                            elif isinstance(v_val, list):
+                                vehicle_nodes = v_val
+                        elif 'car' in raw_data or 'name' in raw_data:
+                            vehicle_nodes = [raw_data]
+
+                    for v_info in vehicle_nodes:
+                        if not isinstance(v_info, dict):
+                            continue
+
+                        name = v_info.get('name')
+                        if not name:
+                            continue
+
+                        spawn_weight = int(v_info.get('spawn_weight', 10))
+
+                        # Visuals
+                        images = {}
+                        visuals = v_info.get('visuals', {}) or {}
+                        sprite_entries = []
+                        if isinstance(visuals, dict):
+                            if isinstance(visuals.get('sprites'), list):
+                                sprite_entries = visuals['sprites']
+                            elif isinstance(visuals.get('sprite'), list):
+                                sprite_entries = visuals['sprite']
+                            elif isinstance(visuals.get('sprite'), dict):
+                                sprite_entries = [visuals['sprite']]
+                            else:
+                                for sid, sfile in visuals.items():
+                                    if isinstance(sfile, str):
+                                        sprite_entries.append({'id': sid, 'file': sfile})
+
+                        for sprite_node in sprite_entries:
+                            if not isinstance(sprite_node, dict):
+                                continue
+                            sprite_id = sprite_node.get('id', 'right')
                             sprite_file = sprite_node.get('file')
-                            
                             if sprite_file:
-                                img_path = os.path.join(sprite_path, sprite_file)
+                                img_path = mod_manager.get_override_path(os.path.join(sprite_path, sprite_file))
                                 if os.path.exists(img_path):
                                     loaded_img = pygame.image.load(img_path).convert_alpha()
                                     if loaded_img.get_size() != (TILE_SIZE, TILE_SIZE):
@@ -48,30 +86,36 @@ class VehicleData:
                                 else:
                                     print(f"Vehicle sprite not found: {img_path}")
 
-                    # Stats
-                    car_node = root.find('car')
-                    stats = {}
-                    if car_node is not None:
-                        for child in car_node:
-                            if child.tag == 'lights':
-                                stats['lights'] = 'off' 
-                                stats['lights_radius'] = child.get('radius', '8')
-                            else:
-                                val = child.get('value')
-                                if val is not None:
-                                    stats[child.tag] = val
+                        # Stats (stringified to match Vehicle.__init__ expectations)
+                        car_node = v_info.get('car', {}) or {}
+                        stats = {}
+                        if isinstance(car_node, dict):
+                            for key, raw_val in car_node.items():
+                                if key == 'lights':
+                                    stats['lights'] = 'off'
+                                    if isinstance(raw_val, dict):
+                                        stats['lights_radius'] = str(raw_val.get('radius', '8'))
+                                    else:
+                                        stats['lights_radius'] = str(raw_val) if raw_val is not None else '8'
+                                elif raw_val is not None:
+                                    val = raw_val.get('value') if isinstance(raw_val, dict) else raw_val
+                                    if val is not None:
+                                        if isinstance(val, bool):
+                                            stats[key] = 'true' if val else 'false'
+                                        else:
+                                            stats[key] = str(val)
 
-                    
+                        # Capacity
+                        cap_val = v_info.get('capacity', 20)
+                        if isinstance(cap_val, dict):
+                            cap_val = cap_val.get('value', 20)
+                        capacity = int(cap_val)
 
-                    # Capacity
-                    capacity_node = root.find('capacity')
-                    capacity = int(capacity_node.get('value', 20)) if capacity_node is not None else 20
-
-                    # Loot
-                    loot_table = []
-                    loot_node = root.find('loot')
-                    if loot_node is not None:
-                        for item in loot_node.findall('item'):
+                        # Loot
+                        loot_table = []
+                        for item in v_info.get('loot', []) or []:
+                            if not isinstance(item, dict):
+                                continue
                             loot_entry = {
                                 'chance': float(item.get('chance', 0.0))
                             }
@@ -81,28 +125,32 @@ class VehicleData:
                                 loot_entry['max'] = int(item.get('max', 1))
                             if item.get('id') or item.get('slot'):
                                 loot_entry['id'] = item.get('id') or item.get('slot')
-                            if item.get('item'):
-                                loot_entry['item'] = item.get('item')
+                            item_name = item.get('item') or item.get('name')
+                            if item_name:
+                                loot_entry['item'] = item_name
                             loot_table.append(loot_entry)
 
-                    sounds = {}
-                    sound_node = root.find('sound')
-                    if sound_node is not None:
-                        for s_node in sound_node:
-                            sounds[s_node.tag] = s_node.get('src')
+                        # Sounds
+                        sounds = {}
+                        sound_node = v_info.get('sound') or v_info.get('sounds') or {}
+                        if isinstance(sound_node, dict):
+                            for s_key, s_val in sound_node.items():
+                                src = s_val.get('src') if isinstance(s_val, dict) else s_val
+                                if src:
+                                    sounds[s_key] = src
 
-                    VehicleData.VEHICLE_TEMPLATES.append({
-                        'name': name,
-                        'spawn_weight': spawn_weight,
-                        'images': images,
-                        'stats': stats,
-                        'capacity': capacity,
-                        'loot_table': loot_table,
-                        'sounds': sounds  # [NEW] Storing sounds
-                    })
+                        VehicleData.VEHICLE_TEMPLATES.append({
+                            'name': name,
+                            'spawn_weight': spawn_weight,
+                            'images': images,
+                            'stats': stats,
+                            'capacity': capacity,
+                            'loot_table': loot_table,
+                            'sounds': sounds
+                        })
 
                 except Exception as e:
-                    print(f"Error parsing vehicle XML {filepath}: {e}")
+                    print(f"Error parsing vehicle JSON {filepath}: {e}")
 
     @staticmethod
     def get_random_definition():

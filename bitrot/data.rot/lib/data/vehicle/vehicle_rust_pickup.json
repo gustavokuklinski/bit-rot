@@ -1,0 +1,78 @@
+{
+    "vehicle": {
+        "name": "car_rust_pickup",
+        "type": "car",
+        "is_obstacle": true,
+        "spawn_weight": 50,
+        "capacity": 10,
+        "car": {
+            "max_speed": 5,
+            "key": "Car Key Rust Pickup",
+            "fuel": 1.0,
+            "motor": 1.0,
+            "battery": 1.0,
+            "tire_front_left": "Car Tire",
+            "tire_front_right": "Car Tire",
+            "tire_back_left": "Car Tire",
+            "tire_back_right": "Car Tire",
+            "lights": {
+                "min": 5,
+                "max": 50,
+                "radius": 8
+            }
+        },
+        "loot": [
+            {
+                "item": "Car Key Rust Pickup",
+                "chance": 0.1
+            },
+            {
+                "item": "Fuel Canister",
+                "chance": 0.1
+            },
+            {
+                "item": "Car Battery",
+                "chance": 0.1
+            },
+            {
+                "item": "Toolkit",
+                "chance": 0.5
+            },
+            {
+                "item": "Car Tire",
+                "chance": 0.3
+            },
+            {
+                "item": "Kukaroach (Bit Rot publisher)",
+                "chance": 0.1
+            }
+        ],
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "top",
+                    "file": "car_rust_pickup/car_rust_pickup_top.png"
+                },
+                {
+                    "id": "down",
+                    "file": "car_rust_pickup/car_rust_pickup_down.png"
+                },
+                {
+                    "id": "left",
+                    "file": "car_rust_pickup/car_rust_pickup_left.png"
+                },
+                {
+                    "id": "right",
+                    "file": "car_rust_pickup/car_rust_pickup_right.png"
+                }
+            ]
+        },
+        "sound": {
+            "idle": "vehicle_idle.ogg",
+            "on": "vehicle_on.ogg",
+            "off": "vehicle_on.ogg",
+            "fail": "vehicle_fail.ogg",
+            "moving": "vehicle_moving.ogg"
+        }
+    }
+}

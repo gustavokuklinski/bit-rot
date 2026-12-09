@@ -666,13 +666,18 @@ class CodeEditor:
                     selected_folder = folder_dd.text or self.current_root
                     name = name_box.text.strip()
                     if name:
-                        if not name.endswith(('.xml', '.md', '.json')):
-                            name += ".xml"
+                        if not name.lower().endswith(('.xml', '.md', '.json')):
+                            name += ".json"
                         path = os.path.join(selected_folder, name)
                         if not os.path.exists(path):
                             os.makedirs(os.path.dirname(path), exist_ok=True)
                             with open(path, 'w', encoding='utf-8') as f:
-                                f.write("<!-- New Document -->\n" if name.endswith('.xml') else "# New Document\n")
+                                if name.lower().endswith('.json'):
+                                    f.write("{\n}\n")
+                                elif name.lower().endswith('.xml'):
+                                    f.write("<!-- New Document -->\n")
+                                else:
+                                    f.write("# New Document\n")
                             self.file_tree.refresh()
                         self.open_file(path)
                     self.new_file_dialog = None
@@ -740,7 +745,7 @@ class CodeEditor:
 
                 modal_rect = pygame.Rect(self.width//2 - 260, self.height//2 - 120, 520, 240)
                 folder_dd = UIDropdown(modal_rect.x + 140, modal_rect.y + 55, 350, 30, self.font, folder_opts, default_folder, searchable=True)
-                name_box = UITextBox(modal_rect.x + 140, modal_rect.y + 105, 350, 30, self.font, "new_file.xml")
+                name_box = UITextBox(modal_rect.x + 140, modal_rect.y + 105, 350, 30, self.font, "new_file.json")
                 name_box.active = True
                 FocusManager.set_focus(name_box)
                 self.new_file_dialog = {"folder_dd": folder_dd, "box": name_box}

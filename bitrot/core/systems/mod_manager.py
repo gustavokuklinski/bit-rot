@@ -416,7 +416,16 @@ class ModManager:
                                         if isinstance(m_data, dict) and any(k in m_data for k in ('map', 'maps')):
                                             belongs = True
                                     except Exception:
-                                        pass                               
+                                        pass
+                                
+                                elif folder_name == 'vehicle':
+                                    try:
+                                        with open(full_m_path, 'r', encoding='utf-8') as mf:
+                                            m_data = json.load(mf)
+                                        if isinstance(m_data, dict) and any(k in m_data for k in ('vehicle', 'vehicles')):
+                                            belongs = True
+                                    except Exception:
+                                        pass
                                 
                             elif m_file.endswith('.csv') and folder_name == 'buildings':
                                 belongs = True

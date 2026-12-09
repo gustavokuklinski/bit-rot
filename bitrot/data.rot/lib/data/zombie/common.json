@@ -1,7 +1,7 @@
 {
   "zombies": {
     "common": {
-      "spawn_weight": 70,
+      "spawn_weight": 50,
       "name": "RANDOM",
       "sex": "RANDOM",
       "xp": { "min": 1, "max": 10 },
