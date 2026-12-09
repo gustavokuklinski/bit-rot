@@ -1219,58 +1219,6 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             mouse_tx = int(world_mouse_pos[0] // TILE_SIZE)
             mouse_ty = int(world_mouse_pos[1] // TILE_SIZE)
 
-            # Draw Highlight bounding box with R, M, G indicators
-            for dx in range(-1, 2):
-                for dy in range(-1, 2):
-                    tx = p_tx + dx
-                    ty = p_ty + dy
-                    
-                    test_rect = pygame.Rect(tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE)
-                    is_free = not any(ob.colliderect(test_rect) for ob in game.obstacles)
-                    
-                    screen_x = ((tx * TILE_SIZE + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
-                    screen_y = ((ty * TILE_SIZE + offset_y) * zoom)
-                    grid_rect = pygame.Rect(screen_x, screen_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
-                    
-                    color = (*LIME_GREEN, 60) if is_free else (*BRIGHT_RED, 60)
-                    grid_surf = pygame.Surface((grid_rect.width, grid_rect.height), pygame.SRCALPHA)
-                    grid_surf.fill(color)
-                    game.game_screen.blit(grid_surf, grid_rect.topleft)
-                    pygame.draw.rect(game.game_screen, (color[0], color[1], color[2]), grid_rect, 1)
-
-                    # Show R, M, G indicators inside the placement square
-                    has_r = bool(getattr(game, 'roof_data', None) and 0 <= ty < len(game.roof_data) and 0 <= tx < len(game.roof_data[0]) and game.roof_data[ty][tx] != ' ')
-                    has_m = bool(getattr(game, 'map_data', None) and 0 <= ty < len(game.map_data) and 0 <= tx < len(game.map_data[0]) and game.map_data[ty][tx] != ' ')
-                    has_g = bool(getattr(game, 'ground_data', None) and 0 <= ty < len(game.ground_data) and 0 <= tx < len(game.ground_data[0]) and game.ground_data[ty][tx] != ' ')
-
-                    place_loc = getattr(item, 'map_location', '_map')
-                    focus_layer = 'roof' if place_loc == '_roof' else ('ground' if place_loc == '_ground' else 'map')
-
-                    tags = []
-                    if has_r:
-                        tags.append(('[R]' if focus_layer == 'roof' else 'R', GOLD))
-                    elif focus_layer == 'roof':
-                        tags.append(('[R]', MUTED_GOLD))
-
-                    if has_m:
-                        tags.append(('[M]' if focus_layer == 'map' else 'M', GRAY_220))
-                    elif focus_layer == 'map':
-                        tags.append(('[M]', GRAY))
-
-                    if has_g:
-                        tags.append(('[G]' if focus_layer == 'ground' else 'G', SOFT_GREEN))
-                    elif focus_layer == 'ground':
-                        tags.append(('[G]', MUTED_GREEN))
-
-                    if tags:
-                        total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
-                        cur_tx = grid_rect.centerx - (total_tw // 2)
-                        cur_ty = grid_rect.centery - (font_14.get_height() // 2)
-                        for ch, col in tags:
-                            ts = font_14.render(ch, False, col)
-                            game.game_screen.blit(ts, (cur_tx, cur_ty))
-                            cur_tx += ts.get_width() + 1
-
             snap_x = mouse_tx * TILE_SIZE
             snap_y = mouse_ty * TILE_SIZE
             in_range = abs(mouse_tx - p_tx) <= 1 and abs(mouse_ty - p_ty) <= 1
@@ -1293,6 +1241,14 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
             screen_snap_x = ((snap_x + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
             screen_snap_y = ((snap_y + offset_y) * zoom)
+            grid_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
+
+            border_col = LIME_GREEN if can_place else BRIGHT_RED
+            fill_col = (*LIME_GREEN, 60) if can_place else (*BRIGHT_RED, 60)
+            grid_surf = pygame.Surface((grid_rect.width, grid_rect.height), pygame.SRCALPHA)
+            grid_surf.fill(fill_col)
+            game.game_screen.blit(grid_surf, grid_rect.topleft)
+            pygame.draw.rect(game.game_screen, border_col, grid_rect, 2)
 
             if getattr(item, 'image', None):
                 preview_img = pygame.transform.scale(item.image, (max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom))))
@@ -1304,6 +1260,40 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                 preview_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
                 pygame.draw.rect(game.game_screen, getattr(item, 'color', WHITE), preview_rect)
                 pygame.draw.rect(game.game_screen, PURE_GREEN if can_place else PURE_RED, preview_rect, 2)
+
+            # Show [R], [M], [G] layer indicators directly on the cursor tile
+            has_r = bool(getattr(game, 'roof_data', None) and 0 <= mouse_ty < len(game.roof_data) and 0 <= mouse_tx < len(game.roof_data[0]) and game.roof_data[mouse_ty][mouse_tx] != ' ')
+            has_m = bool(getattr(game, 'map_data', None) and 0 <= mouse_ty < len(game.map_data) and 0 <= mouse_tx < len(game.map_data[0]) and game.map_data[mouse_ty][mouse_tx] != ' ')
+            has_g = bool(getattr(game, 'ground_data', None) and 0 <= mouse_ty < len(game.ground_data) and 0 <= mouse_tx < len(game.ground_data[0]) and game.ground_data[mouse_ty][mouse_tx] != ' ')
+
+            focus_layer = 'roof' if map_loc == '_roof' else ('ground' if map_loc == '_ground' else 'map')
+
+            tags = []
+            if has_r:
+                tags.append(('[R]' if focus_layer == 'roof' else 'R', GOLD))
+            elif focus_layer == 'roof':
+                tags.append(('[R]', MUTED_GOLD))
+
+            if has_m:
+                tags.append(('[M]' if focus_layer == 'map' else 'M', GRAY_220))
+            elif focus_layer == 'map':
+                tags.append(('[M]', GRAY))
+
+            if has_g:
+                tags.append(('[G]' if focus_layer == 'ground' else 'G', SOFT_GREEN))
+            elif focus_layer == 'ground':
+                tags.append(('[G]', MUTED_GREEN))
+
+            if tags:
+                total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
+                cur_tx = grid_rect.centerx - (total_tw // 2)
+                cur_ty = grid_rect.centery - (font_14.get_height() // 2)
+                for ch, col in tags:
+                    sh = font_14.render(ch, False, BLACK)
+                    ts = font_14.render(ch, False, col)
+                    game.game_screen.blit(sh, (cur_tx + 1, cur_ty + 1))
+                    game.game_screen.blit(ts, (cur_tx, cur_ty))
+                    cur_tx += ts.get_width() + 1
 
         elif getattr(game, 'item_to_pickup', None):
             pygame.mouse.set_visible(False)
@@ -1318,44 +1308,6 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             mouse_tx = int(world_mouse_pos[0] // TILE_SIZE)
             mouse_ty = int(world_mouse_pos[1] // TILE_SIZE)
 
-            # Draw 3x3 pickup range grid with layer indicators
-            for dx in range(-1, 2):
-                for dy in range(-1, 2):
-                    tx = p_tx + dx
-                    ty = p_ty + dy
-
-                    screen_x = ((tx * TILE_SIZE + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
-                    screen_y = ((ty * TILE_SIZE + offset_y) * zoom)
-                    grid_rect = pygame.Rect(screen_x, screen_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
-
-                    grid_surf = pygame.Surface((grid_rect.width, grid_rect.height), pygame.SRCALPHA)
-                    grid_surf.fill((*STEEL_BLUE, 40))
-                    game.game_screen.blit(grid_surf, grid_rect.topleft)
-                    pygame.draw.rect(game.game_screen, STEEL_BLUE, grid_rect, 1)
-
-                    has_r = bool(getattr(game, 'roof_data', None) and 0 <= ty < len(game.roof_data) and 0 <= tx < len(game.roof_data[0]) and game.roof_data[ty][tx] != ' ')
-                    has_m = bool(getattr(game, 'map_data', None) and 0 <= ty < len(game.map_data) and 0 <= tx < len(game.map_data[0]) and game.map_data[ty][tx] != ' ')
-                    tags = []
-                    if has_r:
-                        tags.append(('[R]' if target_layer == 'roof' else 'R', GOLD))
-                    elif target_layer == 'roof':
-                        tags.append(('[R]', MUTED_GOLD))
-
-                    if has_m:
-                        tags.append(('[M]' if target_layer == 'map' else 'M', GRAY_220))
-                    elif target_layer == 'map':
-                        tags.append(('[M]', GRAY))
-
-                    if tags:
-                        total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
-                        cur_tx = grid_rect.centerx - (total_tw // 2)
-                        cur_ty = grid_rect.centery - (font_14.get_height() // 2)
-                        for ch, col in tags:
-                            ts = font_14.render(ch, False, col)
-                            game.game_screen.blit(ts, (cur_tx, cur_ty))
-                            cur_tx += ts.get_width() + 1
-
-            # Hovered target validation
             in_range = abs(mouse_tx - p_tx) <= 1 and abs(mouse_ty - p_ty) <= 1
             snap_x = mouse_tx * TILE_SIZE
             snap_y = mouse_ty * TILE_SIZE
@@ -1385,11 +1337,38 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             screen_snap_y = ((snap_y + offset_y) * zoom)
             hover_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
 
-            h_col = (*LIME_GREEN_ALT, 90) if can_pickup else GRAY_120_OVERLAY_60
+            border_col = LIME_GREEN if can_pickup else (BRIGHT_RED if in_range else GRAY_140)
+            fill_col = (*LIME_GREEN, 60) if can_pickup else ((*BRIGHT_RED, 60) if in_range else GRAY_120_OVERLAY_60)
             h_surf = pygame.Surface((hover_rect.width, hover_rect.height), pygame.SRCALPHA)
-            h_surf.fill(h_col)
+            h_surf.fill(fill_col)
             game.game_screen.blit(h_surf, hover_rect.topleft)
-            pygame.draw.rect(game.game_screen, LIME_GREEN if can_pickup else GRAY_140, hover_rect, 2)
+            pygame.draw.rect(game.game_screen, border_col, hover_rect, 2)
+
+            # Show [R], [M] layer indicators directly on the cursor tile
+            has_r = bool(getattr(game, 'roof_data', None) and 0 <= mouse_ty < len(game.roof_data) and 0 <= mouse_tx < len(game.roof_data[0]) and game.roof_data[mouse_ty][mouse_tx] != ' ')
+            has_m = bool(getattr(game, 'map_data', None) and 0 <= mouse_ty < len(game.map_data) and 0 <= mouse_tx < len(game.map_data[0]) and game.map_data[mouse_ty][mouse_tx] != ' ')
+
+            tags = []
+            if has_r:
+                tags.append(('[R]' if target_layer == 'roof' else 'R', GOLD))
+            elif target_layer == 'roof':
+                tags.append(('[R]', MUTED_GOLD))
+
+            if has_m:
+                tags.append(('[M]' if target_layer == 'map' else 'M', GRAY_220))
+            elif target_layer == 'map':
+                tags.append(('[M]', GRAY))
+
+            if tags:
+                total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
+                cur_tx = hover_rect.centerx - (total_tw // 2)
+                cur_ty = hover_rect.centery - (font_14.get_height() // 2)
+                for ch, col in tags:
+                    sh = font_14.render(ch, False, BLACK)
+                    ts = font_14.render(ch, False, col)
+                    game.game_screen.blit(sh, (cur_tx + 1, cur_ty + 1))
+                    game.game_screen.blit(ts, (cur_tx, cur_ty))
+                    cur_tx += ts.get_width() + 1
 
         elif getattr(game, 'item_to_destroy', None):
             pygame.mouse.set_visible(False)
@@ -1404,51 +1383,6 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             mouse_tx = int(world_mouse_pos[0] // TILE_SIZE)
             mouse_ty = int(world_mouse_pos[1] // TILE_SIZE)
 
-            # Draw 3x3 destruction range grid with layer indicators
-            for dx in range(-1, 2):
-                for dy in range(-1, 2):
-                    tx = p_tx + dx
-                    ty = p_ty + dy
-
-                    screen_x = ((tx * TILE_SIZE + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
-                    screen_y = ((ty * TILE_SIZE + offset_y) * zoom)
-                    grid_rect = pygame.Rect(screen_x, screen_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
-
-                    grid_surf = pygame.Surface((grid_rect.width, grid_rect.height), pygame.SRCALPHA)
-                    grid_surf.fill((*RED, 40))
-                    game.game_screen.blit(grid_surf, grid_rect.topleft)
-                    pygame.draw.rect(game.game_screen, RED, grid_rect, 1)
-
-                    has_r = bool(getattr(game, 'roof_data', None) and 0 <= ty < len(game.roof_data) and 0 <= tx < len(game.roof_data[0]) and game.roof_data[ty][tx] != ' ')
-                    has_m = bool(getattr(game, 'map_data', None) and 0 <= ty < len(game.map_data) and 0 <= tx < len(game.map_data[0]) and game.map_data[ty][tx] != ' ')
-                    has_g = bool(getattr(game, 'ground_data', None) and 0 <= ty < len(game.ground_data) and 0 <= tx < len(game.ground_data[0]) and game.ground_data[ty][tx] != ' ')
-
-                    tags = []
-                    if has_r:
-                        tags.append(('[R]' if target_layer == 'roof' else 'R', GOLD))
-                    elif target_layer == 'roof':
-                        tags.append(('[R]', MUTED_GOLD))
-
-                    if has_m:
-                        tags.append(('[M]' if target_layer == 'map' else 'M', GRAY_220))
-                    elif target_layer == 'map':
-                        tags.append(('[M]', GRAY))
-
-                    if has_g:
-                        tags.append(('[G]' if target_layer == 'ground' else 'G', SOFT_GREEN))
-                    elif target_layer == 'ground':
-                        tags.append(('[G]', MUTED_GREEN))
-
-                    if tags:
-                        total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
-                        cur_tx = grid_rect.centerx - (total_tw // 2)
-                        cur_ty = grid_rect.centery - (font_14.get_height() // 2)
-                        for ch, col in tags:
-                            ts = font_14.render(ch, False, col)
-                            game.game_screen.blit(ts, (cur_tx, cur_ty))
-                            cur_tx += ts.get_width() + 1
-
-            # Hovered target validation
             in_range = abs(mouse_tx - p_tx) <= 1 and abs(mouse_ty - p_ty) <= 1
             snap_x = mouse_tx * TILE_SIZE
             snap_y = mouse_ty * TILE_SIZE
@@ -1473,11 +1407,44 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             screen_snap_y = ((snap_y + offset_y) * zoom)
             hover_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
 
-            h_col = (*VIVID_RED, 90) if can_destroy else GRAY_120_OVERLAY_60
+            border_col = LIME_GREEN if can_destroy else (BRIGHT_RED if in_range else GRAY_140)
+            fill_col = (*LIME_GREEN, 60) if can_destroy else ((*BRIGHT_RED, 60) if in_range else GRAY_120_OVERLAY_60)
             h_surf = pygame.Surface((hover_rect.width, hover_rect.height), pygame.SRCALPHA)
-            h_surf.fill(h_col)
+            h_surf.fill(fill_col)
             game.game_screen.blit(h_surf, hover_rect.topleft)
-            pygame.draw.rect(game.game_screen, ALERT_RED if can_destroy else GRAY_140, hover_rect, 2)
+            pygame.draw.rect(game.game_screen, border_col, hover_rect, 2)
+
+            # Show [R], [M], [G] layer indicators directly on the cursor tile
+            has_r = bool(getattr(game, 'roof_data', None) and 0 <= mouse_ty < len(game.roof_data) and 0 <= mouse_tx < len(game.roof_data[0]) and game.roof_data[mouse_ty][mouse_tx] != ' ')
+            has_m = bool(getattr(game, 'map_data', None) and 0 <= mouse_ty < len(game.map_data) and 0 <= mouse_tx < len(game.map_data[0]) and game.map_data[mouse_ty][mouse_tx] != ' ')
+            has_g = bool(getattr(game, 'ground_data', None) and 0 <= mouse_ty < len(game.ground_data) and 0 <= mouse_tx < len(game.ground_data[0]) and game.ground_data[mouse_ty][mouse_tx] != ' ')
+
+            tags = []
+            if has_r:
+                tags.append(('[R]' if target_layer == 'roof' else 'R', GOLD))
+            elif target_layer == 'roof':
+                tags.append(('[R]', MUTED_GOLD))
+
+            if has_m:
+                tags.append(('[M]' if target_layer == 'map' else 'M', GRAY_220))
+            elif target_layer == 'map':
+                tags.append(('[M]', GRAY))
+
+            if has_g:
+                tags.append(('[G]' if target_layer == 'ground' else 'G', SOFT_GREEN))
+            elif target_layer == 'ground':
+                tags.append(('[G]', MUTED_GREEN))
+
+            if tags:
+                total_tw = sum(font_14.size(ch)[0] for ch, _ in tags) + (len(tags) - 1)
+                cur_tx = hover_rect.centerx - (total_tw // 2)
+                cur_ty = hover_rect.centery - (font_14.get_height() // 2)
+                for ch, col in tags:
+                    sh = font_14.render(ch, False, BLACK)
+                    ts = font_14.render(ch, False, col)
+                    game.game_screen.blit(sh, (cur_tx + 1, cur_ty + 1))
+                    game.game_screen.blit(ts, (cur_tx, cur_ty))
+                    cur_tx += ts.get_width() + 1
 
         elif getattr(game, 'item_to_plant', None):
             pygame.mouse.set_visible(False)
