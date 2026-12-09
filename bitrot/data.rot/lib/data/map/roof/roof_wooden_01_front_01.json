@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "Wooden Roof Detail",
+        "type": "maptile",
+        "char": "roof_wooden_01_front_01",
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "roof/roof_wooden_01_front_01.png"
+                }
+            ]
+        }
+    }
+}

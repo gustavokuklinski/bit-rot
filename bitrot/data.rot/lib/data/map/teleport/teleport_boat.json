@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "teleport_boat",
+        "type": "maptile_teleport",
+        "char": "tp_boat",
+        "is_visible": true,
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "teleport/teleport_boat.png"
+                }
+            ]
+        }
+    }
+}

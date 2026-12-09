@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "Wooden Roof Tile",
+        "type": "maptile",
+        "char": "roof_wooden_01_front_02",
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "roof/roof_wooden_01_front_02.png"
+                }
+            ]
+        }
+    }
+}

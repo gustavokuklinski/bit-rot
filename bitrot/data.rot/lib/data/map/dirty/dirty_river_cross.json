@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "dirty_river_cross",
+        "type": "maptile",
+        "char": "dirty_river_cross",
+        "is_obstacle": false,
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "close",
+                    "file": "dirty/dirty_river_cross.png"
+                }
+            ]
+        }
+    }
+}

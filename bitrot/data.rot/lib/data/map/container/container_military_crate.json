@@ -1,0 +1,133 @@
+{
+    "map": {
+        "name": "Military Crate",
+        "type": "maptile_container",
+        "char": "military_crate",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/military_crate.png"
+                }
+            ]
+        },
+        "capacity": 15,
+        "loot": [
+            {
+                "type": "consumable_ammo",
+                "min": 1,
+                "max": 3,
+                "chance": 0.15
+            },
+            {
+                "type": "weapon_ranged",
+                "min": 1,
+                "max": 1,
+                "chance": 0.08
+            },
+            {
+                "type": "weapon_throw",
+                "min": 1,
+                "max": 2,
+                "chance": 0.15
+            },
+            {
+                "type": "container",
+                "min": 1,
+                "max": 1,
+                "chance": 0.15
+            },
+            {
+                "type": "camp",
+                "min": 1,
+                "max": 1,
+                "chance": 0.1
+            },
+            {
+                "type": "text",
+                "min": 1,
+                "max": 2,
+                "chance": 0.6
+            },
+            {
+                "type": "trash",
+                "min": 1,
+                "max": 3,
+                "chance": 0.4
+            },
+            {
+                "type": "sd_card",
+                "min": 1,
+                "max": 1,
+                "chance": 0.15
+            },
+            {
+                "type": "car_key",
+                "min": 1,
+                "max": 1,
+                "chance": 0.1
+            },
+            {
+                "type": "map",
+                "min": 1,
+                "max": 3,
+                "chance": 0.5
+            },
+            {
+                "type": "utility",
+                "min": 1,
+                "max": 2,
+                "chance": 0.1
+            },
+            {
+                "type": "container_disposable",
+                "min": 1,
+                "max": 3,
+                "chance": 0.15
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "head",
+                "chance": 0.3
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "arms",
+                "chance": 0.3
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "util",
+                "chance": 0.3
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "body",
+                "chance": 0.3
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "legs",
+                "chance": 0.3
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "feet",
+                "chance": 0.3
+            }
+        ]
+    }
+}

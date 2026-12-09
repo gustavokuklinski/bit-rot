@@ -1,0 +1,110 @@
+{
+    "map": {
+        "name": "Military Radio",
+        "type": "maptile_container",
+        "char": "military_radio",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/military_radio.png"
+                }
+            ]
+        },
+        "capacity": 10,
+        "loot": [
+            {
+                "type": "weapon_ranged",
+                "min": 1,
+                "max": 1,
+                "chance": 0.04
+            },
+            {
+                "type": "weapon_throw",
+                "min": 1,
+                "max": 2,
+                "chance": 0.12
+            },
+            {
+                "type": "consumable_ammo",
+                "min": 1,
+                "max": 2,
+                "chance": 0.1
+            },
+            {
+                "type": "consumable_food",
+                "min": 1,
+                "max": 2,
+                "chance": 0.1
+            },
+            {
+                "type": "consumable_drugs",
+                "min": 1,
+                "max": 1,
+                "chance": 0.01
+            },
+            {
+                "type": "recipe",
+                "min": 1,
+                "max": 1,
+                "chance": 0.2
+            },
+            {
+                "type": "text",
+                "min": 1,
+                "max": 2,
+                "chance": 0.75
+            },
+            {
+                "type": "trash",
+                "min": 1,
+                "max": 3,
+                "chance": 0.4
+            },
+            {
+                "type": "sd_card",
+                "min": 1,
+                "max": 1,
+                "chance": 0.25
+            },
+            {
+                "type": "car_key",
+                "min": 1,
+                "max": 1,
+                "chance": 0.1
+            },
+            {
+                "type": "map",
+                "min": 1,
+                "max": 3,
+                "chance": 0.3
+            },
+            {
+                "type": "container",
+                "min": 1,
+                "max": 3,
+                "chance": 0.3
+            },
+            {
+                "type": "utility",
+                "min": 1,
+                "max": 3,
+                "chance": 0.3
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "util",
+                "chance": 0.3
+            },
+            {
+                "type": "container_disposable",
+                "min": 1,
+                "max": 2,
+                "chance": 0.15
+            }
+        ]
+    }
+}

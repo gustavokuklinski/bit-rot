@@ -1,0 +1,17 @@
+{
+    "map": {
+        "name": "light_01",
+        "type": "maptile",
+        "char": "light_01",
+        "is_obstacle": false,
+        "light": "on",
+        "light_radius": 3,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "light/light_01.png"
+                }
+            ]
+        }
+    }
+}

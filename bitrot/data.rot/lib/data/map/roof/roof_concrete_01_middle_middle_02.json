@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "roof_concrete_01_middle_middle_02",
+        "type": "maptile",
+        "char": "roof_concrete_01_middle_middle_02",
+        "is_obstacle": false,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "roof/roof_concrete_01_middle_middle_02.png"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "map": {
+        "name": "Sink",
+        "type": "maptile_container",
+        "char": "house_sink",
+        "is_obstacle": true,
+        "allow_liquid": true,
+        "is_visible": true,
+        "is_opened": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/house_sink.png"
+                }
+            ]
+        },
+        "capacity": 1,
+        "loot": [
+            {
+                "item": "Water Unit",
+                "chance": 0.5
+            },
+            {
+                "item": "Dirty Water Unit",
+                "chance": 0.5
+            }
+        ]
+    }
+}

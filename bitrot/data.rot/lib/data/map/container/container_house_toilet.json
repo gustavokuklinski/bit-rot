@@ -1,0 +1,29 @@
+{
+    "map": {
+        "name": "Toilet",
+        "type": "maptile_container",
+        "char": "house_toilet",
+        "is_obstacle": true,
+        "allow_liquid": true,
+        "is_visible": true,
+        "is_opened": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/house_toilet.png"
+                }
+            ]
+        },
+        "capacity": 1,
+        "loot": [
+            {
+                "item": "Dirty Water Unit",
+                "chance": 0.5
+            },
+            {
+                "item": "Water Unit",
+                "chance": 0.5
+            }
+        ]
+    }
+}

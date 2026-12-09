@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "asphalt_bottom_01",
+        "type": "maptile",
+        "char": "asphalt_bottom_01",
+        "is_obstacle": false,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "asphalt/asphalt_bottom_01.png"
+                }
+            ]
+        }
+    }
+}

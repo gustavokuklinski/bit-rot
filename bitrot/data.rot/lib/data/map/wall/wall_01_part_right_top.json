@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "wall_01_part_right_top",
+        "type": "maptile",
+        "char": "wall_01_part_right_top",
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "wall/wall_01_part_right_top.png"
+                }
+            ]
+        }
+    }
+}

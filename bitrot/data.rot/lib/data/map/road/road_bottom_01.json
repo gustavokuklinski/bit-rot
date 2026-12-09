@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "road_bottom_01",
+        "type": "maptile",
+        "char": "road_bottom_01",
+        "is_obstacle": false,
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "close",
+                    "file": "road/road_bottom_01.png"
+                }
+            ]
+        }
+    }
+}

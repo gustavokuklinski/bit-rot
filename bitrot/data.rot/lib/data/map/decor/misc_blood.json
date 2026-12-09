@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "misc_blood",
+        "type": "maptile",
+        "char": "misc_blood",
+        "is_obstacle": false,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "decor/misc_blood.png"
+                }
+            ]
+        }
+    }
+}

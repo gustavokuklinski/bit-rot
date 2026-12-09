@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "roof_brick_front_03",
+        "type": "maptile",
+        "char": "roof_brick_front_03",
+        "is_obstacle": false,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "roof/roof_brick_front_03.png"
+                }
+            ]
+        }
+    }
+}

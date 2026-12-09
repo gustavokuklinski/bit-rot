@@ -1,0 +1,29 @@
+{
+    "map": {
+        "name": "Gethulius Fuel Pump",
+        "type": "maptile_container",
+        "char": "misc_oil_pump_02",
+        "is_obstacle": true,
+        "allow_liquid": true,
+        "is_visible": true,
+        "is_opened": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/misc_oil_pump_02.png"
+                }
+            ]
+        },
+        "capacity": 2,
+        "loot": [
+            {
+                "item": "Fuel Unit",
+                "chance": 0.5
+            },
+            {
+                "item": "Fuel Unit",
+                "chance": 0.5
+            }
+        ]
+    }
+}

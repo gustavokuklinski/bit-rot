@@ -6,7 +6,7 @@
         "tip": "Use to craft",
         "properties": {
             "load": {
-                "value": 1,
+                "min": 1,
                 "max": 60
             },
             "capacity": 100,

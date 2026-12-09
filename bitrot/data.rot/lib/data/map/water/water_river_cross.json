@@ -1,0 +1,17 @@
+{
+    "map": {
+        "name": "water_river_cross",
+        "type": "maptile",
+        "char": "water_river_cross",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "close",
+                    "file": "water/water_river_cross.png"
+                }
+            ]
+        }
+    }
+}

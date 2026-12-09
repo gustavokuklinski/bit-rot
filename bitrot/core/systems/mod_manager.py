@@ -400,6 +400,24 @@ class ModManager:
                                             belongs = True
                                     except Exception:
                                         pass
+                                elif folder_name == 'items':
+                                    try:
+                                        with open(full_m_path, 'r', encoding='utf-8') as mf:
+                                            m_data = json.load(mf)
+                                        if isinstance(m_data, dict) and any(k in m_data for k in ('item', 'items')):
+                                            belongs = True
+                                    except Exception:
+                                        pass
+                                
+                                elif folder_name in ('map', 'maps'):
+                                    try:
+                                        with open(full_m_path, 'r', encoding='utf-8') as mf:
+                                            m_data = json.load(mf)
+                                        if isinstance(m_data, dict) and any(k in m_data for k in ('map', 'maps')):
+                                            belongs = True
+                                    except Exception:
+                                        pass                               
+                                
                             elif m_file.endswith('.csv') and folder_name == 'buildings':
                                 belongs = True
 

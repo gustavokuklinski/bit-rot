@@ -1,0 +1,17 @@
+{
+    "map": {
+        "name": "stair_l4",
+        "type": "maptile",
+        "char": "stair_l4",
+        "is_obstacle": false,
+        "is_stair": true,
+        "target_layer": 3,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "stair/stair_l4.png"
+                }
+            ]
+        }
+    }
+}

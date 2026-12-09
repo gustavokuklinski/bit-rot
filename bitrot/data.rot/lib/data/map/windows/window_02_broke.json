@@ -1,0 +1,30 @@
+{
+    "map": {
+        "name": "window_02_broke",
+        "type": "maptile",
+        "char": "window_02_broke",
+        "is_obstacle": false,
+        "properties": {
+            "repair": {
+                "items": {
+                    "Metal Scrap": 8,
+                    "Weld": 2
+                },
+                "gain_xp": {
+                    "builder": 0.5,
+                    "maintenance": 0.5,
+                    "intelligence": 0.5
+                },
+                "magazine": "Survivor Guide Basic",
+                "time": 2.0
+            }
+        },
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "windows/window_02_broke.png"
+                }
+            ]
+        }
+    }
+}

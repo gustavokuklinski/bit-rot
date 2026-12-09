@@ -1,0 +1,17 @@
+{
+    "map": {
+        "name": "petrol_left_01",
+        "type": "maptile",
+        "char": "petrol_left_01",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "close",
+                    "file": "petrol/petrol_left_01.png"
+                }
+            ]
+        }
+    }
+}

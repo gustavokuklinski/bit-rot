@@ -2465,7 +2465,7 @@ def handle_context_menu_click(game, mouse_pos):
                             game.modals.remove(m)
                     pygame.key.set_repeat()
 
-                    default_pos = (GAME_WIDTH / 2 - CRAFTING_MODAL_WIDTH / 2, GAME_HEIGHT / 2 - CRAFTING_MODAL_HEIGHT / 2)
+                    default_pos = (STATUS_MODAL_WIDTH, 0)
                     pos = getattr(game, 'last_modal_positions', {}).get('big_map', default_pos)
                     new_map_modal = {
                         'id': uuid.uuid4(), 

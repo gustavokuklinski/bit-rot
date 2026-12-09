@@ -7,7 +7,7 @@
             "sprite": "text/text_sheet_of_paper.png",
             "text": {
                 "write": true,
-                "lenght": 128
+                "length": 128
             }
         },
         "spawn": {

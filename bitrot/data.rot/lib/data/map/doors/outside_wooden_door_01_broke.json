@@ -1,0 +1,34 @@
+{
+    "map": {
+        "name": "outside_wooden_door_01_broke",
+        "type": "maptile",
+        "char": "outside_wooden_door_01_broke",
+        "is_obstacle": false,
+        "properties": {
+            "repair": {
+                "items": {
+                    "Metal Scrap": 8,
+                    "Weld": 2
+                },
+                "gain_xp": {
+                    "builder": 1,
+                    "maintenance": 0.5,
+                    "intelligence": 0.5
+                },
+                "magazine": "Survivor Guide Basic",
+                "time": 2.0
+            }
+        },
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "close",
+                    "file": "doors/outside_wooden_door_01_broke.png"
+                }
+            ]
+        },
+        "sound": {
+            "src": "door_close.ogg"
+        }
+    }
+}

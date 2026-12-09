@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "sand_01",
+        "type": "maptile",
+        "char": "sand_01",
+        "is_obstacle": false,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "sand/sand_01.png"
+                }
+            ]
+        }
+    }
+}

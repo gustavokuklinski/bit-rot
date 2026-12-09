@@ -1,0 +1,42 @@
+{
+    "map": {
+        "name": "garden_grass_2",
+        "type": "maptile",
+        "char": "garden_grass_2",
+        "is_obstacle": false,
+        "destructible": true,
+        "properties": {
+            "health": {
+                "min": 1,
+                "max": 2
+            }
+        },
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "grass/garden_grass_2.png"
+                }
+            ]
+        },
+        "drop": [
+            {
+                "item": "Stone",
+                "chance": 0.1,
+                "min": 1,
+                "max": 1
+            },
+            {
+                "item": "Tree Branch",
+                "chance": 0.1,
+                "min": 1,
+                "max": 1
+            },
+            {
+                "item": "Log",
+                "chance": 0.1,
+                "min": 1,
+                "max": 1
+            }
+        ]
+    }
+}

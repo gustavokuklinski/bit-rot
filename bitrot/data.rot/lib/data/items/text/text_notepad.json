@@ -7,7 +7,7 @@
             "sprite": "text/text_notepad.png",
             "text": {
                 "write": true,
-                "lenght": 2048
+                "length": 2048
             }
         },
         "spawn": {

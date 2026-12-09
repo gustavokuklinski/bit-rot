@@ -2,7 +2,7 @@
     "craft": {
         "type": "resource",
         "craft": "create",
-        "output": "",
+        "output": "Line Twine",
         "magazine": "Sewing Cloth",
         "gain_xp": {
             "intelligence": 0.1,

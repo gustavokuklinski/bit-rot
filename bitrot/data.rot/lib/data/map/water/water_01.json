@@ -1,0 +1,17 @@
+{
+    "map": {
+        "name": "water_01",
+        "type": "maptile",
+        "char": "water_01",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "close",
+                    "file": "water/water_01.png"
+                }
+            ]
+        }
+    }
+}

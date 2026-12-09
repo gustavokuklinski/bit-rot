@@ -1,0 +1,92 @@
+{
+    "map": {
+        "name": "Table",
+        "type": "maptile_container",
+        "char": "house_table",
+        "is_obstacle": true,
+        "is_visible": true,
+        "is_opened": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/house_table.png"
+                }
+            ]
+        },
+        "capacity": 10,
+        "loot": [
+            {
+                "type": "text",
+                "min": 1,
+                "max": 2,
+                "chance": 0.75
+            },
+            {
+                "type": "utility",
+                "min": 1,
+                "max": 2,
+                "chance": 0.3
+            },
+            {
+                "type": "resource",
+                "min": 1,
+                "max": 3,
+                "chance": 0.3
+            },
+            {
+                "type": "consumable_book",
+                "min": 1,
+                "max": 2,
+                "chance": 0.3
+            },
+            {
+                "type": "recipe",
+                "min": 1,
+                "max": 1,
+                "chance": 0.25
+            },
+            {
+                "type": "map",
+                "min": 1,
+                "max": 3,
+                "chance": 0.3
+            },
+            {
+                "type": "container",
+                "min": 1,
+                "max": 1,
+                "chance": 0.1
+            },
+            {
+                "type": "sd_card",
+                "min": 1,
+                "max": 1,
+                "chance": 0.05
+            },
+            {
+                "type": "weapon_ranged",
+                "min": 1,
+                "max": 1,
+                "chance": 0.05
+            },
+            {
+                "type": "car_key",
+                "min": 1,
+                "max": 1,
+                "chance": 0.1
+            },
+            {
+                "type": "container_disposable",
+                "min": 1,
+                "max": 1,
+                "chance": 0.15
+            },
+            {
+                "type": "trash",
+                "min": 1,
+                "max": 3,
+                "chance": 0.6
+            }
+        ]
+    }
+}

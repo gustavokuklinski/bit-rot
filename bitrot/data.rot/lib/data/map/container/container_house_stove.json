@@ -1,0 +1,31 @@
+{
+    "map": {
+        "name": "Stove",
+        "type": "maptile_container",
+        "char": "house_stove",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/house_stove.png"
+                }
+            ]
+        },
+        "capacity": 10,
+        "loot": [
+            {
+                "type": "consumable_food",
+                "min": 1,
+                "max": 3,
+                "chance": 0.65
+            },
+            {
+                "type": "utility",
+                "min": 1,
+                "max": 3,
+                "chance": 0.1
+            }
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "misc_dead",
+        "type": "maptile",
+        "char": "misc_dead",
+        "is_obstacle": false,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "decor/misc_dead.png"
+                }
+            ]
+        }
+    }
+}

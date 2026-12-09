@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "wall_01",
+        "type": "maptile",
+        "char": "@",
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "wall/wall_01.png"
+                }
+            ]
+        }
+    }
+}

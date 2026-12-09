@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "misc_hook",
+        "type": "maptile",
+        "char": "misc_hook",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "decor/misc_hook.png"
+                }
+            ]
+        }
+    }
+}

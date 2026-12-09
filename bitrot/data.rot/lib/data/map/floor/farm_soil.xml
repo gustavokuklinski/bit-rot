@@ -1,5 +1,0 @@
-<map name="farm_soil" type="maptile" char="farm_soil" is_obstacle="false">
-    <visuals>
-        <sprite file="floor/farm_soil.png" />
-    </visuals>
-</map>

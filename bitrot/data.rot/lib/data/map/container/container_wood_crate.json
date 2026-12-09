@@ -1,0 +1,93 @@
+{
+    "map": {
+        "name": "Wood Crate",
+        "type": "maptile_container",
+        "char": "crate",
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/crate.png"
+                }
+            ]
+        },
+        "capacity": 10,
+        "loot": [
+            {
+                "type": "resource",
+                "min": 1,
+                "max": 4,
+                "chance": 0.35
+            },
+            {
+                "type": "trash",
+                "min": 1,
+                "max": 3,
+                "chance": 0.4
+            },
+            {
+                "type": "text",
+                "min": 1,
+                "max": 3,
+                "chance": 0.2
+            },
+            {
+                "type": "weapon_melee",
+                "min": 1,
+                "max": 2,
+                "chance": 0.25
+            },
+            {
+                "type": "camp",
+                "min": 1,
+                "max": 1,
+                "chance": 0.2
+            },
+            {
+                "type": "container",
+                "min": 1,
+                "max": 1,
+                "chance": 0.1
+            },
+            {
+                "type": "container_disposable",
+                "min": 1,
+                "max": 1,
+                "chance": 0.1
+            },
+            {
+                "type": "map",
+                "min": 1,
+                "max": 2,
+                "chance": 0.1
+            },
+            {
+                "type": "car_key",
+                "min": 1,
+                "max": 1,
+                "chance": 0.1
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "arms",
+                "chance": 0.1
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "hands",
+                "chance": 0.1
+            },
+            {
+                "type": "cloth",
+                "min": 1,
+                "max": 2,
+                "id": "util",
+                "chance": 0.1
+            }
+        ]
+    }
+}

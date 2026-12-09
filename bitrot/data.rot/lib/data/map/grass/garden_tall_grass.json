@@ -1,0 +1,36 @@
+{
+    "map": {
+        "name": "garden_tall_grass",
+        "type": "maptile",
+        "char": "garden_tall_grass",
+        "is_obstacle": false,
+        "destructible": true,
+        "properties": {
+            "health": {
+                "min": 4,
+                "max": 5
+            }
+        },
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "grass/garden_tall_grass.png"
+                }
+            ]
+        },
+        "drop": [
+            {
+                "item": "Stone",
+                "chance": 0.1
+            },
+            {
+                "item": "Tree Branch",
+                "chance": 0.1
+            },
+            {
+                "item": "Log",
+                "chance": 0.1
+            }
+        ]
+    }
+}

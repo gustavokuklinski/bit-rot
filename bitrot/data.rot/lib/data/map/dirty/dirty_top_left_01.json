@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "dirty_top_left_01",
+        "type": "maptile",
+        "char": "dirty_top_left_01",
+        "is_obstacle": false,
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "close",
+                    "file": "dirty/dirty_top_left_01.png"
+                }
+            ]
+        }
+    }
+}

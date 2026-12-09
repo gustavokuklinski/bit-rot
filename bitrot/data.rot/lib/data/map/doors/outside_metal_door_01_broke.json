@@ -1,0 +1,31 @@
+{
+    "map": {
+        "name": "outside_metal_door_01_broke",
+        "type": "maptile",
+        "char": "outside_metal_door_01_broke",
+        "is_obstacle": false,
+        "properties": {
+            "repair": {
+                "items": {
+                    "Metal Scrap": 8,
+                    "Weld": 2
+                },
+                "gain_xp": {
+                    "builder": 1,
+                    "maintenance": 0.5,
+                    "intelligence": 0.5
+                },
+                "magazine": "Survivor Guide Basic",
+                "time": 2.0
+            }
+        },
+        "visuals": {
+            "sprites": [
+                {
+                    "id": "open",
+                    "file": "doors/outside_metal_door_01_broke.png"
+                }
+            ]
+        }
+    }
+}

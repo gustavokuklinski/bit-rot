@@ -1,0 +1,15 @@
+{
+    "map": {
+        "name": "bg",
+        "type": "maptile",
+        "char": "bg",
+        "is_obstacle": false,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "floor/bg.png"
+                }
+            ]
+        }
+    }
+}

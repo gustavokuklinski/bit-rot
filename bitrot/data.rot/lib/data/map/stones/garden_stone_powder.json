@@ -1,0 +1,33 @@
+{
+    "map": {
+        "name": "garden_stone_powder",
+        "type": "maptile",
+        "char": "garden_stone_powder",
+        "is_obstacle": true,
+        "destructible": true,
+        "is_visible": true,
+        "properties": {
+            "health": {
+                "min": 50,
+                "max": 100
+            }
+        },
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "stones/garden_stone_powder.png"
+                }
+            ]
+        },
+        "drop": [
+            {
+                "item": "Powder",
+                "chance": 0.8
+            },
+            {
+                "item": "Stone",
+                "chance": 0.2
+            }
+        ]
+    }
+}

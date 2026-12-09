@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "factory_industrial_pipe_holder",
+        "type": "maptile",
+        "char": "factory_industrial_pipe_holder",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "decor/factory_industrial_pipe_holder.png"
+                }
+            ]
+        }
+    }
+}

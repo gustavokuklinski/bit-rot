@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "misc_chain_top",
+        "type": "maptile",
+        "char": "misc_chain_top",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "decor/misc_chain_top.png"
+                }
+            ]
+        }
+    }
+}

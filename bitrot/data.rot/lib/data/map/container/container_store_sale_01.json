@@ -1,0 +1,30 @@
+{
+    "map": {
+        "name": "Market Fridge",
+        "type": "maptile_container",
+        "char": "store_sale_01",
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/store_sale_01.png"
+                }
+            ]
+        },
+        "capacity": 10,
+        "loot": [
+            {
+                "type": "consumable_drink",
+                "min": 1,
+                "max": 4,
+                "chance": 0.55
+            },
+            {
+                "type": "consumable_food",
+                "min": 1,
+                "max": 4,
+                "chance": 0.5
+            }
+        ]
+    }
+}
