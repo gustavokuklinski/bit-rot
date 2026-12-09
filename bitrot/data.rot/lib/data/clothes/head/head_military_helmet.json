@@ -1,0 +1,22 @@
+{
+    "cloth": {
+        "name": "Military Helmet",
+        "type": "cloth",
+        "id": "head",
+        "builder": false,
+        "hide_cloth": [
+            "hair"
+        ],
+        "properties": {
+            "defence": 5,
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "sprite": "head/head_military_helmet.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

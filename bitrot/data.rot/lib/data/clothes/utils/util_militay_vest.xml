@@ -1,9 +1,0 @@
-<cloth name="Military Vest" type="cloth" id="util" builder="false" hotbar="true">
-    <properties>
-        <defence value="0.0" />
-        <capacity value="2" />
-        <durability min="100" max="100" />
-        <sprite file="utils/util_military_vest.png" />
-    </properties>
-    <spawn chance="1" />
-</cloth>

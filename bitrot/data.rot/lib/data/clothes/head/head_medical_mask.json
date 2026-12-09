@@ -1,0 +1,18 @@
+{
+    "cloth": {
+        "name": "Medical Mask",
+        "type": "cloth",
+        "id": "head",
+        "builder": false,
+        "hide_cloth": [
+            "facial"
+        ],
+        "properties": {
+            "defence": 0,
+            "sprite": "head/head_medical_mask.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

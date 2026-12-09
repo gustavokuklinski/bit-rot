@@ -1,0 +1,13 @@
+{
+    "cloth": {
+        "name": "Empty Facial",
+        "type": "cloth",
+        "id": "facial",
+        "properties": {
+            "sprite": "empty.png"
+        },
+        "spawn": {
+            "chance": 0
+        }
+    }
+}

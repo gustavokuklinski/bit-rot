@@ -1,0 +1,17 @@
+{
+    "cloth": {
+        "name": "Body Holster",
+        "type": "cloth",
+        "id": "util",
+        "builder": false,
+        "hotbar": true,
+        "properties": {
+            "defence": 0.0,
+            "capacity": 1,
+            "sprite": "utils/util_body_holster.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

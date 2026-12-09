@@ -1,0 +1,15 @@
+{
+    "cloth": {
+        "name": "Bald",
+        "type": "cloth",
+        "id": "hair",
+        "builder": true,
+        "properties": {
+            "defence": 0,
+            "sprite": "hair/hair_bald.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

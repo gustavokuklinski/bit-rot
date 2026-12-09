@@ -1,0 +1,19 @@
+{
+    "cloth": {
+        "name": "Sneakers",
+        "type": "cloth",
+        "id": "feet",
+        "builder": true,
+        "properties": {
+            "defence": 2,
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "sprite": "foot/foot_sneakers.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

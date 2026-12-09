@@ -1,0 +1,20 @@
+{
+    "cloth": {
+        "name": "Military Jacket",
+        "type": "cloth",
+        "id": "arms",
+        "builder": false,
+        "properties": {
+            "defence": 20,
+            "capacity": 5,
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "sprite": "arms/arms_military_jacket.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

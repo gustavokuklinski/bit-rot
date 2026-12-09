@@ -384,6 +384,22 @@ class ModManager:
                                     belongs = True
                                 elif folder_name in ('friendly', 'hostile') and 'npc' in top_rel_base.split('/'):
                                     belongs = True
+                                elif folder_name in ('craft', 'cooking', 'building'):
+                                    try:
+                                        with open(full_m_path, 'r', encoding='utf-8') as mf:
+                                            m_data = json.load(mf)
+                                        if isinstance(m_data, dict) and any(k in m_data for k in ('craft', 'crafts', 'recipe', 'recipes')):
+                                            belongs = True
+                                    except Exception:
+                                        pass
+                                elif folder_name == 'clothes':
+                                    try:
+                                        with open(full_m_path, 'r', encoding='utf-8') as mf:
+                                            m_data = json.load(mf)
+                                        if isinstance(m_data, dict) and any(k in m_data for k in ('cloth', 'clothes')):
+                                            belongs = True
+                                    except Exception:
+                                        pass
                             elif m_file.endswith('.csv') and folder_name == 'buildings':
                                 belongs = True
 

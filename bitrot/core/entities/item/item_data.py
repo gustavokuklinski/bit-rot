@@ -1,6 +1,7 @@
 import os
+import json
 import xml.etree.ElementTree as ET
-from core.data.config import DATA_PATH
+from core.data.config import DATA_PATH, BASE_DIR
 from core.systems.mod_manager import mod_manager
 
 ITEM_TEMPLATES = {}
@@ -338,73 +339,114 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
 
     for root_dir, _, full_paths in mod_manager.vfs_walk(clothes_dir):
         for filepath in full_paths:
-            if not filepath.endswith('.xml'):
+            if not filepath.endswith('.json'):
                 continue
             try:
-                tree = ET.parse(filepath)
-                root = tree.getroot()
-                if root.tag != 'cloth':
-                    continue
-                
-                name = root.attrib.get('name')
-                if not name:
-                    continue
-                
-                cloth_id = root.attrib.get('id')
+                with open(filepath, 'r', encoding='utf-8') as f:
+                    raw_data = json.load(f)
 
-                template = {
-                    'type': root.attrib.get('type'),
-                    'id': cloth_id,
-                    'slot': cloth_id,
-                    'properties': {},
-                    'consume_time': float(root.attrib.get('consume_time', '1.0'))
-                }
-                
-                builder_str = root.attrib.get('builder', 'false')
-                template['builder'] = (builder_str.lower() == 'true')
+                cloth_nodes = []
+                if isinstance(raw_data, list):
+                    for entry in raw_data:
+                        if isinstance(entry, dict):
+                            cloth_nodes.append(entry.get('cloth', entry))
+                elif isinstance(raw_data, dict):
+                    if 'cloth' in raw_data:
+                        c_val = raw_data['cloth']
+                        cloth_nodes = c_val if isinstance(c_val, list) else [c_val]
+                    elif 'clothes' in raw_data:
+                        c_val = raw_data['clothes']
+                        if isinstance(c_val, dict):
+                            cloth_nodes = list(c_val.values())
+                        elif isinstance(c_val, list):
+                            cloth_nodes = c_val
+                    elif raw_data.get('type') == 'cloth' or 'id' in raw_data:
+                        cloth_nodes = [raw_data]
 
-                hotbar_str = root.attrib.get('hotbar', 'false')
-                template['hotbar'] = (hotbar_str.lower() == 'true')
+                for c_info in cloth_nodes:
+                    if not isinstance(c_info, dict):
+                        continue
 
-                hide_cloth_str = root.attrib.get('hide_cloth')
-                if hide_cloth_str:
-                    template['properties']['hide_cloth'] = [t.strip() for t in hide_cloth_str.replace('[', '').replace(']', '').split(',')]
+                    name = c_info.get('name')
+                    if not name:
+                        continue
 
-                template['properties']['slot'] = {'value': cloth_id}
-                
-                props_node = root.find('properties')
-                if props_node is not None:
-                    dur_node = props_node.find('durability')
+                    cloth_id = c_info.get('id') or c_info.get('slot')
+
+                    template = {
+                        'type': c_info.get('type', 'cloth'),
+                        'id': cloth_id,
+                        'slot': cloth_id,
+                        'properties': {},
+                        'consume_time': float(c_info.get('consume_time', 1.0))
+                    }
+
+                    builder_val = c_info.get('builder', False)
+                    template['builder'] = builder_val if isinstance(builder_val, bool) else (str(builder_val).lower() == 'true')
+
+                    hotbar_val = c_info.get('hotbar', False)
+                    template['hotbar'] = hotbar_val if isinstance(hotbar_val, bool) else (str(hotbar_val).lower() == 'true')
+
+                    props_raw = c_info.get('properties', {}) or {}
+
+                    hide_cloth_raw = c_info.get('hide_cloth') or props_raw.get('hide_cloth')
+                    if hide_cloth_raw:
+                        if isinstance(hide_cloth_raw, (list, tuple)):
+                            template['properties']['hide_cloth'] = [str(t).strip() for t in hide_cloth_raw if str(t).strip()]
+                        elif isinstance(hide_cloth_raw, str):
+                            template['properties']['hide_cloth'] = [t.strip() for t in hide_cloth_raw.replace('[', '').replace(']', '').split(',') if t.strip()]
+
+                    template['properties']['slot'] = {'value': cloth_id}
+
+                    dur_node = props_raw.get('durability')
                     if dur_node is not None:
-                        template['properties']['durability'] = {k: v for k, v in dur_node.attrib.items()}
-                            
-                    def_node = props_node.find('defence')
+                        if isinstance(dur_node, dict):
+                            template['properties']['durability'] = {k: str(v) for k, v in dur_node.items()}
+                        else:
+                            template['properties']['durability'] = {'min': str(dur_node), 'max': str(dur_node)}
+
+                    def_node = props_raw.get('defence')
                     if def_node is not None:
-                        template['properties']['defence'] = {'value': def_node.attrib.get('value', '0')}
+                        def_val = def_node.get('value', 0) if isinstance(def_node, dict) else def_node
+                        template['properties']['defence'] = {'value': str(def_val)}
 
-                    spd_node = props_node.find('speed')
+                    spd_node = props_raw.get('speed')
                     if spd_node is not None:
-                        template['properties']['speed'] = {'value': spd_node.attrib.get('value', '0')}
+                        spd_val = spd_node.get('value', 0) if isinstance(spd_node, dict) else spd_node
+                        template['properties']['speed'] = {'value': str(spd_val)}
 
-                    cap_node = props_node.find('capacity')
+                    cap_node = props_raw.get('capacity')
                     if cap_node is not None:
-                        template['properties']['capacity'] = {'value': cap_node.attrib.get('value', '0')}
+                        cap_val = cap_node.get('value', 0) if isinstance(cap_node, dict) else cap_node
+                        template['properties']['capacity'] = {'value': str(cap_val)}
 
-                    spr_node = props_node.find('sprite')
+                    spr_node = props_raw.get('sprite')
                     if spr_node is not None:
-                        template['properties']['sprite'] = {'file': spr_node.attrib.get('file')}
+                        spr_val = spr_node.get('file') if isinstance(spr_node, dict) else spr_node
+                        if spr_val:
+                            template['properties']['sprite'] = {'file': str(spr_val)}
 
-                loot_node = root.find('loot')
-                if loot_node is not None:
-                    template['loot'] = []
-                    for loot_item_node in loot_node.findall('item'):
-                        loot_item_name = loot_item_node.attrib.get('name')
-                        if loot_item_name is None:
-                            print(f"Missing 'name' attribute in loot for cloth: {name}")
-                        loot_item_chance = float(loot_item_node.attrib.get('chance', '1.0'))
-                        template['loot'].append({'name': loot_item_name, 'chance': loot_item_chance})
-                        
-                ITEM_TEMPLATES[name] = template
+                    spawn_node = c_info.get('spawn')
+                    if spawn_node is not None:
+                        if isinstance(spawn_node, dict):
+                            template['spawn_chance'] = float(spawn_node.get('chance', 1.0))
+                        else:
+                            template['spawn_chance'] = float(spawn_node)
+
+                    loot_node = c_info.get('loot')
+                    if isinstance(loot_node, list):
+                        template['loot'] = []
+                        for loot_item_node in loot_node:
+                            if not isinstance(loot_item_node, dict):
+                                continue
+                            loot_item_name = loot_item_node.get('name') or loot_item_node.get('item')
+                            if loot_item_name is None:
+                                print(f"Missing 'name' attribute in loot for cloth: {name}")
+                                continue
+                            loot_item_chance = float(loot_item_node.get('chance', 1.0))
+                            template['loot'].append({'name': loot_item_name, 'chance': loot_item_chance})
+
+                    ITEM_TEMPLATES[name] = template
 
             except Exception as e:
                 print(f"Error parsing cloth {filepath}: {e}")

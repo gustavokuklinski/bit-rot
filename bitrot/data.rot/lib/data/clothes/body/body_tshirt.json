@@ -1,0 +1,19 @@
+{
+    "cloth": {
+        "name": "Tshirt",
+        "type": "cloth",
+        "id": "body",
+        "builder": true,
+        "properties": {
+            "defence": 1,
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "sprite": "body/body_tshirt.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

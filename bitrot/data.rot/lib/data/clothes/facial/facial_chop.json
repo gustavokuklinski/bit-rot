@@ -1,0 +1,15 @@
+{
+    "cloth": {
+        "name": "Chop",
+        "type": "cloth",
+        "id": "facial",
+        "builder": true,
+        "properties": {
+            "defence": 0,
+            "sprite": "facial/facial_chop.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

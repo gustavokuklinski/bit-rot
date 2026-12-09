@@ -1,0 +1,15 @@
+{
+    "cloth": {
+        "name": "Long",
+        "type": "cloth",
+        "id": "hair",
+        "builder": true,
+        "properties": {
+            "defence": 0,
+            "sprite": "hair/hair_long.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

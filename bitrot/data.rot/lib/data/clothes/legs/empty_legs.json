@@ -1,0 +1,13 @@
+{
+    "cloth": {
+        "name": "Empty Legs",
+        "type": "cloth",
+        "id": "legs",
+        "properties": {
+            "sprite": "empty.png"
+        },
+        "spawn": {
+            "chance": 0
+        }
+    }
+}

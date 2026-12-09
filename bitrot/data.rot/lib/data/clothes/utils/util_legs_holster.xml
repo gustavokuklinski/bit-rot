@@ -1,8 +1,0 @@
-<cloth name="Leg Holster" type="cloth" id="util" builder="false" hotbar="true">
-    <properties>
-        <defence value="0.0" />
-        <capacity value="1" />
-        <sprite file="utils/util_legs_holster.png" />
-    </properties>
-    <spawn chance="1" />
-</cloth>

@@ -1,8 +1,0 @@
-<cloth name="Belt" type="cloth" id="util" builder="true" hotbar="true">
-    <properties>
-        <defence value="0.0" />
-        <capacity value="2" />
-        <sprite file="utils/util_belt.png" />
-    </properties>
-    <spawn chance="1" />
-</cloth>

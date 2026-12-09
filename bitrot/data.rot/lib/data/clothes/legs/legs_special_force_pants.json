@@ -1,0 +1,30 @@
+{
+    "cloth": {
+        "name": "Special Force Pants",
+        "type": "cloth",
+        "id": "legs",
+        "builder": false,
+        "properties": {
+            "defence": 20,
+            "capacity": 6,
+            "durability": {
+                "min": 50,
+                "max": 100
+            },
+            "sprite": "legs/legs_special_force_pants.png"
+        },
+        "loot": [
+            {
+                "name": "9mm Ammo",
+                "chance": 1.0
+            },
+            {
+                "name": "Flask",
+                "chance": 1.0
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

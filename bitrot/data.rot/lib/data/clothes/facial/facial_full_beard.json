@@ -1,0 +1,15 @@
+{
+    "cloth": {
+        "name": "Full Beard",
+        "type": "cloth",
+        "id": "facial",
+        "builder": true,
+        "properties": {
+            "defence": 0,
+            "sprite": "facial/facial_full_beard.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}
