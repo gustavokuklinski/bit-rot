@@ -1,0 +1,44 @@
+{
+    "craft": {
+        "type": "weapon_melee",
+        "craft": "create",
+        "magazine": "Carpentary Weapons",
+        "output": "Improvised Spear",
+        "gain_xp": {
+            "intelligence": 0.3,
+            "maintenance": 0.3,
+            "builder": 0.1
+        },
+        "amount": 1,
+        "time": 3.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Knife",
+                    "Primitive Knife",
+                    "Stone Blade"
+                ],
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Stick",
+                    "Tree Branch"
+                ],
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Ragged Cloth",
+                    "Denim Stripes",
+                    "Leather Piece",
+                    "Duck Tape"
+                ],
+                "destroy": true,
+                "amount": 1
+            }
+        ]
+    }
+}

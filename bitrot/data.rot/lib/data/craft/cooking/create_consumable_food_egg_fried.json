@@ -1,0 +1,51 @@
+{
+    "craft": {
+        "type": "consumable_food",
+        "craft": "create",
+        "output": "Egg (Fried)",
+        "magazine": "Fry Cooking",
+        "gain_xp": {
+            "cooking": 0.5
+        },
+        "amount": 1,
+        "time": 1.5,
+        "ingredients": [
+            {
+                "name": "Cooking Pan",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Egg (Raw)",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Campfire on",
+                    "Stove"
+                ],
+                "destroy": false,
+                "amount": 1
+            }
+        ],
+        "extra_ingredients": [
+            {
+                "name": "Olive Oil",
+                "amount": 1
+            },
+            {
+                "name": "Butter",
+                "amount": 1
+            },
+            {
+                "name": "Salt",
+                "amount": 1
+            },
+            {
+                "name": "Pepper",
+                "amount": 1
+            }
+        ]
+    }
+}

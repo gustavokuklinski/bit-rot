@@ -1,0 +1,20 @@
+{
+    "craft": {
+        "type": "weapon_melee",
+        "craft": "create",
+        "output": "Stone Blade",
+        "gain_xp": {
+            "intelligence": 0.1,
+            "maintenance": 0.1
+        },
+        "amount": 1,
+        "time": 1.0,
+        "ingredients": [
+            {
+                "name": "Stone",
+                "destroy": true,
+                "amount": 2
+            }
+        ]
+    }
+}

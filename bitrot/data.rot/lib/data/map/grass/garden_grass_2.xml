@@ -4,7 +4,7 @@
     </visuals>
     
     <properties>
-        <health min="5" max="15" />
+        <health min="1" max="2" />
     </properties>
 
     <drop>

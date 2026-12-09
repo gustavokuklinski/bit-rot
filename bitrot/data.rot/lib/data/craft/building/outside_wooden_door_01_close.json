@@ -1,0 +1,38 @@
+{
+    "craft": {
+        "type": "maptile",
+        "craft": "create",
+        "output": "Wooden Door Outside",
+        "magazine": "Carpentary Builder",
+        "map_location": "_map",
+        "req_level": {
+            "builder": 1
+        },
+        "gain_xp": {
+            "builder": 0.8,
+            "maintenance": 0.1
+        },
+        "amount": 1,
+        "time": 0.5,
+        "ingredients": [
+            {
+                "name": "Plank",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Nails",
+                "destroy": true,
+                "amount": 3
+            },
+            {
+                "name": [
+                    "Hammer",
+                    "Primitive Hammer"
+                ],
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

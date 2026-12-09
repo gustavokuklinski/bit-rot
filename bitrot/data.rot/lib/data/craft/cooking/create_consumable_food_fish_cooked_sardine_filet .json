@@ -1,0 +1,125 @@
+{
+    "craft": {
+        "type": "consumable_food",
+        "craft": "create",
+        "output": "Sardine Filet (Cooked)",
+        "magazine": "Fry Cooking",
+        "gain_xp": {
+            "cooking": 1.0
+        },
+        "amount": 1,
+        "time": 1.0,
+        "ingredients": [
+            {
+                "name": "Sardine Filet (Raw)",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Cooking Pan"
+                ],
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Campfire on",
+                    "Stove"
+                ],
+                "destroy": false,
+                "amount": 1
+            }
+        ],
+        "extra_ingredients": [
+            {
+                "name": "Olive Oil",
+                "amount": 1
+            },
+            {
+                "name": "Butter",
+                "amount": 1
+            },
+            {
+                "name": "Salt",
+                "amount": 1
+            },
+            {
+                "name": "Pepper",
+                "amount": 1
+            },
+            {
+                "name": "Potato",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 1
+                }
+            },
+            {
+                "name": "Sliced Potato",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 1
+                }
+            },
+            {
+                "name": "Carrot",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 1
+                }
+            },
+            {
+                "name": "Tomato",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 1
+                }
+            },
+            {
+                "name": "Sliced Tomato",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 1
+                }
+            },
+            {
+                "name": "Corn (Cooked)",
+                "amount": 1,
+                "req_level": {
+                    "cooking": 1
+                }
+            },
+            {
+                "name": "Corn Cob (Cooked)",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 1
+                }
+            },
+            {
+                "name": "Sliced Carrot",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 1
+                }
+            },
+            {
+                "name": "Red Wine Unit",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 2
+                },
+                "magazine": "Seasoning Cooking"
+            },
+            {
+                "name": "White Wine Unit",
+                "amount": 2,
+                "req_level": {
+                    "cooking": 2
+                },
+                "magazine": "Seasoning Cooking"
+            }
+        ]
+    }
+}

@@ -1,4 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<recipe type="consumable_food" craft="create" output="Corn (Raw)" gain_xp="[farming: 0.5, cooking:0.1, intelligence:0.1]" amount="35" time="0.2">
-    <ingredient name="Corn Cob (Raw)" destroy="true" amount="1" />
-</recipe>

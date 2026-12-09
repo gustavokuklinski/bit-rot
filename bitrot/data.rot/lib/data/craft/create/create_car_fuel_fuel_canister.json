@@ -1,0 +1,62 @@
+{
+    "craft": {
+        "type": "car_fuel",
+        "craft": "create",
+        "magazine": "Chemistry Fuel",
+        "output": [
+            {
+                "baseItem": "Fuel Canister"
+            },
+            {
+                "loot": {
+                    "Fuel Unit": 15
+                }
+            }
+        ],
+        "req_level": {
+            "intelligence": 3,
+            "mechanics": 3
+        },
+        "gain_xp": {
+            "intelligence": 1.0,
+            "mechanics": 2.0,
+            "maintenance": 1.0
+        },
+        "amount": 1,
+        "time": 10.0,
+        "ingredients": [
+            {
+                "name": "Fuel Canister",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Crude Oil Unit",
+                "destroy": true,
+                "amount": 10
+            },
+            {
+                "name": "Dirty Water Unit",
+                "destroy": true,
+                "amount": 5
+            },
+            {
+                "name": "Water Unit",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Laboratory Cupboard"
+                ],
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Blueprint",
+                "destroy": true,
+                "amount": 150
+            }
+        ]
+    }
+}

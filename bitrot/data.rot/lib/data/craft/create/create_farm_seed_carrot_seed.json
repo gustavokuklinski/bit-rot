@@ -1,0 +1,32 @@
+{
+    "craft": {
+        "type": "farm_seed",
+        "craft": "create",
+        "output": "Carrot Seed",
+        "gain_xp": {
+            "farming": 0.5,
+            "cooking": 0.1
+        },
+        "amount": 5,
+        "time": 0.2,
+        "ingredients": [
+            {
+                "name": [
+                    "Carrot",
+                    "Sliced Carrot"
+                ],
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Knife",
+                    "Primitive Knife",
+                    "Stone Blade"
+                ],
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

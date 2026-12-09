@@ -1,0 +1,55 @@
+{
+    "craft": {
+        "type": "consumable_drink",
+        "craft": "create",
+        "output": [
+            {
+                "baseItem": "Cup"
+            },
+            {
+                "loot": {
+                    "Whiskey Unit": 2
+                }
+            }
+        ],
+        "gain_xp": {
+            "agility": 0.1
+        },
+        "amount": 1,
+        "time": 0.1,
+        "ingredients": [
+            {
+                "name": "Cup",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Whiskey Unit",
+                "destroy": true,
+                "amount": 2
+            }
+        ],
+        "extra_ingredients": [
+            {
+                "name": "Sugar",
+                "amount": 1,
+                "magazine": "Bartender Cooking"
+            },
+            {
+                "name": "Coffee Unit",
+                "amount": 1,
+                "magazine": "Bartender Cooking"
+            },
+            {
+                "name": "Cola Drink",
+                "amount": 1,
+                "magazine": "Bartender Cooking"
+            },
+            {
+                "name": "Energy Drink",
+                "amount": 1,
+                "magazine": "Bartender Cooking"
+            }
+        ]
+    }
+}

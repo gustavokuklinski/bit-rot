@@ -1,0 +1,32 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "output": "Leather Piece",
+        "magazine": "Sewing Cloth",
+        "gain_xp": {
+            "intelligence": 0.1,
+            "maintenance": 0.3
+        },
+        "amount": 2,
+        "time": 2.5,
+        "ingredients": [
+            {
+                "name": [
+                    "Leather Black Pants",
+                    "Leather Black Jacket",
+                    "Leather Black Gloves",
+                    "Military Boots",
+                    "Cowboy Leather Hat"
+                ],
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Scissor",
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

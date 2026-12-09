@@ -1,0 +1,26 @@
+{
+    "craft": {
+        "type": "consumable_medication",
+        "craft": "create",
+        "magazine": "Medicine Kits",
+        "gain_xp": {
+            "intelligence": 2.0,
+            "maintenance": 1.5
+        },
+        "output": "Medkit",
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": "Medical Bandage",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Alcohol Bottle",
+                "destroy": true,
+                "amount": 1
+            }
+        ]
+    }
+}

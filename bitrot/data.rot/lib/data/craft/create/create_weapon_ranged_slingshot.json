@@ -1,0 +1,43 @@
+{
+    "craft": {
+        "type": "weapon_ranged",
+        "craft": "create",
+        "output": "Slingshot",
+        "gain_xp": {
+            "intelligence": 0.4,
+            "maintenance": 0.4,
+            "ranged": 0.1
+        },
+        "amount": 1,
+        "time": 3.0,
+        "ingredients": [
+            {
+                "name": "Slice Rubber",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Stick",
+                    "Tree Branch"
+                ],
+                "destroy": true,
+                "amount": 3
+            },
+            {
+                "name": "Duck Tape",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Ragged Cloth",
+                    "Denim Stripes",
+                    "Leather Piece"
+                ],
+                "destroy": true,
+                "amount": 1
+            }
+        ]
+    }
+}

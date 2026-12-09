@@ -1,0 +1,43 @@
+{
+    "craft": {
+        "type": "camp",
+        "craft": "create",
+        "output": "Camp Tent",
+        "magazine": "Sewing Camp",
+        "req_level": {
+            "intelligence": 1,
+            "maintenance": 1
+        },
+        "gain_xp": {
+            "intelligence": 0.2,
+            "maintenance": 0.2
+        },
+        "amount": 1,
+        "time": 10.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Leather Piece",
+                    "Denim Stripes"
+                ],
+                "destroy": true,
+                "amount": 4
+            },
+            {
+                "name": "Line Twine",
+                "destroy": true,
+                "amount": 20
+            },
+            {
+                "name": "Stick",
+                "destroy": true,
+                "amount": 4
+            },
+            {
+                "name": "Needle",
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

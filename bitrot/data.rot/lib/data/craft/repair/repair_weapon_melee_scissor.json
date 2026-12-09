@@ -1,0 +1,25 @@
+{
+    "craft": {
+        "type": "weapon_melee",
+        "craft": "repair",
+        "output": "Scissor",
+        "gain_xp": {
+            "intelligence": 0.5,
+            "maintenance": 0.2
+        },
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": "Duck Tape",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Scissor",
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

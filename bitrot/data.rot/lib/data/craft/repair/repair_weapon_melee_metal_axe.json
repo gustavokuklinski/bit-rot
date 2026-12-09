@@ -1,0 +1,32 @@
+{
+    "craft": {
+        "type": "weapon_melee",
+        "craft": "repair",
+        "output": "Metal Axe",
+        "magazine": "Weld Weapons",
+        "gain_xp": {
+            "intelligence": 0.5,
+            "maintenance": 0.2,
+            "weld": 0.1
+        },
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": "Metal Scrap",
+                "destroy": true,
+                "amount": 3
+            },
+            {
+                "name": "Metal Axe",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Weld",
+                "destroy": true,
+                "amount": 2
+            }
+        ]
+    }
+}

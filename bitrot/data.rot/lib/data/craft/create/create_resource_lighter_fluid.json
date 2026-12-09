@@ -1,0 +1,37 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "magazine": "Chemistry Fuel",
+        "output": "Lighter Fluid",
+        "req_level": {
+            "intelligence": 1,
+            "mechanics": 1
+        },
+        "gain_xp": {
+            "intelligence": 0.2,
+            "maintenance": 0.1
+        },
+        "amount": 1,
+        "time": 10.0,
+        "ingredients": [
+            {
+                "name": "Fuel Unit",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": [
+                    "Laboratory Cupboard"
+                ],
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Blueprint",
+                "destroy": true,
+                "amount": 10
+            }
+        ]
+    }
+}

@@ -1,0 +1,46 @@
+{
+    "craft": {
+        "type": "weapon_melee",
+        "craft": "dismantle",
+        "magazine": "Carpentary Weapons",
+        "time": 2.0,
+        "gain_xp": {
+            "intelligence": 0.5,
+            "maintenance": 0.2,
+            "builder": 0.1
+        },
+        "ingredients": [
+            {
+                "name": "Primitive Spear",
+                "destroy": true,
+                "amount": 1
+            }
+        ],
+        "results": [
+            {
+                "name": [
+                    "Primitive Knife",
+                    "Stone Blade"
+                ],
+                "amount": 1,
+                "chance": 0.8
+            },
+            {
+                "name": [
+                    "Stick",
+                    "Tree Branch"
+                ],
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Ragged Cloth",
+                    "Denim Stripes",
+                    "Leather Piece"
+                ],
+                "amount": 1,
+                "chance": 0.5
+            }
+        ]
+    }
+}

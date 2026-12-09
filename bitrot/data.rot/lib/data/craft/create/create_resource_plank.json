@@ -1,0 +1,30 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "output": "Plank",
+        "magazine": "Carpentary Wood",
+        "gain_xp": {
+            "intelligence": 0.1,
+            "maintenance": 0.2,
+            "builder": 0.2
+        },
+        "amount": 5,
+        "time": 4.0,
+        "ingredients": [
+            {
+                "name": "Log",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Saw",
+                    "Portable Hand Saw"
+                ],
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

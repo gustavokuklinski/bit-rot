@@ -1,0 +1,59 @@
+{
+    "craft": {
+        "type": "consumable_food",
+        "craft": "create",
+        "output": [
+            {
+                "baseItem": "Cooking Pot"
+            },
+            {
+                "loot": {
+                    "Corn Cob (Cooked)": 1
+                }
+            }
+        ],
+        "gain_xp": {
+            "cooking": 0.5
+        },
+        "amount": 1,
+        "time": 1.5,
+        "ingredients": [
+            {
+                "name": "Cooking Pot",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Corn Cob (Raw)",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Water Unit",
+                    "Dirty Water Unit"
+                ],
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": [
+                    "Campfire on",
+                    "Stove"
+                ],
+                "destroy": false,
+                "amount": 1
+            }
+        ],
+        "extra_ingredients": [
+            {
+                "name": "Salt",
+                "amount": 1
+            },
+            {
+                "name": "Pepper",
+                "amount": 1
+            }
+        ]
+    }
+}

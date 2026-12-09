@@ -1,0 +1,34 @@
+{
+    "craft": {
+        "type": "weapon_melee",
+        "craft": "create",
+        "output": "Baseball Bat with Nails",
+        "gain_xp": {
+            "intelligence": 0.2,
+            "maintenance": 0.2,
+            "builder": 0.1
+        },
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": "Baseball Bat",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Nails",
+                "destroy": true,
+                "amount": 5
+            },
+            {
+                "name": [
+                    "Hammer",
+                    "Primitive Hammer"
+                ],
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

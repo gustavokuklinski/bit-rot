@@ -1,0 +1,45 @@
+{
+    "craft": {
+        "type": "car_motor",
+        "craft": "create",
+        "output": "Car Tire",
+        "magazine": "Vehicle Engineering General",
+        "req_level": {
+            "mechanics": 2,
+            "maintenance": 5,
+            "intelligence": 5
+        },
+        "gain_xp": {
+            "mechanics": 2.0,
+            "maintenance": 1.5,
+            "intelligence": 1.5
+        },
+        "amount": 1,
+        "time": 10.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Wrench",
+                    "Lug Wrench"
+                ],
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Screwdriver",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Car Tire Rim",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Car Tire Rubber",
+                "destroy": true,
+                "amount": 3
+            }
+        ]
+    }
+}

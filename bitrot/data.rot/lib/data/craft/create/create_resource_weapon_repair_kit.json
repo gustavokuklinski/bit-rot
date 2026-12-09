@@ -1,0 +1,44 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "output": "Weapon Repair Kit",
+        "magazine": "Weapons Guns Almanach",
+        "gain_xp": {
+            "intelligence": 0.1,
+            "maintenance": 0.1
+        },
+        "amount": 1,
+        "time": 3.0,
+        "ingredients": [
+            {
+                "name": "Stick",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Denim Stripes",
+                    "Ragged Cloth"
+                ],
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Car Oil",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Screwdriver",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Blueprint",
+                "destroy": true,
+                "amount": 150
+            }
+        ]
+    }
+}

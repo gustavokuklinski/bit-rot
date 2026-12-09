@@ -1,0 +1,35 @@
+{
+    "craft": {
+        "type": "container",
+        "craft": "create",
+        "output": "Bag",
+        "magazine": "Survivor Guide Basic",
+        "req_level": {
+            "intelligence": 1,
+            "maintenance": 2
+        },
+        "gain_xp": {
+            "intelligence": 0.2,
+            "maintenance": 0.1
+        },
+        "amount": 1,
+        "time": 4.5,
+        "ingredients": [
+            {
+                "name": "Ragged Cloth",
+                "destroy": true,
+                "amount": 8
+            },
+            {
+                "name": "Line Twine",
+                "destroy": true,
+                "amount": 4
+            },
+            {
+                "name": "Needle",
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

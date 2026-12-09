@@ -1,0 +1,50 @@
+{
+    "craft": {
+        "type": "car_motor",
+        "craft": "create",
+        "output": "Car Engine",
+        "magazine": "Vehicle Engineering Engine",
+        "req_level": {
+            "maintenance": 2,
+            "intelligence": 2,
+            "mechanics": 5
+        },
+        "gain_xp": {
+            "mechanics": 2.5,
+            "maintenance": 1.5,
+            "intelligence": 1.5
+        },
+        "amount": 1,
+        "time": 50.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Wrench",
+                    "Lug Wrench"
+                ],
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Screwdriver",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Car Oil",
+                "destroy": true,
+                "amount": 3
+            },
+            {
+                "name": "Engine Parts",
+                "destroy": true,
+                "amount": 10
+            },
+            {
+                "name": "Blueprint",
+                "destroy": true,
+                "amount": 150
+            }
+        ]
+    }
+}

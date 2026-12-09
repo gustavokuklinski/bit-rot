@@ -1,0 +1,38 @@
+{
+    "craft": {
+        "type": "utility",
+        "craft": "create",
+        "output": "Campfire off",
+        "magazine": "Survivor Guide Basic",
+        "gain_xp": {
+            "intelligence": 0.2,
+            "maintenance": 0.2
+        },
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Denim Stripes",
+                    "Ragged Cloth"
+                ],
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": [
+                    "Stick",
+                    "Tree Branch",
+                    "Powder"
+                ],
+                "destroy": true,
+                "amount": 3
+            },
+            {
+                "name": "Stone",
+                "destroy": true,
+                "amount": 2
+            }
+        ]
+    }
+}

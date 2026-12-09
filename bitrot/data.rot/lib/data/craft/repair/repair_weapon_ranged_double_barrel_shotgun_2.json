@@ -1,0 +1,36 @@
+{
+    "craft": {
+        "type": "weapon_ranged",
+        "craft": "repair",
+        "output": "Double Barrel Shotgun",
+        "magazine": "Weapons Guns Almanach",
+        "gain_xp": {
+            "intelligence": 0.5,
+            "maintenance": 0.2,
+            "ranged": 0.2
+        },
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Duck Tape"
+                ],
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Blueprint"
+                ],
+                "destroy": true,
+                "amount": 25
+            },
+            {
+                "name": "Double Barrel Shotgun",
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

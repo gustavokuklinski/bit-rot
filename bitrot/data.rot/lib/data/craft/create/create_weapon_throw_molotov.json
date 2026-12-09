@@ -1,0 +1,40 @@
+{
+    "craft": {
+        "type": "weapon_throw",
+        "craft": "create",
+        "output": "Molotov",
+        "gain_xp": {
+            "intelligence": 0.1,
+            "maintenance": 0.1
+        },
+        "amount": 1,
+        "time": 1.5,
+        "ingredients": [
+            {
+                "name": [
+                    "Red Wine Bottle",
+                    "Whiskey Bottle",
+                    "White Wine Bottle"
+                ],
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Fuel Unit",
+                    "Whiskey Unit"
+                ],
+                "destroy": true,
+                "amount": 3
+            },
+            {
+                "name": [
+                    "Ragged Cloth",
+                    "Denim Stripes"
+                ],
+                "destroy": true,
+                "amount": 1
+            }
+        ]
+    }
+}

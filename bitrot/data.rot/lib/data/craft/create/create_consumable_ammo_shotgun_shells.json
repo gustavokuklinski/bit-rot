@@ -1,0 +1,40 @@
+{
+    "craft": {
+        "type": "consumable_ammo",
+        "craft": "create",
+        "magazine": "Weapons Ammo Almanach",
+        "output": "Shotgun Shells",
+        "gain_xp": {
+            "maintenance": 1
+        },
+        "amount": 1,
+        "time": 0.5,
+        "ingredients": [
+            {
+                "name": "Powder",
+                "destroy": true,
+                "amount": 4
+            },
+            {
+                "name": "Shells Capsule",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Slingshot Rock",
+                "destroy": true,
+                "amount": 6
+            },
+            {
+                "name": "Line Twine",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Needle",
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

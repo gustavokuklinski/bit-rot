@@ -1252,8 +1252,8 @@ def handle_keyboard_events(game, event, action_triggered=None):
                 if target['type'] == 'npc':
                     found_npc = target['entity']
                     if not any(m['type'] == 'npc_dialog' for m in game.modals):
-                        pos_x = (GAME_WIDTH // 2) - (NPC_DIALOG_MODAL_WIDTH // 2)
-                        pos_y = (GAME_HEIGHT // 2) - (NPC_DIALOG_MODAL_HEIGHT // 2)
+                        pos_x = STATUS_MODAL_WIDTH
+                        pos_y = 0
                         game.modals.append({
                             'id': str(uuid.uuid4()),
                             'type': 'npc_dialog',

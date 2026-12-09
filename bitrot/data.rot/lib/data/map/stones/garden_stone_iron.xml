@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <map name="garden_stone_iron" type="maptile" char="garden_stone_iron" is_obstacle="true" destructible="true" is_visible="true">
     <visuals>
         <sprite file="stones/garden_stone_iron.png" />

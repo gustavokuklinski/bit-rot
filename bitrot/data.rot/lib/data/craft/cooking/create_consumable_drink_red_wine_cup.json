@@ -1,0 +1,33 @@
+{
+    "craft": {
+        "type": "consumable_drink",
+        "craft": "create",
+        "output": [
+            {
+                "baseItem": "Cup"
+            },
+            {
+                "loot": {
+                    "Red Wine Unit": 2
+                }
+            }
+        ],
+        "gain_xp": {
+            "agility": 0.1
+        },
+        "amount": 1,
+        "time": 1.0,
+        "ingredients": [
+            {
+                "name": "Cup",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Red Wine Unit",
+                "destroy": true,
+                "amount": 2
+            }
+        ]
+    }
+}

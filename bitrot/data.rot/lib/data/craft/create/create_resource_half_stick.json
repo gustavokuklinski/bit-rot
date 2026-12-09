@@ -1,0 +1,32 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "output": "Half Stick",
+        "magazine": "Carpentary Beginner",
+        "gain_xp": {
+            "builder": 0.5,
+            "intelligence": 0.1,
+            "maintenance": 0.3
+        },
+        "amount": 10,
+        "time": 1.5,
+        "ingredients": [
+            {
+                "name": "Stick",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": [
+                    "Saw",
+                    "Primitive Knife",
+                    "Knife",
+                    "Portable Hand Saw"
+                ],
+                "destroy": false,
+                "amount": 1
+            }
+        ]
+    }
+}

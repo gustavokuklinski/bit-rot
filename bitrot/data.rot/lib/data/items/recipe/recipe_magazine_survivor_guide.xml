@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <item name="Survivor Guide Basic" type="recipe" allow_belt="false" consume_time="1.5">
     <properties>
         <load min="1" max="1" />

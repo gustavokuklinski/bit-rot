@@ -1,0 +1,36 @@
+{
+    "craft": {
+        "type": "cloth",
+        "craft": "repair",
+        "output": "Leather Black Pants",
+        "magazine": "Sewing Cloth",
+        "gain_xp": {
+            "intelligence": 0.5,
+            "maintenance": 0.6
+        },
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": "Leather Black Pants",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Line Twine",
+                "destroy": true,
+                "amount": 3
+            },
+            {
+                "name": "Needle",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Leather Piece",
+                "destroy": true,
+                "amount": 5
+            }
+        ]
+    }
+}

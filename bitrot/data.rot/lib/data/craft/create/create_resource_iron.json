@@ -1,0 +1,31 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "output": "Iron",
+        "magazine": "Weld Beginner",
+        "gain_xp": {
+            "intelligence": 0.1,
+            "weld": 0.2
+        },
+        "amount": 25,
+        "time": 1.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Screws",
+                    "Nails"
+                ],
+                "destroy": true,
+                "amount": 20
+            },
+            {
+                "name": [
+                    "Weld"
+                ],
+                "destroy": true,
+                "amount": 2
+            }
+        ]
+    }
+}

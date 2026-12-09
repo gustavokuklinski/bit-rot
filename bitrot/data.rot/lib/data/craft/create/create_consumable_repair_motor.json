@@ -1,0 +1,54 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "output": "Motor Repair Kit",
+        "magazine": "Vehicle Engineering Engine",
+        "gain_xp": {
+            "intelligence": 2.0,
+            "maintenance": 2.0,
+            "mechanics": 3.5
+        },
+        "req_level": {
+            "intelligence": 2,
+            "mechanics": 2
+        },
+        "amount": 1,
+        "time": 30.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Wrench",
+                    "Lug Wrench"
+                ],
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Screwdriver",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Screws",
+                "destroy": true,
+                "amount": 10
+            },
+            {
+                "name": "Car Oil",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Weld",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Engine Parts",
+                "destroy": true,
+                "amount": 5
+            }
+        ]
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "craft": {
+        "type": "weapon_melee",
+        "craft": "create",
+        "output": "Fishing Rod",
+        "gain_xp": {
+            "intelligence": 0.1,
+            "maintenance": 0.1,
+            "builder": 0.1
+        },
+        "amount": 1,
+        "time": 1.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Tree Branch",
+                    "Stick"
+                ],
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Line Twine",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Needle",
+                "destroy": true,
+                "amount": 2
+            }
+        ]
+    }
+}

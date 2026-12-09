@@ -1,0 +1,46 @@
+{
+    "craft": {
+        "type": "cloth",
+        "craft": "repair",
+        "output": "Shoes",
+        "magazine": "Sewing Cloth",
+        "gain_xp": {
+            "intelligence": 0.5,
+            "maintenance": 0.6
+        },
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": "Shoes",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Line Twine",
+                "destroy": true,
+                "amount": 3
+            },
+            {
+                "name": "Needle",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Ragged Cloth",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Denim Stripes",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Leather Piece",
+                "destroy": true,
+                "amount": 2
+            }
+        ]
+    }
+}

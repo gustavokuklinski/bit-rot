@@ -1,0 +1,45 @@
+{
+    "craft": {
+        "type": "weapon_melee",
+        "craft": "create",
+        "output": "Mace",
+        "magazine": "Weld Weapons",
+        "req_level": {
+            "intelligence": 3,
+            "maintenance": 3,
+            "weld": 2
+        },
+        "gain_xp": {
+            "intelligence": 0.1,
+            "maintenance": 0.2,
+            "weld": 0.2
+        },
+        "amount": 1,
+        "time": 3.0,
+        "ingredients": [
+            {
+                "name": "Metal Scrap",
+                "destroy": true,
+                "amount": 6
+            },
+            {
+                "name": "Metal Bar",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Weld",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": [
+                    "Nails",
+                    "Screws"
+                ],
+                "destroy": true,
+                "amount": 60
+            }
+        ]
+    }
+}
