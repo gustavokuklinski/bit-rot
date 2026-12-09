@@ -41,9 +41,9 @@
         "legs": "Jeans Pants"
       },
       "visuals": {
-        "center": "player.png",
-        "left": "player_left.png",
-        "right": "player_right.png"
+        "center": "hostile/npc_hostile.png",
+        "left": "hostile/npc_hostile_left.png",
+        "right": "hostile/npc_hostile_right.png"
       },
       "loot": [
         {

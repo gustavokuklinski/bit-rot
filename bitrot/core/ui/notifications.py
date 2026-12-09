@@ -2,6 +2,7 @@ import pygame
 from core.data.config import GAME_WIDTH, WHITE, GOLD, GRAY_150, DARK_GRAY_OVERLAY_220, GRAY_50_OVERLAY_240, font_12
 from core.entities.npc.npc_dialog import NPCDialog
 import core.messages
+from core.data.localization import tr
 
 def add_notification(game, title, message, duration=5000, target_tab='Quests', play_sound=True, persistent=False):
     if not hasattr(game, 'notifications'): 
@@ -139,4 +140,7 @@ def check_milestone_progress(game, m_type, entity):
             if ms_name not in player.completed_milestones and current_val >= ms['number']:
                 # Milestone Completed!
                 player.completed_milestones.append(ms_name)
-                add_notification(game, ms_name, f"{ms['message']}\nCheck your quest tab", target_tab='Quests')
+                ms_title = tr('milestone', ms_name)
+                ms_msg = tr('milestone', ms.get('message', ''))
+                check_tab_txt = tr('ui', "Check your quest tab")
+                add_notification(game, ms_title, f"{ms_msg}\n{check_tab_txt}", target_tab='Quests')

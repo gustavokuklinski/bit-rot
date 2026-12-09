@@ -26,8 +26,8 @@ def draw_special_dialogs_tab(surface, modal, game, start_x, start_y, width, heig
     for dialog in reversed(special_dialogs):
         stored_npc_name = dialog.get('npc_name', modal['npc'].name)
         
-        q_text = f"{player_name}: {dialog['q']}"
-        a_text = f"{stored_npc_name}: {dialog['a']}"
+        q_text = f"{player_name}: {tr('dialog', dialog['q'])}"
+        a_text = f"{stored_npc_name}: {tr('dialog', dialog['a'])}"
         
         q_lines = get_wrapped_lines(q_text, font_12, width - 20)
         a_lines = get_wrapped_lines(a_text, font_12, width - 20)

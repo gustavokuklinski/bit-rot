@@ -2,6 +2,35 @@
   "quests": [
     {
       "id": "quests",
+      "dynamic_options": [
+          {
+            "id": "Unexpected: [RANDOM_ITEM_NAME]",
+            "saved": false,
+            "assign_npc": "[NPC_NAME_HERE]",
+            "options": [
+              {
+                "stage": "offer",
+                "player_question": "Do you need something?",
+                "npc_answer": "I've been looking for someone capable and cold blood. I need a: [RANDOM_ITEM_NAME]",
+                "unlock_flag": "Unexpected: [RANDOM_ITEM_NAME]",
+                "dialog_type": "once",
+                "priority": 100,
+                "gain_xp": "[lucky:1]"
+              },
+              {
+                "stage": "turn_in",
+                "player_question": "I've finished the task you gave.",
+                "npc_answer": "Excellent work. Here is your reward: [RANDOM_AWARD_ITEM_NAME]",
+                "req_item": "[RANDOM_ITEM_NAME]",
+                "gain_xp": "[[RANDOM_ATTRIBUTE]:10]",
+                "dialog_type": "once",
+                "award_item": "[[RANDOM_AWARD_ITEM_NAME], Money WBRL:50]",
+                "tip": "Something unexpected came up",
+                "complete_flag": "Unexpected: [RANDOM_ITEM_NAME]"
+              }
+            ]
+          }
+      ],
       "options": [
         {
           "id": "Quest: Mobile phone",

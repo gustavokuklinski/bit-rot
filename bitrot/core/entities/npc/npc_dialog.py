@@ -4,12 +4,14 @@ import os
 import json
 import random
 from core.data.config import DATA_PATH
+from core.data.localization import tr
 
 class NPCDialog:
     NPC_DIALOGS = None
     MILESTONES = None # Class variable for Milestones
 
     QUEST_META = {}
+    DYNAMIC_QUEST_TEMPLATES = []
 
     @staticmethod
     def load_dialogs(game=None):
@@ -21,6 +23,7 @@ class NPCDialog:
         NPCDialog.NPC_DIALOGS = {} 
         NPCDialog.MILESTONES = []
         NPCDialog.QUEST_META = {}
+        NPCDialog.DYNAMIC_QUEST_TEMPLATES = []
         
         # 1. Load Milestones JSON
         milestones_path = mod_manager.get_override_path(os.path.join(DATA_PATH, 'player', 'milestones.json'))
@@ -78,6 +81,8 @@ class NPCDialog:
                 with open(quests_path, 'r', encoding='utf-8') as f:
                     q_data = json.load(f)
                     for q_root in q_data.get('quests', []):
+                        if 'dynamic_options' in q_root and isinstance(q_root['dynamic_options'], list):
+                            NPCDialog.DYNAMIC_QUEST_TEMPLATES = q_root['dynamic_options']
                         for quest_node in q_root.get('options', []):
                             node_id = quest_node.get('id')
                             options = quest_node.get('options', [])
@@ -156,22 +161,42 @@ class NPCDialog:
                 return getattr(self, 'name', None) == str(static_npc).strip()
             return True
 
+        # Next Petrol main quest active check (1 at a time)
+        has_active_main_quest = any(
+            str(q).startswith("Quest:") and q not in completed_quests and str(q)[6:].strip() not in completed_quests
+            for q in active_quests
+        )
+
+        # Unexpected side quest active check (1 at a time)
+        has_active_dynamic_quest = any(
+            str(q).startswith("Unexpected:") and q not in completed_quests
+            for q in active_quests
+        )
+
         if is_lobby_npc:
-            mandatory_nodes = {"greeting", "tips", "lore_branch", "quest_branch"}
+            mandatory_nodes = {"greeting", "tips", "lore_branch"}
             active_nodes = mandatory_nodes.union(self.dialog_flags)
+
+            # Only show quest_branch if no main quest is currently active
+            if not has_active_main_quest:
+                active_nodes.add("quest_branch")
 
             if active_quests:
                 active_nodes.update(active_quests)
 
-            # Include uncompleted Quest nodes assigned to this NPC or unassigned
+            # Include uncompleted Quest nodes
             for n_id in NPCDialog.NPC_DIALOGS.keys():
                 if str(n_id).startswith("Quest:"):
                     quest_title = str(n_id)[6:].strip()
-                    if n_id not in completed_quests and quest_title not in completed_quests:
-                        if _quest_belongs_to_self(n_id):
+                    is_done = (n_id in completed_quests or quest_title in completed_quests)
+                    is_active = (n_id in active_quests or quest_title in active_quests)
+                    if not is_done:
+                        if is_active and _quest_belongs_to_self(n_id):
+                            active_nodes.add(n_id)
+                        elif not has_active_main_quest and _quest_belongs_to_self(n_id):
                             active_nodes.add(n_id)
         else:
-            # World NPCs are only allowed Tip and Gossip (plus Greeting)
+            # World NPCs are only for Save, Trade, Gossip and Tips (no main Next Petrol quests)
             mandatory_nodes = {"greeting", "tips", "lore_branch"}
             active_nodes = mandatory_nodes.union(
                 f for f in self.dialog_flags
@@ -299,7 +324,7 @@ class NPCDialog:
                 ]
                 if story_starters:
                     weights = [int(o.get('priority', 100)) for o in story_starters]
-                    chosen_story = random.choices(story_starters, weights=weights, k=1)[0].copy() 
+                    chosen_story = random.choices(weights, weights=weights, k=1)[0].copy() if False else random.choice(story_starters).copy()
                     chosen_story['priority'] = 1000  
                     options.append(chosen_story)
                     
@@ -320,23 +345,191 @@ class NPCDialog:
                     c_opt = opt.copy()
                     c_opt['priority'] = c_opt.get('priority', 90)
                     options.append(c_opt)
-            
-        inv_str = ", ".join([i.name for i in self.inventory]) if self.inventory else "nothing"
-        cloth_str = ", ".join([i.name for i in self.clothes.values()]) if self.clothes else "ragged clothes"
+
+        dynamic_opt_to_inject = self._resolve_dynamic_quest_option(
+            has_active_dynamic_quest, active_quests, completed_quests, quest_assignments, player_has_item
+        )
+        if dynamic_opt_to_inject:
+            options.append(dynamic_opt_to_inject)
+
+        inv_str = ", ".join([tr('item', i.name) for i in self.inventory]) if self.inventory else tr('dialog', "nothing")
+        cloth_str = ", ".join([tr('cloth', i.name) if tr('cloth', i.name) != i.name else tr('item', i.name) for i in self.clothes.values()]) if self.clothes else tr('dialog', "ragged clothes")
         
         for opt in options:
             npc_name_str = getattr(self, 'name', 'Survivor')
             if opt.get('q'):
-                opt['q'] = opt['q'].replace('[NPC_NAME_HERE]', npc_name_str)
+                raw_q = opt['q']
+                tr_q = tr('dialog', raw_q)
+                opt['q'] = tr_q.replace('[NPC_NAME_HERE]', npc_name_str)
             if opt.get('a'):
-                opt['a'] = opt['a'].replace('[inventory_list]', inv_str)
-                opt['a'] = opt['a'].replace('[clothes_list]', cloth_str)
-                opt['a'] = opt['a'].replace('[NPC_NAME_HERE]', npc_name_str)
+                raw_a = opt['a']
+                tr_a = tr('dialog', raw_a)
+                opt['a'] = tr_a.replace('[inventory_list]', inv_str).replace('[clothes_list]', cloth_str).replace('[NPC_NAME_HERE]', npc_name_str)
             if opt.get('tip'):
-                opt['tip'] = opt['tip'].replace('[NPC_NAME_HERE]', npc_name_str)
+                raw_tip = opt['tip']
+                tr_tip = tr('dialog', raw_tip)
+                if tr_tip == raw_tip:
+                    tr_tip = tr('quest', raw_tip)
+                opt['tip'] = tr_tip.replace('[NPC_NAME_HERE]', npc_name_str)
                 
         options.sort(key=lambda x: int(x.get('priority', 100)), reverse=True)
         return options
+
+    def _resolve_dynamic_quest_option(self, has_active_dynamic, active_quests, completed_quests, quest_assignments, player_has_item_func):
+        """Builds or manages the single active Unexpected side quest option for this NPC."""
+        from core.entities.item.item_data import ITEM_TEMPLATES
+        from core.data.progression_loader import PROGRESSION_CONFIG
+
+        # 1. If player has an active Unexpected quest, check if it belongs to this NPC for turn-in
+        if has_active_dynamic:
+            active_dyn_id = next((q for q in active_quests if str(q).startswith("Unexpected:") and q not in completed_quests), None)
+            if active_dyn_id:
+                info = quest_assignments.get(active_dyn_id, {})
+                assigned_id = info.get('npc_id')
+                assigned_name = info.get('npc_name')
+                my_id = getattr(self, 'id', None)
+                my_name = getattr(self, 'name', None)
+
+                belongs = False
+                if assigned_id and my_id and assigned_id == my_id:
+                    belongs = True
+                elif assigned_name and my_name and assigned_name == my_name:
+                    belongs = True
+                elif not assigned_id and not assigned_name:
+                    belongs = True
+
+                if belongs:
+                    req_item = info.get('req_item') or info.get('item') or active_dyn_id[11:].strip()
+                    award_item = info.get('award_item') or req_item
+                    attr_name = info.get('attr', 'lucky')
+
+                    # CRITICAL: ONLY display turn-in option if player actually carries the item!
+                    if not player_has_item_func(req_item):
+                        return None
+
+                    template_turn_in = None
+                    for tmpl in getattr(NPCDialog, 'DYNAMIC_QUEST_TEMPLATES', []):
+                        for sub in tmpl.get('options', []):
+                            if sub.get('stage') == 'turn_in':
+                                template_turn_in = sub
+                                break
+                        if template_turn_in:
+                            break
+
+                    raw_q = template_turn_in.get('player_question', "")
+                    raw_a = template_turn_in.get('npc_answer', "")
+                    tip_txt = template_turn_in.get('tip', "")
+
+                    q_txt = tr('dialog', raw_q)
+                    a_txt = tr('dialog', raw_a).replace('[RANDOM_AWARD_ITEM_NAME]', tr('item', award_item)).replace('[RANDOM_ITEM_NAME]', tr('item', req_item))
+
+                    return {
+                        'q': q_txt,
+                        'a': a_txt,
+                        'stage': 'turn_in',
+                        'req_item': f"[{req_item}]",
+                        'rqst_item': f"[{req_item}]",
+                        'award_item': f"[{award_item}, Money WBRL:50]",
+                        'gain_xp': f"[{attr_name}:10]",
+                        'complete_flag': active_dyn_id,
+                        'node_id': active_dyn_id,
+                        'dialog_type': 'once',
+                        'priority': 1100,
+                        'tip': tip_txt
+                    }
+            return None
+
+        # 2. Player has 0 active Unexpected quests: offer a new one!
+        if not getattr(NPCDialog, 'DYNAMIC_QUEST_TEMPLATES', []):
+            return None
+
+        template_offer = None
+        for tmpl in NPCDialog.DYNAMIC_QUEST_TEMPLATES:
+            for sub in tmpl.get('options', []):
+                if sub.get('stage') == 'offer':
+                    template_offer = sub
+                    break
+            if template_offer:
+                break
+
+        if not template_offer:
+            return None
+
+        # Retrieve or generate the persistent offered quest item for this NPC
+        if not hasattr(self, '_offered_dynamic_quest') or not self._offered_dynamic_quest:
+            candidate_items = [
+                name for name, d in ITEM_TEMPLATES.items()
+                if not name.startswith("Empty") and not name.endswith(" on")
+                and d.get('type') not in ('currency', 'quest', 'maptile', 'maptile_container', 'vehicle','cloth')
+                and d.get('spawn_chance', 1.0) > 0
+                and not d.get('liquid', False)
+            ]
+
+            uncompleted_candidates = [it for it in candidate_items if f"Unexpected: {it}" not in completed_quests]
+            if uncompleted_candidates:
+                candidate_items = uncompleted_candidates
+
+            # 1. Select the required item [RANDOM_ITEM_NAME]
+            req_item = random.choice(candidate_items)
+            req_type = ITEM_TEMPLATES.get(req_item, {}).get('type')
+
+            # 2. Select award item [RANDOM_AWARD_ITEM_NAME] (must be SAME type, but DIFFERENT item)
+            same_type_candidates = [
+                name for name, d in ITEM_TEMPLATES.items()
+                if d.get('type') == req_type
+                and name != req_item
+                and not name.startswith("Empty") and not name.endswith(" on")
+                and d.get('type') not in ('currency', 'quest', 'maptile', 'maptile_container', 'cloth','vehicle')
+                and d.get('spawn_chance', 1.0) > 0
+                and not d.get('liquid', False)
+            ]
+
+            if same_type_candidates:
+                award_item = random.choice(same_type_candidates)
+            else:
+                other_candidates = [name for name in candidate_items if name != req_item]
+                award_item = random.choice(other_candidates) if other_candidates else req_item
+
+            attrs = list(getattr(PROGRESSION_CONFIG, 'attributes', {}).keys()) or ['lucky', 'strength', 'fitness', 'agility', 'intelligence']
+            rand_attr = random.choice(attrs)
+
+            self._offered_dynamic_quest = {
+                'req_item': req_item,
+                'award_item': award_item,
+                'attr': rand_attr
+            }
+
+        dyn_data = self._offered_dynamic_quest
+        req_item = dyn_data['req_item']
+        award_item = dyn_data['award_item']
+        rand_attr = dyn_data['attr']
+        dyn_id = f"Unexpected: {req_item}"
+
+        if dyn_id in completed_quests:
+            return None
+
+        raw_q = template_offer.get('player_question', "")
+        raw_a = template_offer.get('npc_answer', "")
+
+        q_txt = tr('dialog', raw_q)
+        a_txt = tr('dialog', raw_a).replace('[RANDOM_ITEM_NAME]', tr('item', req_item))
+
+        return {
+            'q': q_txt,
+            'a': a_txt,
+            'stage': 'offer',
+            'unlock_flag': dyn_id,
+            'node_id': dyn_id,
+            'dialog_type': 'once',
+            'priority': 100,
+            'gain_xp': '[lucky:1]',
+            'dynamic_payload': {
+                'req_item': req_item,
+                'award_item': award_item,
+                'item': req_item,
+                'attr': rand_attr
+            }
+        }
 
     def unlock_node(self, node_id):
         if node_id:

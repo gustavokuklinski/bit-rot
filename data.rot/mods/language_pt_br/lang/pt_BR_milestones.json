@@ -1,0 +1,169 @@
+{
+  "language": {
+    "name": "pt_BR",
+    "milestones": [
+      {
+        "type": "kill",
+        "entity": "zombie",
+        "name": "#0001 Rotter",
+        "translation_name": "#0001 Rotter",
+        "number": 1,
+        "message": "First Blood!",
+        "translation_message": "Primeiro Sangue!"
+      },
+      {
+        "type": "kill",
+        "entity": "zombie",
+        "name": "#0010 Rotter",
+        "translation_name": "#0010 Rotter",
+        "number": 10,
+        "message": "0010 rotters died!",
+        "translation_message": "0010 rotters morreram!"
+      },
+      {
+        "type": "kill",
+        "entity": "zombie",
+        "name": "#0020 Rotter",
+        "translation_name": "#0020 Rotter",
+        "number": 20,
+        "message": "0020 rotters died!",
+        "translation_message": "0020 rotters morreram!"
+      },
+      {
+        "type": "kill",
+        "entity": "zombie",
+        "name": "#0050 Rotter",
+        "translation_name": "#0050 Rotter",
+        "number": 50,
+        "message": "0050 rotters died!",
+        "translation_message": "0050 rotters morreram!"
+      },
+      {
+        "type": "kill",
+        "entity": "zombie",
+        "name": "#0100 Rotter",
+        "translation_name": "#0100 Rotter",
+        "number": 100,
+        "message": "0100 rotters died!",
+        "translation_message": "0100 rotters morreram!"
+      },
+      {
+        "type": "kill",
+        "entity": "zombie",
+        "name": "#0200 Rotter",
+        "translation_name": "#0200 Rotter",
+        "number": 200,
+        "message": "0200 rotters died!",
+        "translation_message": "0200 rotters morreram!"
+      },
+      {
+        "type": "kill",
+        "entity": "zombie",
+        "name": "#0500 Rotter",
+        "translation_name": "#0500 Rotter",
+        "number": 500,
+        "message": "0500 rotters died!",
+        "translation_message": "0500 rotters morreram!"
+      },
+      {
+        "type": "kill",
+        "entity": "zombie",
+        "name": "#1000 Rotter",
+        "translation_name": "#1000 Rotter",
+        "number": 1000,
+        "message": "1000 rotters died!",
+        "translation_message": "1000 rotters morreram!"
+      },
+      {
+        "type": "kill",
+        "entity": "hostile_npc",
+        "name": "Hostile",
+        "translation_name": "Hostil",
+        "number": 1,
+        "message": "Killed first hostile!",
+        "translation_message": "Matou o primeiro hostil!"
+      },
+      {
+        "type": "kill",
+        "entity": "animal",
+        "name": "Animal",
+        "translation_name": "Animal",
+        "number": 1,
+        "message": "Some animals can provide food or death!",
+        "translation_message": "Alguns animais podem fornecer comida ou morte!"
+      },
+      {
+        "type": "hit",
+        "entity": "static_npc",
+        "name": "Was it friendly?",
+        "translation_name": "Era amigável?",
+        "number": 1,
+        "message": "You hit a friend! It will become Hostile!",
+        "translation_message": "Você acertou um amigo! Ele se tornará Hostil!"
+      },
+      {
+        "type": "craft_craft",
+        "entity": "item",
+        "name": "The Builder",
+        "translation_name": "O Construtor",
+        "number": 1,
+        "message": "You made your first craft!",
+        "translation_message": "Você fez sua primeira criação!"
+      },
+      {
+        "type": "craft_repair",
+        "entity": "item",
+        "name": "The Fixer",
+        "translation_name": "O Reparador",
+        "number": 1,
+        "message": "You made your first repair!",
+        "translation_message": "Você fez seu primeiro reparo!"
+      },
+      {
+        "type": "craft_dismantle",
+        "entity": "item",
+        "name": "The Tweaker",
+        "translation_name": "O Desmontador",
+        "number": 1,
+        "message": "You made your first dismantle!",
+        "translation_message": "Você fez sua primeira desmontagem!"
+      },
+      {
+        "type": "days",
+        "entity": "world_day",
+        "number": 1,
+        "name": "First day alive",
+        "translation_name": "Primeiro dia vivo",
+        "message": "You survived your first day.",
+        "translation_message": "Você sobreviveu ao seu primeiro dia."
+      },
+      {
+        "type": "days",
+        "entity": "world_day",
+        "number": 7,
+        "name": "First week alive",
+        "translation_name": "Primeira semana vivo",
+        "message": "You survived your first week.",
+        "translation_message": "Você sobreviveu à sua primeira semana."
+      },
+      {
+        "type": "days",
+        "entity": "world_day",
+        "number": 31,
+        "name": "First month alive",
+        "translation_name": "Primeiro mês vivo",
+        "message": "You survived your first month.",
+        "translation_message": "Você sobreviveu ao seu primeiro mês."
+      },
+      {
+        "type": "days",
+        "entity": "world_day",
+        "number": 365,
+        "name": "First year alive",
+        "translation_name": "Primeiro ano vivo",
+        "message": "You survived your first year.",
+        "translation_message": "Você sobreviveu ao seu primeiro ano."
+      }
+    ]
+  }
+}

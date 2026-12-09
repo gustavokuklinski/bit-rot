@@ -121,12 +121,12 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
             self.is_friendly = False
         elif is_static or template_friendly or template_static:
             self.is_friendly = True
-            self.is_static = bool(template_static or is_static)
+            self.is_static = True
         else:
             self.is_friendly = False
             self.is_static = False
             
-        self.state = 'wandering' if not self.is_static else 'idle'
+        self.state = 'idle' if self.is_friendly else 'wandering'
 
         self.start_x = x
         self.start_y = y
@@ -449,21 +449,19 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         if getattr(self, 'is_friendly', False):
             self._separate_overlapping_npcs(game)
 
-        # Handle static friendly NPCs (storekeepers, quest givers, lobby survivors)
-        # Synchronize attack range from equipped weapon
-        weapon = getattr(self, 'equipped_weapon', None)
-        if weapon and getattr(weapon, 'item_type', '') == 'weapon_ranged':
-            self.attack_range = TILE_SIZE * 8
-        else:
-            self.attack_range = TILE_SIZE * 1.5
-
-        # Friendly NPCs (both static FNPCs and friendly roamers) kill nearby visible zombies and stay friendly
+        # Static friendly NPCs stay stopped at their spawn point (never wander or chase)
         if getattr(self, 'is_friendly', False):
-            self._update_friendly_behavior(game, current_time)
+            self.vx = 0
+            self.vy = 0
+            self.walk_anim_angle = 0
+            self.state = 'idle'
+            if game.player:
+                dx = game.player.rect.centerx - self.rect.centerx
+                dy = game.player.rect.centery - self.rect.centery
+                if math.hypot(dx, dy) < TILE_SIZE * 3:
+                    self.aim_angle = math.degrees(math.atan2(-dy, dx))
             if self.health_bar_timer > 0:
                 self.health_bar_timer -= game.dt_ms
-            if getattr(self, 'ranged_attack_timer', 0) > 0:
-                self.ranged_attack_timer = max(0.0, self.ranged_attack_timer - getattr(game, 'dt_mult', 1.0))
             return
 
         # --- HOSTILE NPC: Behaves exactly like a Zombie ---

@@ -52,7 +52,11 @@ def load_language(lang_code="pt_BR"):
         f"{lang_code}.json",
         f"{lang_code}_items.json",
         f"{lang_code}_clothes.json",
-        f"{lang_code}_traits.json"
+        f"{lang_code}_traits.json",
+        f"{lang_code}_milestones.json",
+        f"{lang_code}_npc_tips.json",
+        f"{lang_code}_npc_chat.json",
+        f"{lang_code}_quests.json"
     ]
 
     # Case-insensitive filename lookup in base lang_dir
@@ -91,7 +95,61 @@ def _normalize_tr_category(cat):
         return 'cloth'
     if cat == 'traits':
         return 'trait'
+    if cat == 'milestones':
+        return 'milestone'
+    if cat in ('quests', 'quest'):
+        return 'quest'
+    if cat in ('npc_tips', 'npc_chat', 'dialog', 'dialogs'):
+        return 'dialog'
     return cat
+
+def _parse_dialog_option_to_dict(opt):
+    q = opt.get('player_question') or opt.get('q')
+    tr_q = opt.get('translation_player_question') or opt.get('translation_q') or opt.get('translation_question')
+    a = opt.get('npc_answer') or opt.get('a')
+    tr_a = opt.get('translation_npc_answer') or opt.get('translation_a') or opt.get('translation_answer')
+    tip = opt.get('tip')
+    tr_tip = opt.get('translation_tip')
+
+    if q and tr_q:
+        translations.setdefault('dialog', {})[q] = str(tr_q)
+    if a and tr_a:
+        translations.setdefault('dialog', {})[a] = str(tr_a)
+    if tip and tr_tip:
+        translations.setdefault('dialog', {})[tip] = str(tr_tip)
+        translations.setdefault('quest', {})[tip] = str(tr_tip)
+        translations.setdefault('ui', {})[tip] = str(tr_tip)
+
+def _parse_quest_node_to_dict(q_node):
+    q_id = q_node.get('id')
+    tr_id = q_node.get('translation_id') or q_node.get('translation_name') or q_node.get('translation')
+    if q_id and tr_id:
+        translations.setdefault('quest', {})[q_id] = str(tr_id)
+        translations.setdefault('dialog', {})[q_id] = str(tr_id)
+        translations.setdefault('ui', {})[q_id] = str(tr_id)
+        if q_id.startswith("Quest:"):
+            short_id = q_id[6:].strip()
+            short_tr = str(tr_id)
+            if short_tr.startswith("Quest:") or short_tr.startswith("Missão:"):
+                short_tr = short_tr.split(":", 1)[1].strip()
+            translations.setdefault('quest', {})[short_id] = str(short_tr)
+            translations.setdefault('dialog', {})[short_id] = str(short_tr)
+            translations.setdefault('ui', {})[short_id] = str(short_tr)
+        elif q_id.startswith("Unexpected:"):
+            short_id = q_id[11:].strip()
+            short_tr = str(tr_id)
+            if short_tr.startswith("Unexpected:") or short_tr.startswith("Inesperado:"):
+                short_tr = short_tr.split(":", 1)[1].strip()
+            translations.setdefault('quest', {})[short_id] = str(short_tr)
+            translations.setdefault('dialog', {})[short_id] = str(short_tr)
+            translations.setdefault('ui', {})[short_id] = str(short_tr)
+
+    for opt in q_node.get('options', []) or []:
+        if isinstance(opt, dict):
+            if 'player_question' in opt or 'npc_answer' in opt:
+                _parse_dialog_option_to_dict(opt)
+            else:
+                _parse_quest_node_to_dict(opt)
 
 def _parse_json_to_dict(filepath):
     global translations
@@ -115,6 +173,54 @@ def _parse_json_to_dict(filepath):
 
         cat_hint = _normalize_tr_category(raw_cat)
 
+        # 1. Parse Milestones
+        if raw_cat == 'milestones' and isinstance(entries, list):
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                name = entry.get('name')
+                tr_name = entry.get('translation_name') or entry.get('translation')
+                msg = entry.get('message')
+                tr_msg = entry.get('translation_message')
+
+                if name and tr_name:
+                    translations.setdefault('milestone', {})[name] = str(tr_name)
+                    translations.setdefault('ui', {})[name] = str(tr_name)
+                if msg and tr_msg:
+                    translations.setdefault('milestone', {})[msg] = str(tr_msg)
+                    translations.setdefault('ui', {})[msg] = str(tr_msg)
+                    translations.setdefault('message', {})[msg] = str(tr_msg)
+            continue
+
+        # 2. Parse NPC Tips and NPC Chat
+        if raw_cat in ('npc_tips', 'npc_chat', 'dialog', 'dialogs') and isinstance(entries, list):
+            for node in entries:
+                if not isinstance(node, dict):
+                    continue
+                for opt in node.get('options', []) or []:
+                    if isinstance(opt, dict):
+                        _parse_dialog_option_to_dict(opt)
+            continue
+
+        # 3. Parse Quests
+        if raw_cat in ('quests', 'quest') and isinstance(entries, list):
+            for q_root in entries:
+                if not isinstance(q_root, dict):
+                    continue
+                # Process both static and dynamic quest templates
+                for key in ('options', 'dynamic_options'):
+                    nodes = q_root.get(key)
+                    if isinstance(nodes, list):
+                        for node in nodes:
+                            if isinstance(node, dict):
+                                _parse_quest_node_to_dict(node)
+                
+                # Also parse the root itself in case it's a single quest definition
+                if 'id' in q_root:
+                    _parse_quest_node_to_dict(q_root)
+            continue
+
+        # 4. Standard dictionaries and lists
         if isinstance(entries, dict):
             for k, v in entries.items():
                 if v is not None:
@@ -171,5 +277,13 @@ def tr(category, key):
                 translated_template = cat_dict.get(template_key)
                 if translated_template:
                     return formatter(match, translated_template)
+
+    # 3. Cross-category fallback for shared terms (dialog, quest, milestone, ui, message)
+    if category in ('dialog', 'quest', 'milestone', 'ui', 'message'):
+        for fallback_cat in ('dialog', 'quest', 'milestone', 'ui', 'message'):
+            if fallback_cat != category:
+                fallback_dict = translations.get(fallback_cat, {})
+                if key in fallback_dict:
+                    return fallback_dict[key]
 
     return key

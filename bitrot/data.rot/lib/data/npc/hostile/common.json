@@ -37,9 +37,9 @@
         "legs": null
       },
       "visuals": {
-        "center": "npc_zombie.png",
-        "left": "npc_zombie_left.png",
-        "right": "npc_zombie_right.png"
+        "center": "hostile/npc_hostile.png",
+        "left": "hostile/npc_hostile_left.png",
+        "right": "hostile/npc_hostile_right.png"
       },
       "loot": [
         { "item": "Rot Meat", "chance": 1.0 },

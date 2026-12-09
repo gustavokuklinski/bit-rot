@@ -1124,9 +1124,16 @@ def handle_mouse_down(game, event, mouse_pos):
                                                             return True
                                         return False
 
+                                    deducted = False
                                     for cand in candidate_names:
                                         if deduct_candidate(cand):
+                                            deducted = True
                                             break
+
+                                    # ABORT if player does not actually carry the required item
+                                    if not deducted:
+                                        display_message(game, f"{tr('msg', 'Missing required item:')} {clean_rqst}")
+                                        return
 
                                 award = opt.get('award_item')
                                 if award:
@@ -1179,27 +1186,41 @@ def handle_mouse_down(game, event, mouse_pos):
                                 unlock = opt.get('unlock_flag')
                                 opt_node_id = opt.get('node_id', '')
                                 is_offer_quest = (opt.get('stage') == 'offer' and str(opt_node_id).startswith("Quest:"))
-                                quest_unlock_key = unlock if (unlock and str(unlock).startswith("Quest:")) else (opt_node_id if is_offer_quest else None)
+                                is_offer_dynamic = (opt.get('stage') == 'offer' and str(opt_node_id).startswith("Unexpected:"))
+                                is_quest_offer = is_offer_quest or is_offer_dynamic
+                                quest_unlock_key = unlock if (unlock and (str(unlock).startswith("Quest:") or str(unlock).startswith("Unexpected:"))) else (opt_node_id if is_quest_offer else None)
 
                                 if unlock and npc:
                                     npc.unlock_node(unlock)
-                                elif is_offer_quest and npc:
+                                elif is_quest_offer and npc:
                                     npc.unlock_node(opt_node_id)
 
                                 if quest_unlock_key and npc:
                                     if not hasattr(game.player, 'quest_assignments'):
                                         game.player.quest_assignments = {}
                                     is_new_assignment = quest_unlock_key not in game.player.quest_assignments
-                                    game.player.quest_assignments[quest_unlock_key] = {
+
+                                    payload = opt.get('dynamic_payload', {})
+                                    assign_data = {
                                         'npc_id': getattr(npc, 'id', None),
                                         'npc_name': npc.name,
-                                        'saved': bool(getattr(npc, 'saved', False) or getattr(npc, 'is_at_lobby', False))
+                                        'saved': bool(getattr(npc, 'saved', False) or getattr(npc, 'is_at_lobby', False)),
+                                        'dynamic': bool(is_offer_dynamic or str(quest_unlock_key).startswith("Unexpected:"))
                                     }
-                                    if is_new_assignment or str(unlock).startswith("Quest:"):
+                                    assign_data.update(payload)
+                                    game.player.quest_assignments[quest_unlock_key] = assign_data
+
+                                    if is_new_assignment or str(unlock).startswith("Quest:") or str(unlock).startswith("Unexpected:"):
                                         from core.ui.notifications import add_notification
-                                        display_quest_name = str(quest_unlock_key)[6:].strip()
-                                        add_notification(game, tr('ui', 'New Quest!'), display_quest_name, target_tab='Quests')
-                                        display_message(game, f"{tr('msg', 'New Quest:')} {display_quest_name}")
+                                        if str(quest_unlock_key).startswith("Quest:"):
+                                            display_quest_name = str(quest_unlock_key)[6:].strip()
+                                        elif str(quest_unlock_key).startswith("Unexpected:"):
+                                            display_quest_name = str(quest_unlock_key)[11:].strip()
+                                        else:
+                                            display_quest_name = str(quest_unlock_key)
+                                        tr_q_name = tr('quest', display_quest_name)
+                                        add_notification(game, tr('ui', 'New Quest!'), tr_q_name, target_tab='Quests')
+                                        display_message(game, f"{tr('msg', 'New Quest:')} {tr_q_name}")
 
                                 complete = opt.get('complete_flag')
                                 if complete:
@@ -1221,8 +1242,9 @@ def handle_mouse_down(game, event, mouse_pos):
 
                                     from core.ui.notifications import add_notification
                                     display_quest_name = str(complete)[6:].strip() if str(complete).startswith("Quest:") else str(complete)
-                                    add_notification(game, tr('ui', 'Quest Completed!'), display_quest_name, target_tab='Quests')
-                                    display_message(game, f"{tr('msg', 'Quest Completed:')} {display_quest_name}")
+                                    tr_q_name = tr('quest', display_quest_name)
+                                    add_notification(game, tr('ui', 'Quest Completed!'), tr_q_name, target_tab='Quests')
+                                    display_message(game, f"{tr('msg', 'Quest Completed:')} {tr_q_name}")
 
                                 d_type = opt.get('dialog_type', '')
                                 if d_type == 'once':

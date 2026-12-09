@@ -246,8 +246,9 @@ def _award_and_assign_quest_on_npc_saved(game, npc):
 
         from core.ui.notifications import add_notification
         q_display = str(chosen_q)[6:].strip()
-        add_notification(game, tr('ui', 'New Quest Available!'), f"{npc.name}: {q_display}", target_tab='Quests', play_sound=False)
-        display_message(game, f"{npc.name} {tr('msg', 'has a new quest for you at the Lobby:')} {q_display}")
+        tr_q = tr('quest', q_display)
+        add_notification(game, tr('ui', 'New Quest Available!'), f"{npc.name}: {tr_q}", target_tab='Quests', play_sound=False)
+        display_message(game, f"{npc.name} {tr('msg', 'has a new quest for you at the Lobby:')} {tr_q}")
 
 def _teleport_npc_to_port(game, npc):
     h = len(game.map_data) if game.map_data else 0

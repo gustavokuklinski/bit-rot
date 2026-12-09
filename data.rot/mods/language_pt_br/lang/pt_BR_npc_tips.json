@@ -1,0 +1,89 @@
+{
+  "language": {
+    "name": "pt_BR",
+    "npc_tips": [
+      {
+        "id": "tips",
+        "options": [
+          {
+            "player_question": "How do I stay alive out here?",
+            "translation_player_question": "Como faço para ficar vivo por aqui?",
+            "npc_answer": "Here's a map. This may save you.",
+            "translation_npc_answer": "Aqui está um mapa. Isso pode salvar você.",
+            "priority": 10,
+            "gain_xp": "[lucky:25]",
+            "dialog_type": "once",
+            "award_item": "[Island Map]"
+          },
+          {
+            "player_question": "Any way to get around faster?",
+            "translation_player_question": "Alguma maneira de se locomover mais rápido?",
+            "npc_answer": "Exxoil left keys in all their jeeps. Same ignition. Corporate cost-cutting. Try these—they might work.",
+            "translation_npc_answer": "A Exxoil deixou chaves em todos os seus jipes. Mesma ignição. Corte de custos corporativo. Tente estas—elas podem funcionar.",
+            "priority": 10,
+            "req_level": "[lucky:3]",
+            "gain_xp": "[lucky:25]",
+            "dialog_type": "once",
+            "award_item": "[Car Key Jeep]"
+          },
+          {
+            "player_question": "The tool here looks like garbage!",
+            "translation_player_question": "A ferramenta aqui parece lixo!",
+            "npc_answer": "The main engineer of the island built everything from blueprints. You can scavenge for them or use old books and zines. I have one, take it...",
+            "translation_npc_answer": "O engenheiro principal da ilha construiu tudo a partir de projetos (blueprints). Você pode procurar por eles ou usar livros e fanzines antigos. Eu tenho um, pegue...",
+            "priority": 10,
+            "gain_xp": "[lucky:20]",
+            "dialog_type": "once",
+            "award_item": "[Blueprint]"
+          },
+          {
+            "player_question": "How can I craft something around here?",
+            "translation_player_question": "Como posso criar algo por aqui?",
+            "npc_answer": "You can find some magazines around and make some works.",
+            "translation_npc_answer": "Você pode encontrar algumas revistas por aí e fazer alguns trabalhos.",
+            "priority": 10,
+            "gain_xp": "[lucky:20]",
+            "dialog_type": "once"
+          },
+          {
+            "player_question": "Is there any way to communicate around?",
+            "translation_player_question": "Existe alguma forma de se comunicar por aqui?",
+            "npc_answer": "Use your mobile and check the radio! I think some people are still alive.",
+            "translation_npc_answer": "Use seu celular e verifique o rádio! Acho que algumas pessoas ainda estão vivas.",
+            "priority": 10,
+            "gain_xp": "[lucky:20]",
+            "dialog_type": "once"
+          },
+          {
+            "player_question": "If the world end, how can we survive here?",
+            "translation_player_question": "Se o mundo acabar, como podemos sobreviver aqui?",
+            "npc_answer": "You can try scavange and build your own home... but it's all shit! Try to find the heli or boat to leave!",
+            "translation_npc_answer": "Você pode tentar coletar recursos e construir sua própria casa... mas é tudo uma merda! Tente encontrar o helicóptero ou o barco para sair!",
+            "priority": 10,
+            "gain_xp": "[lucky:20]",
+            "dialog_type": "once"
+          },
+          {
+            "player_question": "I want to try to live in the small islands, they seen fine.",
+            "translation_player_question": "Quero tentar viver nas ilhas pequenas, elas parecem boas.",
+            "npc_answer": "Oh, sure. If you can get resources, build a shed. This may help you.",
+            "translation_npc_answer": "Ah, claro. Se você conseguir recursos, construa um galpão. Isso pode ajudar você.",
+            "priority": 10,
+            "award_item": "[Carpentary Builder]",
+            "req_level": "[lucky:2]",
+            "gain_xp": "[lucky:30]",
+            "dialog_type": "once"
+          },
+          {
+            "player_question": "Heard there're people around.",
+            "translation_player_question": "Ouvi dizer que há pessoas por perto.",
+            "npc_answer": "Yes, those who hide. I heard on radio they have a paralel economy, just walk with a charm and fuel.",
+            "translation_npc_answer": "Sim, aqueles que se escondem. Ouvi no rádio que eles têm uma economia paralela, apenas ande com um amuleto e combustível.",
+            "priority": 10,
+            "dialog_type": "once"
+          }
+        ]
+      }
+    ]
+  }
+}

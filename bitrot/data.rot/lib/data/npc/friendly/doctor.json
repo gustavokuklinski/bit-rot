@@ -25,9 +25,9 @@
         "legs": "Jeans Pants"
       },
       "visuals": {
-        "center": "player.png",
-        "left": "player_left.png",
-        "right": "player_right.png"
+        "center": "friendly/npc.png",
+        "left": "friendly/npc_left.png",
+        "right": "friendly/npc_right.png"
       },
       "loot": [
         { "item": "Kukaroach (Bit Rot publisher)", "chance": 0.1 },

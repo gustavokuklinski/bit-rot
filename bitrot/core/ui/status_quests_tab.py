@@ -179,7 +179,7 @@ class RecipeBookTooltipDummy:
 class QuestTooltipDummy:
     """Tooltip proxy showing quest name, current state, and mission objective."""
     def __init__(self, q_data):
-        self.name = tr('ui', q_data['name'])
+        self.name = tr('quest', q_data['name'])
         is_completed = q_data.get('is_completed', False)
         is_open = q_data.get('is_open', False)
 
@@ -211,8 +211,9 @@ class QuestTooltipDummy:
             header_label = tr('ui', 'In Progress') if is_open else (tr('ui', 'Task') if is_completed else tr('ui', 'Objective'))
             header_col = YELLOW if is_open else (GREEN if is_completed else WHITE)
             self.tooltip_lines.append([(f"{header_label}:", header_col)])
-            for line in str(tip_text).split('\n'):
-                self.tooltip_lines.append(f" {tr('ui', line)}")
+            tr_tip = tr('quest', tip_text)
+            for line in str(tr_tip).split('\n'):
+                self.tooltip_lines.append(f" {line}")
 
         self.tooltip_text = None
         self.item_type = None
@@ -229,7 +230,7 @@ class QuestTooltipDummy:
 class MilestoneTooltipDummy:
     """Tooltip proxy showing milestone title, status, and completion requirements."""
     def __init__(self, ms_data):
-        self.name = tr('ui', ms_data.get('name', 'Milestone'))
+        self.name = tr('milestone', ms_data.get('name', 'Milestone'))
         is_completed = ms_data.get('is_completed', False)
         status = 'Completed' if is_completed else 'Locked'
         status_color = GREEN if is_completed else GRAY_180
@@ -241,7 +242,7 @@ class MilestoneTooltipDummy:
 
         msg = ms_data.get('message', '')
         if msg:
-            self.tooltip_lines.append(tr('ui', msg))
+            self.tooltip_lines.append(tr('milestone', msg))
 
         target_num = ms_data.get('number', 1)
         cur_val = ms_data.get('current_val', 0)
@@ -273,13 +274,41 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
     completed_milestones = getattr(player, 'completed_milestones', [])
     milestone_progress = getattr(player, 'milestone_progress', {})
     known_recipes = getattr(player, 'known_recipes', [])
+
+    # Inject active and completed dynamic unexpected quests into the quest list
+    quest_assignments = getattr(player, 'quest_assignments', {})
+    dynamic_quest_ids = set()
+    for q_id in active_list:
+        if str(q_id).startswith("Unexpected:"):
+            dynamic_quest_ids.add(str(q_id))
+    for q_id in completed_list:
+        if str(q_id).startswith("Unexpected:"):
+            dynamic_quest_ids.add(str(q_id))
+
+    existing_node_ids = {q['node_id'] for q in quests}
+    for dyn_id in dynamic_quest_ids:
+        if dyn_id not in existing_node_ids:
+            info = quest_assignments.get(dyn_id, {})
+            clean_item_name = info.get('req_item') or dyn_id[11:].strip()
+            item_obj = Item.create_from_name(clean_item_name, spawn_loot=False)
+            assign_npc = info.get('npc_name', 'Survivor')
+            tip_msg = f"Find {clean_item_name} for {assign_npc}"
+            quests.append({
+                'node_id': dyn_id,
+                'name': dyn_id,
+                'rqst_item_name': clean_item_name,
+                'item_obj': item_obj,
+                'tip': tip_msg,
+                'complete_flag': dyn_id,
+                'saved': False,
+                'assign_npc': assign_npc
+            })
+            existing_node_ids.add(dyn_id)
     
     # 1. PROCESS QUESTS (All in one section; In-Progress=Yellow, Completed=Green, Locked=Gray)
     all_quests_display = []
     np_total = len(quests)
     np_comp = 0
-
-    quest_assignments = getattr(player, 'quest_assignments', {})
 
     for q in quests:
         is_completed = (

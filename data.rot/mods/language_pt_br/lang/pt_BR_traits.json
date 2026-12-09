@@ -63,6 +63,10 @@
                 "translation_trait": "Fazendeiro Amador"
             },
             {
+                "name": "Mercenary",
+                "translation_trait": "Mercenario"
+            },
+            {
                 "name": "Vaccine",
                 "translation_trait": "Vacina"
             },

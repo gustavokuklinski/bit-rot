@@ -1,0 +1,724 @@
+{
+  "language": {
+    "name": "pt_BR",
+    "npc_chat": [
+      {
+        "id": "greeting",
+        "options": [
+          {
+            "player_question": "Hello! How's it going?",
+            "translation_player_question": "Olá! Como vai?",
+            "npc_answer": "I just escaped with: [inventory_list]. You look like you've seen better days too. See, I have some good stuff here if you needed.",
+            "translation_npc_answer": "Acabei de escapar com: [inventory_list]. Você também parece que já viu dias melhores. Veja, tenho algumas coisas boas aqui se precisar.",
+            "priority": 50
+          }
+        ]
+      },
+      {
+        "id": "lore_branch",
+        "options": [
+          {
+            "player_question": "Where did the name Pox come from?",
+            "translation_player_question": "De onde veio o nome 'Pox'?",
+            "npc_answer": "Black dots first, then the bleeding. Some doc said 'the Pox' on live TV, and the name stuck better than the cure.",
+            "translation_npc_answer": "Primeiro as manchas pretas, depois o sangramento. Algum médico disse 'the Pox' na TV ao vivo, e o nome pegou melhor que a cura.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is the mainland really gone?",
+            "translation_player_question": "O continente realmente desapareceu?",
+            "npc_answer": "Gone? No. It's still there. It's just not ours anymore.",
+            "translation_npc_answer": "Desapareceu? Não. Ainda está lá. Só não é mais nosso.",
+            "priority": 10
+          },
+          {
+            "player_question": "What's a TIP, exactly?",
+            "translation_player_question": "O que é uma TIP, exatamente?",
+            "npc_answer": "Trade, Information, Passage. Or as we say here: Try, Improvise, Pray.",
+            "translation_npc_answer": "Comércio, Informação, Passagem. Ou como dizemos aqui: Tente, Improvise, Reze.",
+            "priority": 10
+          },
+          {
+            "player_question": "Do the bunkers have food?",
+            "translation_player_question": "Os bunkers têm comida?",
+            "npc_answer": "The good bunkers have food. The rest have a door and a smell.",
+            "translation_npc_answer": "Os bons bunkers têm comida. O resto tem uma porta e um cheiro.",
+            "priority": 10
+          },
+          {
+            "player_question": "Why would anyone buy islets?",
+            "translation_player_question": "Por que alguém compraria ilhotas?",
+            "npc_answer": "Cheap land, deep water, no neighbours. Rich people plan for taxes, not plagues.",
+            "translation_npc_answer": "Terra barata, águas profundas, sem vizinhos. Pessoas ricas planejam para impostos, não para pragas.",
+            "priority": 10
+          },
+          {
+            "player_question": "Who are Rosskrild and Silva?",
+            "translation_player_question": "Quem são Rosskrild e Silva?",
+            "npc_answer": "Money with legs. They bought the rocks we're standing on, then bet them on a cure.",
+            "translation_npc_answer": "Dinheiro com pernas. Eles compraram as rochas em que estamos pisando e depois as apostaram em uma cura.",
+            "priority": 10
+          },
+          {
+            "player_question": "And Exxoil and Gethulius?",
+            "translation_player_question": "E a Exxoil e a Gethulius?",
+            "npc_answer": "Two labs racing the same r-pox. Parallel research, they call it. Parallel panic, I call it.",
+            "translation_npc_answer": "Dois laboratórios correndo atrás da mesma r-pox. Pesquisa paralela, eles chamam. Pânico paralelo, eu chamo.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is r-pox the same as the Pox?",
+            "translation_player_question": "A r-pox é a mesma coisa que a Pox?",
+            "npc_answer": "The Pox, the r-pox, the rot. Same thing wearing different hats.",
+            "translation_npc_answer": "A Pox, a r-pox, a podridão. A mesma coisa usando chapéus diferentes.",
+            "priority": 10
+          },
+          {
+            "player_question": "Can I trust the radio?",
+            "translation_player_question": "Posso confiar no rádio?",
+            "npc_answer": "Half the frequencies lie, the other half scream. Learn the difference and you'll live a week longer.",
+            "translation_npc_answer": "Metade das frequências mente, a outra metade grita. Aprenda a diferença e você viverá uma semana a mais.",
+            "priority": 10
+          },
+          {
+            "player_question": "What about high level frequencies?",
+            "translation_player_question": "E as frequências de alto nível?",
+            "npc_answer": "You need rank, a code, or a very patient friend with a soldering iron.",
+            "translation_npc_answer": "Você precisa de patente, um código ou um amigo muito paciente com um ferro de solda.",
+            "priority": 10
+          },
+          {
+            "player_question": "How do I get cartographies?",
+            "translation_player_question": "Como consigo cartografias?",
+            "npc_answer": "Boats, dead sailors, and one guy in a shack who draws maps from memory. Take your pick.",
+            "translation_npc_answer": "Barcos, marinheiros mortos e um cara em uma cabana que desenha mapas de memória. Escolha o seu.",
+            "priority": 10
+          },
+          {
+            "player_question": "Why did the boats stop?",
+            "translation_player_question": "Por que os barcos pararam?",
+            "npc_answer": "Fuel, fear, and the horde on the dock. In that order.",
+            "translation_npc_answer": "Combustível, medo e a horda no cais. Nessa ordem.",
+            "priority": 10
+          },
+          {
+            "player_question": "Carnival really did it?",
+            "translation_player_question": "O Carnaval realmente fez isso?",
+            "npc_answer": "Millions of sweating bodies, one virus. It was a party the Pox never left.",
+            "translation_npc_answer": "Milhões de corpos suando, um vírus. Foi uma festa da qual a Pox nunca saiu.",
+            "priority": 10
+          },
+          {
+            "player_question": "Was there a lockdown?",
+            "translation_player_question": "Houve um lockdown?",
+            "npc_answer": "On paper. Beautiful paper. Three days later Rio was smoke and sirens.",
+            "translation_npc_answer": "No papel. Um belo papel. Três dias depois, o Rio era fumaça e sirenes.",
+            "priority": 10
+          },
+          {
+            "player_question": "Bleeding from black dots?",
+            "translation_player_question": "Sangramento das manchas pretas?",
+            "npc_answer": "First the dots. Then the bleeding. Then the quiet. The quiet is the worst part.",
+            "translation_npc_answer": "Primeiro as manchas. Depois o sangramento. Depois o silêncio. O silêncio é a pior parte.",
+            "priority": 10
+          },
+          {
+            "player_question": "What's the mid-ocean ridge?",
+            "translation_player_question": "O que é a dorsal oceânica?",
+            "npc_answer": "A mountain range under the water. The rich bought the peaks. Now the peaks are islands.",
+            "translation_npc_answer": "Uma cadeia de montanhas debaixo d'água. Os ricos compraram os picos. Agora os picos são ilhas.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any safe shore out there?",
+            "translation_player_question": "Alguma costa segura por aí?",
+            "npc_answer": "Sand shores everywhere. Safe ones? That's a different question.",
+            "translation_npc_answer": "Costas de areia por toda parte. Costas seguras? Essa é outra pergunta.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any vehicle advice?",
+            "translation_player_question": "Algum conselho sobre veículos?",
+            "npc_answer": "Find wheels. Anything with wheels. A cart is a vehicle if you believe hard enough.",
+            "translation_npc_answer": "Encontre rodas. Qualquer coisa com rodas. Um carrinho é um veículo se você acreditar o suficiente.",
+            "priority": 10
+          },
+          {
+            "player_question": "Are caves safe?",
+            "translation_player_question": "As cavernas são seguras?",
+            "npc_answer": "Caves are dark, dry, and quiet. Two of those are good.",
+            "translation_npc_answer": "Cavernas são escuras, secas e silenciosas. Duas dessas são boas.",
+            "priority": 10
+          },
+          {
+            "player_question": "Where's the closest bunker?",
+            "translation_player_question": "Onde fica o bunker mais próximo?",
+            "npc_answer": "Follow the chatter. If the chatter stops, don't follow anymore.",
+            "translation_npc_answer": "Siga a conversa no rádio. Se a conversa parar, não siga mais.",
+            "priority": 10
+          },
+          {
+            "player_question": "Can you get me to the boat?",
+            "translation_player_question": "Você pode me levar até o barco?",
+            "npc_answer": "If you get me to the boat, we both win. That's the whole deal.",
+            "translation_npc_answer": "Se você me levar até o barco, nós dois ganhamos. Esse é o acordo.",
+            "priority": 10
+          },
+          {
+            "player_question": "Rotters with weapons?",
+            "translation_player_question": "Rotters com armas?",
+            "npc_answer": "Infected, armed, and dancing their last dance. Stay out of the dance.",
+            "translation_npc_answer": "Infectados, armados e dançando sua última dança. Fique fora da dança.",
+            "priority": 10
+          },
+          {
+            "player_question": "Why don't rotters attack the infected?",
+            "translation_player_question": "Por que os rotters não atacam os infectados?",
+            "npc_answer": "They smell their own. That's why some people wear the smell. Camouflage, until it isn't.",
+            "translation_npc_answer": "Eles sentem o cheiro dos seus. É por isso que algumas pessoas usam esse cheiro. Camuflagem, até deixar de ser.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is camouflage smart?",
+            "translation_player_question": "A camuflagem é inteligente?",
+            "npc_answer": "Smart until you die of it. Then it's just a coffin you walk around in.",
+            "translation_npc_answer": "Inteligente até você morrer por causa dela. Então é apenas um caixão no qual você anda.",
+            "priority": 10
+          },
+          {
+            "player_question": "Rio quarantine?",
+            "translation_player_question": "Quarentena do Rio?",
+            "npc_answer": "Quarantined, sealed, and forgotten. We're a footnote in the middle of the Atlantic.",
+            "translation_npc_answer": "Quarentenado, selado e esquecido. Somos uma nota de rodapé no meio do Atlântico.",
+            "priority": 10
+          },
+          {
+            "player_question": "Are we lost?",
+            "translation_player_question": "Estamos perdidos?",
+            "npc_answer": "Lost implies someone's looking. We're misplaced.",
+            "translation_npc_answer": "Perdido implica que alguém está procurando. Estamos deslocados.",
+            "priority": 10
+          },
+          {
+            "player_question": "How big is the archipelago really?",
+            "translation_player_question": "Qual é o tamanho real do arquipélago?",
+            "npc_answer": "Big enough that nobody agrees on the count. Small enough that everyone hears the same gunshots.",
+            "translation_npc_answer": "Grande o suficiente para que ninguém concorde com a contagem. Pequeno o suficiente para que todos ouçam os mesmos tiros.",
+            "priority": 10
+          },
+          {
+            "player_question": "Heard about GTH-42?",
+            "translation_player_question": "Ouviu falar do GTH-42?",
+            "npc_answer": "Blackout. Locked out. A heli, then gunshots. Then nothing but static.",
+            "translation_npc_answer": "Apagão. Bloqueado. Um helicóptero, depois tiros. Depois, apenas estática.",
+            "priority": 10
+          },
+          {
+            "player_question": "EXL-36 still operating?",
+            "translation_player_question": "O EXL-36 ainda está operando?",
+            "npc_answer": "We hear them. Faint, but alive. Faint is enough.",
+            "translation_npc_answer": "Nós os ouvimos. Fracos, mas vivos. Fraco é o suficiente.",
+            "priority": 10
+          },
+          {
+            "player_question": "Rescue boat to GTH-42?",
+            "translation_player_question": "Barco de resgate para o GTH-42?",
+            "npc_answer": "They sent one. Port's the meeting point. The horde's the problem.",
+            "translation_npc_answer": "Eles enviaram um. O porto é o ponto de encontro. A horda é o problema.",
+            "priority": 10
+          },
+          {
+            "player_question": "BNews says we're locked out.",
+            "translation_player_question": "A BNews diz que estamos bloqueados.",
+            "npc_answer": "BNews says a lot. BNews also says stay calm, which tells you how bad it is.",
+            "translation_npc_answer": "A BNews diz muita coisa. A BNews também diz para manter a calma, o que já diz o quão ruim está.",
+            "priority": 10
+          },
+          {
+            "player_question": "Should I stay indoors?",
+            "translation_player_question": "Devo ficar em ambientes fechados?",
+            "npc_answer": "Stay indoors, stay quiet. The horde follows noise, and the noise follows you.",
+            "translation_npc_answer": "Fique em ambientes fechados, fique em silêncio. A horda segue o barulho, e o barulho segue você.",
+            "priority": 10
+          },
+          {
+            "player_question": "Ration food?",
+            "translation_player_question": "Racionar comida?",
+            "npc_answer": "Half rations today, full stomach tomorrow. Maybe.",
+            "translation_npc_answer": "Meia ração hoje, estômago cheio amanhã. Talvez.",
+            "priority": 10
+          },
+          {
+            "player_question": "What if the horde passes?",
+            "translation_player_question": "E se a horda passar?",
+            "npc_answer": "Then you wait for the next horde. That's the job now.",
+            "translation_npc_answer": "Então você espera a próxima horda. Esse é o trabalho agora.",
+            "priority": 10
+          },
+          {
+            "player_question": "Do you believe we'll rebuild?",
+            "translation_player_question": "Você acredita que vamos reconstruir?",
+            "npc_answer": "I believe in saying it out loud. Keeps the hands steady.",
+            "translation_npc_answer": "Eu acredito em dizer isso em voz alta. Mantém as mãos firmes.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any god out here?",
+            "translation_player_question": "Algum deus por aqui?",
+            "npc_answer": "The static, maybe. It's the only thing that answers.",
+            "translation_npc_answer": "A estática, talvez. É a única coisa que responde.",
+            "priority": 10
+          },
+          {
+            "player_question": "Water first or food first?",
+            "translation_player_question": "Água primeiro ou comida primeiro?",
+            "npc_answer": "Water. You die in days without it, weeks with an empty stomach.",
+            "translation_npc_answer": "Água. Você morre em dias sem ela, semanas com o estômago vazio.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is the water safe?",
+            "translation_player_question": "A água é segura?",
+            "npc_answer": "Boil it. If you can't boil it, pray over it. Same result, better mood.",
+            "translation_npc_answer": "Ferva-a. Se não puder ferver, reze sobre ela. Mesmo resultado, melhor humor.",
+            "priority": 10
+          },
+          {
+            "player_question": "What do the dots look like?",
+            "translation_player_question": "Como são as manchas?",
+            "npc_answer": "Small, black, polite. They don't hurt at first. That's the trick.",
+            "translation_npc_answer": "Pequenas, pretas, educadas. Elas não doem no início. Essa é a armadilha.",
+            "priority": 10
+          },
+          {
+            "player_question": "How long until someone turns?",
+            "translation_player_question": "Quanto tempo até alguém se transformar?",
+            "npc_answer": "Hours. Sometimes less. Don't share a room with a maybe.",
+            "translation_npc_answer": "Horas. Às vezes menos. Não divida um quarto com um 'talvez'.",
+            "priority": 10
+          },
+          {
+            "player_question": "Do you trust the news?",
+            "translation_player_question": "Você confia nas notícias?",
+            "npc_answer": "I trust the static between the news. That's where the truth hides.",
+            "translation_npc_answer": "Eu confio na estática entre as notícias. É aí que a verdade se esconde.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any cure?",
+            "translation_player_question": "Alguma cura?",
+            "npc_answer": "Exxoil says maybe. Gethulius says maybe louder. Nobody says yes.",
+            "translation_npc_answer": "A Exxoil diz que talvez. A Gethulius diz que talvez mais alto. Ninguém diz sim.",
+            "priority": 10
+          },
+          {
+            "player_question": "Are the vaccines working?",
+            "translation_player_question": "As vacinas estão funcionando?",
+            "npc_answer": "They work until they don't. Long exposure and you're just a volunteer with a bandage.",
+            "translation_npc_answer": "Elas funcionam até não funcionarem mais. Exposição longa e você é apenas um voluntário com um curativo.",
+            "priority": 10
+          },
+          {
+            "player_question": "Why is everyone so calm?",
+            "translation_player_question": "Por que todo mundo está tão calmo?",
+            "npc_answer": "Nobody's calm. We're just tired of screaming.",
+            "translation_npc_answer": "Ninguém está calmo. Estamos apenas cansados de gritar.",
+            "priority": 10
+          },
+          {
+            "player_question": "What's the worst sound out here?",
+            "translation_player_question": "Qual é o pior som por aqui?",
+            "npc_answer": "A radio that goes quiet mid-sentence.",
+            "translation_npc_answer": "Um rádio que fica em silêncio no meio de uma frase.",
+            "priority": 10
+          },
+          {
+            "player_question": "And the best sound?",
+            "translation_player_question": "E o melhor som?",
+            "npc_answer": "A boat engine you didn't expect.",
+            "translation_npc_answer": "O motor de um barco que você não esperava.",
+            "priority": 10
+          },
+          {
+            "player_question": "Can I swim between islets?",
+            "translation_player_question": "Posso nadar entre as ilhotas?",
+            "npc_answer": "You can. The question is what swims with you.",
+            "translation_npc_answer": "Você pode. A questão é o que nada com você.",
+            "priority": 10
+          },
+          {
+            "player_question": "Sharks or rotters?",
+            "translation_player_question": "Tubarões ou rotters?",
+            "npc_answer": "Sharks are honest. Rotters lie about being dead.",
+            "translation_npc_answer": "Tubarões são honestos. Rotters mentem sobre estarem mortos.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any traders around?",
+            "translation_player_question": "Algum comerciante por perto?",
+            "npc_answer": "Plenty. Half sell maps, half sell the same map twice.",
+            "translation_npc_answer": "Vários. Metade vende mapas, metade vende o mesmo mapa duas vezes.",
+            "priority": 10
+          },
+          {
+            "player_question": "What do I trade?",
+            "translation_player_question": "O que eu troco?",
+            "npc_answer": "Bullets, batteries, bandages, and gossip. Gossip is the cheapest and worth the most.",
+            "translation_npc_answer": "Balas, baterias, bandagens e fofocas. Fofoca é a mais barata e vale mais.",
+            "priority": 10
+          },
+          {
+            "player_question": "Where do I sleep?",
+            "translation_player_question": "Onde eu durmo?",
+            "npc_answer": "High, dry, one entrance. Three things. Get all three and sleep.",
+            "translation_npc_answer": "Alto, seco, uma entrada. Três coisas. Consiga as três e durma.",
+            "priority": 10
+          },
+          {
+            "player_question": "Why one entrance?",
+            "translation_player_question": "Por que uma entrada?",
+            "npc_answer": "Rotters can't open doors, but they can lean on them until you're stupid.",
+            "translation_npc_answer": "Rotters não sabem abrir portas, mas podem se apoiar nelas até você enlouquecer.",
+            "priority": 10
+          },
+          {
+            "player_question": "Fire or no fire?",
+            "translation_player_question": "Fogueira ou sem fogueira?",
+            "npc_answer": "Cold and alive beats warm and surrounded.",
+            "translation_npc_answer": "Frio e vivo ganha de quente e cercado.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is the radio worth fixing?",
+            "translation_player_question": "Vale a pena consertar o rádio?",
+            "npc_answer": "The radio is the only thing worth fixing.",
+            "translation_npc_answer": "O rádio é a única coisa que vale a pena consertar.",
+            "priority": 10
+          },
+          {
+            "player_question": "How do I call for help?",
+            "translation_player_question": "Como peço ajuda?",
+            "npc_answer": "Say your location, say your name, say it three times. Then listen.",
+            "translation_npc_answer": "Diga sua localização, diga seu nome, diga três vezes. Depois escute.",
+            "priority": 10
+          },
+          {
+            "player_question": "Nobody answers.",
+            "translation_player_question": "Ninguém responde.",
+            "npc_answer": "Keep talking anyway. Somebody's always listening, even if they're scared.",
+            "translation_npc_answer": "Continue falando mesmo assim. Alguém está sempre ouvindo, mesmo que esteja com medo.",
+            "priority": 10
+          },
+          {
+            "player_question": "Heard gunshots last night.",
+            "translation_player_question": "Ouvi tiros noite passada.",
+            "npc_answer": "Everybody heard them. The question is who was shooting.",
+            "translation_npc_answer": "Todo mundo ouviu. A questão é quem estava atirando.",
+            "priority": 10
+          },
+          {
+            "player_question": "What about the soldiers?",
+            "translation_player_question": "E os soldados?",
+            "npc_answer": "Some are still soldiers. Some are just people with a uniform and a gun.",
+            "translation_npc_answer": "Alguns ainda são soldados. Alguns são apenas pessoas com um uniforme e uma arma.",
+            "priority": 10
+          },
+          {
+            "player_question": "Where's the government in all this?",
+            "translation_player_question": "Onde está o governo em tudo isso?",
+            "npc_answer": "There's a government somewhere. It sends memos. The memos are very brave.",
+            "translation_npc_answer": "Existe um governo em algum lugar. Ele envia memorandos. Os memorandos são muito corajosos.",
+            "priority": 10
+          },
+          {
+            "player_question": "Cost more than it saves?",
+            "translation_player_question": "Custa mais do que economiza?",
+            "npc_answer": "That's what the Council said about the whole archipelago. Then they charged us for the meeting.",
+            "translation_npc_answer": "Foi o que o Conselho disse sobre todo o arquipélago. Depois, nos cobraram pela reunião.",
+            "priority": 10
+          },
+          {
+            "player_question": "Rosskrild and Silva betting again?",
+            "translation_player_question": "Rosskrild e Silva apostando de novo?",
+            "npc_answer": "Betting a lot on resources. The resources were not consulted.",
+            "translation_npc_answer": "Apostando muito em recursos. Os recursos não foram consultados.",
+            "priority": 10
+          },
+          {
+            "player_question": "Why parallel research?",
+            "translation_player_question": "Por que pesquisa paralela?",
+            "npc_answer": "Because sharing means admitting the other lab might win.",
+            "translation_npc_answer": "Porque compartilhar significa admitir que o outro laboratório pode vencer.",
+            "priority": 10
+          },
+          {
+            "player_question": "Do the labs leak?",
+            "translation_player_question": "Os laboratórios vazam?",
+            "npc_answer": "Labs leak, fences get taller, reports get shorter.",
+            "translation_npc_answer": "Laboratórios vazam, cercas ficam mais altas, relatórios ficam mais curtos.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is the Pox airborne?",
+            "translation_player_question": "A Pox é transmitida pelo ar?",
+            "npc_answer": "Depends who you ask. The people who said no are quiet now.",
+            "translation_npc_answer": "Depende de quem você pergunta. As pessoas que disseram não estão em silêncio agora.",
+            "priority": 10
+          },
+          {
+            "player_question": "Can animals carry it?",
+            "translation_player_question": "Animais podem transmiti-la?",
+            "npc_answer": "Animals carry everything. That's what animals do.",
+            "translation_npc_answer": "Animais carregam tudo. Isso é o que animais fazem.",
+            "priority": 10
+          },
+          {
+            "player_question": "Do the rotters remember anything?",
+            "translation_player_question": "Os rotters lembram de algo?",
+            "npc_answer": "They remember doors. They remember the sound of a car.",
+            "translation_npc_answer": "Eles lembram de portas. Lembram do som de um carro.",
+            "priority": 10
+          },
+          {
+            "player_question": "Do they run?",
+            "translation_player_question": "Eles correm?",
+            "npc_answer": "Some shuffle. Some sprint. The sprinters are new and I hate them.",
+            "translation_npc_answer": "Alguns arrastam os pés. Outros correm. Os que correm são novos e eu os odeio.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any children out here?",
+            "translation_player_question": "Alguma criança por aqui?",
+            "npc_answer": "Yes. They adapt faster than us. It's the adults who keep dying of hope.",
+            "translation_npc_answer": "Sim. Elas se adaptam mais rápido que nós. São os adultos que continuam morrendo de esperança.",
+            "priority": 10
+          },
+          {
+            "player_question": "What do you miss most?",
+            "translation_player_question": "Do que você sente mais falta?",
+            "npc_answer": "Noise. Real noise. Crowds, traffic, someone arguing about football.",
+            "translation_npc_answer": "Barulho. Barulho de verdade. Multidões, trânsito, alguém discutindo sobre futebol.",
+            "priority": 10
+          },
+          {
+            "player_question": "Football still a thing?",
+            "translation_player_question": "Futebol ainda é uma coisa?",
+            "npc_answer": "On the radio, sometimes. Then the scores get weird because half the teams are gone.",
+            "translation_npc_answer": "No rádio, às vezes. Depois os placares ficam estranhos porque metade dos times sumiu.",
+            "priority": 10
+          },
+          {
+            "player_question": "What's a last resource infected?",
+            "translation_player_question": "O que é um infectado de último recurso?",
+            "npc_answer": "Someone we used up. They're turning rogue now. Turns out people don't like being a resource.",
+            "translation_npc_answer": "Alguém que nós usamos até o fim. Eles estão se tornando rebeldes agora. Acontece que as pessoas não gostam de ser um recurso.",
+            "priority": 10
+          },
+          {
+            "player_question": "Rogue infected?",
+            "translation_player_question": "Infectados rebeldes?",
+            "npc_answer": "Infected who stopped taking orders. The worst kind of employee.",
+            "translation_npc_answer": "Infectados que pararam de seguir ordens. O pior tipo de funcionário.",
+            "priority": 10
+          },
+          {
+            "player_question": "Should I trust strangers?",
+            "translation_player_question": "Devo confiar em estranhos?",
+            "npc_answer": "Trust them with directions. Not with your boat.",
+            "translation_npc_answer": "Confie neles para direções. Não com seu barco.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any rules out here?",
+            "translation_player_question": "Alguma regra por aqui?",
+            "npc_answer": "Three. Don't lie about bites. Don't waste water. Don't promise a rescue you can't make.",
+            "translation_npc_answer": "Três. Não minta sobre mordidas. Não desperdice água. Não prometa um resgate que não pode fazer.",
+            "priority": 10
+          },
+          {
+            "player_question": "What if I get bitten?",
+            "translation_player_question": "E se eu for mordido?",
+            "npc_answer": "Tell someone. Then decide what kind of person you want to be at the end.",
+            "translation_npc_answer": "Conte a alguém. Depois decida que tipo de pessoa você quer ser no final.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is there a cure in the caves?",
+            "translation_player_question": "Existe uma cura nas cavernas?",
+            "npc_answer": "There's a story about a cure in the caves. Stories are free and worth exactly that.",
+            "translation_npc_answer": "Há uma história sobre uma cura nas cavernas. Histórias são gratuitas e valem exatamente isso.",
+            "priority": 10
+          },
+          {
+            "player_question": "Why do people go to the bunkers?",
+            "translation_player_question": "Por que as pessoas vão para os bunkers?",
+            "npc_answer": "Because a locked door feels like a plan.",
+            "translation_npc_answer": "Porque uma porta trancada parece um plano.",
+            "priority": 10
+          },
+          {
+            "player_question": "Do the bunkers answer?",
+            "translation_player_question": "Os bunkers respondem?",
+            "npc_answer": "Sometimes. Sometimes they answer and you wish they hadn't.",
+            "translation_npc_answer": "Às vezes. Às vezes eles respondem e você deseja que não tivessem.",
+            "priority": 10
+          },
+          {
+            "player_question": "How far is the mainland?",
+            "translation_player_question": "Quão longe está o continente?",
+            "npc_answer": "Far enough that nobody swims home.",
+            "translation_npc_answer": "Longe o suficiente para que ninguém nade até em casa.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is the quarantine line still up?",
+            "translation_player_question": "A linha de quarentena ainda está de pé?",
+            "npc_answer": "The line is up. The people behind it aren't.",
+            "translation_npc_answer": "A linha está de pé. As pessoas atrás dela não.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any planes?",
+            "translation_player_question": "Algum avião?",
+            "npc_answer": "One, once. It flew over and didn't turn around.",
+            "translation_npc_answer": "Um, uma vez. Ele voou por cima e não deu meia-volta.",
+            "priority": 10
+          },
+          {
+            "player_question": "Helicopters?",
+            "translation_player_question": "Helicópteros?",
+            "npc_answer": "The heli at GTH-42 started this mess. I don't trust anything with rotors now.",
+            "translation_npc_answer": "O helicóptero no GTH-42 começou essa bagunça. Não confio em nada com rotores agora.",
+            "priority": 10
+          },
+          {
+            "player_question": "What's the ridge good for?",
+            "translation_player_question": "Para que serve a dorsal?",
+            "npc_answer": "Fishing, hiding, and arguing about whose rock it is.",
+            "translation_npc_answer": "Pesca, esconderijo e discutir de quem é a rocha.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is fishing safe?",
+            "translation_player_question": "A pesca é segura?",
+            "npc_answer": "Fish don't care about the Pox. Cook them anyway.",
+            "translation_npc_answer": "Peixes não ligam para a Pox. Cozinhe-os mesmo assim.",
+            "priority": 10
+          },
+          {
+            "player_question": "Salt water everywhere, huh?",
+            "translation_player_question": "Água salgada em toda parte, hein?",
+            "npc_answer": "All the water in the world and not a drop to drink.",
+            "translation_npc_answer": "Toda a água do mundo e nem uma gota para beber.",
+            "priority": 10
+          },
+          {
+            "player_question": "How do you keep sane?",
+            "translation_player_question": "Como você mantém a sanidade?",
+            "npc_answer": "Small jobs. Clean the radio, count the cans, patch the boat. Sanity is a chore list.",
+            "translation_npc_answer": "Pequenas tarefas. Limpe o rádio, conte as latas, remende o barco. Sanidade é uma lista de afazeres.",
+            "priority": 10
+          },
+          {
+            "player_question": "Do you sleep at night?",
+            "translation_player_question": "Você dorme à noite?",
+            "npc_answer": "I sleep at dawn. Nights belong to the horde now.",
+            "translation_npc_answer": "Eu durmo ao amanhecer. As noites pertencem à horda agora.",
+            "priority": 10
+          },
+          {
+            "player_question": "Worst mistake out here?",
+            "translation_player_question": "Pior erro por aqui?",
+            "npc_answer": "Lighting a fire on a beach because you felt lonely.",
+            "translation_npc_answer": "Acender uma fogueira na praia porque você se sentiu solitário.",
+            "priority": 10
+          },
+          {
+            "player_question": "Best decision out here?",
+            "translation_player_question": "Melhor decisão por aqui?",
+            "npc_answer": "Learning to shut up.",
+            "translation_npc_answer": "Aprender a ficar calado.",
+            "priority": 10
+          },
+          {
+            "player_question": "Why does the static sound like voices?",
+            "translation_player_question": "Por que a estática soa como vozes?",
+            "npc_answer": "Because you want it to. That's how the Pox gets you — through your own ears.",
+            "translation_npc_answer": "Porque você quer que soe. É assim que a Pox pega você — através dos seus próprios ouvidos.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is the static dangerous?",
+            "translation_player_question": "A estática é perigosa?",
+            "npc_answer": "Only when it's the last thing you hear before the gunshots.",
+            "translation_npc_answer": "Apenas quando é a última coisa que você ouve antes dos tiros.",
+            "priority": 10
+          },
+          {
+            "player_question": "GTH-42 locked out, anyone hear?",
+            "translation_player_question": "GTH-42 bloqueado, alguém ouviu?",
+            "npc_answer": "We all heard. The boat heard too. That's why it left early.",
+            "translation_npc_answer": "Todos nós ouvimos. O barco ouviu também. É por isso que ele saiu cedo.",
+            "priority": 10
+          },
+          {
+            "player_question": "Rescue boat at the port?",
+            "translation_player_question": "Barco de resgate no porto?",
+            "npc_answer": "If you can hear this, go to the port. Quiet. Now.",
+            "translation_npc_answer": "Se você pode ouvir isso, vá para o porto. Em silêncio. Agora.",
+            "priority": 10
+          },
+          {
+            "player_question": "Will they come back for us?",
+            "translation_player_question": "Eles voltarão por nós?",
+            "npc_answer": "They came once. That's more than most islands get.",
+            "translation_npc_answer": "Eles vieram uma vez. Isso é mais do que a maioria das ilhas recebe.",
+            "priority": 10
+          },
+          {
+            "player_question": "What if the boat leaves?",
+            "translation_player_question": "E se o barco partir?",
+            "npc_answer": "Wave. Then start walking. Then start planning.",
+            "translation_npc_answer": "Acene. Depois comece a caminhar. Depois comece a planejar.",
+            "priority": 10
+          },
+          {
+            "player_question": "Is it worth staying?",
+            "translation_player_question": "Vale a pena ficar?",
+            "npc_answer": "Worth is a rich man's word. Ask if it's survivable.",
+            "translation_npc_answer": "'Vale a pena' é uma palavra de homem rico. Pergunte se é sobrevivível.",
+            "priority": 10
+          },
+          {
+            "player_question": "Any hope?",
+            "translation_player_question": "Alguma esperança?",
+            "npc_answer": "Hope is a ration. Spend it slow.",
+            "translation_npc_answer": "Esperança é uma ração. Gaste-a devagar.",
+            "priority": 10
+          },
+          {
+            "player_question": "What's your name?",
+            "translation_player_question": "Qual é o seu nome?",
+            "npc_answer": "Names get people killed out here. Call me the voice on the radio.",
+            "translation_npc_answer": "Nomes matam pessoas por aqui. Me chame de 'a voz no rádio'.",
+            "priority": 10
+          },
+          {
+            "player_question": "Will you remember me?",
+            "translation_player_question": "Você vai se lembrar de mim?",
+            "npc_answer": "I'll remember your call sign. That's the closest thing to a grave we have.",
+            "translation_npc_answer": "Vou lembrar do seu indicativo de chamada. É o mais próximo de uma lápide que temos.",
+            "priority": 10
+          },
+          {
+            "player_question": "Anything else I should know?",
+            "translation_player_question": "Mais alguma coisa que eu deva saber?",
+            "npc_answer": "Keep strong, survivor. We will rebuild — after the horde passes, after the static clears, after the boat.",
+            "translation_npc_answer": "Mantenha-se forte, sobrevivente. Nós vamos reconstruir — depois que a horda passar, depois que a estática limpar, depois do barco.",
+            "priority": 10
+          }
+        ]
+      }
+    ]
+  }
+}

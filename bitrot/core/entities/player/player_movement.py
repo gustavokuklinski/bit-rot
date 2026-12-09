@@ -599,55 +599,6 @@ class PlayerMovement:
                 if getattr(e, 'is_friendly', False) and not getattr(e, 'is_dead', False):
                     friendly_npcs.append(e)
 
-            initially_inside_fnpc = {
-                id(e) for e in friendly_npcs if self.rect.colliderect(e.rect.inflate(-4, -4))
-            }
-
-            if not hasattr(self, '_fnpc_push_frames'):
-                self._fnpc_push_frames = {}
-
-            nearby_fnpc_ids = {
-                id(e) for e in friendly_npcs if self.rect.inflate(8, 8).colliderect(e.rect)
-            }
-            for fid in list(self._fnpc_push_frames.keys()):
-                if fid not in nearby_fnpc_ids:
-                    del self._fnpc_push_frames[fid]
-
-            passable_fnpcs = set(initially_inside_fnpc)
-            pushed_this_frame = set()
-
-            def _apply_fnpc_push(fnpc):
-                fid = id(fnpc)
-                if fid in pushed_this_frame:
-                    return
-                pushed_this_frame.add(fid)
-
-                self._fnpc_push_frames[fid] = self._fnpc_push_frames.get(fid, 0) + 1
-                if getattr(fnpc, '_push_blocked', False) or self._fnpc_push_frames[fid] >= 10:
-                    passable_fnpcs.add(fid)
-
-                dx = fnpc.rect.centerx - self.rect.centerx
-                dy = fnpc.rect.centery - self.rect.centery
-                dist = math.hypot(dx, dy)
-                if dist > 0.001:
-                    nx, ny = dx / dist, dy / dist
-                else:
-                    v_mag = math.hypot(self.vx, self.vy)
-                    if v_mag > 0.001:
-                        nx, ny = self.vx / v_mag, self.vy / v_mag
-                    else:
-                        nx, ny = random.choice([(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)])
-                push_power = 2.0
-                if not hasattr(fnpc, 'knockback_velocity') or isinstance(fnpc.knockback_velocity, tuple):
-                    fnpc.knockback_velocity = [0.0, 0.0]
-                fnpc.knockback_velocity[0] += nx * push_power
-                fnpc.knockback_velocity[1] += ny * push_power
-                kb_mag = math.hypot(fnpc.knockback_velocity[0], fnpc.knockback_velocity[1])
-                if kb_mag > 3.5:
-                    fnpc.knockback_velocity[0] = (fnpc.knockback_velocity[0] / kb_mag) * 3.5
-                    fnpc.knockback_velocity[1] = (fnpc.knockback_velocity[1] / kb_mag) * 3.5
-                fnpc.knockback_timer = max(getattr(fnpc, 'knockback_timer', 0), 120)
-
             def check_collision(rect_check):
                 indices = rect_check.collidelistall(obstacles)
 
@@ -663,26 +614,21 @@ class PlayerMovement:
                     else:
                         return 'tile'
 
+                # Friendly NPC mask collision: uses exact pixel mask overlap, preventing invisible square barriers
                 for fnpc in friendly_npcs:
-                    fid = id(fnpc)
-                    if fid in passable_fnpcs:
-                        continue
-                    if rect_check.colliderect(fnpc.rect.inflate(-4, -4)):
-                        if self.vx != 0 or self.vy != 0:
-                            _apply_fnpc_push(fnpc)
-                            if fid in passable_fnpcs:
-                                continue
-                        return 'tile'
+                    if rect_check.colliderect(fnpc.rect):
+                        if getattr(self, 'mask', None) and getattr(fnpc, 'mask', None):
+                            offset = (fnpc.rect.x - rect_check.x, fnpc.rect.y - rect_check.y)
+                            if self.mask.overlap(fnpc.mask, offset):
+                                return 'fnpc'
+                        else:
+                            return 'fnpc'
                 return None
 
             is_player_moving = (self.vx != 0 or self.vy != 0)
             for entity in entities:
                 if not getattr(entity, 'is_dead', False) and self.rect.colliderect(entity.rect):
-                    is_fnpc = getattr(entity, 'is_friendly', False)
-                    if is_fnpc:
-                        if is_player_moving or self.rect.colliderect(entity.rect.inflate(-4, -4)):
-                            speed_mult = min(speed_mult, 0.20)
-                            _apply_fnpc_push(entity)
+                    if getattr(entity, 'is_friendly', False):
                         continue
 
                     if hasattr(self, 'mask') and hasattr(entity, 'mask') and self.mask and entity.mask:

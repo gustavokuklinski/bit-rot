@@ -9,9 +9,7 @@ class NPCGraphics:
     def load_sprite(self, sprite_file):
         if not sprite_file: return None
         candidates = [
-            os.path.join(SPRITE_PATH, "player", sprite_file),
-            os.path.join(SPRITE_PATH, sprite_file),
-            os.path.join(SPRITE_PATH, "zombie", sprite_file)
+            os.path.join(SPRITE_PATH, "npc", sprite_file)
         ]
         for path in candidates:
             if os.path.exists(path):
