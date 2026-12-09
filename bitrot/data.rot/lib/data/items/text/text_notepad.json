@@ -1,0 +1,17 @@
+{
+    "item": {
+        "name": "Notepad",
+        "type": "text",
+        "tip": "Use to write",
+        "properties": {
+            "sprite": "text/text_notepad.png",
+            "text": {
+                "write": true,
+                "lenght": 2048
+            }
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

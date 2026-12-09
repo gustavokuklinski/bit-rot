@@ -1,0 +1,26 @@
+{
+    "item": {
+        "name": "Welding GHT-49",
+        "type": "sd_card",
+        "tip": "Player boost:\\n+2 Level and boost 30%: Intelligence\\n+1 Level and boost 10%: Maintenance\\n+2 Level and boost 50%: Weld\\n+1 Level and boost 10%: Builder\\nUse with Mobile > Apps",
+        "properties": {
+            "sprite": "sd_card/sd_card.png",
+            "map": "welding_ght_49",
+            "level": {
+                "intelligence": 2,
+                "maintenance": 1,
+                "weld": 2,
+                "builder": 1
+            },
+            "xp_boost": {
+                "weld": 50,
+                "builder": 10,
+                "intelligence": 10,
+                "maintenance": 10
+            }
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

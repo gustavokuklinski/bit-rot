@@ -1,0 +1,26 @@
+{
+    "item": {
+        "name": "Fuel Canister",
+        "type": "container",
+        "allow_type": [
+            "liquid",
+            "car_fuel"
+        ],
+        "allow_belt": true,
+        "tip": "Only liquids allowed",
+        "properties": {
+            "capacity": 1,
+            "sprite": "container_liquid/container_liquid_fuel_canister.png",
+            "max_liquid": 50
+        },
+        "loot": [
+            {
+                "name": "Fuel Unit",
+                "chance": 0.6
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

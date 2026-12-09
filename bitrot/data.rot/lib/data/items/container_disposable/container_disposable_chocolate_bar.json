@@ -1,0 +1,21 @@
+{
+    "item": {
+        "name": "Chocolate Bar",
+        "type": "container_disposable",
+        "allow_belt": false,
+        "tip": "This container will be\\ndestroyed when empty",
+        "properties": {
+            "capacity": 1,
+            "sprite": "container_disposable/container_disposable_chocolate_bar.png"
+        },
+        "loot": [
+            {
+                "name": "Chocolate Black",
+                "chance": 1.0
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

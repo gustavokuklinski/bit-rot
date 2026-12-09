@@ -1,0 +1,67 @@
+{
+    "item": {
+        "name": "Toolkit",
+        "type": "container",
+        "allow_belt": false,
+        "disallow_type": [
+            "container"
+        ],
+        "properties": {
+            "capacity": 10,
+            "sprite": "container_kits/container_toolkit.png"
+        },
+        "loot": [
+            {
+                "name": "Screwdriver",
+                "chance": 0.8
+            },
+            {
+                "name": "Wrench",
+                "chance": 0.6
+            },
+            {
+                "name": "Saw",
+                "chance": 0.6
+            },
+            {
+                "name": "Screws",
+                "chance": 0.7
+            },
+            {
+                "name": "Nails",
+                "chance": 0.7
+            },
+            {
+                "name": "Hammer",
+                "chance": 0.6
+            },
+            {
+                "name": "Picaxe",
+                "chance": 0.3
+            },
+            {
+                "name": "Knife",
+                "chance": 0.3
+            },
+            {
+                "name": "Axe",
+                "chance": 0.3
+            },
+            {
+                "name": "Portable Hand Saw",
+                "chance": 0.4
+            },
+            {
+                "name": "Duck Tape",
+                "chance": 0.4
+            },
+            {
+                "name": "Pocket Flashlight off",
+                "chance": 0.5
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

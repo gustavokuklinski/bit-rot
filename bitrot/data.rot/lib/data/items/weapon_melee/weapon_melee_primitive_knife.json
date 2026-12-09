@@ -1,0 +1,26 @@
+{
+    "item": {
+        "name": "Primitive Knife",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "damage": {
+                "min": 3,
+                "max": 8
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_primitive_knife.png",
+            "knockback": 0
+        },
+        "sound": {
+            "swing": "knife.ogg"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

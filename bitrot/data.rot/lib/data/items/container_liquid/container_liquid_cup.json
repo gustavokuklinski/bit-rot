@@ -1,0 +1,45 @@
+{
+    "item": {
+        "name": "Cup",
+        "type": "container",
+        "allow_belt": false,
+        "allow_type": [
+            "liquid",
+            "car_fuel"
+        ],
+        "tip": "Use to craft.\\nOnly liquids allowed",
+        "properties": {
+            "load": {
+                "value": 1
+            },
+            "capacity": 1,
+            "sprite": "container_liquid/container_liquid_cup.png",
+            "max_liquid": 5
+        },
+        "loot": [
+            {
+                "name": "Water Unit",
+                "chance": 0.1
+            },
+            {
+                "name": "Red Wine Unit",
+                "chance": 0.1
+            },
+            {
+                "name": "White Wine Unit",
+                "chance": 0.1
+            },
+            {
+                "name": "Whiskey Unit",
+                "chance": 0.1
+            },
+            {
+                "name": "Coffee Unit",
+                "chance": 0.1
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "item": {
+        "name": "Powerbank",
+        "type": "utility",
+        "allow_belt": false,
+        "tip": "Use to recharge Mobile",
+        "properties": {
+            "load": {
+                "min": 1,
+                "max": 100
+            },
+            "capacity": 100,
+            "sprite": "utility/utility_powerbank.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

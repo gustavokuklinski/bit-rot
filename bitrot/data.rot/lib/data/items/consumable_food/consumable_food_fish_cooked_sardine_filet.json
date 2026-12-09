@@ -1,0 +1,53 @@
+{
+    "item": {
+        "name": "Sardine Filet (Cooked)",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 0.5,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 2
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 2
+                }
+            ],
+            "load": {
+                "value": 5
+            },
+            "capacity": 20,
+            "sprite": "consumable_food/consumable_food_fish_cooked_filet.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "item": {
+        "name": "Personal Data",
+        "type": "sd_card",
+        "allow_belt": false,
+        "tip": "Player status, skills and Quests\\nUse with Mobile > Apps",
+        "properties": {
+            "map": "personal_data",
+            "sprite": "sd_card/sd_card.png"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

@@ -1,0 +1,52 @@
+{
+    "item": {
+        "name": "Canned Vegetables",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 1.5,
+        "allow_use": true,
+        "tip": "Mix of vegetables\\nUse to cook",
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 5
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 3
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 1
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 4
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 10,
+            "require": [
+                "Can Opener"
+            ],
+            "sprite": "consumable_food/consumable_food_canned_vegetables.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

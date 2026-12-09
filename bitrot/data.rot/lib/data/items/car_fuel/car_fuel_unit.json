@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Fuel Unit",
+        "type": "car_fuel",
+        "properties": {
+            "status": "fuel",
+            "load": {
+                "min": 1,
+                "max": 100
+            },
+            "capacity": 100,
+            "sprite": "car_fuel/car_fuel_unit.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

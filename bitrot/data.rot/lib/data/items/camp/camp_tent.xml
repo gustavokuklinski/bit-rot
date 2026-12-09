@@ -1,6 +1,0 @@
-<item name="Camp Tent" type="camp" allow_belt="false" allow_sleep="true" set_respawn="true" tip="Place item to sleep">
-    <properties>
-        <sprite file="camp/camp_tent.png" />
-    </properties>
-    <spawn chance="1" />
-</item>

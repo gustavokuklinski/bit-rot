@@ -1,0 +1,28 @@
+{
+    "item": {
+        "name": "Ammo Box Shotgun Shells",
+        "type": "container_disposable",
+        "allow_type": [
+            "consumable_ammo"
+        ],
+        "allow_belt": false,
+        "tip": "This container will be\\ndestroyed when empty",
+        "properties": {
+            "capacity": 3,
+            "sprite": "container_disposable/container_ammo_box_multi.png"
+        },
+        "loot": [
+            {
+                "name": "Shotgun Shells",
+                "chance": 1.0
+            },
+            {
+                "name": "Shotgun Shells",
+                "chance": 1.0
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

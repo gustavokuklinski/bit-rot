@@ -1,0 +1,24 @@
+{
+    "item": {
+        "name": "Wallet",
+        "type": "container",
+        "allow_belt": false,
+        "allow_type": [
+            "currency",
+            "text"
+        ],
+        "properties": {
+            "capacity": 2,
+            "sprite": "container_bags/container_wallet.png"
+        },
+        "loot": [
+            {
+                "name": "Money WBRL",
+                "chance": 0.5
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "item": {
+        "name": "Shotgun",
+        "type": "weapon_ranged",
+        "allow_belt": true,
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "load": {
+                "min": 0,
+                "max": 8
+            },
+            "capacity": 8,
+            "ammo": "Shotgun Shells",
+            "ammo_drop_capsule": "Shells Capsule",
+            "damage": {
+                "min": 65,
+                "max": 150
+            },
+            "firing": {
+                "pellets": 6,
+                "spread_angle": 15,
+                "distance": 10
+            },
+            "skill": "range",
+            "sprite": "weapon_ranged/weapon_ranged_shotgun.png",
+            "knockback": 6
+        },
+        "sound": {
+            "shoot": "shotgun.ogg",
+            "reload": "reload.ogg",
+            "noammo": "outofammo.ogg"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

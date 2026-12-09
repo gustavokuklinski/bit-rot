@@ -1,0 +1,46 @@
+{
+    "item": {
+        "name": "Sliced Tomato",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 0.5,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 5
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 8
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 1
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "consumable_food/consumable_food_sliced_tomato.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

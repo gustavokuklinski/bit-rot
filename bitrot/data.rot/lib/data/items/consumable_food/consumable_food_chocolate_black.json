@@ -1,0 +1,42 @@
+{
+    "item": {
+        "name": "Chocolate Black",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 0.1,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 4
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 6
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 2
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 12
+            },
+            "capacity": 12,
+            "sprite": "consumable_food/consumable_food_chocolate_black.png"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "item": {
+        "name": "Campfire off",
+        "type": "utility",
+        "state": "off",
+        "allow_belt": false,
+        "tip": "Place and Turn on to create safe radius",
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "light": {
+                "min": 0,
+                "max": 0
+            },
+            "fuel": [
+                "Alcohol",
+                "Lighter Fluid",
+                "Ragged Cloth",
+                "Plank",
+                "Log"
+            ],
+            "require": [
+                "Matches",
+                "Lighter on"
+            ],
+            "sprite": "utility/utility_campfire_off.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

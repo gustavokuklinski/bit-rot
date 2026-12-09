@@ -1,0 +1,19 @@
+{
+    "item": {
+        "name": "Blueprint",
+        "type": "resource",
+        "allow_belt": false,
+        "tip": "Used to Repair and Dismantle",
+        "properties": {
+            "load": {
+                "min": 100,
+                "max": 350
+            },
+            "capacity": 500,
+            "sprite": "resource/resource_blue_print.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

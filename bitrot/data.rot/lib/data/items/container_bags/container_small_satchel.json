@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Small Satchel",
+        "type": "container",
+        "allow_belt": false,
+        "disallow_type": [
+            "liquid"
+        ],
+        "properties": {
+            "capacity": 4,
+            "sprite": "container_bags/container_small_satchel.png"
+        },
+        "loot": [],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

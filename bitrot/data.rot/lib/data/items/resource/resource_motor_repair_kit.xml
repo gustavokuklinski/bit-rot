@@ -1,9 +1,0 @@
-<item name="Motor Repair Kit" type="resource" allow_belt="false" tip="Use to craft">
-    <properties>
-        <load value="1" />
-        
-        <capacity value="5" />
-        <sprite file="resource/resource_repair_motor.png" />
-    </properties>
-    <spawn chance="1" />
-</item>

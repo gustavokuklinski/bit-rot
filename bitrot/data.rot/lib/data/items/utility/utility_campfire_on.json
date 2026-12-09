@@ -1,0 +1,34 @@
+{
+    "item": {
+        "name": "Campfire on",
+        "type": "utility",
+        "state": "on",
+        "allow_belt": false,
+        "tip": "Grab to Turn off",
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "light": {
+                "min": 2,
+                "max": 6
+            },
+            "fuel": [
+                "Alcohol",
+                "Lighter Fluid",
+                "Ragged Cloth",
+                "Plank",
+                "Log"
+            ],
+            "require": [
+                "Matches",
+                "Lighter on"
+            ],
+            "sprite": "utility/utility_campfire_on.png"
+        },
+        "spawn": {
+            "chance": 0
+        }
+    }
+}

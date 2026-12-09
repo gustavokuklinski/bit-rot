@@ -1,0 +1,16 @@
+{
+    "item": {
+        "name": "Bible",
+        "type": "charm",
+        "properties": {
+            "sprite": "charm/charm_bible_1.png"
+        },
+        "attributes": {
+            "intelligence": 1,
+            "lucky": 2
+        },
+        "spawn": {
+            "chance": 0.1
+        }
+    }
+}

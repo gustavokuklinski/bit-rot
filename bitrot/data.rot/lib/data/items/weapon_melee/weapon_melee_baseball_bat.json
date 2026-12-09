@@ -1,0 +1,26 @@
+{
+    "item": {
+        "name": "Baseball Bat",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "damage": {
+                "min": 15,
+                "max": 20
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_baseball_bat.png",
+            "knockback": 1
+        },
+        "sound": {
+            "swing": "batton.ogg"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

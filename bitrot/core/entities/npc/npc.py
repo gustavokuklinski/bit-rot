@@ -99,7 +99,7 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         
         name_val = template.get('name', 'RANDOM')
         template_static = template.get('is_static', False)
-
+        template_friendly = template.get('is_friendly', False)
         sex_val = template.get('sex', 'Random').capitalize()
         if sex_val == 'Random':
             sex_val = random.choice(['Male', 'Female'])

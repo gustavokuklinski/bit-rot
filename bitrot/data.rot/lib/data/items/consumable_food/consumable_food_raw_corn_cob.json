@@ -1,0 +1,40 @@
+{
+    "item": {
+        "name": "Corn Cob (Raw)",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 2.0,
+        "tip": "Use to cook",
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 3
+                },
+                {
+                    "status": [
+                        "infection"
+                    ],
+                    "value": 6
+                },
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 6
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "consumable_food/consumable_food_raw_corn_cob.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "item": {
+        "name": "Family Photo",
+        "type": "charm",
+        "properties": {
+            "sprite": "charm/charm_family_photo_1.png"
+        },
+        "attributes": {
+            "lucky": 1
+        },
+        "spawn": {
+            "chance": 10
+        }
+    }
+}

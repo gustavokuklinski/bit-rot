@@ -1,0 +1,48 @@
+{
+    "item": {
+        "name": "Rot Meat",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 3.0,
+        "allow_use": true,
+        "harvest_fertilizer": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 5
+                },
+                {
+                    "status": [
+                        "infection"
+                    ],
+                    "value": 25
+                },
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 60
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 30
+                }
+            ],
+            "load": {
+                "value": 1
+            },
+            "capacity": 10,
+            "sprite": "consumable_food/consumable_food_rot_meat.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

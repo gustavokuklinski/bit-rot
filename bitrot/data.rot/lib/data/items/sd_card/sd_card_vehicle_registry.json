@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Vehicle Registry",
+        "type": "sd_card",
+        "tip": "Vehicles Registry\\nUse with Mobile > Apps",
+        "properties": {
+            "sprite": "sd_card/sd_card.png",
+            "map": "show_vehicles"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

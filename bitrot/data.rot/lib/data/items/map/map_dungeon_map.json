@@ -1,0 +1,13 @@
+{
+    "item": {
+        "name": "Dungeon Map [LYR_N]",
+        "type": "map",
+        "allow_belt": false,
+        "properties": {
+            "sprite": "map/map_island_map.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

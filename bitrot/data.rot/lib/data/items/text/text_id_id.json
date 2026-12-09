@@ -1,0 +1,16 @@
+{
+    "item": {
+        "name": "ID",
+        "type": "text",
+        "tip": "ID",
+        "properties": {
+            "sprite": "text/text_id_id.png",
+            "text": {
+                "content": "Name: [PLAYER NAME]\nSex: [PLAYER SEX]"
+            }
+        },
+        "spawn": {
+            "chance": 0
+        }
+    }
+}

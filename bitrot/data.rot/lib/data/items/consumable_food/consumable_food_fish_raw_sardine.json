@@ -1,0 +1,57 @@
+{
+    "item": {
+        "name": "Fish Sardine (Raw)",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 2.0,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "infection"
+                    ],
+                    "value": 2
+                }
+            ],
+            "load": {
+                "value": 1
+            },
+            "capacity": 10,
+            "sprite": "consumable_food/consumable_food_fish_raw_sardine.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "item": {
+        "name": "Butter",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 0.1,
+        "tip": "Use to craft",
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 5
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "consumable_food/consumable_food_butter.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Large Satchel",
+        "type": "container",
+        "allow_belt": false,
+        "disallow_type": [
+            "liquid"
+        ],
+        "properties": {
+            "capacity": 10,
+            "sprite": "container_bags/container_large_satchel.png"
+        },
+        "loot": [],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

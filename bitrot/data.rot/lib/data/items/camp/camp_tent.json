@@ -1,0 +1,16 @@
+{
+    "item": {
+        "name": "Camp Tent",
+        "type": "camp",
+        "allow_belt": false,
+        "allow_sleep": true,
+        "set_respawn": true,
+        "tip": "Place item to sleep",
+        "properties": {
+            "sprite": "camp/camp_tent.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

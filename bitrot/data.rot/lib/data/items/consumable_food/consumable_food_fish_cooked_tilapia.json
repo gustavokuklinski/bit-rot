@@ -1,0 +1,53 @@
+{
+    "item": {
+        "name": "Tilapia (Cooked)",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 1.0,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 4
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 4
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 4
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 4
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 4
+                }
+            ],
+            "load": {
+                "value": 1
+            },
+            "capacity": 10,
+            "sprite": "consumable_food/consumable_food_fish_cooked_tilapia.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,32 @@
+{
+    "item": {
+        "name": "Quiver",
+        "type": "container",
+        "allow_belt": false,
+        "allow_type": [
+            "consumable_ammo",
+            "resource"
+        ],
+        "properties": {
+            "capacity": 3,
+            "sprite": "container_ammo/container_quiver.png"
+        },
+        "loot": [
+            {
+                "name": "Arrow",
+                "chance": 0.5
+            },
+            {
+                "name": "Arrow",
+                "chance": 0.5
+            },
+            {
+                "name": "Arrow",
+                "chance": 0.5
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

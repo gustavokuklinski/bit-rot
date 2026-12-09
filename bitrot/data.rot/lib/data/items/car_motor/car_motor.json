@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Car Engine",
+        "type": "car_motor",
+        "allow_belt": false,
+        "properties": {
+            "status": "motor",
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "sprite": "car_motor/car_motor.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

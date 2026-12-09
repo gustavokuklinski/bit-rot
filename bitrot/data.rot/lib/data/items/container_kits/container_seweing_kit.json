@@ -1,0 +1,39 @@
+{
+    "item": {
+        "name": "Sewing Kit",
+        "type": "container",
+        "allow_belt": false,
+        "disallow_type": [
+            "container"
+        ],
+        "properties": {
+            "capacity": 5,
+            "sprite": "container_kits/container_seweing_kit.png"
+        },
+        "loot": [
+            {
+                "name": "Needle",
+                "chance": 0.8
+            },
+            {
+                "name": "Line Twine",
+                "chance": 0.8
+            },
+            {
+                "name": "Leather Piece",
+                "chance": 0.3
+            },
+            {
+                "name": "Denim Stripes",
+                "chance": 0.3
+            },
+            {
+                "name": "Scissor",
+                "chance": 0.6
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

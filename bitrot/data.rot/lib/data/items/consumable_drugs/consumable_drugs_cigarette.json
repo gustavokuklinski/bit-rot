@@ -1,0 +1,44 @@
+{
+    "item": {
+        "name": "Cigarette",
+        "type": "consumable_drugs",
+        "allow_belt": false,
+        "allow_use": true,
+        "consume_time": 0.5,
+        "properties": {
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 50
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 5
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 5
+                }
+            ],
+            "load": {
+                "min": 2,
+                "max": 20
+            },
+            "capacity": 20,
+            "require": [
+                "Matches",
+                "Lighter on"
+            ],
+            "sprite": "consumable_drugs/consumable_drugs_cigarette.png"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

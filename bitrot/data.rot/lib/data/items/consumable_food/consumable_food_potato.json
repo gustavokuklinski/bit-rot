@@ -1,0 +1,43 @@
+{
+    "item": {
+        "name": "Potato",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 1.0,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 4
+                },
+                {
+                    "status": [
+                        "health",
+                        "stamina"
+                    ],
+                    "value": 2
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 1
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 50,
+            "sprite": "consumable_food/consumable_food_potato.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

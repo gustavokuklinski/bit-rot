@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Medium Satchel",
+        "type": "container",
+        "allow_belt": false,
+        "disallow_type": [
+            "liquid"
+        ],
+        "properties": {
+            "capacity": 5,
+            "sprite": "container_bags/container_medium_satchel.png"
+        },
+        "loot": [],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

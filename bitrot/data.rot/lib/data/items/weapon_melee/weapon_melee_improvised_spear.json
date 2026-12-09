@@ -1,0 +1,23 @@
+{
+    "item": {
+        "name": "Improvised Spear",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "damage": {
+                "min": 8,
+                "max": 19
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_improvised_spear.png",
+            "knockback": 2
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

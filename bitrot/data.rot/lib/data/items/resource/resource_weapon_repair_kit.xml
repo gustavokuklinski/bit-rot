@@ -1,9 +1,0 @@
-<item name="Weapon Repair Kit" type="resource" allow_belt="false" tip="Use to craft">
-    <properties>
-        <load value="1" />
-        
-        <capacity value="5" />
-        <sprite file="resource/resource_weapon_repair_kit.png" />
-    </properties>
-    <spawn chance="1" />
-</item>

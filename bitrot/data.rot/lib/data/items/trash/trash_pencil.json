@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Pencil",
+        "type": "trash",
+        "allow_belt": false,
+        "tip": "Use to write",
+        "properties": {
+            "sprite": "trash/trash_pencil.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "item": {
+        "name": "Medkit",
+        "type": "consumable_medication",
+        "allow_belt": true,
+        "consume_time": 2.0,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 40
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "drugs"
+                    ],
+                    "value": 15
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 25
+            },
+            "capacity": 50,
+            "sprite": "consumable_medication/consumable_medication_medkit.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

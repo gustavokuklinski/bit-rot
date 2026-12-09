@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Next Petrol Fauna",
+        "type": "sd_card",
+        "tip": "Island fauna\\nUse with Mobile > Apps",
+        "properties": {
+            "sprite": "sd_card/sd_card.png",
+            "map": "show_animals"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

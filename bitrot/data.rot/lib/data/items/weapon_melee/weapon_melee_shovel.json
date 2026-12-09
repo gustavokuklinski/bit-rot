@@ -1,0 +1,27 @@
+{
+    "item": {
+        "name": "Shovel",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "tip": "Use to plant seeds",
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "damage": {
+                "min": 10,
+                "max": 25
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_shovel.png",
+            "knockback": 2
+        },
+        "sound": {
+            "swing": "axe.ogg"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

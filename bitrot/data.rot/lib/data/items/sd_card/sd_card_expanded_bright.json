@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Expanded Bright",
+        "type": "sd_card",
+        "tip": "Open containers instantly\\nUse with Mobile > Apps",
+        "properties": {
+            "sprite": "sd_card/sd_card.png",
+            "map": "open_container_instant"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

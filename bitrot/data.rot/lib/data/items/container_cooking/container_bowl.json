@@ -1,0 +1,19 @@
+{
+    "item": {
+        "name": "Bowl",
+        "type": "container",
+        "allow_belt": false,
+        "allow_type": [
+            "liquid",
+            "consumable_food"
+        ],
+        "properties": {
+            "capacity": 2,
+            "sprite": "container_cooking/container_cooking_bowl.png",
+            "max_liquid": 2
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

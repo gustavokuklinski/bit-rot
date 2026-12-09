@@ -1,0 +1,26 @@
+{
+    "item": {
+        "name": "Pocket Flashlight off",
+        "type": "utility",
+        "state": "off",
+        "allow_belt": true,
+        "tip": "Light source",
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "light": {
+                "min": 0,
+                "max": 0
+            },
+            "fuel": [
+                "Powerbank"
+            ],
+            "sprite": "utility/utility_pocket_flashlight_off.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

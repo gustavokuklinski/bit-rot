@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Car Key Jeep",
+        "type": "car_key",
+        "allow_belt": false,
+        "properties": {
+            "key": "car_jeep",
+            "sprite": "car_key/car_key_jeep.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

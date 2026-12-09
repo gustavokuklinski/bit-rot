@@ -1,0 +1,31 @@
+{
+    "item": {
+        "name": "Ammo Canister 762",
+        "type": "container",
+        "allow_belt": false,
+        "allow_type": [
+            "consumable_ammo"
+        ],
+        "properties": {
+            "capacity": 3,
+            "sprite": "container_ammo/container_ammo_canister_multi.png"
+        },
+        "loot": [
+            {
+                "name": "762 Ammo",
+                "chance": 1.0
+            },
+            {
+                "name": "762 Ammo",
+                "chance": 1.0
+            },
+            {
+                "name": "762 Ammo",
+                "chance": 1.0
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

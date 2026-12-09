@@ -1,0 +1,48 @@
+{
+    "item": {
+        "name": "Rotter Meat",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 3.0,
+        "allow_use": true,
+        "harvest_fertilizer": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 3
+                },
+                {
+                    "status": [
+                        "infection"
+                    ],
+                    "value": 80
+                },
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 90
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 50
+                }
+            ],
+            "load": {
+                "value": 1
+            },
+            "capacity": 10,
+            "sprite": "consumable_food/consumable_food_zombie_meat.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

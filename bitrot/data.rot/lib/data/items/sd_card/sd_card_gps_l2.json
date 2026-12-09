@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "GPS L2",
+        "type": "sd_card",
+        "tip": "GPS Map L2\\nUse with Mobile > Apps",
+        "properties": {
+            "sprite": "sd_card/sd_card.png",
+            "map": "gps_l2"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

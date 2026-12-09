@@ -1,0 +1,24 @@
+{
+    "item": {
+        "name": "Crowbar",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "pickup_maptile": true,
+        "properties": {
+            "durability": {
+                "min": 60,
+                "max": 100
+            },
+            "damage": {
+                "min": 15,
+                "max": 30
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_crowbar.png",
+            "knockback": 0
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

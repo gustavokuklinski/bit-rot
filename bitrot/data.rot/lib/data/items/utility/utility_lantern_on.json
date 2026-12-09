@@ -1,0 +1,34 @@
+{
+    "item": {
+        "name": "Lantern on",
+        "type": "utility",
+        "state": "on",
+        "allow_belt": true,
+        "tip": "Use Matches or Lighter on\\n to Reload/Turn on",
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "light": {
+                "min": 1,
+                "max": 5
+            },
+            "fuel": [
+                "Alcohol",
+                "Lighter Fluid",
+                "Ragged Cloth",
+                "Plank",
+                "Log"
+            ],
+            "require": [
+                "Matches",
+                "Lighter on"
+            ],
+            "sprite": "utility/utility_lantern_on.png"
+        },
+        "spawn": {
+            "chance": 0
+        }
+    }
+}

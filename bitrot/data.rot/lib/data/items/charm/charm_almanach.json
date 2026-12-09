@@ -1,0 +1,17 @@
+{
+    "item": {
+        "name": "Almanach",
+        "type": "charm",
+        "tip": "Generic manual.\\n+5% Intelligence\\n+5% Maintenance",
+        "properties": {
+            "sprite": "charm/charm_almanach.png"
+        },
+        "attributes": {
+            "intelligence": 5,
+            "maintenance": 5
+        },
+        "spawn": {
+            "chance": 10
+        }
+    }
+}

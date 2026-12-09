@@ -1,0 +1,19 @@
+{
+    "item": {
+        "name": "Weapons Guns Almanach",
+        "type": "recipe",
+        "allow_belt": false,
+        "consume_time": 5.5,
+        "properties": {
+            "load": {
+                "min": 1,
+                "max": 1
+            },
+            "capacity": 10,
+            "sprite": "recipe/recipe_magazine_guns_and_ammo_almanach.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

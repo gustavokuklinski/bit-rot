@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Cartography Sector [MAP_POS]",
+        "type": "map",
+        "allow_belt": false,
+        "tip": "Use to navigate the boat",
+        "properties": {
+            "sprite": "map/map_cartography.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

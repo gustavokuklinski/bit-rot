@@ -1,0 +1,28 @@
+{
+    "item": {
+        "name": "Suitcase",
+        "type": "container",
+        "allow_belt": false,
+        "disallow_type": [
+            "container",
+            "liquid"
+        ],
+        "properties": {
+            "capacity": 3,
+            "sprite": "container_bags/container_suitcase.png"
+        },
+        "loot": [
+            {
+                "name": "Money WBRL",
+                "chance": 0.6
+            },
+            {
+                "name": "Laptop",
+                "chance": 0.1
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

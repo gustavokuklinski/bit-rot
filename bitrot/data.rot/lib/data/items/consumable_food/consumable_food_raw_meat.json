@@ -1,0 +1,57 @@
+{
+    "item": {
+        "name": "Meat (Raw)",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 2.0,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "infection"
+                    ],
+                    "value": 5
+                }
+            ],
+            "load": {
+                "value": 1
+            },
+            "capacity": 10,
+            "sprite": "consumable_food/consumable_food_raw_meat.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

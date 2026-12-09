@@ -1,0 +1,27 @@
+{
+    "item": {
+        "name": "Metal Bar",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "tip": "Use as weapon or craft resource",
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "damage": {
+                "min": 2,
+                "max": 5
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_metalbar.png",
+            "knockback": 1
+        },
+        "sound": {
+            "swing": "axe.ogg"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,42 @@
+{
+    "item": {
+        "name": "Salt",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 0.1,
+        "tip": "Use to cook",
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 1
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 5
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "consumable_food/consumable_food_salt.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

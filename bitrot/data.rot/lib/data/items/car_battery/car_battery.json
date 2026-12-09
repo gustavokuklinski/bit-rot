@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Car Battery",
+        "type": "car_battery",
+        "allow_belt": false,
+        "properties": {
+            "status": "battery",
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "sprite": "car_battery/car_battery.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "item": {
+        "name": "Stone",
+        "type": "resource",
+        "allow_belt": false,
+        "tip": "Use to craft",
+        "properties": {
+            "load": {
+                "min": 1,
+                "max": 20
+            },
+            "capacity": 100,
+            "sprite": "resource/resource_stone.png"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

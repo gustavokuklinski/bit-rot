@@ -1,0 +1,27 @@
+{
+    "item": {
+        "name": "Corn Seed",
+        "type": "farm_seed",
+        "allow_belt": false,
+        "tip": "Use to Farm",
+        "properties": {
+            "harvest": {
+                "time": "2:00",
+                "maptile_plant": "farm_plant_corn_01",
+                "maptile_harvest": "farm_harvest_corn_01",
+                "item": "Corn Cob (Raw)",
+                "min": 1,
+                "max": 5
+            },
+            "load": {
+                "min": 1,
+                "max": 6
+            },
+            "capacity": 100,
+            "sprite": "farm_seed/farm_seed_corn_seed.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

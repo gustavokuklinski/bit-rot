@@ -1,0 +1,55 @@
+{
+    "item": {
+        "name": "Camp Kit",
+        "type": "container",
+        "allow_belt": false,
+        "allow_type": [
+            "camp",
+            "utility"
+        ],
+        "disallow_type": [
+            "container"
+        ],
+        "properties": {
+            "capacity": 4,
+            "sprite": "container_kits/container_survivor_kit.png"
+        },
+        "loot": [
+            {
+                "name": "Tent",
+                "chance": 0.5
+            },
+            {
+                "name": "Sleeping Bag",
+                "chance": 0.5
+            },
+            {
+                "name": "Campfire off",
+                "chance": 0.5
+            },
+            {
+                "name": "Matches",
+                "chance": 0.5
+            },
+            {
+                "name": "Lantern off",
+                "chance": 0.5
+            },
+            {
+                "name": "Lighter off",
+                "chance": 0.5
+            },
+            {
+                "name": "Pocket Flashlight off",
+                "chance": 0.5
+            },
+            {
+                "name": "Lighter fluid",
+                "chance": 0.5
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

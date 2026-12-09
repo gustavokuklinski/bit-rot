@@ -1,0 +1,40 @@
+{
+    "item": {
+        "name": "Tactical Shotgun",
+        "type": "weapon_ranged",
+        "allow_belt": true,
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "load": {
+                "min": 0,
+                "max": 12
+            },
+            "capacity": 12,
+            "ammo": "Shotgun Shells",
+            "ammo_drop_capsule": "Shells Capsule",
+            "damage": {
+                "min": 65,
+                "max": 150
+            },
+            "firing": {
+                "pellets": 6,
+                "spread_angle": 6,
+                "distance": 15
+            },
+            "skill": "range",
+            "sprite": "weapon_ranged/weapon_ranged_tactical_shotgun.png",
+            "knockback": 7
+        },
+        "sound": {
+            "shoot": "shotgun.ogg",
+            "reload": "reload.ogg",
+            "noammo": "outofammo.ogg"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

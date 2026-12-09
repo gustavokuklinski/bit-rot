@@ -1,0 +1,51 @@
+{
+    "item": {
+        "name": "Canned Beans",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 1.5,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 10
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 6
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 3
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 4
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 10,
+            "require": [
+                "Can Opener"
+            ],
+            "sprite": "consumable_food/consumable_food_canned_beans.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

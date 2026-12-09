@@ -1,0 +1,26 @@
+{
+    "item": {
+        "name": "Picaxe",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "damage": {
+                "min": 20,
+                "max": 50
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_picaxe.png",
+            "knockback": 3
+        },
+        "sound": {
+            "swing": "axe.ogg"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

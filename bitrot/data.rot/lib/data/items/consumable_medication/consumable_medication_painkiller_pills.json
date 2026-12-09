@@ -1,0 +1,34 @@
+{
+    "item": {
+        "name": "Painkiller Pills",
+        "type": "consumable_medication",
+        "allow_belt": true,
+        "allow_use": true,
+        "consume_time": 0.1,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 10
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 5
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 5
+            },
+            "capacity": 100,
+            "sprite": "consumable_drugs/consumable_drugs_infection_pills.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "item": {
+        "name": "Pistol 9mm",
+        "type": "weapon_ranged",
+        "allow_belt": true,
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "load": {
+                "min": 0,
+                "max": 15
+            },
+            "capacity": 15,
+            "ammo": "9mm Ammo",
+            "ammo_drop_capsule": "9mm Capsule",
+            "damage": {
+                "min": 18,
+                "max": 42
+            },
+            "firing": {
+                "pellets": 1,
+                "spread_angle": 0,
+                "distance": 20
+            },
+            "skill": "range",
+            "sprite": "weapon_ranged/weapon_ranged_pistol_9mm.png",
+            "knockback": 2
+        },
+        "sound": {
+            "shoot": "glock_9mm.ogg",
+            "reload": "reload.ogg",
+            "noammo": "outofammo.ogg"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

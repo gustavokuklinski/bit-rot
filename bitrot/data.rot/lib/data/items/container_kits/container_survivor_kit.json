@@ -1,0 +1,35 @@
+{
+    "item": {
+        "name": "Survivor Kit",
+        "type": "container",
+        "allow_belt": false,
+        "disallow_type": [
+            "container"
+        ],
+        "properties": {
+            "capacity": 4,
+            "sprite": "container_kits/container_survivor_kit.png"
+        },
+        "loot": [
+            {
+                "name": "Survivor Guide Basic",
+                "chance": 0.5
+            },
+            {
+                "name": "Island Map",
+                "chance": 0.5
+            },
+            {
+                "name": "Knife",
+                "chance": 0.5
+            },
+            {
+                "name": "Pocket Flashlight off",
+                "chance": 0.5
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

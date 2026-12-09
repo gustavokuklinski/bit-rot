@@ -1,0 +1,17 @@
+{
+    "item": {
+        "name": "Sheet of paper",
+        "type": "text",
+        "tip": "Use to write",
+        "properties": {
+            "sprite": "text/text_sheet_of_paper.png",
+            "text": {
+                "write": true,
+                "lenght": 128
+            }
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

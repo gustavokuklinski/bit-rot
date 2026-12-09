@@ -1,0 +1,26 @@
+{
+    "item": {
+        "name": "Plastic Bottle",
+        "type": "container",
+        "allow_type": [
+            "liquid",
+            "car_fuel"
+        ],
+        "allow_belt": true,
+        "tip": "Only liquids allowed",
+        "properties": {
+            "capacity": 1,
+            "sprite": "container_liquid/container_liquid_plastic_bottle.png",
+            "max_liquid": 50
+        },
+        "loot": [
+            {
+                "name": "Water Unit",
+                "chance": 0.9
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Civilians Registry",
+        "type": "sd_card",
+        "tip": "Friendly survivors\\nUse with Mobile > Apps",
+        "properties": {
+            "sprite": "sd_card/sd_card.png",
+            "map": "show_friendly_npc"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "item": {
+        "name": "Plank",
+        "type": "resource",
+        "allow_belt": false,
+        "tip": "Use to craft",
+        "properties": {
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 50,
+            "sprite": "resource/resource_plank.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

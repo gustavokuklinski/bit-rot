@@ -1,0 +1,19 @@
+{
+    "item": {
+        "name": "Metal Scrap",
+        "type": "resource",
+        "allow_belt": false,
+        "tip": "Use to craft",
+        "properties": {
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "resource/resource_metal_scrap.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

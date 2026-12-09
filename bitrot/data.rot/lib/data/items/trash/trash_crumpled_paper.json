@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Crumpled Paper",
+        "type": "trash",
+        "allow_belt": false,
+        "tip": "Use to craft",
+        "properties": {
+            "sprite": "trash/trash_crumpled_paper.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

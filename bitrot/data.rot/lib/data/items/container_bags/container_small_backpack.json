@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Small Backpack",
+        "type": "container",
+        "allow_belt": false,
+        "disallow_type": [
+            "liquid"
+        ],
+        "properties": {
+            "capacity": 10,
+            "sprite": "container_bags/container_small_backpack.png"
+        },
+        "loot": [],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

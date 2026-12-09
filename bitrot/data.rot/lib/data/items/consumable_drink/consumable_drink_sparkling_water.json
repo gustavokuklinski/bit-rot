@@ -1,0 +1,34 @@
+{
+    "item": {
+        "name": "Sparkling Water",
+        "type": "consumable_drink",
+        "allow_belt": false,
+        "consume_time": 0.5,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 20
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 8
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "consumable_drink/consumable_drink_sparkling_water.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

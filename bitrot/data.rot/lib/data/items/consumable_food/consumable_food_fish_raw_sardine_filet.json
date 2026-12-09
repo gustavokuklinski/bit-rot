@@ -1,0 +1,57 @@
+{
+    "item": {
+        "name": "Sardine Filet (Raw)",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 2.0,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 0
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 0
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 0
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 0
+                },
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "infection"
+                    ],
+                    "value": 2
+                }
+            ],
+            "load": {
+                "value": 5
+            },
+            "capacity": 20,
+            "sprite": "consumable_food/consumable_food_fish_raw_filet.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

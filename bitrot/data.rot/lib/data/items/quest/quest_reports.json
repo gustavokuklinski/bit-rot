@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Reports",
+        "type": "quest",
+        "allow_belt": false,
+        "tip": "This item is used for quest",
+        "spawn_amount_global": 2,
+        "spawn_maptile": [
+            "military_radio"
+        ],
+        "spawn_layer": [
+            3
+        ],
+        "properties": {
+            "sprite": "quest/quest_report.png"
+        }
+    }
+}

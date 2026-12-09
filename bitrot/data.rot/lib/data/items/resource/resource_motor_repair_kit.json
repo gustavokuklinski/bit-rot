@@ -1,0 +1,18 @@
+{
+    "item": {
+        "name": "Motor Repair Kit",
+        "type": "resource",
+        "allow_belt": false,
+        "tip": "Use to craft",
+        "properties": {
+            "load": {
+                "value": 1
+            },
+            "capacity": 5,
+            "sprite": "resource/resource_repair_motor.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

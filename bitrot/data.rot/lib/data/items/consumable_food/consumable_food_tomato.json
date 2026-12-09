@@ -1,0 +1,46 @@
+{
+    "item": {
+        "name": "Tomato",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 1.0,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 10
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 16
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 4
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 2
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "consumable_food/consumable_food_tomato.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

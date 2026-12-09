@@ -1,0 +1,23 @@
+{
+    "item": {
+        "name": "Primitive Spear",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "damage": {
+                "min": 5,
+                "max": 10
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_primitive_spear.png",
+            "knockback": 2
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "item": {
+        "name": "Eraser",
+        "type": "trash",
+        "allow_belt": false,
+        "tip": "Use to erase pen or pencil",
+        "properties": {
+            "sprite": "trash/trash_eraser.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}
