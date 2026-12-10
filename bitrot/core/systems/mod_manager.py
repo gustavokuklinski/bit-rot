@@ -217,9 +217,9 @@ class ModManager:
         seen = set()
 
         candidate_dirs = [
-            os.path.join(mod_path, "data.rot", "lib", "lang"),
-            os.path.join(mod_path, "lib", "lang"),
-            os.path.join(mod_path, "lang"),
+            os.path.join(mod_path, "data.rot", "lib", "data", "lang"),
+            os.path.join(mod_path, "lib", "data", "lang"),
+            os.path.join(mod_path, "data", "lang"),
             mod_path
         ]
 

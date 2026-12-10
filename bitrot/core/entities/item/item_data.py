@@ -204,7 +204,7 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
                     text_node = props_raw.get('text')
                     if text_node is not None:
                         if isinstance(text_node, dict):
-                            raw_text = (text_node.get('value') or text_node.get('text') or '').strip()
+                            raw_text = (text_node.get('content') or text_node.get('value') or text_node.get('text') or '').strip()
                             template['text'] = "\n".join(line.strip() for line in raw_text.split('\n')) if raw_text else ""
                             template['can_write'] = _to_bool(text_node.get('write'), False)
                             raw_len = text_node.get('lenght', text_node.get('length'))

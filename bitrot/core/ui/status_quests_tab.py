@@ -292,7 +292,14 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
             clean_item_name = info.get('req_item') or dyn_id[11:].strip()
             item_obj = Item.create_from_name(clean_item_name, spawn_loot=False)
             assign_npc = info.get('npc_name', 'Survivor')
-            tip_msg = f"Find {clean_item_name} for {assign_npc}"
+            tip_template = "Find [RANDOM_ITEM_NAME] for [NPC_NAME_HERE]"
+            for tmpl in getattr(NPCDialog, 'DYNAMIC_QUEST_TEMPLATES', []):
+                for sub in tmpl.get('options', []):
+                    if sub.get('tip'):
+                        tip_template = sub['tip']
+                        break
+            tr_tip_tmpl = tr('quest', tip_template)
+            tip_msg = tr_tip_tmpl.replace('[RANDOM_ITEM_NAME]', tr('item', clean_item_name)).replace('[NPC_NAME_HERE]', assign_npc)
             quests.append({
                 'node_id': dyn_id,
                 'name': dyn_id,

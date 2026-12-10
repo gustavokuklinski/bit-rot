@@ -179,9 +179,25 @@ class Item:
             return
 
         if self.original_text and "[PLAYER" in self.original_text:
+            from core.ui.helpers.trait_config_loader import TRAIT_DEFINITIONS
+
+            p_name = str(getattr(player, 'name', 'Unknown'))
+            p_sex = tr('ui', str(getattr(player, 'sex', 'Unknown')))
+
+            traits_list = getattr(player, 'traits', []) or []
+            if traits_list:
+                trait_names = [
+                    tr('trait', TRAIT_DEFINITIONS.get(t_id, {}).get('name', str(t_id).capitalize()))
+                    for t_id in traits_list
+                ]
+                p_traits = ", ".join(trait_names)
+            else:
+                p_traits = tr('ui', "None")
+
             text = self.original_text
-            text = text.replace("[PLAYER NAME]", str(getattr(player, 'name', 'Unknown')))
-            text = text.replace("[PLAYER SEX]", str(getattr(player, 'sex', 'Unknown')))
+            text = text.replace("[PLAYER_NAME]", p_name).replace("[PLAYER NAME]", p_name)
+            text = text.replace("[PLAYER_SEX]", p_sex).replace("[PLAYER SEX]", p_sex)
+            text = text.replace("[PLAYER_TRAITS]", p_traits).replace("[PLAYER TRAITS]", p_traits)
             self.text = text
 
     def to_dict(self):
@@ -303,7 +319,7 @@ class Item:
         item.layer = data.get('layer', 1)
         item.map_filename = data.get('map_filename', None)
 
-        if 'text' in data: 
+        if 'text' in data and (data['text'] or item.can_write or not item.text):
             item.text = data['text']
             item.original_text = data['text']
 

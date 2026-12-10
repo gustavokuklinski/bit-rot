@@ -6,7 +6,7 @@
         "properties": {
             "sprite": "text/text_id_id.png",
             "text": {
-                "content": "Name: [PLAYER NAME]\nSex: [PLAYER SEX]"
+                "content": "[PLAYER_NAME]\n[PLAYER_SEX]\n\n[PLAYER_TRAITS]"
             }
         },
         "spawn": {

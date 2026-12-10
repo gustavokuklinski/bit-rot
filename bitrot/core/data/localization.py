@@ -29,6 +29,14 @@ DYNAMIC_ITEM_PATTERNS = [
     )
 ]
 
+DYNAMIC_QUEST_PATTERNS = [
+    (
+        re.compile(r'^Unexpected:\s*(.+)$', re.IGNORECASE),
+        "Unexpected: [RANDOM_ITEM_NAME]",
+        lambda m, trans: trans.replace("[RANDOM_ITEM_NAME]", tr('item', m.group(1).strip()))
+    )
+]
+
 def load_language(lang_code="pt_BR"):
     from core.systems.mod_manager import mod_manager
     global translations
@@ -46,7 +54,7 @@ def load_language(lang_code="pt_BR"):
         config.GAME_LANGUAGE = matched_code
     lang_code = matched_code
 
-    lang_dir = os.path.join(BASE_DIR, "data.rot", "lib", "lang")
+    lang_dir = os.path.join(BASE_DIR, "data.rot", "lib", "data","lang")
 
     standard_files = [
         f"{lang_code}.json",
@@ -193,13 +201,27 @@ def _parse_json_to_dict(filepath):
             continue
 
         # 2. Parse NPC Tips and NPC Chat
+        # 2. Parse NPC Tips, NPC Chat, and standard dialog translation entries
         if raw_cat in ('npc_tips', 'npc_chat', 'dialog', 'dialogs') and isinstance(entries, list):
             for node in entries:
                 if not isinstance(node, dict):
                     continue
-                for opt in node.get('options', []) or []:
-                    if isinstance(opt, dict):
-                        _parse_dialog_option_to_dict(opt)
+                if isinstance(node.get('options'), list):
+                    for opt in node['options']:
+                        if isinstance(opt, dict):
+                            _parse_dialog_option_to_dict(opt)
+                else:
+                    key = node.get('name') or node.get('id')
+                    if not key:
+                        continue
+                    for attr_name, attr_val in node.items():
+                        if attr_name in ('name', 'id') or attr_val is None:
+                            continue
+                        if attr_name.startswith('translation_'):
+                            real_cat = _normalize_tr_category(attr_name.replace('translation_', ''))
+                            translations.setdefault(real_cat, {})[key] = str(attr_val)
+                        elif attr_name in ('translation', 'trans', 'value', 'text'):
+                            translations.setdefault(cat_hint, {})[key] = str(attr_val)
             continue
 
         # 3. Parse Quests
@@ -275,6 +297,16 @@ def tr(category, key):
             match = regex.match(clean_key)
             if match:
                 translated_template = cat_dict.get(template_key)
+                if translated_template:
+                    return formatter(match, translated_template)
+
+    # 2b. Dynamic pattern matching for dynamic quests (uses JSON template translations)
+    if category in ('quest', 'dialog', 'ui', 'message'):
+        clean_key = str(key).strip()
+        for regex, template_key, formatter in DYNAMIC_QUEST_PATTERNS:
+            match = regex.match(clean_key)
+            if match:
+                translated_template = cat_dict.get(template_key) or translations.get('quest', {}).get(template_key)
                 if translated_template:
                     return formatter(match, translated_template)
 

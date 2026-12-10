@@ -31,30 +31,6 @@ class PlayerGraphics:
         else:
             self.current_aim_factor = max(0.0, self.current_aim_factor - shrink_speed)
 
-    def draw_highlight_stairs(self, surface, game, offset_x, offset_y):
-        """
-        Scans nearby tiles for stairs and highlights them in orange.
-        Called from core/draw.py.
-        """
-        radius = 1 
-        
-        p_grid_x = int(self.rect.centerx // TILE_SIZE)
-        p_grid_y = int(self.rect.centery // TILE_SIZE)
-
-        for dy in range(-radius, radius + 1):
-            for dx in range(-radius, radius + 1):
-                tx = p_grid_x + dx
-                ty = p_grid_y + dy
-
-                tile_def = game.map_manager.get_tile_at(tx, ty)
-
-                if tile_def and tile_def.get('is_stair'):
-                    screen_x = tx * TILE_SIZE + offset_x
-                    screen_y = ty * TILE_SIZE + offset_y
-
-                    highlight_rect = pygame.Rect(screen_x, screen_y, TILE_SIZE, TILE_SIZE)
-                    pygame.draw.rect(surface, PURE_ORANGE, highlight_rect, 2)
-
     def draw(self, surface, offset_x, offset_y, is_aiming=False):
         if self.vehicle:
             veh_draw_pos = (self.vehicle.x + offset_x, self.vehicle.y + offset_y)

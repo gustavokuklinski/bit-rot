@@ -81,7 +81,7 @@ def draw_tabs(surface, font_12, x, y, tabs, active_index, total_width, mouse_pos
     return tab_rects
 
 def draw_npc_dialog_modal(surface, modal, game):
-    title_str = f"{tr('modal', 'Talking to:')} {modal['npc'].name}"
+    title_str = f"{tr('dialog', 'Talking to:')} {modal['npc'].name}"
     base = BaseModal(surface, modal, game.assets, title_str)
     base.draw_base()
     
@@ -114,8 +114,7 @@ def draw_npc_dialog_modal(surface, modal, game):
     stats_x = x + 20
     
     stats = [
-        f"{tr('dialog', 'Name:')} {npc.name}",
-        f"{tr('dialog', 'HP:')} {npc.health}/{npc.max_health}",
+        f"{tr('dialog', 'Name:')} {npc.name}"
     ]
     
     for i, stat in enumerate(stats):
@@ -280,9 +279,11 @@ def draw_npc_dialog_modal(surface, modal, game):
                     if node_key.startswith("Quest:"):
                         quest_raw = node_key[6:].strip()
                         raw_title = f"{tr('dialog', 'Quest')}: {tr('quest', quest_raw)}"
+                    elif node_key.startswith("Unexpected:"):
+                        raw_title = tr('quest', node_key)
                     else:
                         raw_title = title_map.get(node_key, node_key.replace('_', ' ').title())
-                    title_surf = font_12.render(tr('dialog', raw_title), True, GRAY_170) 
+                    title_surf = font_12.render(tr('dialog', raw_title), True, GRAY_170)
                     surface.blit(title_surf, (col2_x, rect.y - 20))
                     
                 is_hovered = rect.collidepoint(mouse_pos) and clip_rect.collidepoint(mouse_pos)

@@ -6,7 +6,7 @@
     "description": "Translation to Brazilian Portuguese - Official game mod",
     "repository": "https://github.com/gustavokuklinski/bit-rot/",
     "overide_dir":[
-        "./data.rot/lib/lang/*"
+        "./data.rot/lib/data/lang/*"
     ],
     "editor_config": [
         "code"

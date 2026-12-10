@@ -335,9 +335,79 @@ def _draw_tt(game, tip, x, y, center_align=False, dynamic_h=GAME_HEIGHT):
             vs = font_12.render(stat['val'], False, WHITE)
             game.game_screen.blit(vs, (curr_x, curr_y + 2)); curr_x += vs.get_width() + 10
             
+def _get_tile_border_kind(game, gx, gy):
+    """Returns 'stair' or 'door_window' if tile at (gx, gy) is a stair, door, or window; else None."""
+    if not game or not getattr(game, 'map_data', None):
+        return None
+    if not (0 <= gy < len(game.map_data) and 0 <= gx < len(game.map_data[0])):
+        return None
+
+    t_def = game.map_manager.get_tile_at(gx, gy) if hasattr(game, 'map_manager') else None
+    if not t_def:
+        return None
+    if t_def.get('type') == 'maptile_container':
+        return None
+    if t_def.get('is_stair', False):
+        return 'stair'
+
+    char = str(game.map_data[gy][gx]).lower()
+    name = str(t_def.get('name', '')).lower()
+    if 'stair' in name or 'stair' in char:
+        return 'stair'
+    if (t_def.get('is_window', False) or t_def.get('is_statable', False) or
+            'door' in name or 'window' in name or 'door' in char or 'window' in char):
+        return 'door_window'
+    return None
+
+def _get_hovered_enemy(game, world_mouse_pos, view_radius_sq):
+    """Finds a visible, alive enemy (Zombie, Animal, or Hostile NPC) under world_mouse_pos."""
+    if not getattr(game, 'player', None):
+        return None
+    curr_layer = getattr(game, 'current_layer_index', 1)
+    p_cx, p_cy = game.player.rect.center
+
+    for z in getattr(game, 'active_zombies', game.zombies):
+        if getattr(z, 'is_dead', False) or getattr(z, 'health', 0) <= 0 or getattr(z, 'type', '') == 'animal':
+            continue
+        if getattr(z, 'layer', 1) != curr_layer:
+            continue
+        if z.rect.collidepoint(world_mouse_pos):
+            dx = z.rect.centerx - p_cx
+            dy = z.rect.centery - p_cy
+            if (dx * dx + dy * dy) <= view_radius_sq:
+                return z
+
+    animal_candidates = getattr(game, 'active_animals', [])
+    if not animal_candidates:
+        animal_candidates = [it for it in getattr(game, 'items_on_ground', []) if getattr(it, 'type', '') == 'animal']
+    for a in animal_candidates:
+        if getattr(a, 'is_dead', False) or getattr(a, 'health', 0) <= 0:
+            continue
+        if getattr(a, 'layer', 1) != curr_layer:
+            continue
+        if a.rect.collidepoint(world_mouse_pos):
+            dx = a.rect.centerx - p_cx
+            dy = a.rect.centery - p_cy
+            if (dx * dx + dy * dy) <= view_radius_sq:
+                return a
+
+    for n in getattr(game, 'npcs', []):
+        if getattr(n, 'is_dead', False) or getattr(n, 'health', 0) <= 0 or getattr(n, 'is_friendly', True):
+            continue
+        if getattr(n, 'layer', 1) != curr_layer:
+            continue
+        if n.rect.collidepoint(world_mouse_pos):
+            dx = n.rect.centerx - p_cx
+            dy = n.rect.centery - p_cy
+            if (dx * dx + dy * dy) <= view_radius_sq:
+                return n
+
+    return None
+
 def draw_hovers(game, surface, offset_x, offset_y, screen_rect, zoom):
     view_radius_sq = (game.player_view_radius + TILE_SIZE) ** 2
-    world_mouse_pos = game.screen_to_world((game._get_scaled_mouse_pos()[0] - game.viewport_left_offset, game._get_scaled_mouse_pos()[1]))
+    mouse_pos = game._get_scaled_mouse_pos()
+    world_mouse_pos = game.screen_to_world((mouse_pos[0] - game.viewport_left_offset, mouse_pos[1]))
 
     # Only draw yellow hover border for containers that are NOT vehicles
     if game.hovered_container and getattr(game.hovered_container, 'item_type', '') != 'vehicle':
@@ -346,132 +416,54 @@ def draw_hovers(game, surface, offset_x, offset_y, screen_rect, zoom):
         if (dx * dx + dy * dy) <= view_radius_sq:
             pygame.draw.rect(surface, YELLOW, game.hovered_container.rect.move(offset_x, offset_y), 1)
 
-    # --- FOCUS BORDER & HIT TIMER FOR HOSTILE TARGETS AND DESTRUCTIBLE TILES ---
     is_over_ui = game.context_menu.get('active', False) or any(
-        m.get('rect') and m['rect'].collidepoint(game._get_scaled_mouse_pos()) for m in getattr(game, 'modals', [])
+        m.get('rect') and m['rect'].collidepoint(mouse_pos) for m in getattr(game, 'modals', [])
     )
 
-    focused_rect = None
-    focused_center = None
+    facing_x, facing_y = get_player_facing_tile(game)
+    highlighted_tiles = set()
+
+    # Show border for Window, Door, and Stair ONLY when player is facing it or hovering over it in visible radius
+    if facing_x is not None:
+        facing_kind = _get_tile_border_kind(game, facing_x, facing_y)
+        if facing_kind:
+            f_rect = pygame.Rect(facing_x * TILE_SIZE, facing_y * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+            f_col = PURE_ORANGE if facing_kind == 'stair' else MINT_GREEN
+            pygame.draw.rect(surface, f_col, f_rect.move(offset_x, offset_y), 1)
+            highlighted_tiles.add((facing_x, facing_y))
 
     if not is_over_ui and getattr(game, 'player', None):
-        curr_layer = getattr(game, 'current_layer_index', 1)
-
-        # 1. Check Zombies (excluding animals handled separately)
-        for z in getattr(game, 'active_zombies', game.zombies):
-            if getattr(z, 'is_dead', False) or getattr(z, 'health', 0) <= 0 or getattr(z, 'type', '') == 'animal':
-                continue
-            if getattr(z, 'layer', 1) != curr_layer:
-                continue
-            if z.rect.collidepoint(world_mouse_pos):
-                dx = z.rect.centerx - game.player.rect.centerx
-                dy = z.rect.centery - game.player.rect.centery
-                if (dx * dx + dy * dy) <= view_radius_sq:
-                    focused_rect = z.rect
-                    focused_center = z.rect.center
-                    break
-
-        # 2. Check Animals
-        if not focused_rect:
-            animal_candidates = getattr(game, 'active_animals', [])
-            if not animal_candidates:
-                animal_candidates = [it for it in getattr(game, 'items_on_ground', []) if getattr(it, 'type', '') == 'animal']
-            for a in animal_candidates:
-                if getattr(a, 'is_dead', False) or getattr(a, 'health', 0) <= 0:
-                    continue
-                if getattr(a, 'layer', 1) != curr_layer:
-                    continue
-                if a.rect.collidepoint(world_mouse_pos):
-                    dx = a.rect.centerx - game.player.rect.centerx
-                    dy = a.rect.centery - game.player.rect.centery
-                    if (dx * dx + dy * dy) <= view_radius_sq:
-                        focused_rect = a.rect
-                        focused_center = a.rect.center
-                        break
-
-        # 3. Check Hostile NPCs (HNPCs only; friendly static FNPCs are excluded)
-        if not focused_rect:
-            for n in getattr(game, 'npcs', []):
-                if getattr(n, 'is_dead', False) or getattr(n, 'health', 0) <= 0:
-                    continue
-                # Exclude friendly NPCs (FNPCs and friendly roaming survivors)
-                if getattr(n, 'is_friendly', True):
-                    continue
-                if getattr(n, 'layer', 1) != curr_layer:
-                    continue
-                if n.rect.collidepoint(world_mouse_pos):
-                    dx = n.rect.centerx - game.player.rect.centerx
-                    dy = n.rect.centery - game.player.rect.centery
-                    if (dx * dx + dy * dy) <= view_radius_sq:
-                        focused_rect = n.rect
-                        focused_center = n.rect.center
-                        break
-
-        # 4. Check Destructible Tiles (Doors, Windows, Barricades, Trees, Rocks)
-        if not focused_rect and hasattr(game, 'map_manager'):
-            tile_gx = int(world_mouse_pos[0] // TILE_SIZE)
-            tile_gy = int(world_mouse_pos[1] // TILE_SIZE)
-            if game.map_manager.is_tile_destructible(tile_gx, tile_gy):
+        tile_gx = int(world_mouse_pos[0] // TILE_SIZE)
+        tile_gy = int(world_mouse_pos[1] // TILE_SIZE)
+        if (tile_gx, tile_gy) not in highlighted_tiles:
+            hover_kind = _get_tile_border_kind(game, tile_gx, tile_gy)
+            if hover_kind:
                 tile_cx = tile_gx * TILE_SIZE + TILE_SIZE // 2
                 tile_cy = tile_gy * TILE_SIZE + TILE_SIZE // 2
                 dx = tile_cx - game.player.rect.centerx
                 dy = tile_cy - game.player.rect.centery
                 if (dx * dx + dy * dy) <= view_radius_sq:
-                    focused_rect = pygame.Rect(tile_gx * TILE_SIZE, tile_gy * TILE_SIZE, TILE_SIZE, TILE_SIZE)
-                    focused_center = (tile_cx, tile_cy)
+                    h_rect = pygame.Rect(tile_gx * TILE_SIZE, tile_gy * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                    h_col = PURE_ORANGE if hover_kind == 'stair' else MINT_GREEN
+                    pygame.draw.rect(surface, h_col, h_rect.move(offset_x, offset_y), 1)
+                    highlighted_tiles.add((tile_gx, tile_gy))
 
-    if focused_rect and focused_center:
-        p_cx = game.player.rect.centerx
-        p_cy = game.player.rect.centery
-        e_cx, e_cy = focused_center
-        dist = math.hypot(e_cx - p_cx, e_cy - p_cy)
-
-        # Determine thresholds based on weapon type
-        weapon = getattr(game.player, 'active_weapon', None)
-        is_ranged = (weapon and getattr(weapon, 'item_type', '') == 'weapon_ranged')
-        if is_ranged:
-            close_dist = TILE_SIZE * 4.0
-            mid_dist = TILE_SIZE * 8.0
-        else:
-            close_dist = TILE_SIZE * 1.8
-            mid_dist = TILE_SIZE * 3.2
-
-        if dist <= close_dist:
-            border_color = LIME_GREEN       # Green: Close / nice hit
-        elif dist <= mid_dist:
-            border_color = PURE_ORANGE      # Orange: Middle hit
-        else:
-            border_color = BRIGHT_RED       # Red: Out of aim
-
-        draw_rect = focused_rect.inflate(-2, -2).move(offset_x, offset_y)
-        bracket_len = 4
-
-        # Tactical corner brackets (Instant, no loading/timer)
-        # Top-Left
-        pygame.draw.line(surface, border_color, (draw_rect.left, draw_rect.top), (draw_rect.left + bracket_len, draw_rect.top), 1)
-        pygame.draw.line(surface, border_color, (draw_rect.left, draw_rect.top), (draw_rect.left, draw_rect.top + bracket_len), 1)
-        # Top-Right
-        pygame.draw.line(surface, border_color, (draw_rect.right, draw_rect.top), (draw_rect.right - bracket_len, draw_rect.top), 1)
-        pygame.draw.line(surface, border_color, (draw_rect.right, draw_rect.top), (draw_rect.right, draw_rect.top + bracket_len), 1)
-        # Bottom-Left
-        pygame.draw.line(surface, border_color, (draw_rect.left, draw_rect.bottom), (draw_rect.left + bracket_len, draw_rect.bottom), 1)
-        pygame.draw.line(surface, border_color, (draw_rect.left, draw_rect.bottom), (draw_rect.left, draw_rect.bottom - bracket_len), 1)
-        # Bottom-Right
-        pygame.draw.line(surface, border_color, (draw_rect.right, draw_rect.bottom), (draw_rect.right - bracket_len, draw_rect.bottom), 1)
-        pygame.draw.line(surface, border_color, (draw_rect.right, draw_rect.bottom), (draw_rect.right, draw_rect.bottom - bracket_len), 1)
-
-    
-
-    if game.hovered_interactable_tile_rect:
-        pygame.draw.rect(surface, BLUE, game.hovered_interactable_tile_rect.move(offset_x, offset_y), 1)
-    
     target = get_targeted_interactable(game)
     target_world_rect = None
 
     if target:
-        if target['type'] in ['npc', 'vehicle', 'container']: target_world_rect = target['entity'].rect
-        elif target['type'] in ['tile', 'stair', 'maptile_teleport']: target_world_rect = pygame.Rect(target['entity'][0] * TILE_SIZE, target['entity'][1] * TILE_SIZE, TILE_SIZE, TILE_SIZE)
-        if target_world_rect: pygame.draw.rect(surface, MINT_GREEN, target_world_rect.move(offset_x, offset_y), 1)
+        if target['type'] in ['npc', 'vehicle', 'container', 'maptile_teleport']:
+            if target['type'] == 'maptile_teleport':
+                target_world_rect = pygame.Rect(target['entity'][0] * TILE_SIZE, target['entity'][1] * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+            else:
+                target_world_rect = target['entity'].rect
+            pygame.draw.rect(surface, MINT_GREEN, target_world_rect.move(offset_x, offset_y), 1)
+        elif target['type'] in ['tile', 'stair']:
+            tx, ty = target['entity']
+            if (tx, ty) == (facing_x, facing_y):
+                target_world_rect = pygame.Rect(tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                if (tx, ty) not in highlighted_tiles:
+                    pygame.draw.rect(surface, MINT_GREEN, target_world_rect.move(offset_x, offset_y), 1)
 
     return target_world_rect
 
@@ -1176,6 +1168,41 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
         if game.assets.get('aim_reticle'):
             scale_mult = 2.5 + (game.player.current_aim_factor * (getattr(game.player.active_weapon, 'distance', 10) / 1.5 if game.player.active_weapon and game.player.active_weapon.item_type == 'weapon_ranged' else 5))
             ret_img = pygame.transform.scale(game.assets.get('aim_reticle'), (max(1, int(game.assets.get('aim_reticle').get_width() * scale_mult)), max(1, int(game.assets.get('aim_reticle').get_height() * scale_mult)),))
+            view_radius_sq = (game.player_view_radius + TILE_SIZE) ** 2
+            world_mouse_pos = game.screen_to_world((mouse_pos[0] - game.viewport_left_offset, mouse_pos[1]))
+            hovered_enemy = _get_hovered_enemy(game, world_mouse_pos, view_radius_sq)
+
+            reticle_color = None
+            if hovered_enemy:
+                p_cx, p_cy = game.player.rect.center
+                dist = math.hypot(hovered_enemy.rect.centerx - p_cx, hovered_enemy.rect.centery - p_cy)
+                weapon = getattr(game.player, 'active_weapon', None)
+                is_ranged = bool(weapon and getattr(weapon, 'item_type', '') == 'weapon_ranged')
+                close_dist = TILE_SIZE * 4.0 if is_ranged else TILE_SIZE * 1.8
+                mid_dist = TILE_SIZE * 8.0 if is_ranged else TILE_SIZE * 3.2
+                in_los = getattr(hovered_enemy, 'cached_los_draw_result', True)
+
+                if not in_los or dist > mid_dist:
+                    dist_tier = 2
+                elif dist > close_dist:
+                    dist_tier = 1
+                else:
+                    dist_tier = 0
+
+                aim_factor = getattr(game.player, 'current_aim_factor', 1.0)
+                if aim_factor > 0.70:
+                    focus_tier = 2
+                elif aim_factor > 0.35:
+                    focus_tier = 1
+                else:
+                    focus_tier = 0
+
+                tier = max(dist_tier, focus_tier)
+                reticle_color = (LIME_GREEN, PURE_ORANGE, BRIGHT_RED)[tier]
+
+            if reticle_color is not None:
+                ret_img.fill((*reticle_color, 255), special_flags=pygame.BLEND_RGBA_MULT)
+
             rect = ret_img.get_rect(center=mouse_pos)
             game.game_screen.blit(ret_img, rect)
 

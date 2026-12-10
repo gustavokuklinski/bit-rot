@@ -165,7 +165,6 @@ def draw_entities(game, surface, offset_x, offset_y, view_w, view_h, screen_rect
 
     
 
-    game.player.draw_highlight_stairs(surface, game, offset_x, offset_y)
     game.player.draw(surface, offset_x, offset_y, getattr(game.player, 'is_aiming', False))
     draw_debug_radius(game, surface, offset_x, offset_y)
 

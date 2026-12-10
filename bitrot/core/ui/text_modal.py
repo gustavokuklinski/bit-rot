@@ -71,17 +71,32 @@ def draw_text_modal(surface, game, modal, assets):
     modal['content_rect'] = content_rect # Store for input handling
 
     # --- Text Wrapping & Height Calculation ---
-    raw_text = getattr(item, 'text', "This item has no text.")
+    raw_text = getattr(item, 'text', None) or "This item has no text."
     processed_text = raw_text
-    
+
     if game.player:
         player = game.player
-        
+        p_name = str(getattr(player, 'name', 'Unknown'))
+        p_sex = tr('ui', str(getattr(player, 'sex', 'Unknown')))
+
+        traits_list = getattr(player, 'traits', []) or []
+        if traits_list:
+            trait_names = [
+                tr('trait', TRAIT_DEFINITIONS.get(t_id, {}).get('name', str(t_id).capitalize()))
+                for t_id in traits_list
+            ]
+            p_traits = ", ".join(trait_names)
+        else:
+            p_traits = tr('ui', "None")
+
         # 1. Replace Player Name
-        processed_text = processed_text.replace("[PLAYER NAME]", player.name)
-        
+        processed_text = processed_text.replace("[PLAYER_NAME]", p_name).replace("[PLAYER NAME]", p_name)
+
         # 2. Replace Player Sex
-        processed_text = processed_text.replace("[PLAYER SEX]", getattr(player, 'sex', 'Unknown'))
+        processed_text = processed_text.replace("[PLAYER_SEX]", p_sex).replace("[PLAYER SEX]", p_sex)
+
+        # 3. Replace Player Traits
+        processed_text = processed_text.replace("[PLAYER_TRAITS]", p_traits).replace("[PLAYER TRAITS]", p_traits)
 
     text_to_display = processed_text
 

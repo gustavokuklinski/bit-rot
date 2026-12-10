@@ -1,0 +1,49 @@
+{
+    "map": {
+        "name": "Military Weapon Chest",
+        "type": "maptile_container",
+        "char": "military_weapon_chest",
+        "is_obstacle": true,
+        "is_visible": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/military_weapon_chest.png"
+                }
+            ]
+        },
+        "capacity": 4,
+        "loot": [
+            {
+                "type": "weapon_ranged",
+                "min": 1,
+                "max": 2,
+                "chance": 0.4
+            },
+            {
+                "type": "weapon_throw",
+                "min": 1,
+                "max": 2,
+                "chance": 0.1
+            },
+            {
+                "type": "consumable_ammo",
+                "min": 1,
+                "max": 2,
+                "chance": 0.2
+            },
+            {
+                "type": "trash",
+                "min": 1,
+                "max": 2,
+                "chance": 0.1
+            },
+            {
+                "type": "map",
+                "min": 1,
+                "max": 2,
+                "chance": 0.1
+            }
+        ]
+    }
+}

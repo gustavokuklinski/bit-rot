@@ -1214,8 +1214,6 @@ def handle_mouse_down(game, event, mouse_pos):
                                         from core.ui.notifications import add_notification
                                         if str(quest_unlock_key).startswith("Quest:"):
                                             display_quest_name = str(quest_unlock_key)[6:].strip()
-                                        elif str(quest_unlock_key).startswith("Unexpected:"):
-                                            display_quest_name = str(quest_unlock_key)[11:].strip()
                                         else:
                                             display_quest_name = str(quest_unlock_key)
                                         tr_q_name = tr('quest', display_quest_name)

@@ -4,7 +4,7 @@
       "spawn_weight": 55,
       "is_friendly": true,
       "is_static": true,
-      "spawn_zombies_multiplier": 5,
+      "spawn_zombies_multiplier": 1,
       "name": "RANDOM",
       "sex": "RANDOM",
       "stats": {

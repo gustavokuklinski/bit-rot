@@ -11,7 +11,7 @@
               {
                 "stage": "offer",
                 "player_question": "Do you need something?",
-                "npc_answer": "I've been looking for someone capable and cold blood. I need a: [RANDOM_ITEM_NAME]",
+                "npc_answer": "I've been looking for someone capable and cold blood to find a: [RANDOM_ITEM_NAME]",
                 "unlock_flag": "Unexpected: [RANDOM_ITEM_NAME]",
                 "dialog_type": "once",
                 "priority": 100,
@@ -19,7 +19,7 @@
               },
               {
                 "stage": "turn_in",
-                "player_question": "I've finished the task you gave.",
+                "player_question": "I've found the you were looking for!.",
                 "npc_answer": "Excellent work. Here is your reward: [RANDOM_AWARD_ITEM_NAME]",
                 "req_item": "[RANDOM_ITEM_NAME]",
                 "gain_xp": "[[RANDOM_ATTRIBUTE]:10]",

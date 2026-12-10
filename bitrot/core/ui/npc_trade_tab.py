@@ -665,7 +665,8 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
     # Status Message
     msg = modal.get('trade_message', '')
     if msg:
-        msg_color = GREEN if 'Bought' in msg or 'Gambled' in msg else RED
+        is_ok = (tr('dialog', 'Bought') in msg or tr('dialog', 'Gambled') in msg or 'Bought' in msg or 'Gambled' in msg)
+        msg_color = GREEN if is_ok else RED
         msg_surf = font_12.render(msg, True, msg_color)
         surface.blit(msg_surf, (start_x + 15, bottom_panel_rect.bottom + 2))
 

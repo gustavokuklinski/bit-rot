@@ -1168,8 +1168,8 @@
             },
             {
                 "name": "ID",
-                "translation_item": "Identidade",
-                "translation_tips": "Contém: Jogador: Nome, Sexo, Traços e Receitas Conhecidas; Zumbi e NPC: Nome, Sexo"
+                "translation_item": "RG",
+                "translation_tips": "RG"
             },
             {
                 "name": "Reports",
