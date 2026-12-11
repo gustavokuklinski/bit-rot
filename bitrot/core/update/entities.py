@@ -102,11 +102,20 @@ def _update_entity_batch(entity_list, player_x, player_y, view_radius, grid_size
                 ody = entity.rect.centery - other.rect.centery
                 overlap_dist_sq = odx * odx + ody * ody
                 if overlap_dist_sq < TILE_SIZE * TILE_SIZE:
-                    dist = math.sqrt(overlap_dist_sq) if overlap_dist_sq > 0.001 else 0.001
+                    if overlap_dist_sq > 0.001:
+                        dist = math.sqrt(overlap_dist_sq)
+                        ux, uy = odx / dist, ody / dist
+                    else:
+                        dist = 0.001
+                        ux, uy = (1.0 if id(entity) > id(other) else -1.0), 0.0
                     push = max(0.2, min(1.0, (TILE_SIZE - dist) / TILE_SIZE)) * 0.4
-                    entity.x += (odx / dist) * push
-                    entity.y += (ody / dist) * push
-                    entity.rect.topleft = (round(entity.x), round(entity.y))
+                    nx = entity.x + ux * push
+                    ny = entity.y + uy * push
+                    cand_rect = pygame.Rect(round(nx), round(ny), entity.rect.width, entity.rect.height)
+                    if not any(cand_rect.colliderect(obs) for obs in obstacles):
+                        entity.x = nx
+                        entity.y = ny
+                        entity.rect.topleft = (round(entity.x), round(entity.y))
 
         if getattr(entity, 'aggro_timer', 0) > 0:
             entity.aggro_timer -= game.dt_ms

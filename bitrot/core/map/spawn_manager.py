@@ -22,6 +22,82 @@ NPC_SPAWN_RADIUS = 70 * TILE_SIZE
 NPC_DESPAWN_RADIUS = 80 * TILE_SIZE
 NPC_MIN_SPAWN_DIST = 50 * TILE_SIZE
 
+def is_walkable_spawn_tile(game, gx, gy, layer=None):
+  """Returns True if (gx, gy) on target layer is dry, walkable, non-obstacle, non-door/window ground."""
+  if not game:
+    return True
+  target_layer = layer if layer is not None else getattr(game, 'current_layer_index', 1)
+
+  m_data = getattr(game, 'all_map_layers', {}).get(target_layer)
+  if m_data is None and target_layer == getattr(game, 'current_layer_index', 1):
+    m_data = getattr(game, 'map_data', None)
+
+  g_data = getattr(game, 'all_ground_layers', {}).get(target_layer)
+  if g_data is None and target_layer == getattr(game, 'current_layer_index', 1):
+    g_data = getattr(game, 'ground_data', None)
+
+  if not m_data or not (1 <= gy < len(m_data) - 1 and 1 <= gx < len(m_data[gy]) - 1):
+    return False
+
+  defs = getattr(getattr(game, 'tile_manager', None), 'definitions', {})
+
+  if g_data and 0 <= gy < len(g_data) and 0 <= gx < len(g_data[gy]):
+    g_char = str(g_data[gy][gx]).strip()
+    g_low = g_char.lower()
+    if not g_char or g_char in ('@', '#') or 'water' in g_low or 'petrol' in g_low:
+      return False
+    if g_char in defs and defs[g_char].get('is_obstacle', False):
+      return False
+  elif g_data is not None:
+    return False
+
+  b_char = str(m_data[gy][gx]).strip()
+  if b_char:
+    if b_char in ('@', '#'):
+      return False
+    b_def = defs.get(b_char)
+    if b_def and (
+        b_def.get('is_obstacle', False)
+        or b_def.get('is_statable', False)
+        or b_def.get('is_window', False)
+        or b_def.get('is_stair', False)
+    ):
+      return False
+    b_low = b_char.lower()
+    if any(k in b_low for k in ('door', 'window', 'stair', 'barricad', '_open', '_close', '_broke')):
+      return False
+
+  if target_layer == getattr(game, 'current_layer_index', 1):
+    tile_rect = pygame.Rect(gx * TILE_SIZE, gy * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+    if any(tile_rect.colliderect(ob) for ob in getattr(game, 'obstacles', [])):
+      return False
+    if target_layer == 1:
+      for v in getattr(game, 'vehicles', []):
+        if hasattr(v, 'rect') and tile_rect.colliderect(v.rect):
+          return False
+
+  return True
+
+
+def find_free_spawn_tile(game, world_x, world_y, layer=None, max_radius=8, occupied_tiles=None):
+  """Finds the nearest dry, obstacle-free, non-door/window tile to (world_x, world_y)."""
+  start_gx = int(world_x // TILE_SIZE)
+  start_gy = int(world_y // TILE_SIZE)
+  occ = occupied_tiles if occupied_tiles is not None else set()
+
+  for radius in range(0, max_radius + 1):
+    for dy in range(-radius, radius + 1):
+      for dx in range(-radius, radius + 1):
+        if radius > 0 and abs(dx) < radius and abs(dy) < radius:
+          continue
+        gx = start_gx + dx
+        gy = start_gy + dy
+        if (gx, gy) in occ:
+          continue
+        if is_walkable_spawn_tile(game, gx, gy, layer=layer):
+          occ.add((gx, gy))
+          return (gx * TILE_SIZE, gy * TILE_SIZE)
+  return None
 
 # =====================================================================
 # --- ASYNCHRONOUS SPAWN WORKER (RUNS ON A DEDICATED THREAD) ---
@@ -129,6 +205,7 @@ class AsyncSpawnManager:
           'x': spawn_x,
           'y': spawn_y,
           'layer': layer,
+          'from_marker': req['target_pos'] is not None,
           'gen_id': req_gen_id,
       })
 
@@ -190,13 +267,21 @@ class AsyncSpawnManager:
         max_z = getattr(core.data.config, 'MAX_ZOMBIES_GLOBAL', 500)
         max_chunk_z = getattr(core.data.config, 'ZOMBIE_MAX_CHUNK', 6)
         if max_z > 0 and max_chunk_z > 0 and len(game.zombies) < max_z:
-          # Verify not ocean water
-          gx, gy = x // TILE_SIZE, y // TILE_SIZE
-          gd = getattr(game, 'ground_data', None)
-          if gd and 0 <= gy < len(gd) and 0 <= gx < len(gd[gy]):
-            if 'water' in str(gd[gy][gx]).lower():
-              continue
-          z = Zombie.create_random(x, y)
+          occupied_z = {
+              (int(ez.rect.centerx // TILE_SIZE), int(ez.rect.centery // TILE_SIZE))
+              for ez in game.zombies
+              if not getattr(ez, 'is_dead', False) and getattr(ez, 'layer', 1) == layer
+          }
+          if getattr(game, 'player', None) and getattr(game, 'current_layer_index', 1) == layer:
+            occupied_z.add((int(game.player.rect.centerx // TILE_SIZE), int(game.player.rect.centery // TILE_SIZE)))
+
+          spawn_xy = find_free_spawn_tile(game, x, y, layer=layer, max_radius=6, occupied_tiles=occupied_z)
+          if not spawn_xy and not item.get('from_marker', False):
+            spawn_xy = get_out_of_sight_spawn_pos(game, layer=layer, occupied_tiles=occupied_z)
+          if not spawn_xy:
+            continue
+
+          z = Zombie.create_random(spawn_xy[0], spawn_xy[1], layer=layer)
           z.layer = layer
           game.zombies.append(z)
 
@@ -392,6 +477,8 @@ def _find_spawn_spot_near(
     map_width_px,
     map_height_px,
     max_radius=5,
+    game=None,
+    layer=None,
 ):
   start_x_tile = initial_pos_px[0] // TILE_SIZE
   start_y_tile = initial_pos_px[1] // TILE_SIZE
@@ -400,7 +487,11 @@ def _find_spawn_spot_near(
 
   def is_physically_free(tx, ty):
     test_rect = pygame.Rect(tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE)
-    return not any(test_rect.colliderect(ob) for ob in obstacles)
+    if any(test_rect.colliderect(ob) for ob in obstacles):
+      return False
+    if game is not None:
+      return is_walkable_spawn_tile(game, tx, ty, layer=layer)
+    return True
 
   tile_coord = (start_x_tile, start_y_tile)
   if (
@@ -672,6 +763,7 @@ def spawn_initial_zombies(
     obstacle_grid=None,
     grid_size=128,
     game=None,
+    layer=None,
 ):
   if (
       core.data.config.MAX_ZOMBIES_GLOBAL <= 0
@@ -694,6 +786,8 @@ def spawn_initial_zombies(
   else:
       spawns_count = getattr(core.data.config, 'ZOMBIES_PER_SPAWN', 3)
 
+  target_layer = layer if layer is not None else (getattr(game, 'current_layer_index', 1) if game else 1)
+
   for pos in zombie_spawns:
     if len(zombies) >= limit:
       break
@@ -701,30 +795,31 @@ def spawn_initial_zombies(
       if len(zombies) >= limit:
         break
       spot = _find_spawn_spot_near(
-          pos, occupied_tiles, obstacles, map_width_px, map_height_px
+          pos, occupied_tiles, obstacles, map_width_px, map_height_px,
+          game=game, layer=target_layer
       )
       if spot:
-        zombie = Zombie.create_random(spot[0], spot[1])
+        zombie = Zombie.create_random(spot[0], spot[1], layer=target_layer)
         zombies.append(zombie)
       else:
         break
   return zombies
 
 
-def get_out_of_sight_spawn_pos(game):
-    """Fast fallback that requests replacement spawns outside player view on walkable ground."""
+def get_out_of_sight_spawn_pos(game, layer=None, occupied_tiles=None):
+    """Finds a replacement spawn outside player view on dry, walkable, obstacle-free ground."""
     if not game or not getattr(game, 'player', None):
         return None
+    target_layer = layer if layer is not None else getattr(game, 'current_layer_index', 1)
     px, py = game.player.rect.centerx, game.player.rect.centery
     view_r = getattr(game, 'player_view_radius', 240)
     map_w = getattr(game, 'map_width_pixels', 3000)
     map_h = getattr(game, 'map_height_pixels', 3000)
-    obstacles = getattr(game, 'obstacles', [])
-    ground_data = getattr(game, 'ground_data', None)
+    occ = occupied_tiles if occupied_tiles is not None else set()
 
     start_angle = random.uniform(0, math.pi * 2)
-    steps = 24
-    offsets = [0, TILE_SIZE, -TILE_SIZE, 2 * TILE_SIZE]
+    steps = 32
+    offsets = [0, TILE_SIZE, -TILE_SIZE, 2 * TILE_SIZE, 4 * TILE_SIZE]
     spawn_r = view_r + (10 * TILE_SIZE)
 
     for r_off in offsets:
@@ -737,17 +832,13 @@ def get_out_of_sight_spawn_pos(game):
             if not (0 <= tx < map_w - TILE_SIZE and 0 <= ty < map_h - TILE_SIZE):
                 continue
 
-            # Ensure spot is not water or petrol
             gx = tx // TILE_SIZE
             gy = ty // TILE_SIZE
-            if ground_data and 0 <= gy < len(ground_data) and 0 <= gx < len(ground_data[gy]):
-                gt = str(ground_data[gy][gx]).lower()
-                if 'water' in gt or 'petrol' in gt:
-                    continue
-
-            test_rect = pygame.Rect(tx, ty, TILE_SIZE, TILE_SIZE)
-            if any(test_rect.colliderect(ob) for ob in obstacles):
+            if (gx, gy) in occ:
+                continue
+            if not is_walkable_spawn_tile(game, gx, gy, layer=target_layer):
                 continue
 
+            occ.add((gx, gy))
             return (tx, ty)
     return None

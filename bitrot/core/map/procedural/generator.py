@@ -388,7 +388,7 @@ class ProceduralGenerator(
     actual_seed = seed_pattern or 'DEFAULT'
 
     target_chunks = max(1, req_n)
-    print(f'[ProceduralGenerator] Seed: {actual_seed} | Target Chunks: {target_chunks} (Fixed 128x128)')
+    print(f'[ProceduralGenerator] Seed: {actual_seed} | Target Chunks: {target_chunks} - {CHUNK_SIZE}x{CHUNK_SIZE}')
     self._world_seed_str = str(actual_seed)
     random.seed(actual_seed)
 
@@ -1281,5 +1281,5 @@ class ProceduralGenerator(
     )
     print(
         f'[ProceduralGenerator] Generated {chunk_type_lbl} chunk ({gx},'
-        f' {gy}) [Layers 1, 2, 3 - 128x128] successfully.'
+        f' {gy}) [Layers 1, 2, 3 - {CHUNK_SIZE}x{CHUNK_SIZE}] successfully.'
     )

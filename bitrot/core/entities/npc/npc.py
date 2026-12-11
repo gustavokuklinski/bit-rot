@@ -830,7 +830,7 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         multiplier = float(getattr(self, 'spawn_zombies_multiplier', 0.0))
         if multiplier > 0 and getattr(game, 'player', None):
             from core.entities.zombie.zombie import Zombie
-            from core.placement import find_free_tile
+            from core.map.spawn_manager import find_free_spawn_tile
 
             base_spawns = getattr(core.data.config, 'ZOMBIES_PER_SPAWN', 1) or 1
             num_z_to_spawn = max(1, int(round(base_spawns * multiplier)))
@@ -838,6 +838,8 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
             max_z_global = getattr(core.data.config, 'MAX_ZOMBIES_GLOBAL', 500)
             p_center = game.player.rect.center
             view_radius = getattr(game, 'player_view_radius', 10 * TILE_SIZE)
+            z_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
+            occupied_z = {(int(ez.rect.centerx // TILE_SIZE), int(ez.rect.centery // TILE_SIZE)) for ez in game.zombies}
 
             for _ in range(num_z_to_spawn):
                 if len(game.zombies) >= max_z_global:
@@ -847,13 +849,10 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
                 zx = int(p_center[0] + math.cos(angle) * dist)
                 zy = int(p_center[1] + math.sin(angle) * dist)
 
-                z = Zombie.create_random(zx, zy)
-                if z:
-                    z.layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
-                    free_pos = find_free_tile(z.rect, game.obstacles, initial_pos=(zx, zy), max_radius=8)
-                    if free_pos:
-                        z.rect.topleft = free_pos
-                        z.x, z.y = free_pos
+                free_pos = find_free_spawn_tile(game, zx, zy, layer=z_layer, max_radius=8, occupied_tiles=occupied_z)
+                if free_pos:
+                    z = Zombie.create_random(free_pos[0], free_pos[1], layer=z_layer)
+                    if z:
                         game.zombies.append(z)
 
         # ---------------------------------------------------------
@@ -890,12 +889,14 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
             from core.entities.zombie.zombie import Zombie
             num_zombies = int(getattr(core.data.config, 'ZOMBIES_PER_SPAWN', 1))
             if num_zombies > 0:
+                respawn_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
+                occupied_z = {(int(ez.rect.centerx // TILE_SIZE), int(ez.rect.centery // TILE_SIZE)) for ez in game.zombies}
                 for _ in range(num_zombies):
                     if len(game.zombies) >= max_zombies:
                         break
-                    spawn_pos = get_out_of_sight_spawn_pos(game)
+                    spawn_pos = get_out_of_sight_spawn_pos(game, layer=respawn_layer, occupied_tiles=occupied_z)
                     if spawn_pos:
-                        zombie = Zombie.create_random(spawn_pos[0], spawn_pos[1])
+                        zombie = Zombie.create_random(spawn_pos[0], spawn_pos[1], layer=respawn_layer)
                         game.zombies.append(zombie)
 
         if hasattr(game, 'spatial_manager'):

@@ -73,11 +73,6 @@
             "name": "Number of islands",
             "default": 6
           },
-          "map_size": {
-        "value": 128,
-        "name": "Size of island",
-        "default": 128
-      },
       "generate_structures": {
         "value": true,
         "name": "Generate Map Structures",

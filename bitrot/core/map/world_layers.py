@@ -515,7 +515,7 @@ def set_active_layer(game, layer_index, skip_cache_save=False):
         if hasattr(game, 'layer_zombies') and layer_index in game.layer_zombies and game.layer_zombies[layer_index]:
             game.zombies = list(game.layer_zombies[layer_index])
         else:
-            game.zombies = spawn_initial_zombies(game.obstacles, zombie_spawns, game.items_on_ground, limit=max_z_chunk)
+            game.zombies = spawn_initial_zombies(game.obstacles, zombie_spawns, game.items_on_ground, limit=max_z_chunk, game=game, layer=layer_index)
         for z in game.zombies:
             z.layer = layer_index
             z.map_filename = new_filename

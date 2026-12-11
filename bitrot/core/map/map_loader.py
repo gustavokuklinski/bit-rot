@@ -351,7 +351,16 @@ def parse_layered_map_layout(base_layout, ground_layout, spawn_layout, roof_layo
                         is_valid_spawn = False 
                         
                     if is_valid_spawn:
-                        zombie_spawns.append((x * TILE_SIZE, y * TILE_SIZE))
+                        b_char = str(base_layout[y][x]).strip() if y < len(base_layout) and x < len(base_layout[y]) else ''
+                        b_def = tile_manager.definitions.get(b_char) if b_char else None
+                        b_low = b_char.lower()
+                        blocked_by_base = (
+                            b_char in ('@', '#')
+                            or (b_def and (b_def.get('is_obstacle') or b_def.get('is_statable') or b_def.get('is_window') or b_def.get('is_stair')))
+                            or any(k in b_low for k in ('door', 'window', 'stair', 'barricad', '_open', '_close', '_broke'))
+                        )
+                        if not blocked_by_base:
+                            zombie_spawns.append((x * TILE_SIZE, y * TILE_SIZE))
                 
                 elif char.strip() in ['HNPC', 'FNPC']: 
                     npc_spawns.append((x * TILE_SIZE, y * TILE_SIZE, char.strip()))

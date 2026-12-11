@@ -374,7 +374,7 @@ class Animal(Zombie):
         multiplier = float(getattr(self, 'spawn_zombies_multiplier', 0.0))
         if multiplier > 0 and getattr(game, 'player', None):
             from core.entities.zombie.zombie import Zombie
-            from core.placement import find_free_tile
+            from core.map.spawn_manager import find_free_spawn_tile
             
             # Multiply base config ZOMBIES_PER_SPAWN by the animal's multiplier
             base_spawns = getattr(core.data.config, 'ZOMBIES_PER_SPAWN', 1) or 1
@@ -383,6 +383,7 @@ class Animal(Zombie):
             max_z_global = getattr(core.data.config, 'MAX_ZOMBIES_GLOBAL', 500)
             p_center = game.player.rect.center
             view_radius = getattr(game, 'player_view_radius', 10 * TILE_SIZE)
+            occupied_z = {(int(ez.rect.centerx // TILE_SIZE), int(ez.rect.centery // TILE_SIZE)) for ez in game.zombies}
 
             for _ in range(num_z_to_spawn):
                 if len(game.zombies) >= max_z_global:
@@ -391,14 +392,11 @@ class Animal(Zombie):
                 dist = random.uniform(TILE_SIZE * 3, max(TILE_SIZE * 5, view_radius))
                 zx = int(p_center[0] + math.cos(angle) * dist)
                 zy = int(p_center[1] + math.sin(angle) * dist)
-                
-                z = Zombie.create_random(zx, zy)
-                if z:
-                    z.layer = self.layer
-                    free_pos = find_free_tile(z.rect, game.obstacles, initial_pos=(zx, zy), max_radius=8)
-                    if free_pos:
-                        z.rect.topleft = free_pos
-                        z.x, z.y = free_pos
+
+                free_pos = find_free_spawn_tile(game, zx, zy, layer=self.layer, max_radius=8, occupied_tiles=occupied_z)
+                if free_pos:
+                    z = Zombie.create_random(free_pos[0], free_pos[1], layer=self.layer)
+                    if z:
                         game.zombies.append(z)
 
         # --- DIVERSIFIED RESPAWN (Strictly on self.layer) ---
