@@ -195,6 +195,11 @@ def load_map(game, map_filename):
     game.layer_items.clear()
     game.layer_zombies.clear()
 
+    if hasattr(game, 'layer_animals'):
+        game.layer_animals.clear()
+    if hasattr(game, 'layer_npcs'):
+        game.layer_npcs.clear()
+
     # Safety check: if the file does not exist, find an available Layer 1 map file in the folder
     target_path = os.path.join(game.map_manager.map_folder, map_filename)
     if not os.path.exists(target_path):
@@ -277,6 +282,8 @@ def handle_player_death(game):
         return
 
     game.player.is_dead = True
+    from core.map.spawn_manager import async_spawner
+    async_spawner.clear_pending()
     raw_death_pos = (game.player.rect.centerx, game.player.rect.centery)
     death_layer = getattr(game, 'current_layer_index', 1)
     death_map = getattr(game.map_manager, 'current_map_filename', f"map_L{death_layer}_0_0_map.csv")
@@ -578,6 +585,29 @@ def start_new_game(game, player_data, save_dir_name=None, spawn_entities=True):
     game.items_on_ground = []
     game.zombies = []
     game.active_animals = []
+    from core.map.spawn_manager import async_spawner
+    async_spawner.clear_pending()
+    game.layer_items = {}
+    game.layer_zombies = {}
+    game.layer_animals = {}
+    game.layer_npcs = {}
+    game.active_zombies = []
+    game.active_npcs = []
+    game.visible_items = []
+    game.visible_containers = []
+    game.zombie_grid = {}
+    game.item_grid = {}
+    game.container_grid = {}
+    game.last_zombie_grid_positions = {}
+    game.last_item_grid_positions = {}
+    game.last_container_grid_positions = {}
+    game._cached_z_count = -1
+    game._cached_i_count = -1
+    game._cached_c_count = -1
+    game._hud_gps_cache = None
+    if hasattr(game, 'spatial_manager'):
+        game.spatial_manager._last_item_count = 0
+        game.spatial_manager._last_container_count = 0
     game.ground_trails = []
     game.obstacles = []
     game.containers = []

@@ -567,7 +567,9 @@ class ProceduralGeneratorChunk:
         forest_tmpl = None
         forest_l2 = None
         forest_l3 = None
-        if getattr(self, 'forest_templates', None):
+        gen_structures = getattr(core.data.config, 'GENERATE_STRUCTURES', True)
+        forest_density = max(0, int(getattr(core.data.config, 'MAP_TEMPLATE_FOREST', 25)))
+        if gen_structures and forest_density > 0 and getattr(self, 'forest_templates', None):
             f_name = random.choice(self.forest_templates)
             forest_tmpl = self.templates.get(f_name)
             if forest_tmpl:
@@ -783,7 +785,9 @@ class ProceduralGeneratorChunk:
         tmpl_l3 = self.templates.get(self._get_l3_counterpart(cave_name, is_forest=False)) if cave_name else None
 
         forest_pool = list(getattr(self, 'forest_templates', []) or [])
-        target_forest_count = random.randint(2, 5) if forest_pool else 0
+        gen_structures = getattr(core.data.config, 'GENERATE_STRUCTURES', True)
+        forest_density = max(0, int(getattr(core.data.config, 'MAP_TEMPLATE_FOREST', 25))) if gen_structures else 0
+        target_forest_count = min(5, max(1, forest_density // 5)) if (forest_pool and forest_density > 0) else 0
         shuffled_forest_pool = list(forest_pool)
         random.shuffle(shuffled_forest_pool)
 
@@ -2250,9 +2254,10 @@ class ProceduralGeneratorChunk:
             self._generate_confusing_asphalt_maze(layers, occupied_mask, w, h, cx, cy, placed_rects=placed_rects)
 
         # Densely place Forest_ templates in forest chunks (and near Petrol_)
-        if hasattr(self, 'forest_templates') and self.forest_templates:
-            # Much denser allocation for forest chunks: 25-40 patches, clustering near Petrol
-            num_forest_patches = random.randint(25, 40) if force_forest else max(4, min(14, (w * h) // 400))
+        gen_structures = getattr(core.data.config, 'GENERATE_STRUCTURES', True)
+        forest_density = max(0, int(getattr(core.data.config, 'MAP_TEMPLATE_FOREST', 25))) if gen_structures else 0
+        if forest_density > 0 and hasattr(self, 'forest_templates') and self.forest_templates:
+            num_forest_patches = forest_density if force_forest else max(0, min(forest_density, int(round(forest_density * 0.4))))
             for _ in range(num_forest_patches):
                 tmpl_name = random.choice(self.forest_templates)
                 tmpl = self.templates[tmpl_name]

@@ -73,6 +73,36 @@
             "name": "Number of islands",
             "default": 6
           },
+          "map_size": {
+        "value": 128,
+        "name": "Size of island",
+        "default": 128
+      },
+      "generate_structures": {
+        "value": true,
+        "name": "Generate Map Structures",
+        "default": true
+      },
+      "map_forest": {
+        "value": 25,
+        "name": "Forest",
+        "default": 25
+      },
+      "map_building": {
+        "value": 18,
+        "name": "Buildings",
+        "default": 18
+      },
+      "map_bunker": {
+        "value": 2,
+        "name": "Bunkers",
+        "default": 2
+      },
+      "map_dungeon": {
+        "value": 2,
+        "name": "Dungeons",
+        "default": 2
+      },
           "seed": {
             "value": "",
             "name": "World seed",

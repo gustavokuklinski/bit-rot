@@ -171,6 +171,16 @@ def _apply_build_and_proceed(game, state, mode_id, filename):
         'default': False
     }
 
+    world_data['map']['generate_structures'] = {
+        'value': bool(state.get('generate_structures', True)),
+        'name': 'Generate Map Structures',
+        'default': True
+    }
+    world_data['map'].setdefault('map_forest', {'value': 25, 'name': 'Forest', 'default': 25})
+    world_data['map'].setdefault('map_building', {'value': 18, 'name': 'Buildings', 'default': 18})
+    world_data['map'].setdefault('map_bunker', {'value': 2, 'name': 'Bunkers', 'default': 2})
+    world_data['map'].setdefault('map_dungeon', {'value': 2, 'name': 'Dungeons', 'default': 2})
+
     state['world_data'] = world_data
     state['chosen_mode'] = mode_id
 
@@ -309,17 +319,23 @@ def draw_select_world_screen(game, state, mouse_pos):
     if 'generate_images' not in state:
         state['generate_images'] = False
 
+    if 'generate_structures' not in state:
+        state['generate_structures'] = True
+
     cb_y = card_y + card_h + S(16)
+    cb_gap = S(18)
 
     txt_all_vis = tr('ui', "All visible")
     txt_inf_liq = tr('ui', "Infinite liquid")
     txt_perma = tr('ui', "Permadeath")
     txt_gen_jpg = tr('ui', "Generate JPG")
+    txt_gen_struct = tr('ui', "Generate Structures")
 
     w1 = box_size + S(8) + font_12.size(txt_all_vis)[0]
     w2 = box_size + S(8) + font_12.size(txt_inf_liq)[0]
     w3 = box_size + S(8) + font_12.size(txt_perma)[0]
     w4 = box_size + S(8) + font_12.size(txt_gen_jpg)[0]
+    w5 = box_size + S(8) + font_12.size(txt_gen_struct)[0]
 
     cb_start_x = start_x
     hovered_cb_tooltip = None
@@ -395,7 +411,23 @@ def draw_select_world_screen(game, state, mouse_pos):
     if is_hover_cb4:
         hovered_cb_tooltip = (txt_gen_jpg, tr('ui', "Generate Map JPGs"))
 
+    # Checkbox 5 (Right, beside Generate JPG): Generate Map Structures
+    cb5_x = max(cb3_x + w3 + cb_gap, cb4_x - w5 - cb_gap)
+    cb5_click_rect = pygame.Rect(cb5_x, cb_y, w5, box_size)
+    cb5_box_rect = pygame.Rect(cb5_x, cb_y, box_size, box_size)
+    is_hover_cb5 = cb5_click_rect.collidepoint(mouse_pos)
 
+    pygame.draw.rect(game.game_screen, GRAY_45, cb5_box_rect, border_radius=S(3))
+    pygame.draw.rect(game.game_screen, WHITE if is_hover_cb5 else GRAY, cb5_box_rect, 1, border_radius=S(3))
+    if state.get('generate_structures', True):
+        inner_rect5 = cb5_box_rect.inflate(-S(6), -S(6))
+        pygame.draw.rect(game.game_screen, GREEN, inner_rect5, border_radius=S(2))
+
+    lbl5 = font_12.render(txt_gen_struct, False, YELLOW if is_hover_cb5 else WHITE)
+    game.game_screen.blit(lbl5, (cb5_box_rect.right + S(8), cb5_box_rect.centery - lbl5.get_height() // 2))
+    clickable_rects['checkbox_generate_structures'] = cb5_click_rect
+    if is_hover_cb5:
+        hovered_cb_tooltip = (txt_gen_struct, tr('ui', "Generate Map Structures"))
 
     # --- 4. BOTTOM BAR: BACK & SANDBOX ---
     btn_w = S(200)
@@ -411,6 +443,7 @@ def draw_select_world_screen(game, state, mouse_pos):
     clickable_rects['back_button'] = back_rect
 
     all_world_buttons = [back_rect, cb1_click_rect, cb2_click_rect, cb3_click_rect, cb4_click_rect]
+    all_world_buttons.append(cb5_click_rect)
     for _, b_rect in clickable_rects.get('cards', []):
         all_world_buttons.append(b_rect)
 
@@ -462,6 +495,10 @@ def handle_select_world_events(game, state, event, mouse_pos, clickable_rects):
 
         if clickable_rects.get('checkbox_generate_images') and clickable_rects['checkbox_generate_images'].collidepoint(mouse_pos):
             state['generate_images'] = not state.get('generate_images', False)
+            return
+        
+        if clickable_rects.get('checkbox_generate_structures') and clickable_rects['checkbox_generate_structures'].collidepoint(mouse_pos):
+            state['generate_structures'] = not state.get('generate_structures', True)
             return
 
         if clickable_rects.get('back_button') and clickable_rects['back_button'].collidepoint(mouse_pos):

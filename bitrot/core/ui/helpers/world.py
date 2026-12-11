@@ -167,6 +167,13 @@ def _draw_world_screen(game, state, mouse_pos):
     if 'map' in state['world_data'] and 'seed' in state['world_data']['map']:
         state['world_data']['map']['seed']['value'] = str(state['world_seed'])
 
+    map_block = state['world_data'].setdefault('map', {})
+    map_block.setdefault('generate_structures', {'value': True, 'name': 'Generate Map Structures', 'default': True})
+    map_block.setdefault('map_forest', {'value': 25, 'name': 'Forest', 'default': 25})
+    map_block.setdefault('map_building', {'value': 18, 'name': 'Buildings', 'default': 18})
+    map_block.setdefault('map_bunker', {'value': 2, 'name': 'Bunkers', 'default': 2})
+    map_block.setdefault('map_dungeon', {'value': 2, 'name': 'Dungeons', 'default': 2})
+
     center_offset_x = (GAME_WIDTH - S(1280)) // 2
     center_offset_y = (GAME_HEIGHT - S(720)) // 2
     
@@ -246,6 +253,10 @@ def _draw_world_screen(game, state, mouse_pos):
         sub.fill(DARK_GRAY)
         
         y_off = -scroll_y
+        gen_struct_raw = config_data.get('map', {}).get('generate_structures', {}).get('value', True)
+        structures_disabled = (str(gen_struct_raw).lower() not in ('true', '1') and gen_struct_raw is not True)
+        struct_density_keys = ('map_forest', 'map_building', 'map_bunker', 'map_dungeon')
+
         for item in draw_items:
             if item[0] == 'header':
                 header_name = tr('ui', item[1].capitalize())
@@ -279,7 +290,8 @@ def _draw_world_screen(game, state, mouse_pos):
                 
                 is_cycle_setting = is_time_cycle or is_percent_cycle or is_view_cycle or is_max_ent_cycle or is_legacy_cycle or is_int_percent_cycle
 
-                lbl = font_12.render(display_label + ":", False, WHITE)
+                is_struct_density_disabled = (block == 'map' and key in struct_density_keys and structures_disabled)
+                lbl = font_12.render(display_label + ":", False, GRAY_90 if is_struct_density_disabled else WHITE)
                 sub.blit(lbl, (0, y_off + S(12))) 
                 
                 friendly_text = _get_friendly_value_display(key, val)
@@ -366,16 +378,24 @@ def _draw_world_screen(game, state, mouse_pos):
                     if abs_rect.bottom > content_rect.top and abs_rect.top < content_rect.bottom:
                         clickable_rects['world_cycles'].append((block, key, abs_rect))
                 else:
-                    is_active = (state.get('active_setting') == (block, key))
-                    col = WHITE if is_active else GRAY
-                    pygame.draw.rect(sub, GRAY_50, input_rect)
-                    pygame.draw.rect(sub, col, input_rect, 1)
-                    
-                    txt_surf = font_12.render(str(val), False, WHITE)
-                    sub.blit(txt_surf, (input_rect.x + S(5), input_rect.y + S(7)))
-                    
-                    if abs_rect.bottom > content_rect.top and abs_rect.top < content_rect.bottom:
-                        clickable_rects['world_inputs'].append((block, key, abs_rect))
+                    if is_struct_density_disabled:
+                        if state.get('active_setting') == (block, key):
+                            state['active_setting'] = None
+                        pygame.draw.rect(sub, GRAY_35, input_rect)
+                        pygame.draw.rect(sub, GRAY_55, input_rect, 1)
+                        txt_surf = font_12.render(str(val), False, GRAY_90)
+                        sub.blit(txt_surf, (input_rect.x + S(5), input_rect.y + S(7)))
+                    else:
+                        is_active = (state.get('active_setting') == (block, key))
+                        col = WHITE if is_active else GRAY
+                        pygame.draw.rect(sub, GRAY_50, input_rect)
+                        pygame.draw.rect(sub, col, input_rect, 1)
+                        
+                        txt_surf = font_12.render(str(val), False, WHITE)
+                        sub.blit(txt_surf, (input_rect.x + S(5), input_rect.y + S(7)))
+                        
+                        if abs_rect.bottom > content_rect.top and abs_rect.top < content_rect.bottom:
+                            clickable_rects['world_inputs'].append((block, key, abs_rect))
             
             pygame.draw.line(sub, GRAY_55, (0, y_off + line_h - 1), (content_rect.width, y_off + line_h - 1), 1)
             y_off += line_h
@@ -591,7 +611,8 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
             elif event.key == pygame.K_RETURN: 
                 state['active_setting'] = None
             else: 
-                if event.unicode.isnumeric() if key in ['map_chunks', 'chunks'] else event.unicode.isprintable():
+                numeric_map_keys = ['map_chunks', 'chunks', 'map_size', 'chunk_size', 'map_forest', 'map_building', 'map_bunker', 'map_dungeon']
+                if event.unicode.isnumeric() if key in numeric_map_keys else event.unicode.isprintable():
                     setting_obj['value'] = current_val + event.unicode
                     _clone_to_custom(state)
                     state['world_unsaved'] = True
@@ -714,6 +735,11 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
                                 if 'no_boat_to_lobby' in state['world_data'][parent_k]:
                                     if isinstance(state['world_data'][parent_k]['no_boat_to_lobby'], dict):
                                         state['world_data'][parent_k]['no_boat_to_lobby']['value'] = False
+
+                    if block == 'map' and key == 'generate_structures' and not new_val:
+                        active_s = state.get('active_setting')
+                        if active_s and active_s[0] == 'map' and active_s[1] in ('map_forest', 'map_building', 'map_bunker', 'map_dungeon'):
+                            state['active_setting'] = None
 
                     state['world_data'][block][key]['value'] = new_val
                     _clone_to_custom(state)

@@ -540,18 +540,23 @@ class ProceduralGenerator(
 
     num_urban = max(1, len(self.urban_chunks))
 
+    gen_structures = getattr(core.data.config, 'GENERATE_STRUCTURES', True)
+    bldg_per_chunk = max(0, int(getattr(core.data.config, 'MAP_TEMPLATE_BUILDING', 18))) if gen_structures else 0
+    bunker_per_chunk = max(0, int(getattr(core.data.config, 'MAP_TEMPLATE_BUNKER', 2))) if gen_structures else 0
+    dungeon_per_chunk = max(0, int(getattr(core.data.config, 'MAP_TEMPLATE_DUNGEON', 2))) if gen_structures else 0
+
     self.global_building_limits = {
-        'Building': num_urban * 18,
+        'Building': num_urban * bldg_per_chunk,
     }
 
     self.global_l2_limits = {
-        'Bunker': num_urban * 2,
-        'Dungeon': num_urban * 2,
+        'Bunker': num_urban * bunker_per_chunk,
+        'Dungeon': num_urban * dungeon_per_chunk,
     }
 
     self.global_l3_limits = {
-        'Bunker': num_urban * 2,
-        'Dungeon': num_urban * 2,
+        'Bunker': num_urban * bunker_per_chunk,
+        'Dungeon': num_urban * dungeon_per_chunk,
     }
 
     self.military_deck = []
@@ -606,7 +611,7 @@ class ProceduralGenerator(
           random.shuffle(pool)
         if pool:
           global_l2_deck.append(pool.pop())
-    if self.l2_templates:
+    if gen_structures and self.l2_templates:
       global_l2_deck.extend(self.l2_templates)
     random.shuffle(global_l2_deck)
 
@@ -623,7 +628,7 @@ class ProceduralGenerator(
           random.shuffle(pool)
         if pool:
           global_l3_deck.append(pool.pop())
-    if self.l3_templates:
+    if gen_structures and self.l3_templates:
       global_l3_deck.extend(self.l3_templates)
     random.shuffle(global_l3_deck)
 
@@ -633,33 +638,31 @@ class ProceduralGenerator(
 
     if self.lobby_chunk:
       self.chunk_priority_map[self.lobby_chunk] = []
-      l2_cands = [
-          t for t in (
-              self.categorized_l2_templates.get('Bunker', [])
-              + self.categorized_l2_templates.get('Dungeon', [])
-              + self.l2_templates
-          )
-          if 'lobby' not in t.lower()
-      ]
-      if l2_cands:
-          self.chunk_l2_priority_map[self.lobby_chunk] = random.sample(l2_cands, min(2, len(l2_cands)))
-      else:
-          self.chunk_l2_priority_map[self.lobby_chunk] = []
+      if gen_structures:
+        l2_cands = [
+            t for t in (
+                self.categorized_l2_templates.get('Bunker', [])
+                + self.categorized_l2_templates.get('Dungeon', [])
+                + self.l2_templates
+            )
+            if 'lobby' not in t.lower()
+        ]
+        self.chunk_l2_priority_map[self.lobby_chunk] = random.sample(l2_cands, min(2, len(l2_cands))) if l2_cands else []
 
-      l3_cands = [
-          t for t in (
-              self.categorized_l3_templates.get('Bunker', [])
-              + self.categorized_l3_templates.get('Dungeon', [])
-              + self.l3_templates
-          )
-          if 'lobby' not in t.lower()
-      ]
-      if l3_cands:
-          self.chunk_l3_priority_map[self.lobby_chunk] = random.sample(l3_cands, min(2, len(l3_cands)))
+        l3_cands = [
+            t for t in (
+                self.categorized_l3_templates.get('Bunker', [])
+                + self.categorized_l3_templates.get('Dungeon', [])
+                + self.l3_templates
+            )
+            if 'lobby' not in t.lower()
+        ]
+        self.chunk_l3_priority_map[self.lobby_chunk] = random.sample(l3_cands, min(2, len(l3_cands))) if l3_cands else []
       else:
-          self.chunk_l3_priority_map[self.lobby_chunk] = []
+        self.chunk_l2_priority_map[self.lobby_chunk] = []
+        self.chunk_l3_priority_map[self.lobby_chunk] = []
 
-    if spawn_military and self.military_chunk:
+    if gen_structures and spawn_military and self.military_chunk:
       if military_l3_deck:
         self.chunk_l3_priority_map[self.military_chunk].extend(military_l3_deck)
       if self.military_deck:
@@ -677,14 +680,15 @@ class ProceduralGenerator(
         self.chunk_priority_map[coord].append(random.choice(cave_temps))
 
     # Spawn Petrol far from Urban areas: 1 per Forest chunk (never in Lobby or Military)
-    petrol_temps = [
-        t for t in self.categorized_templates.get('Petrol', [])
-        if 'military' not in t.lower() and 'lobby' not in t.lower()
-    ]
-    if petrol_temps:
-      for f_coord in self.forest_chunks:
-        if (not self.lobby_chunk or f_coord != self.lobby_chunk) and (not self.military_chunk or f_coord != self.military_chunk):
-          self.chunk_priority_map[f_coord].append(random.choice(petrol_temps))
+    if gen_structures:
+      petrol_temps = [
+          t for t in self.categorized_templates.get('Petrol', [])
+          if 'military' not in t.lower() and 'lobby' not in t.lower()
+      ]
+      if petrol_temps:
+        for f_coord in self.forest_chunks:
+          if (not self.lobby_chunk or f_coord != self.lobby_chunk) and (not self.military_chunk or f_coord != self.military_chunk):
+            self.chunk_priority_map[f_coord].append(random.choice(petrol_temps))
 
     # Pure Urban buildings assigned densely to urban chunks
     urban_list = [c for c in self.urban_chunks if c != mil_coord]
@@ -776,6 +780,10 @@ class ProceduralGenerator(
         )
         if 'lobby' not in t.lower()
     ]
+
+    if not gen_structures:
+      islet_l2_pool = []
+      islet_l3_pool = []
 
     urban_islands = [
         c for c in sorted(self.isolated_island_chunks)
@@ -1052,23 +1060,27 @@ class ProceduralGenerator(
     if caves:
         self.chunk_priority_map[found_coord].append(random.choice(caves))
 
-    if is_forest:
-        petrols = [t for t in self.categorized_templates.get('Petrol', []) if 'military' not in t.lower() and 'lobby' not in t.lower()]
-        if petrols:
-            self.chunk_priority_map[found_coord].append(random.choice(petrols))
-    else:
-        buildings = [t for t in self.categorized_templates.get('Building', []) if 'military' not in t.lower() and 'lobby' not in t.lower() and 'port' not in t.lower()]
-        if buildings:
-            for _ in range(random.randint(4, 8)):
-                self.chunk_priority_map[found_coord].append(random.choice(buildings))
+    gen_structures = getattr(core.data.config, 'GENERATE_STRUCTURES', True)
+    if gen_structures:
+        if is_forest:
+            petrols = [t for t in self.categorized_templates.get('Petrol', []) if 'military' not in t.lower() and 'lobby' not in t.lower()]
+            if petrols:
+                self.chunk_priority_map[found_coord].append(random.choice(petrols))
+        else:
+            bldg_cnt = max(0, int(getattr(core.data.config, 'MAP_TEMPLATE_BUILDING', 18)))
+            buildings = [t for t in self.categorized_templates.get('Building', []) if 'military' not in t.lower() and 'lobby' not in t.lower() and 'port' not in t.lower()]
+            if buildings and bldg_cnt > 0:
+                for _ in range(random.randint(max(1, bldg_cnt // 4), max(1, bldg_cnt // 2))):
+                    self.chunk_priority_map[found_coord].append(random.choice(buildings))
 
-    l2_cands = self.categorized_l2_templates.get('Bunker', []) + self.categorized_l2_templates.get('Dungeon', [])
-    if l2_cands:
-        self.chunk_l2_priority_map[found_coord].append(random.choice(l2_cands))
+        if getattr(core.data.config, 'MAP_TEMPLATE_BUNKER', 2) > 0 or getattr(core.data.config, 'MAP_TEMPLATE_DUNGEON', 2) > 0:
+            l2_cands = self.categorized_l2_templates.get('Bunker', []) + self.categorized_l2_templates.get('Dungeon', [])
+            if l2_cands:
+                self.chunk_l2_priority_map[found_coord].append(random.choice(l2_cands))
 
-    l3_cands = self.categorized_l3_templates.get('Bunker', []) + self.categorized_l3_templates.get('Dungeon', [])
-    if l3_cands:
-        self.chunk_l3_priority_map[found_coord].append(random.choice(l3_cands))
+            l3_cands = self.categorized_l3_templates.get('Bunker', []) + self.categorized_l3_templates.get('Dungeon', [])
+            if l3_cands:
+                self.chunk_l3_priority_map[found_coord].append(random.choice(l3_cands))
 
     self.generate_chunk_on_demand(new_gx, new_gy)
 

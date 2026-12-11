@@ -32,6 +32,8 @@ class AsyncSpawnManager:
     self.request_queue = queue.Queue()
     self.completed_queue = queue.Queue()
     self.running = True
+    self.generation_id = 0
+    self._gen_lock = threading.Lock()
     self.worker_thread = threading.Thread(
         target=self._worker_loop, daemon=True
     )
@@ -42,7 +44,9 @@ class AsyncSpawnManager:
     self.request_queue.put(None)
 
   def clear_pending(self):
-    """Drains queued spawn requests and completed spawns on chunk/layer/respawn transitions."""
+    """Drains queued spawn requests/results and invalidates in-flight worker spawns."""
+    with self._gen_lock:
+      self.generation_id += 1
     for q in (self.request_queue, self.completed_queue):
       while not q.empty():
         try:
@@ -68,6 +72,8 @@ class AsyncSpawnManager:
     """Schedules an entity spawn on the background thread."""
     if not self.running:
       return
+    with self._gen_lock:
+      gen_id = self.generation_id
     req = {
         'type': entity_type,  # 'zombie', 'animal', 'hnpc', 'fnpc', 'npc'
         'count': count,
@@ -78,6 +84,7 @@ class AsyncSpawnManager:
         'map_h': map_h,
         'view_radius': view_radius,
         'player_pos': player_pos,
+        'gen_id': gen_id,
     }
     self.request_queue.put(req)
 
@@ -113,11 +120,16 @@ class AsyncSpawnManager:
         continue
 
       spawn_x, spawn_y = pos
+      req_gen_id = req.get('gen_id', 0)
+      with self._gen_lock:
+        if req_gen_id != self.generation_id:
+          return
       self.completed_queue.put({
           'type': e_type,
           'x': spawn_x,
           'y': spawn_y,
           'layer': layer,
+          'gen_id': req_gen_id,
       })
 
   def _find_out_of_sight(self, px, py, spawn_r, obstacles, map_w, map_h):
@@ -162,6 +174,10 @@ class AsyncSpawnManager:
         item = self.completed_queue.get_nowait()
       except queue.Empty:
         break
+
+      with self._gen_lock:
+        if item.get('gen_id', 0) != self.generation_id:
+          continue
 
       flushed_count += 1
       e_type = item['type']

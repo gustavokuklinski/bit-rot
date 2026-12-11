@@ -332,6 +332,12 @@ SPAWN_LOBBY_CHUNK = True
 SPAWN_MILITARY_CHUNK = True
 GENERATE_IMAGES = False
 
+GENERATE_STRUCTURES = True
+MAP_TEMPLATE_BUILDING = 18
+MAP_TEMPLATE_FOREST = 25
+MAP_TEMPLATE_BUNKER = 2
+MAP_TEMPLATE_DUNGEON = 2
+
 ANIMAL_MAX_CHUNK = 6
 ANIMAL_SPAWN_COUNT = 6
 ANIMALS_PER_SPAWN = 3
@@ -487,7 +493,8 @@ def load_settings(world_preset="world"):
     global MAX_VEH_CHUNK, VEH_HAS_FUEL, VEH_HAS_KEY, VEH_HAS_MOTOR, VEH_HAS_BATTERY, VEH_HAS_TIRES
     global NPC_MAX_CHUNK, NPCS_PER_SPAWN, NPC_RESPAWN, ZOMBIE_MAX_CHUNK, BASE_ZOMBIE_MAX_CHUNK
     global MAP_CHUNKS, CHUNK_SIZE, WORLD_SEED, SPAWN_LOBBY_CHUNK, SPAWN_MILITARY_CHUNK
-    global GENERATE_IMAGES
+    global GENERATE_IMAGES, GENERATE_STRUCTURES
+    global MAP_TEMPLATE_BUILDING, MAP_TEMPLATE_FOREST, MAP_TEMPLATE_BUNKER, MAP_TEMPLATE_DUNGEON
     global UI_BACKGROUND_MUSIC, UI_SHOW_TUTORIAL_DEFAULT, RESOLUTION, WINDOW_MODE
     global UI_CRT_FILTER, CRT_FILTER
     global ANIMAL_MAX_CHUNK, ANIMALS_PER_SPAWN, ANIMAL_RESPAWN, ANIMAL_SPAWN_COUNT
@@ -600,10 +607,16 @@ def load_settings(world_preset="world"):
                 map_config = root.get('map', {})
             if map_config or game_config:
                 MAP_CHUNKS = int(_get_val(map_config, ['map_chunks', 'chunks'], 3))
-                CHUNK_SIZE = int(_get_val(map_config, ['chunk_size', 'size'], 128))
+                CHUNK_SIZE = int(_get_val(map_config, ['chunk_size', 'size', 'map_size'], 128))
                 WORLD_SEED = str(_get_val(map_config, ['seed', 'world_seed'], ''))
                 gen_img_val = _get_val(map_config, ['generate_images', 'images'], False)
                 GENERATE_IMAGES = str(gen_img_val).lower() == 'true'
+                gen_struct_val = _get_val(map_config, ['generate_structures', 'structures'], True)
+                GENERATE_STRUCTURES = str(gen_struct_val).lower() == 'true'
+                MAP_TEMPLATE_BUILDING = max(0, int(_get_val(map_config, ['map_building', 'map_template_building'], 18)))
+                MAP_TEMPLATE_FOREST = max(0, int(_get_val(map_config, ['map_forest', 'map_template_forest'], 25)))
+                MAP_TEMPLATE_BUNKER = max(0, int(_get_val(map_config, ['map_bunker', 'map_template_bunker'], 2)))
+                MAP_TEMPLATE_DUNGEON = max(0, int(_get_val(map_config, ['map_dungeon', 'map_template_dungeon'], 2)))
 
                 lobby_gen_val = _get_val(map_config, ['generate_lobby_chunk', 'lobby_chunk', 'spawn_lobby_chunk'], None)
                 if lobby_gen_val is None:
