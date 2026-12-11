@@ -1198,7 +1198,8 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                     focus_tier = 0
 
                 tier = max(dist_tier, focus_tier)
-                reticle_color = (LIME_GREEN, PURE_ORANGE, BRIGHT_RED)[tier]
+                #reticle_color = (LIME_GREEN, PURE_ORANGE, BRIGHT_RED)[tier]
+                reticle_color = (WHITE, WHITE, WHITE)[tier]
 
             if reticle_color is not None:
                 ret_img.fill((*reticle_color, 255), special_flags=pygame.BLEND_RGBA_MULT)

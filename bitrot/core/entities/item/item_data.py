@@ -459,6 +459,23 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
 
                     props_raw = c_info.get('properties', {}) or {}
 
+                    template['allow_liquid'] = _to_bool(
+                        c_info.get('allow_liquid') if 'allow_liquid' in c_info else props_raw.get('allow_liquid'),
+                        False
+                    )
+                    template['allow_type'] = _to_str_list(c_info.get('allow_type') or props_raw.get('allow_type'), lowercase=True) or None
+                    template['disallow_type'] = _to_str_list(c_info.get('disallow_type') or props_raw.get('disallow_type'), lowercase=True) or None
+
+                    max_liquid = None
+                    if 'max_liquid' in props_raw and props_raw['max_liquid'] is not None:
+                        ml_raw = props_raw['max_liquid']
+                        ml_val = ml_raw.get('value', 0) if isinstance(ml_raw, dict) else ml_raw
+                        try:
+                            max_liquid = int(float(ml_val))
+                        except (ValueError, TypeError):
+                            max_liquid = None
+                    template['max_liquid'] = max_liquid
+
                     hide_cloth_raw = c_info.get('hide_cloth') or props_raw.get('hide_cloth')
                     if hide_cloth_raw:
                         if isinstance(hide_cloth_raw, (list, tuple)):

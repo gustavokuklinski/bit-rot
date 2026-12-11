@@ -206,49 +206,6 @@ def _award_and_assign_quest_on_npc_saved(game, npc):
 
     display_message(game, f"{tr('msg', 'Survivor saved:')} {npc.name}! (+100 XP Lucky, +50 Money WBRL)")
 
-    # 2. Place a new unassigned quest on this saved NPC
-    from core.entities.npc.npc_dialog import NPCDialog
-    if NPCDialog.NPC_DIALOGS is None:
-        NPCDialog.load_dialogs(game)
-
-    completed_quests = set(getattr(player, 'completed_quests', []))
-    active_quests = set(getattr(player, 'quests', []))
-    if not hasattr(player, 'quest_assignments'):
-        player.quest_assignments = {}
-
-    candidate_quests = []
-    for q_id in NPCDialog.NPC_DIALOGS.keys():
-        if not str(q_id).startswith("Quest:"):
-            continue
-        q_short = str(q_id)[6:].strip()
-        if q_id in completed_quests or q_short in completed_quests:
-            continue
-        if q_id in active_quests or q_short in active_quests:
-            continue
-        if q_id in player.quest_assignments or q_short in player.quest_assignments:
-            continue
-
-        meta = NPCDialog.QUEST_META.get(q_id, {})
-        static_npc = meta.get('assign_npc')
-        if static_npc and str(static_npc).strip() not in ("", "[NPC_NAME_HERE]", npc.name):
-            continue
-        candidate_quests.append(q_id)
-
-    if candidate_quests:
-        chosen_q = random.choice(candidate_quests)
-        player.quest_assignments[chosen_q] = {
-            'npc_id': getattr(npc, 'id', None),
-            'npc_name': npc.name,
-            'saved': True
-        }
-        npc.assigned_quest = chosen_q
-        npc.dialog_flags.add(chosen_q)
-
-        from core.ui.notifications import add_notification
-        q_display = str(chosen_q)[6:].strip()
-        tr_q = tr('quest', q_display)
-        add_notification(game, tr('ui', 'New Quest Available!'), f"{npc.name}: {tr_q}", target_tab='Quests', play_sound=False)
-        display_message(game, f"{npc.name} {tr('msg', 'has a new quest for you at the Lobby:')} {tr_q}")
 
 def _teleport_npc_to_port(game, npc):
     h = len(game.map_data) if game.map_data else 0

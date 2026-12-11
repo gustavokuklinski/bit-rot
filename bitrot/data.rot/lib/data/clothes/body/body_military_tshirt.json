@@ -4,8 +4,22 @@
         "type": "cloth",
         "id": "body",
         "builder": true,
+        "allow_type": [
+            "consumable_ammo",
+            "trash",
+            "text",
+            "map",
+            "utility",
+            "consumable_drugs",
+            "recipe"
+        ],
+        "disallow_type": [
+            "container",
+            "resource"
+        ],
         "properties": {
             "defence": 1,
+            "capacity": 2,
             "durability": {
                 "min": 1,
                 "max": 100

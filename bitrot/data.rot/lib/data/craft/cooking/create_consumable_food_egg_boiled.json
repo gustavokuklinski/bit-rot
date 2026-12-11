@@ -2,6 +2,7 @@
     "craft": {
         "type": "consumable_food",
         "craft": "create",
+        "magazine": "Stew and Boil Cooking",
         "output": [
             {
                 "baseItem": "Cooking Pot"

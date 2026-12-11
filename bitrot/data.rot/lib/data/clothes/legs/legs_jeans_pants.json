@@ -4,6 +4,22 @@
         "type": "cloth",
         "id": "legs",
         "builder": true,
+        "allow_type": [
+            "consumable_ammo",
+            "trash",
+            "text",
+            "map",
+            "utility",
+            "consumable_medication",
+            "consumable_drugs",
+            "consumable_food",
+            "consumable_drink",
+            "recipe"
+        ],
+        "disallow_type": [
+            "container",
+            "resource"
+        ],
         "properties": {
             "defence": 3,
             "capacity": 2,
