@@ -2,6 +2,7 @@
     "item": {
         "name": "Bible",
         "type": "charm",
+        "tip": "Bible.\\n+1% Intelligence\\n+2% Lucky",
         "properties": {
             "sprite": "charm/charm_bible_1.png"
         },

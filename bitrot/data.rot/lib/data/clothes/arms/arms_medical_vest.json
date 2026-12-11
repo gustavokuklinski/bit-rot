@@ -13,6 +13,12 @@
             },
             "sprite": "arms/arms_medical_vest.png"
         },
+        "loot": [
+            {
+                "type": "consumable_drugs",
+                "chance": 0.4
+            }
+        ],
         "spawn": {
             "chance": 1
         }

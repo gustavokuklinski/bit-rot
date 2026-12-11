@@ -1337,6 +1337,13 @@ class ProceduralGeneratorChunk:
             layers['spawn'][by][bx] = ' '
             layers['protected_mask'][by][bx] = 1
 
+            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+                px, py = bx + dx, by + dy
+                if 2 <= px < w - 2 and 2 <= py < h - 2 and _is_walkable_tile(px, py):
+                    layers['spawn'][py][px] = 'P2'
+                    layers['protected_mask'][py][px] = 1
+                    break
+
         # 7. Set zombie spawns on walkable islet tiles (excluding edge connector portals)
         z_candidates = []
         for iy in range(6, h - 6):
@@ -1679,226 +1686,120 @@ class ProceduralGeneratorChunk:
                     layers['spawn'][y][x] = ' '
                     return
 
-    def _place_port_at_shore(self, layers, occupied_mask, placed_rects, w, h, coast_left, coast_right, coast_top, coast_bottom, draw_secondary_maze_road, sandbar_tiles=None):        
-        port_name = getattr(self, 'port_template', None)
-        if not port_name or port_name not in self.templates:
-            for k in ['Port_L1', 'Port_01', 'port_l1', 'port_01', 'Port', 'port']:
-                if k in self.templates:
-                    port_name = k
-                    break
-        if not port_name or port_name not in self.templates:
-            for k in self.templates.keys():
-                if 'port' in k.lower():
-                    port_name = k
-                    break
+    def _place_tp_boat_at_shore(self, layers, occupied_mask, placed_rects, w, h, sandbar_tiles=None):
+        """Spawns a random tp_boat directly on shoreline sand without any Port_ template."""
+        boat_defs = getattr(getattr(self.game, 'tile_manager', None), 'definitions', {})
+        boat_char = 'tp_boat' if 'tp_boat' in boat_defs else self._resolve_boat_char()
+        water_tile = getattr(self, 'water_tile', 'water_01')
+        sand_tile_type = getattr(self, 'sand_tile', 'beach_sand_01')
+        cx, cy = w // 2, h // 2
+        sb_tiles = sandbar_tiles or set()
 
-        port_tmpl = self.templates.get(port_name) if port_name else None
-        if not port_tmpl:
+        def _is_walkable_land(tx, ty):
+            if not (0 <= tx < w and 0 <= ty < h):
+                return False
+            g = str(layers['ground'][ty][tx]).lower()
+            if layers['ground'][ty][tx] == water_tile or 'water' in g:
+                return False
+            return layers['base'][ty][tx] in (' ', '')
+
+        # BFS from central hub to guarantee boat is reachable on land
+        reachable = set()
+        queue = []
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                sx, sy = cx + dx, cy + dy
+                if _is_walkable_land(sx, sy) and (sx, sy) not in reachable:
+                    reachable.add((sx, sy))
+                    queue.append((sx, sy))
+        while queue:
+            qx, qy = queue.pop(0)
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = qx + dx, qy + dy
+                if (nx, ny) not in reachable and _is_walkable_land(nx, ny):
+                    reachable.add((nx, ny))
+                    queue.append((nx, ny))
+
+        def _has_adjacent_water(tx, ty):
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = tx + dx, ty + dy
+                if 0 <= nx < w and 0 <= ny < h:
+                    g = str(layers['ground'][ny][nx]).lower()
+                    if layers['ground'][ny][nx] == water_tile or 'water' in g:
+                        return True
+            return False
+
+        def _count_walkable_neighbors(tx, ty):
+            return sum(1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if _is_walkable_land(tx + dx, ty + dy))
+
+        boat_tier1 = []  # Shoreline sand (not sandbar), >=2 walkable exits
+        boat_tier2 = []  # Any shoreline tile adjacent to water (converted to sand), >=2 walkable exits
+        boat_tier3 = []  # Any reachable sand tile
+        boat_tier4 = []  # Fallback for landlocked chunks
+
+        for (sx, sy) in reachable:
+            if not (4 <= sx < w - 4 and 4 <= sy < h - 4):
+                continue
+            if layers['protected_mask'][sy][sx] == 1 or self._is_in_connector_zone_internal(sx, sy, w, h, cx, cy):
+                continue
+            if layers['base'][sy][sx] != ' ' or layers['spawn'][sy][sx] != ' ':
+                continue
+            if str(layers['ground'][sy][sx]).startswith('asphalt'):
+                continue
+            if any(pr.collidepoint(sx, sy) for pr in placed_rects):
+                continue
+
+            is_sand = 'sand' in str(layers['ground'][sy][sx]).lower()
+            adj_water = _has_adjacent_water(sx, sy)
+            walk_nb = _count_walkable_neighbors(sx, sy)
+
+            if sx < 16 or sx >= w - 16 or sy < 16 or sy >= h - 16:
+                boat_tier4.append((sx, sy))
+            if is_sand:
+                boat_tier3.append((sx, sy))
+            if (sx, sy) not in sb_tiles and walk_nb >= 2 and adj_water:
+                if is_sand:
+                    boat_tier1.append((sx, sy))
+                else:
+                    boat_tier2.append((sx, sy))
+
+        chosen_pool = boat_tier1 or boat_tier2 or boat_tier3 or boat_tier4
+        if not chosen_pool:
             self._place_single_teleport_boat(layers, w, h)
             return
 
-        pw, ph = port_tmpl['width'], port_tmpl['height']
-        cx, cy = w // 2, h // 2
+        bx, by = random.choice(chosen_pool)
+        if 'sand' not in str(layers['ground'][by][bx]).lower():
+            layers['ground'][by][bx] = sand_tile_type
+        layers['base'][by][bx] = boat_char
+        layers['spawn'][by][bx] = ' '
+        layers['protected_mask'][by][bx] = 1
+        occupied_mask[by][bx] = 1
 
-        available_coasts = []
-        if coast_bottom: available_coasts.append('bottom')
-        if coast_top: available_coasts.append('top')
-        if coast_left: available_coasts.append('left')
-        if coast_right: available_coasts.append('right')
-        if not available_coasts:
-            available_coasts = ['bottom', 'top', 'left', 'right']
-
-        random.shuffle(available_coasts)
-
-        best_candidate = None
-        best_score = -999999
-        chosen_side = available_coasts[0]
-
-        water_tile = getattr(self, 'water_tile', 'water_01')
-
-        def _find_shoreline_spots(side_name):
-            spots = []
-            if side_name == 'bottom':
-                for sx in range(6, w - 6, 2):
-                    for sy in range(h - 3, cy + 4, -1):
-                        if 'water' not in layers['ground'][sy][sx].lower() and layers['ground'][sy + 1][sx] == water_tile:
-                            spots.append((sx - pw // 2, sy - ph // 2))
-                            break
-            elif side_name == 'top':
-                for sx in range(6, w - 6, 2):
-                    for sy in range(3, cy - 4):
-                        if 'water' not in layers['ground'][sy][sx].lower() and layers['ground'][sy - 1][sx] == water_tile:
-                            spots.append((sx - pw // 2, sy - ph // 2))
-                            break
-            elif side_name == 'left':
-                for sy in range(6, h - 6, 2):
-                    for sx in range(3, cx - 4):
-                        if 'water' not in layers['ground'][sy][sx].lower() and layers['ground'][sy][sx - 1] == water_tile:
-                            spots.append((sx - pw // 2, sy - ph // 2))
-                            break
-            else:
-                for sy in range(6, h - 6, 2):
-                    for sx in range(w - 3, cx + 4, -1):
-                        if 'water' not in layers['ground'][sy][sx].lower() and layers['ground'][sy][sx + 1] == water_tile:
-                            spots.append((sx - pw // 2, sy - ph // 2))
-                            break
-            return spots
-
-        for side in available_coasts:
-            shore_spots = _find_shoreline_spots(side)
-            random.shuffle(shore_spots)
-            if not shore_spots:
-                if side == 'bottom':
-                    shore_spots = [(random.randint(6, max(7, w - pw - 6)), random.randint(max(2, h - ph - 12), max(2, h - ph - 2))) for _ in range(30)]
-                elif side == 'top':
-                    shore_spots = [(random.randint(6, max(7, w - pw - 6)), random.randint(2, min(h - ph - 2, 12))) for _ in range(30)]
-                elif side == 'left':
-                    shore_spots = [(random.randint(2, min(w - pw - 2, 12)), random.randint(6, max(7, h - ph - 6))) for _ in range(30)]
-                else:
-                    shore_spots = [(random.randint(max(2, w - pw - 12), max(2, w - pw - 2)), random.randint(6, max(7, h - ph - 6))) for _ in range(30)]
-
-            for cand_tx, cand_ty in shore_spots[:50]:
-                tx = max(2, min(w - pw - 2, cand_tx))
-                ty = max(2, min(h - ph - 2, cand_ty))
-
-                collides_conn = False
-                for ry in range(ty, ty + ph):
-                    for rx in range(tx, tx + pw):
-                        if self._is_in_connector_zone_internal(rx, ry, w, h, cx, cy):
-                            collides_conn = True
-                            break
-                        if str(layers['ground'][ry][rx]).startswith('asphalt'):
-                            collides_conn = True
-                            break
-                    if sandbar_tiles and (rx, ry) in sandbar_tiles:
-                            collides_conn = True
-                            break
-                    if collides_conn: break
-                if collides_conn: continue
-
-                p_rect = pygame.Rect(tx, ty, pw, ph)
-                if any(p_rect.colliderect(pr) for pr in placed_rects):
-                    continue
-
-                water_count = 0
-                land_count = 0
-                for ry in range(ty, ty + ph):
-                    for rx in range(tx, tx + pw):
-                        gt = layers['ground'][ry][rx].lower()
-                        if 'water' in gt:
-                            water_count += 1
-                        else:
-                            land_count += 1
-
-                score = 0
-                if water_count > 0 and land_count > 0:
-                    score = 2000 - abs(water_count - land_count)
-                elif water_count > 0:
-                    score = 100 + water_count
-                elif land_count > 0:
-                    score = 50 + land_count
-
-                if score > best_score:
-                    best_score = score
-                    best_candidate = (tx, ty)
-                    chosen_side = side
-
-        if not best_candidate:
-            tx = max(4, min(w - pw - 4, cx - pw // 2))
-            ty = max(4, min(h - ph - 4, h - ph - 6))
-            best_candidate = (tx, ty)
-
-        tx, ty = best_candidate
-        
-        self._blit_template(layers, port_tmpl, tx, ty, w, h, clear_base=True)
-        port_rect = pygame.Rect(tx, ty, pw, ph)
-        placed_rects.append(port_rect)
-
-        for ry in range(ty, ty + ph):
-            for rx in range(tx, tx + pw):
-                if 0 <= rx < w and 0 <= ry < h:
-                    occupied_mask[ry][rx] = 1
-                    layers['protected_mask'][ry][rx] = 1
-                    if layers['base'][ry][rx] == '@':
-                        layers['base'][ry][rx] = ' '
-
-        boat_char = self._resolve_boat_char()
-        has_boat = False
-        boat_pos = None
-        for ry in range(ty, ty + ph):
-            for rx in range(tx, tx + pw):
-                if 0 <= rx < w and 0 <= ry < h:
-                    b_tile = layers['base'][ry][rx]
-                    g_tile = layers['ground'][ry][rx]
-                    if b_tile in (boat_char, 'tp_boat', 'teleport_boat') or g_tile in (boat_char, 'tp_boat', 'teleport_boat'):
-                        has_boat = True
-                        boat_pos = (rx, ry)
-                        layers['base'][ry][rx] = boat_char
-                        layers['spawn'][ry][rx] = ' '
-                        break
-            if has_boat: break
-
-        if not has_boat:
-            water_tile = getattr(self, 'water_tile', 'water_01')
-            for ry in range(max(0, ty - 2), min(h, ty + ph + 2)):
-                for rx in range(max(0, tx - 2), min(w, tx + pw + 2)):
-                    if layers['ground'][ry][rx] == water_tile and layers['base'][ry][rx] == ' ':
-                        layers['base'][ry][rx] = boat_char
-                        layers['spawn'][ry][rx] = ' '
-                        has_boat = True
-                        boat_pos = (rx, ry)
-                        break
-                if has_boat: break
-
-        sand_tile_type = getattr(self, 'sand_tile', 'beach_sand_01')
-        ref_x = boat_pos[0] if boat_pos else (tx + pw // 2)
-        ref_y = boat_pos[1] if boat_pos else (ty + ph // 2)
-
-        sand_candidates = []
-        for ry in range(max(0, ty - 3), min(h, ty + ph + 3)):
-            for rx in range(max(0, tx - 3), min(w, tx + pw + 3)):
-                gt = layers['ground'][ry][rx].lower()
-                bt = layers['base'][ry][rx]
-                if ('sand' in gt or 'beach' in gt) and bt == ' ':
-                    d = math.hypot(rx - ref_x, ry - ref_y)
-                    sand_candidates.append((d, rx, ry))
-
-        if sand_candidates:
-            sand_candidates.sort(key=lambda c: c[0])
-            chosen_sand = (sand_candidates[0][1], sand_candidates[0][2])
-        else:
-            if chosen_side == 'bottom':
-                chosen_sand = (tx + pw // 2, max(2, ty - 1))
-            elif chosen_side == 'top':
-                chosen_sand = (tx + pw // 2, min(h - 3, ty + ph))
-            elif chosen_side == 'left':
-                chosen_sand = (min(w - 3, tx + pw), ty + ph // 2)
-            else:
-                chosen_sand = (max(2, tx - 1), ty + ph // 2)
-            layers['ground'][chosen_sand[1]][chosen_sand[0]] = sand_tile_type
-            layers['base'][chosen_sand[1]][chosen_sand[0]] = ' '
-
+        # Clear stale P/P2 markers and place P2 on an adjacent walkable tile next to the boat
         for y in range(h):
             for x in range(w):
                 if layers['spawn'][y][x] in ('P', 'P2'):
                     layers['spawn'][y][x] = ' '
 
-        layers['spawn'][chosen_sand[1]][chosen_sand[0]] = 'P2'
+        p2_pos = None
+        for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+            px, py = bx + dx, by + dy
+            if 2 <= px < w - 2 and 2 <= py < h - 2 and _is_walkable_land(px, py):
+                p2_pos = (px, py)
+                break
 
-        if chosen_side == 'bottom':
-            ent_x = max(2, min(w - 3, tx + pw // 2))
-            ent_y = max(2, ty - 1)
-        elif chosen_side == 'top':
-            ent_x = max(2, min(w - 3, tx + pw // 2))
-            ent_y = min(h - 3, ty + ph)
-        elif chosen_side == 'left':
-            ent_x = min(w - 3, tx + pw)
-            ent_y = max(2, min(h - 3, ty + ph // 2))
-        else:
-            ent_x = max(2, tx - 1)
-            ent_y = max(2, min(h - 3, ty + ph // 2))
+        if p2_pos:
+            px, py = p2_pos
+            layers['spawn'][py][px] = 'P2'
+            layers['protected_mask'][py][px] = 1
+            occupied_mask[py][px] = 1
+            placed_rects.append(pygame.Rect(px, py, 1, 1))
 
-        draw_secondary_maze_road(ent_x, ent_y, cx, cy, 'dirty_01', path_width=2)
+        for ry in range(max(0, by - 1), min(h, by + 2)):
+            for rx in range(max(0, bx - 1), min(w, bx + 2)):
+                occupied_mask[ry][rx] = 1
+        placed_rects.append(pygame.Rect(bx, by, 1, 1))
 
     def _generate_chunk_data(self, gx, gy, conns, is_start=False, assigned_templates=None, assigned_l2_templates=None, assigned_l3_templates=None, allow_buildings=True, force_forest=False, cell_w=None, cell_h=None, coast_left=False, coast_right=False, coast_top=False, coast_bottom=False, conns_l2=None, conns_l3=None):
         w = cell_w if cell_w is not None else 128
@@ -2173,13 +2074,12 @@ class ProceduralGeneratorChunk:
                 )
                 draw_secondary_maze_road(anchor_pt[0], anchor_pt[1], cx, cy, dirt_tile, path_width=2)
 
-        # 4.5 Place Port_L1 at the shore of all non-military chunks BEFORE buildings and walls
+        # 4.5 Place tp_boat at the shore of all non-military chunks BEFORE buildings and walls
         is_military = (getattr(self, 'military_chunk', None) == (gx, gy))
         if not is_military:
-            self._place_port_at_shore(
+            self._place_tp_boat_at_shore(
                 layers, occupied_mask, placed_rects, w, h,
-                coast_left, coast_right, coast_top, coast_bottom,
-                draw_secondary_maze_road, sandbar_tiles=sandbar_tiles
+                sandbar_tiles=sandbar_tiles
             )
         # 5. Organic Trade Routes for Urban Chunks
         if allow_buildings and not force_forest:

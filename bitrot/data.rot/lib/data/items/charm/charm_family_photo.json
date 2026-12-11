@@ -2,6 +2,7 @@
     "item": {
         "name": "Family Photo",
         "type": "charm",
+        "tip": "A family together.\\n+1% Lucky",
         "properties": {
             "sprite": "charm/charm_family_photo_1.png"
         },

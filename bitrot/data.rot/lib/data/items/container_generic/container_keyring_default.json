@@ -2,9 +2,12 @@
     "item": {
         "name": "Keyring Default",
         "type": "container",
-        "allow_belt": false,
+        "allow_belt": true,
         "allow_type": [
             "car_key"
+        ],
+        "disallow_type": [
+            "container"
         ],
         "properties": {
             "capacity": 5,
@@ -13,19 +16,19 @@
         "loot": [
             {
                 "name": "Car Key Jeep",
-                "chance": 0.3
+                "chance": 0.1
             },
             {
                 "name": "Car Key Pickup",
-                "chance": 0.3
+                "chance": 0.1
             },
             {
                 "name": "Car Key Truck",
-                "chance": 0.3
+                "chance": 0.1
             },
             {
                 "name": "Car Key Motorcycle",
-                "chance": 0.3
+                "chance": 0.1
             }
         ],
         "spawn": {

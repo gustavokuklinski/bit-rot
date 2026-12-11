@@ -364,12 +364,31 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
                     for loot_item_node in loot_node:
                         if not isinstance(loot_item_node, dict):
                             continue
-                        loot_item_name = loot_item_node.get('name') or loot_item_node.get('item')
-                        if loot_item_name is None:
-                            print(f"Missing 'name' attribute in loot for item: {name}")
-                            continue
                         loot_item_chance = float(loot_item_node.get('chance', 1.0))
-                        template['loot'].append({'name': loot_item_name, 'chance': loot_item_chance})
+                        loot_min = int(loot_item_node.get('min', 1))
+                        loot_max = int(loot_item_node.get('max', 1))
+                        if loot_item_node.get('type'):
+                            entry = {
+                                'type': str(loot_item_node['type']).strip(),
+                                'min': loot_min,
+                                'max': loot_max,
+                                'chance': loot_item_chance
+                            }
+                            id_val = loot_item_node.get('id') or loot_item_node.get('slot')
+                            if id_val:
+                                entry['id'] = str(id_val).strip()
+                            template['loot'].append(entry)
+                        else:
+                            loot_item_name = loot_item_node.get('name') or loot_item_node.get('item')
+                            if loot_item_name is None:
+                                print(f"Missing 'name' or 'type' attribute in loot for item: {name}")
+                                continue
+                            template['loot'].append({
+                                'name': loot_item_name,
+                                'min': loot_min,
+                                'max': loot_max,
+                                'chance': loot_item_chance
+                            })
 
                 template['sounds'] = {}
                 sound_node = i_info.get('sound') or i_info.get('sounds')
@@ -490,12 +509,31 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
                         for loot_item_node in loot_node:
                             if not isinstance(loot_item_node, dict):
                                 continue
-                            loot_item_name = loot_item_node.get('name') or loot_item_node.get('item')
-                            if loot_item_name is None:
-                                print(f"Missing 'name' attribute in loot for cloth: {name}")
-                                continue
                             loot_item_chance = float(loot_item_node.get('chance', 1.0))
-                            template['loot'].append({'name': loot_item_name, 'chance': loot_item_chance})
+                            loot_min = int(loot_item_node.get('min', 1))
+                            loot_max = int(loot_item_node.get('max', 1))
+                            if loot_item_node.get('type'):
+                                entry = {
+                                    'type': str(loot_item_node['type']).strip(),
+                                    'min': loot_min,
+                                    'max': loot_max,
+                                    'chance': loot_item_chance
+                                }
+                                id_val = loot_item_node.get('id') or loot_item_node.get('slot')
+                                if id_val:
+                                    entry['id'] = str(id_val).strip()
+                                template['loot'].append(entry)
+                            else:
+                                loot_item_name = loot_item_node.get('name') or loot_item_node.get('item')
+                                if loot_item_name is None:
+                                    print(f"Missing 'name' or 'type' attribute in loot for cloth: {name}")
+                                    continue
+                                template['loot'].append({
+                                    'name': loot_item_name,
+                                    'min': loot_min,
+                                    'max': loot_max,
+                                    'chance': loot_item_chance
+                                })
 
                     ITEM_TEMPLATES[name] = template
 

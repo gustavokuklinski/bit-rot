@@ -15,7 +15,7 @@
         },
         "loot": [
             {
-                "name": "9mm Ammo",
+                "type": "consumable_ammo",
                 "chance": 0.2
             }
         ],

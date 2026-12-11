@@ -1,0 +1,35 @@
+{
+    "item": {
+        "name": "Portfolio",
+        "type": "container",
+        "allow_belt": false,
+        "allow_type": [
+            "map",
+            "text"
+        ],
+        "disallow_type": [
+            "container"
+        ],
+        "properties": {
+            "capacity": 5,
+            "sprite": "quest/quest_report.png"
+        },
+        "loot": [
+            {
+                "type": "text",
+                "min": 1,
+                "max": 2,
+                "chance": 0.5
+            },
+            {
+                "type": "map",
+                "min": 1,
+                "max": 3,
+                "chance": 0.6
+            }
+        ],
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

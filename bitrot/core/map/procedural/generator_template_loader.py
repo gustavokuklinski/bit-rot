@@ -20,8 +20,7 @@ class ProceduralGeneratorTemplate:
             'Petrol': [],
             'Military': [],
             'Cave': [],
-            'Lobby': [],
-            'Port': []
+            'Lobby': []
         }
         
         self.categorized_l2_templates = {
@@ -41,7 +40,6 @@ class ProceduralGeneratorTemplate:
         self.l3_templates = []
         self.lobby_template = None
         self.lobby_l3_template = None
-        self.port_template = None
 
         print("--- Template Discovery & Categorization ---")
         for name in self.templates.keys():
@@ -53,12 +51,6 @@ class ProceduralGeneratorTemplate:
                     self.lobby_l3_template = name
                 else:
                     self.lobby_template = name
-                continue
-
-            # Identify port template (shore-only building)
-            if "port" in lower_name:
-                self.port_template = name
-                self.categorized_templates['Port'].append(name)
                 continue
 
             # Separate L3 templates (ONLY spawn at Layer 3)

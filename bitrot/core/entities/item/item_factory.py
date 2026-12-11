@@ -594,41 +594,93 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
         new_item.apply_color(secrets.choice(CLOTHING_COLORS))
 
     if spawn_loot and 'loot' in template and hasattr(new_item, 'inventory'):
+        def _norm_slot(s):
+            s_low = str(s).lower().strip()
+            if s_low in ('hand', 'hands'): return 'hands'
+            if s_low in ('foot', 'feet', 'shoe', 'shoes', 'sneakers', 'boots'): return 'feet'
+            if s_low in ('leg', 'legs', 'pant', 'pants', 'jeans'): return 'legs'
+            if s_low in ('arm', 'arms', 'jacket'): return 'arms'
+            if s_low in ('face', 'facial', 'mask'): return 'facial'
+            if s_low in ('head', 'hat', 'cap', 'helmet', 'beanie'): return 'head'
+            if s_low in ('body', 'torso', 'tshirt', 'shirt'): return 'body'
+            if s_low in ('util', 'util1', 'util2', 'util3'): return 'util'
+            return s_low
+
+        def _append_loot_item(loot_item):
+            if not loot_item:
+                return
+            if getattr(loot_item, 'liquid', False) and getattr(new_item, 'max_liquid', None) is not None:
+                loot_item.capacity = new_item.max_liquid
+                loot_item.load = new_item.max_liquid
+
+            if disposable:
+                new_item.inventory.append(loot_item)
+            else:
+                from core.entities.item.item_helpers import can_container_accept_item
+                max_cap = new_item.capacity or 0
+                fits = (len(new_item.inventory) < max_cap)
+
+                if fits and new_item.item_type in ['container', 'container_disposable', 'cloth']:
+                    if not can_container_accept_item(new_item, loot_item):
+                        fits = False
+
+                if fits:
+                    new_item.inventory.append(loot_item)
+
         for loot_info in template['loot']:
-            if loot_info['name'].endswith(' on'):
-                continue
-
-            target_template = ITEM_TEMPLATES.get(loot_info['name'], {})
-            
-            if target_template.get('spawn_chance', 1.0) <= 0:
-                continue
-
             if disposable or allow_liquid:
                 spawn_loot_check = True
             else:
                 m = core.data.config.ITEM_SPAWN_CHANCE_MULTIPLIER
                 spawn_loot_check = random.random() < (loot_info['chance'] * m)
 
-            if spawn_loot_check:
-                loot_item = cls.create_from_name(loot_info['name'])
-                if loot_item:
-                    if getattr(loot_item, 'liquid', False) and getattr(new_item, 'max_liquid', None) is not None:
-                        loot_item.capacity = new_item.max_liquid
-                        loot_item.load = new_item.max_liquid
-                        
-                    if disposable:
-                        new_item.inventory.append(loot_item)
-                    else:
-                        from core.entities.item.item_helpers import can_container_accept_item
-                        max_cap = new_item.capacity or 0
-                        fits = (len(new_item.inventory) < max_cap)
-                        
-                        if fits and new_item.item_type in ['container', 'container_disposable', 'cloth']:
-                            if not can_container_accept_item(new_item, loot_item):
-                                fits = False
+            if not spawn_loot_check:
+                continue
 
-                        if fits:
-                            new_item.inventory.append(loot_item)
+            min_qty = int(loot_info.get('min', 1))
+            max_qty = int(loot_info.get('max', 1))
+            qty = random.randint(min_qty, max(min_qty, max_qty))
+            if qty <= 0:
+                continue
+
+            if 'type' in loot_info:
+                target_type = str(loot_info['type']).lower().strip()
+                target_id = str(loot_info.get('id', '')).lower().strip()
+                matching_items = []
+                matching_weights = []
+
+                for n, d in ITEM_TEMPLATES.items():
+                    if n == new_item.name or n.endswith(' on') or n.startswith('Empty '):
+                        continue
+                    if str(d.get('type', '')).lower().strip() != target_type:
+                        continue
+                    if target_id:
+                        props = d.get('properties', {})
+                        slot = props.get('slot', {}).get('value') if isinstance(props.get('slot'), dict) else props.get('slot')
+                        if not slot:
+                            slot = d.get('slot') or d.get('id')
+                        slot_str = str(slot).lower().strip() if slot else ''
+                        if slot_str != target_id and _norm_slot(slot_str) != _norm_slot(target_id):
+                            continue
+
+                    spawn_chance = float(d.get('spawn_chance', 1.0))
+                    if spawn_chance > 0 or (allow_liquid and d.get('liquid', False)):
+                        matching_items.append(n)
+                        matching_weights.append(spawn_chance if spawn_chance > 0 else 1.0)
+
+                if matching_items:
+                    for _ in range(qty):
+                        chosen_name = random.choices(matching_items, weights=matching_weights, k=1)[0]
+                        _append_loot_item(cls.create_from_name(chosen_name))
+            else:
+                loot_name = loot_info.get('name', '')
+                if not loot_name or loot_name.endswith(' on'):
+                    continue
+                target_template = ITEM_TEMPLATES.get(loot_name, {})
+                if target_template.get('spawn_chance', 1.0) <= 0:
+                    continue
+                for _ in range(qty):
+                    _append_loot_item(cls.create_from_name(loot_name))
     
     if template.get('type') == 'quest':
         new_item.spawn_amount_global = template.get('spawn_amount_global', 1)
