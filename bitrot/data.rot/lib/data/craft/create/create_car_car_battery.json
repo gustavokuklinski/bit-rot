@@ -1,0 +1,38 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "magazine": "Chemistry Battery",
+        "output": "Car Battery",
+        "req_level": {
+            "intelligence": 3,
+            "mechanics": 3
+        },
+        "gain_xp": {
+            "intelligence": 1.0,
+            "mechanics": 2.0,
+            "maintenance": 1.0
+        },
+        "amount": 2,
+        "time": 10.0,
+        "ingredients": [
+            {
+                "name": "Car Battery",
+                "destroy": true,
+                "amount": 10
+            },
+            {
+                "name": [
+                    "Solar Panel"
+                ],
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Blueprint",
+                "destroy": true,
+                "amount": 150
+            }
+        ]
+    }
+}

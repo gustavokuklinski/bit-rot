@@ -1,0 +1,44 @@
+{
+    "craft": {
+        "type": "resource",
+        "craft": "create",
+        "magazine": "Chemistry Battery",
+        "output": "Powerbank",
+        "req_level": {
+            "intelligence": 2
+        },
+        "gain_xp": {
+            "intelligence": 1.0,
+            "maintenance": 1.0
+        },
+        "amount": 10,
+        "time": 10.0,
+        "ingredients": [
+            {
+                "name": "Car Battery",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Metal Scrap",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Duck Tape",
+                "destroy": true,
+                "amount": 2
+            },
+            {
+                "name": "Screwdriver",
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Blueprint",
+                "destroy": true,
+                "amount": 150
+            }
+        ]
+    }
+}

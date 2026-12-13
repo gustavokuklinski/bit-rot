@@ -1,0 +1,113 @@
+{
+    "seasoning": [
+        {
+            "name": "Olive Oil",
+            "amount": 1
+        },
+        {
+            "name": "Butter",
+            "amount": 1
+        },
+        {
+            "name": "Salt",
+            "amount": 1
+        },
+        {
+            "name": "Pepper",
+            "amount": 1
+        },
+        {
+            "name": "Potato",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Sliced Potato",
+            "amount": 2,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Carrot",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Sliced Carrot",
+            "amount": 2,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Tomato",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Sliced Tomato",
+            "amount": 2,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Corn (Cooked)",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Corn Cob (Cooked)",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Red Wine Unit",
+            "amount": 2,
+            "req_level": {
+                "cooking": 2
+            },
+            "magazine": "Seasoning Cooking"
+        },
+        {
+            "name": "White Wine Unit",
+            "amount": 2,
+            "req_level": {
+                "cooking": 2
+            },
+            "magazine": "Seasoning Cooking"
+        },
+        {
+            "name": "Butter",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Egg (Boiled)",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Egg (Fried)",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        }
+    ]
+}

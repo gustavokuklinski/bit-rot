@@ -1,6 +1,6 @@
 {
     "item": {
-        "name": "Chemistry Fuel",
+        "name": "Chemistry Battery",
         "type": "recipe",
         "allow_belt": false,
         "consume_time": 3.5,

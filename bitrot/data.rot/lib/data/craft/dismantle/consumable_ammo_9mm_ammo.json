@@ -2,6 +2,7 @@
     "craft": {
         "type": "consumable_ammo",
         "craft": "dismantle",
+        "magazine": "Weapons Ammo Almanach",
         "time": 2.5,
         "gain_xp": {
             "intelligence": 0.5,
@@ -9,7 +10,7 @@
         },
         "ingredients": [
             {
-                "name": "556 Ammo",
+                "name": "9mm Ammo",
                 "destroy": true,
                 "amount": 1
             },
@@ -40,16 +41,16 @@
         "results": [
             {
                 "name": "Powder",
-                "amount": 4,
+                "amount": 2,
                 "chance": 0.5
             },
             {
-                "name": "556 Capsule",
+                "name": "9mm Capsule",
                 "amount": 1,
                 "chance": 0.8
             },
             {
-                "name": "556 Bullet",
+                "name": "9mm Bullet",
                 "amount": 1,
                 "chance": 0.5
             }

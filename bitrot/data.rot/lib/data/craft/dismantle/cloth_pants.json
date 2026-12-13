@@ -1,0 +1,39 @@
+{
+    "craft": {
+        "type": "cloth",
+        "craft": "dismantle",
+        "magazine": "Sewing Cloth",
+        "gain_xp": {
+            "intelligence": 0.1,
+            "maintenance": 0.2
+        },
+        "amount": 1,
+        "time": 2.0,
+        "ingredients": [
+            {
+                "name": [
+                    "Pants"
+                ],
+                "destroy": false,
+                "amount": 1
+            },
+            {
+                "name": "Scissor",
+                "destroy": false,
+                "amount": 1
+            }
+        ],
+        "results": [
+            {
+                "name": "Ragged Cloth",
+                "amount": 4,
+                "chance": 1.0
+            },
+            {
+                "name": "Line Twine",
+                "amount": 1,
+                "chance": 0.5
+            }
+        ]
+    }
+}

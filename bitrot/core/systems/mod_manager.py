@@ -372,7 +372,7 @@ class ModManager:
                                     try:
                                         with open(full_m_path, 'r', encoding='utf-8') as mf:
                                             m_data = json.load(mf)
-                                        if isinstance(m_data, dict) and any(k in m_data for k in ('craft', 'crafts', 'recipe', 'recipes')):
+                                        if isinstance(m_data, dict) and any(k in m_data for k in ('craft', 'crafts', 'recipe', 'recipes', 'seasoning', 'seasonings')):
                                             belongs = True
                                     except Exception:
                                         pass

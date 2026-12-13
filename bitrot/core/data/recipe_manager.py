@@ -120,7 +120,148 @@ class RecipeManager:
         return bool(val)
 
     @staticmethod
-    def _process_recipe_dict(recipe_data, is_cooking_dir=False, is_building_dir=False, file_path=""):
+    def _parse_extra_ingredient_entry(extra_node):
+        if not isinstance(extra_node, dict):
+            return None
+        names_list = RecipeManager._parse_names(extra_node.get('name'))
+        if not names_list:
+            return None
+        extra_req_level = RecipeManager.parse_attribute_dict(extra_node.get('req_level'))
+        extra_mag = extra_node.get('magazine') or None
+        extra_destroy = RecipeManager._parse_bool(extra_node.get('destroy'), default=True)
+        try:
+            extra_amt = int(extra_node.get('amount', 1))
+        except (ValueError, TypeError):
+            extra_amt = 1
+
+        return {
+            'names': names_list,
+            'amount': extra_amt,
+            'destroy': extra_destroy,
+            'req_level': extra_req_level,
+            'magazine': extra_mag
+        }
+
+    @staticmethod
+    def _resolve_extra_file_path(ref_file, base_file_path="", vfs_file_map=None):
+        clean_ref = str(ref_file).strip().lstrip('./\\')
+        if not clean_ref:
+            return None
+
+        candidates = []
+        if base_file_path:
+            same_dir = os.path.normpath(os.path.join(os.path.dirname(base_file_path), clean_ref))
+            try:
+                is_in_data = os.path.commonpath([os.path.abspath(same_dir), os.path.abspath(DATA_PATH)]) == os.path.abspath(DATA_PATH)
+            except ValueError:
+                is_in_data = False
+            if is_in_data:
+                candidates.append(mod_manager.get_override_path(same_dir))
+                candidates.append(same_dir)
+
+        if vfs_file_map:
+            ref_key = os.path.basename(clean_ref).lower()
+            if ref_key in vfs_file_map:
+                candidates.append(vfs_file_map[ref_key])
+
+        if base_file_path:
+            candidates.append(os.path.normpath(os.path.join(os.path.dirname(base_file_path), clean_ref)))
+
+        craft_fallback = os.path.normpath(os.path.join(DATA_PATH, 'craft', clean_ref))
+        candidates.append(mod_manager.get_override_path(craft_fallback))
+        candidates.append(craft_fallback)
+
+        for cand in candidates:
+            if cand and os.path.isfile(cand):
+                return os.path.normpath(cand)
+        return None
+
+    @staticmethod
+    def _load_extra_ingredients_file(ref_file, base_file_path="", vfs_file_map=None, seasoning_cache=None, visited_files=None):
+        resolved_path = RecipeManager._resolve_extra_file_path(ref_file, base_file_path, vfs_file_map)
+        if not resolved_path:
+            print(f"Warning: Extra ingredients file '{ref_file}' not found (referenced from '{base_file_path}').")
+            return []
+
+        if visited_files is None:
+            visited_files = set()
+        if resolved_path in visited_files:
+            print(f"Warning: Circular extra_ingredients file reference detected: '{resolved_path}'.")
+            return []
+
+        if seasoning_cache is not None and resolved_path in seasoning_cache:
+            return [
+                {
+                    'names': list(it['names']),
+                    'amount': it['amount'],
+                    'destroy': it['destroy'],
+                    'req_level': dict(it['req_level']),
+                    'magazine': it['magazine']
+                }
+                for it in seasoning_cache[resolved_path]
+            ]
+
+        visited_files = visited_files | {resolved_path}
+
+        try:
+            with open(resolved_path, 'r', encoding='utf-8') as f:
+                raw_data = json.load(f)
+        except Exception as e:
+            print(f"Error loading extra_ingredients file {resolved_path}: {e}")
+            return []
+
+        entries = []
+        if isinstance(raw_data, list):
+            entries = raw_data
+        elif isinstance(raw_data, dict):
+            for key in ('seasoning', 'seasonings', 'extra_ingredients', 'ingredients'):
+                if key in raw_data:
+                    val = raw_data[key]
+                    if isinstance(val, list):
+                        entries = val
+                    elif isinstance(val, dict):
+                        entries = [val]
+                    break
+            else:
+                if 'name' in raw_data or 'file' in raw_data:
+                    entries = [raw_data]
+
+        parsed_list = []
+        for node in entries:
+            if not isinstance(node, dict):
+                continue
+            if node.get('file'):
+                parsed_list.extend(
+                    RecipeManager._load_extra_ingredients_file(
+                        node['file'],
+                        base_file_path=resolved_path,
+                        vfs_file_map=vfs_file_map,
+                        seasoning_cache=seasoning_cache,
+                        visited_files=visited_files
+                    )
+                )
+            else:
+                parsed = RecipeManager._parse_extra_ingredient_entry(node)
+                if parsed:
+                    parsed_list.append(parsed)
+
+        if seasoning_cache is not None:
+            seasoning_cache[resolved_path] = parsed_list
+
+        return [
+            {
+                'names': list(it['names']),
+                'amount': it['amount'],
+                'destroy': it['destroy'],
+                'req_level': dict(it['req_level']),
+                'magazine': it['magazine']
+            }
+            for it in parsed_list
+        ]
+
+    @staticmethod
+    def _process_recipe_dict(recipe_data, is_cooking_dir=False, is_building_dir=False, file_path="",
+                             vfs_file_map=None, seasoning_cache=None):
         if not isinstance(recipe_data, dict):
             return
 
@@ -169,22 +310,19 @@ class RecipeManager:
         for extra_node in recipe_data.get('extra_ingredients', []) or []:
             if not isinstance(extra_node, dict):
                 continue
-            names_list = RecipeManager._parse_names(extra_node.get('name'))
-            extra_req_level = RecipeManager.parse_attribute_dict(extra_node.get('req_level'))
-            extra_mag = extra_node.get('magazine') or None
-            extra_destroy = RecipeManager._parse_bool(extra_node.get('destroy'), default=True)
-            try:
-                extra_amt = int(extra_node.get('amount', 1))
-            except (ValueError, TypeError):
-                extra_amt = 1
-
-            extra_ingredients.append({
-                'names': names_list,
-                'amount': extra_amt,
-                'destroy': extra_destroy,
-                'req_level': extra_req_level,
-                'magazine': extra_mag
-            })
+            if extra_node.get('file'):
+                extra_ingredients.extend(
+                    RecipeManager._load_extra_ingredients_file(
+                        extra_node['file'],
+                        base_file_path=file_path,
+                        vfs_file_map=vfs_file_map,
+                        seasoning_cache=seasoning_cache
+                    )
+                )
+            else:
+                parsed_extra = RecipeManager._parse_extra_ingredient_entry(extra_node)
+                if parsed_extra:
+                    extra_ingredients.append(parsed_extra)
 
         # --- Check for Wildcard Specification ---
         parsed_wildcard = None
@@ -316,6 +454,10 @@ class RecipeManager:
         RecipeManager.RECIPES.clear()
         parsed_files = set()
 
+        seasoning_cache = {}
+        vfs_file_map = {}
+        discovered_files = []
+
         for folder_path, is_cooking_dir, is_building_dir in recipe_directories:
             if not os.path.exists(folder_path):
                 continue
@@ -325,48 +467,60 @@ class RecipeManager:
                     if not file_path.endswith('.json'):
                         continue
                     norm_path = os.path.normpath(file_path)
+                    fname_key = os.path.basename(norm_path).lower()
+                    if fname_key not in vfs_file_map:
+                        vfs_file_map[fname_key] = norm_path
                     if norm_path in parsed_files:
                         continue
                     parsed_files.add(norm_path)
+                    discovered_files.append((norm_path, is_cooking_dir, is_building_dir))
 
-                    path_parts = norm_path.replace('\\', '/').split('/')
-                    is_b = is_building_dir or ('building' in path_parts)
-                    is_c = is_cooking_dir or ('cooking' in path_parts)
+        for norm_path, is_cooking_dir, is_building_dir in discovered_files:
+            path_parts = norm_path.replace('\\', '/').split('/')
+            is_b = is_building_dir or ('building' in path_parts)
+            is_c = is_cooking_dir or ('cooking' in path_parts)
 
-                    try:
-                        with open(file_path, 'r', encoding='utf-8') as f:
-                            raw_data = json.load(f)
+            try:
+                with open(norm_path, 'r', encoding='utf-8') as f:
+                    raw_data = json.load(f)
 
-                        recipe_nodes = []
-                        if isinstance(raw_data, list):
-                            for entry in raw_data:
-                                if isinstance(entry, dict):
-                                    recipe_nodes.append(entry.get('craft', entry.get('recipe', entry)))
-                        elif isinstance(raw_data, dict):
-                            for root_key in ('craft', 'crafts', 'recipe', 'recipes'):
-                                if root_key in raw_data:
-                                    node_val = raw_data[root_key]
-                                    if isinstance(node_val, list):
-                                        recipe_nodes.extend(node_val)
-                                    elif isinstance(node_val, dict):
-                                        if any(k in node_val for k in ('ingredients', 'output', 'results', 'craft', 'type')):
-                                            recipe_nodes.append(node_val)
-                                        else:
-                                            recipe_nodes.extend(v for v in node_val.values() if isinstance(v, dict))
-                                    break
-                            else:
-                                if any(k in raw_data for k in ('ingredients', 'output', 'results')):
-                                    recipe_nodes.append(raw_data)
+                if isinstance(raw_data, dict) and any(k in raw_data for k in ('seasoning', 'seasonings')) and not any(
+                    k in raw_data for k in ('craft', 'crafts', 'recipe', 'recipes', 'ingredients', 'output', 'results')
+                ):
+                    continue
 
-                        for recipe_node in recipe_nodes:
-                            RecipeManager._process_recipe_dict(
-                                recipe_node,
-                                is_cooking_dir=is_c,
-                                is_building_dir=is_b,
-                                file_path=norm_path
-                            )
-                    except Exception as e:
-                        print(f"Error loading recipe file {file_path}: {e}")
+                recipe_nodes = []
+                if isinstance(raw_data, list):
+                    for entry in raw_data:
+                        if isinstance(entry, dict):
+                            recipe_nodes.append(entry.get('craft', entry.get('recipe', entry)))
+                elif isinstance(raw_data, dict):
+                    for root_key in ('craft', 'crafts', 'recipe', 'recipes'):
+                        if root_key in raw_data:
+                            node_val = raw_data[root_key]
+                            if isinstance(node_val, list):
+                                recipe_nodes.extend(node_val)
+                            elif isinstance(node_val, dict):
+                                if any(k in node_val for k in ('ingredients', 'output', 'results', 'craft', 'type')):
+                                    recipe_nodes.append(node_val)
+                                else:
+                                    recipe_nodes.extend(v for v in node_val.values() if isinstance(v, dict))
+                            break
+                    else:
+                        if any(k in raw_data for k in ('ingredients', 'output', 'results')):
+                            recipe_nodes.append(raw_data)
+
+                for recipe_node in recipe_nodes:
+                    RecipeManager._process_recipe_dict(
+                        recipe_node,
+                        is_cooking_dir=is_c,
+                        is_building_dir=is_b,
+                        file_path=norm_path,
+                        vfs_file_map=vfs_file_map,
+                        seasoning_cache=seasoning_cache
+                    )
+            except Exception as e:
+                print(f"Error loading recipe file {norm_path}: {e}")
 
         print(f"Loaded {len(RecipeManager.RECIPES)} total recipes (Craft & Cooking).")
 
