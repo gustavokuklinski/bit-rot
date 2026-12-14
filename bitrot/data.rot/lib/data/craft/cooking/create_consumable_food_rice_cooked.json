@@ -36,6 +36,9 @@
         "extra_ingredients": [
             {
                 "file": "data_seasoning_food.json"
+            },
+            {
+                "file": "data_seasoning_liquid.json"
             }
         ]
     }

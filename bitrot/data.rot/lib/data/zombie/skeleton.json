@@ -6,7 +6,7 @@
       "sex": "RANDOM",
       "xp": { "min": 1, "max": 15 },
       "stats": {
-        "health": { "min": 10, "max": 20 },
+        "health": { "min": 5, "max": 10 },
         "speed": { "min": 1, "max": 1 },
         "attack": { "min": 5, "max": 15 },
         "infection": { "min": 15, "max": 25 }

@@ -1,5 +1,24 @@
 {
     "seasoning": [
-
+        {
+            "name": "Water Unit",
+            "amount": 2
+        },
+        {
+            "name": "Red Wine Unit",
+            "amount": 2,
+            "req_level": {
+                "cooking": 2
+            },
+            "magazine": "Seasoning Cooking"
+        },
+        {
+            "name": "White Wine Unit",
+            "amount": 2,
+            "req_level": {
+                "cooking": 2
+            },
+            "magazine": "Seasoning Cooking"
+        }
     ]
 }

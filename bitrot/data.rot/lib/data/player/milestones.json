@@ -125,6 +125,13 @@
       "number": 365,
       "name": "First year alive",
       "message": "You survived your first year."
+    },
+    {
+      "type": "save",
+      "entity": "npc",
+      "number": "1",
+      "name": "Saved survivor",
+      "message": "You saved [NPC_CURR_NUMBER]/[NPC_WORLD_TOTAL]."
     }
   ]
 }

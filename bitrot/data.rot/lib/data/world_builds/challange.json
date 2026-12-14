@@ -79,9 +79,9 @@
             "default": true
           },
           "map_forest": {
-            "value": 25,
+            "value": 20,
             "name": "Forest",
-            "default": 25
+            "default": 20
           },
           "map_building": {
             "value": 18,
@@ -89,14 +89,14 @@
             "default": 18
           },
           "map_bunker": {
-            "value": 2,
+            "value": 8,
             "name": "Bunkers",
-            "default": 2
+            "default": 8
           },
           "map_dungeon": {
-            "value": 2,
+            "value": 4,
             "name": "Dungeons",
-            "default": 2
+            "default": 4
           },
           "seed": {
             "value": "",

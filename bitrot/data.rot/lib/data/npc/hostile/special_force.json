@@ -14,7 +14,7 @@
       "stats": {
         "health": {
           "min": 10,
-          "max": 40
+          "max": 30
         },
         "speed": {
           "min": 1,
