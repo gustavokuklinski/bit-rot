@@ -250,7 +250,7 @@ class HelpMenuUI:
             if event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', 1) == 1:
                 if back_btn.collidepoint(mouse_pos):
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
                     self.active = False
                     continue
 
@@ -260,7 +260,7 @@ class HelpMenuUI:
                             self.active_tab = i
                             self.scroll_offset_y = 0.0
                             if hasattr(game, 'sound_manager'):
-                                game.sound_manager.play_ui_hover()
+                                game.sound_manager.play_ui_click()
                         break
 
                 if bar_rect.collidepoint(mouse_pos) and max_scroll > 0:

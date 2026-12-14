@@ -424,7 +424,7 @@ def handle_messages_debug_click(game, modal, mouse_pos):
                 modal['debug_open_dropdown'] = None
                 modal['debug_active_input'] = None
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 return True
         # Clicked inside the popup area (e.g. scrollbar track or background), consume click
         return True
@@ -448,7 +448,7 @@ def handle_messages_debug_click(game, modal, mouse_pos):
                 modal['debug_open_dropdown'] = cat_key
                 modal['debug_active_input'] = cat_key
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
             return True
 
     # 3. Sub-tab navigation
@@ -458,7 +458,7 @@ def handle_messages_debug_click(game, modal, mouse_pos):
             modal['debug_open_dropdown'] = None
             modal['debug_active_input'] = None
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
             return True
 
     # 4. Check Action Buttons (Spawn, Weather, ZAN, God mode)
@@ -468,7 +468,7 @@ def handle_messages_debug_click(game, modal, mouse_pos):
             modal['debug_open_dropdown'] = None
             modal['debug_active_input'] = None
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
             return True
 
     # 5. Clicking anywhere else inside the modal closes open dropdowns and unfocuses input

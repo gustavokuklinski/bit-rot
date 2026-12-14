@@ -758,6 +758,8 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
 
         # Handle opening dropdown on button click
         if mouse_just_pressed and is_dd_hovered:
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             modal['mobile_map_dd_open'] = not modal.get('mobile_map_dd_open', False)
 
         # Draw Open Dropdown Popup Menu on top
@@ -871,6 +873,8 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
             # Handle Selection / Close
             if mouse_just_pressed and not modal.get('map_dd_dragging'):
                 if clicked_opt:
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     modal['selected_map_name'] = clicked_opt
                     modal['map_offset'] = (0, 0)
                     modal['mobile_map_dd_open'] = False
@@ -1225,25 +1229,25 @@ def draw_big_map_modal(surface, game, modal, assets):
             modal['map_text_active'] = False
             pygame.key.set_repeat()
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
         elif hov_draw:
             modal['map_tool'] = 'pan' if active_tool == 'draw' else 'draw'
             modal['map_text_active'] = False
             pygame.key.set_repeat()
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
         elif hov_text:
             modal['map_tool'] = 'text'
             modal['map_text_active'] = True
             pygame.key.set_repeat(400, 40)
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
         elif hov_erase:
             modal['map_tool'] = 'pan' if active_tool == 'erase' else 'erase'
             modal['map_text_active'] = False
             pygame.key.set_repeat()
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
         elif hov_save:
             item.map_strokes = [
                 {'color': list(s.get('color', list(CRIMSON_RED))), 'size': int(s.get('size', 0)), 'points': [list(p) for p in s.get('points', [])]}
@@ -1271,7 +1275,7 @@ def draw_big_map_modal(surface, game, modal, assets):
                 if is_hov_s:
                     modal['map_pen_color'] = list(c_rgb)
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
                     break
             for idx_s, hov_sz in size_rects:
                 if hov_sz:
@@ -1280,7 +1284,7 @@ def draw_big_map_modal(surface, game, modal, assets):
                     else:
                         modal['map_pen_size'] = idx_s
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
                     break
 
     return [close_button]

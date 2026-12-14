@@ -43,6 +43,8 @@ def draw_lan_tab(surface, game, modal, assets):
     # Click input to activate and show recent IPs dropdown
     if mouse_just_pressed:
         if is_input_hover:
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             modal['lan_input_active'] = True
             modal['lan_dropdown_open'] = True
         else:
@@ -136,7 +138,7 @@ def draw_lan_tab(surface, game, modal, assets):
         modal['lan_dropdown_open'] = False
         modal['lan_input_active'] = False
         if hasattr(game, 'sound_manager'):
-            game.sound_manager.play_ui_hover()
+            game.sound_manager.play_ui_click()
 
         if is_server:
             net_mgr.disconnect()
@@ -160,7 +162,7 @@ def draw_lan_tab(surface, game, modal, assets):
         modal['lan_dropdown_open'] = False
         modal['lan_input_active'] = False
         if hasattr(game, 'sound_manager'):
-            game.sound_manager.play_ui_hover()
+            game.sound_manager.play_ui_click()
 
         if is_conn:
             net_mgr.disconnect()
@@ -221,6 +223,8 @@ def draw_lan_tab(surface, game, modal, assets):
             if is_row_hover:
                 pygame.draw.rect(surface, GRAY_55, row_rect)
                 if mouse_just_pressed:
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     modal['lan_input_text'] = hist_ip
                     modal['lan_dropdown_open'] = False
                     modal['lan_input_active'] = False

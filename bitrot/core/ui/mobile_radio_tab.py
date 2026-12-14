@@ -119,7 +119,7 @@ def draw_radio_tab(surface, game, modal, assets):
             game.current_radio_freq = new_f
             freq = new_f
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
 
         elif is_fwd_hover:
             new_f = round(freq + FREQ_STEP, 2)
@@ -128,7 +128,7 @@ def draw_radio_tab(surface, game, modal, assets):
             game.current_radio_freq = new_f
             freq = new_f
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
 
     # Slider Handle Geometry
     pct = (freq - min_f) / span if span > 0 else 0.0
@@ -159,7 +159,7 @@ def draw_radio_tab(surface, game, modal, assets):
         if snapped_f != game.current_radio_freq:
             game.current_radio_freq = snapped_f
             if hasattr(game, 'sound_manager'):
-                game.sound_manager.play_ui_hover()
+                game.sound_manager.play_ui_click()
 
         freq = game.current_radio_freq
         pct = (freq - min_f) / span if span > 0 else 0.0

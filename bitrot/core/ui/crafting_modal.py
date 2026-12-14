@@ -118,6 +118,8 @@ class CraftingModal(BaseModal):
                 if is_left_click and 'rects' in self.dropdown_state:
                     for i, rect in enumerate(self.dropdown_state['rects']):
                         if rect.collidepoint(mouse_pos):
+                            if hasattr(self.game, 'sound_manager'):
+                                self.game.sound_manager.play_ui_click()
                             item_id = self.dropdown_state['items'][i]
                             req_idx = self.dropdown_state['req_idx']
                             if req_idx == 'target':
@@ -130,11 +132,15 @@ class CraftingModal(BaseModal):
                 return True 
 
             if is_left_click and self.tabs_manager.check_click(mouse_pos):
+                if hasattr(self.game, 'sound_manager'):
+                    self.game.sound_manager.play_ui_click()
                 self.modal['crafting_scroll_offset'] = 0 
                 return True
             
             if is_left_click and self.search_rect:
                 if self.search_rect.collidepoint(mouse_pos):
+                    if hasattr(self.game, 'sound_manager'):
+                        self.game.sound_manager.play_ui_click()
                     self.search_active = True
                     self.modal['search_active'] = True
                     pygame.key.set_repeat(500, 50) 
@@ -516,6 +522,8 @@ class CraftingModal(BaseModal):
             self.surface.set_clip(old_clip)
             
             if click and is_hovered and not self.modal.get('is_dragging_scrollbar'):
+                if hasattr(self.game, 'sound_manager'):
+                    self.game.sound_manager.play_ui_click()
                 self.selected_recipe = recipe
 
         bar_rect = pygame.Rect(list_rect.right - 10, list_rect.top + 2, 8, list_rect.height - 4)

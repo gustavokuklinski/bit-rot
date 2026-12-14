@@ -692,6 +692,8 @@ def handle_mouse_down(game, event, mouse_pos):
             clicked_notif = False
             for notif in game.notifications:
                 if notif.get('rect') and notif['rect'].collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if notif.get('persistent'):
                         from core.events.keyboard import toggle_default_ui
                         toggle_default_ui(game)
@@ -736,7 +738,7 @@ def handle_mouse_down(game, event, mouse_pos):
 
                 if (close_rect and close_rect.collidepoint(mouse_pos)) or (cancel_rect and cancel_rect.collidepoint(mouse_pos)):
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
                     if topmost_modal in game.modals:
                         game.modals.remove(topmost_modal)
                     pygame.key.set_repeat()
@@ -749,6 +751,8 @@ def handle_mouse_down(game, event, mouse_pos):
                     return
 
                 if save_rect and save_rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if topmost_modal.get('is_editing', False) and getattr(target_item, 'can_write', False):
                         from core.entities.item.item_helpers import player_has_any_item
                         max_len = getattr(target_item, 'text_length', 128) or 128
@@ -772,6 +776,8 @@ def handle_mouse_down(game, event, mouse_pos):
                     return
 
                 if edit_rect and edit_rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if not getattr(target_item, 'can_write', False):
                         display_message(tr('msg', "This item cannot be edited."))
                         return
@@ -806,13 +812,15 @@ def handle_mouse_down(game, event, mouse_pos):
 
                 if (close_rect and close_rect.collidepoint(mouse_pos)) or (cancel_rect and cancel_rect.collidepoint(mouse_pos)):
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
                     if topmost_modal in game.modals:
                         game.modals.remove(topmost_modal)
                     pygame.key.set_repeat()
                     return
 
                 if save_rect and save_rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     cleaned = topmost_modal.get('input_text', '').strip()[:32]
                     target_item = topmost_modal.get('item')
                     if target_item:
@@ -847,7 +855,7 @@ def handle_mouse_down(game, event, mouse_pos):
                             topmost_modal['trade_selected_type'] = opt_val
                             topmost_modal['trade_type_dd_open'] = False
                             if hasattr(game, 'sound_manager'):
-                                game.sound_manager.play_ui_hover()
+                                game.sound_manager.play_ui_click()
                             return
                     return
 
@@ -862,6 +870,8 @@ def handle_mouse_down(game, event, mouse_pos):
 
             # 1. Direct close button click
             if topmost_modal.get('close_button_rect') and topmost_modal['close_button_rect'].collidepoint(mouse_pos):
+                if hasattr(game, 'sound_manager'):
+                    game.sound_manager.play_ui_click()
                 if topmost_modal.get('type') == 'messages':
                     game.chat_active = False
                 game.modals.remove(topmost_modal)
@@ -901,6 +911,8 @@ def handle_mouse_down(game, event, mouse_pos):
                     continue
 
                 if button.get('id') == topmost_modal.get('id') and button['rect'].collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if button.get('type') == 'close':
                         if topmost_modal.get('type') == 'messages':
                             game.chat_active = False
@@ -935,6 +947,8 @@ def handle_mouse_down(game, event, mouse_pos):
 
             if 'instance' in topmost_modal and hasattr(topmost_modal['instance'], 'close_button_rect'):
                 if topmost_modal['instance'].close_button_rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if topmost_modal.get('type') == 'messages':
                         game.chat_active = False
                     game.modals.remove(topmost_modal)
@@ -1006,6 +1020,8 @@ def handle_mouse_down(game, event, mouse_pos):
                             tabs_data = [{'label': 'Vehicle'}, {'label': 'Mechanics'}]
                              
                         if i < len(tabs_data):
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             topmost_modal['active_tab'] = tabs_data[i]['label']
                             return
 
@@ -1019,6 +1035,8 @@ def handle_mouse_down(game, event, mouse_pos):
             if topmost_modal.get('type') == 'npc_dialog':
                 rescue_btn = topmost_modal.get('rescue_button_rect')
                 if rescue_btn and rescue_btn.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     from core.events.mouse_context_actions import handle_npc_save
                     npc = topmost_modal.get('npc')
                     if npc:
@@ -1034,6 +1052,8 @@ def handle_mouse_down(game, event, mouse_pos):
                 if 'tab_rects' in topmost_modal:
                     for i, tab_rect in enumerate(topmost_modal['tab_rects']):
                         if tab_rect.collidepoint(mouse_pos):
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             topmost_modal['active_tab_index'] = i
                             topmost_modal['scroll_offset_y'] = 0
                             topmost_modal['active_dialog_index'] = -1
@@ -1047,6 +1067,8 @@ def handle_mouse_down(game, event, mouse_pos):
                     if active_idx == -1:
                         for opt_data in topmost_modal.get('dialog_option_rects', []):
                             if opt_data['rect'].collidepoint(mouse_pos):
+                                if hasattr(game, 'sound_manager'):
+                                    game.sound_manager.play_ui_click()
                                 clicked_idx = opt_data['index']
                                 opt = opt_data['option']
                                 npc = topmost_modal.get('npc')
@@ -1263,6 +1285,8 @@ def handle_mouse_down(game, event, mouse_pos):
                                 return
                     else:
                         if topmost_modal.get('rect') and topmost_modal['rect'].collidepoint(mouse_pos):
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             npc = topmost_modal.get('npc')
                             if npc and not getattr(npc, 'is_friendly', True):
                                 game.modals.remove(topmost_modal)
@@ -1282,15 +1306,23 @@ def handle_mouse_down(game, event, mouse_pos):
                 rects = topmost_modal.get('rects', {})
                 veh = topmost_modal['vehicle']
                 if 'engine_on' in rects and rects['engine_on'].collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if not veh.active: veh.toggle_engine()
                     return
                 if 'engine_off' in rects and rects['engine_off'].collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if veh.active: veh.toggle_engine()
                     return
                 if 'lights_on' in rects and rects['lights_on'].collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if veh.lights != 'on': veh.toggle_lights()
                     return
                 if 'lights_off' in rects and rects['lights_off'].collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if veh.lights == 'on': veh.toggle_lights()
                     return
 
@@ -1358,37 +1390,59 @@ def handle_mouse_down(game, event, mouse_pos):
                     }
                     game.modals.append(new_mobile)
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
             return
 
         if game.pause_button_rect and game.pause_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             toggle_pause(game); return
         
         if getattr(game, 'menu_hud_button_rect', None) and game.menu_hud_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             game.show_hud_menus = not getattr(game, 'show_hud_menus', False)
             return
         
         if getattr(game, 'modals_all_button_rect', None) and game.modals_all_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             from core.events.keyboard import toggle_default_ui
             toggle_default_ui(game)
             return
 
         if game.status_button_rect and game.status_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             toggle_status_modal(game); return
         if game.inventory_button_rect and game.inventory_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             toggle_inventory_modal(game); return
         if game.nearby_button_rect and game.nearby_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             toggle_nearby_modal(game); return
         if game.gear_button_rect and game.gear_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             toggle_gear_modal(game); return
         if game.slots_button_rect and game.slots_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             toggle_slots_modal(game); return
         if game.messages_button_rect and game.messages_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             toggle_messages_modal(game); return
         if game.crafting_button_rect and game.crafting_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             if game.game_state != 'PAUSED': toggle_crafting_modal(game)
             return
         if game.help_button_rect and game.help_button_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             if game.game_state != 'PAUSED': toggle_help_modal(game)
             return
             
@@ -1492,8 +1546,10 @@ def handle_mouse_down(game, event, mouse_pos):
         for i in range(belt_count):
             slot_rect = get_belt_hud_slot_rect(i, game=game, dynamic_h=game.dynamic_h)
             
-            if slot_rect.collidepoint(mouse_pos):
+            if event.button == 1 and slot_rect.collidepoint(mouse_pos):
                 if game.player.belt[i] is not None:
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     game.drag_candidate = (game.player.belt[i], (i, 'belt')) 
                     game.drag_start_pos = mouse_pos
                     game.drag_origin = (i, 'belt')

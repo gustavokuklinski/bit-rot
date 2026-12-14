@@ -115,6 +115,7 @@ def check_milestone_progress(game, m_type, entity):
     key = f"{m_type}_{entity}"
     player.milestone_progress[key] = player.milestone_progress.get(key, 0) + 1
 
+    npc_curr_saved, npc_world_total = 0, 0
     if key == 'kill_zombie':
         # take_damage triggers this before die() increments game.zombies_killed, so we add 1
         global_zombie_kills = getattr(game, 'zombies_killed', 0) + 1
@@ -126,6 +127,15 @@ def check_milestone_progress(game, m_type, entity):
         if global_days > player.milestone_progress[key]:
             player.milestone_progress[key] = global_days
 
+    elif key == 'save_npc':
+        from core.systems.utils import get_world_npc_save_counts
+        npc_curr_saved, npc_world_total = get_world_npc_save_counts(game)
+        if npc_curr_saved > 0:
+            player.milestone_progress[key] = npc_curr_saved
+        else:
+            npc_curr_saved = player.milestone_progress[key]
+        npc_world_total = max(npc_world_total, npc_curr_saved)
+
     current_val = player.milestone_progress[key]
     
     if NPCDialog.MILESTONES is None:
@@ -136,11 +146,24 @@ def check_milestone_progress(game, m_type, entity):
     for ms in milestones:
         if ms['type'] == m_type and ms['entity'] == entity:
             ms_name = ms.get('name', '').strip() # Clean string
-            
-            if ms_name not in player.completed_milestones and current_val >= ms['number']:
-                # Milestone Completed!
-                player.completed_milestones.append(ms_name)
+            raw_msg = ms.get('message', '') or ''
+            is_repeatable_save = (
+                key == 'save_npc'
+                and ('[NPC_CURR_NUMBER]' in raw_msg or '[NPC_WORLD_TOTAL]' in raw_msg)
+            )
+
+            should_notify = (
+                (current_val >= ms['number'])
+                if is_repeatable_save
+                else (ms_name not in player.completed_milestones and current_val >= ms['number'])
+            )
+
+            if should_notify:
+                if ms_name not in player.completed_milestones:
+                    player.completed_milestones.append(ms_name)
                 ms_title = tr('milestone', ms_name)
-                ms_msg = tr('milestone', ms.get('message', ''))
+                ms_msg = tr('milestone', raw_msg)
+                if key == 'save_npc':
+                    ms_msg = ms_msg.replace('[NPC_CURR_NUMBER]', str(npc_curr_saved)).replace('[NPC_WORLD_TOTAL]', str(npc_world_total))
                 check_tab_txt = tr('ui', "Check your quest tab")
                 add_notification(game, ms_title, f"{ms_msg}\n{check_tab_txt}", target_tab='Quests')

@@ -150,6 +150,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                             display_message(tr('msg', "Cannot remove the fuel tank. Right-click to siphon."))
                             return
 
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_click()
                         game.drag_candidate = (item, (slot_name, 'vehicle_equipment', vehicle))
                         game.drag_start_pos = mouse_pos
                         game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
@@ -168,6 +170,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                     slots = getattr(game, 'app_state', {}).get('slots', [])
                 item = slots[i] if (slots and i < len(slots)) else None
                 if item:
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     game.drag_candidate = (item, (i, 'app', mobile_item))
                     game.drag_start_pos = mouse_pos
                     game.drag_offset = (mouse_pos[0] - slot_data['rect'].x, mouse_pos[1] - slot_data['rect'].y)
@@ -191,6 +195,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                         if item: 
                             slot_rect = get_container_slot_rect(pos, i)
                             if slot_rect.collidepoint(mouse_pos):
+                                if hasattr(game, 'sound_manager'):
+                                    game.sound_manager.play_ui_click()
                                 game.drag_candidate = (item, (i, 'nearby', active_container, modal['id']))
                                 game.drag_start_pos = mouse_pos
                                 game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
@@ -202,6 +208,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
             if item:
                 slot_rect = get_container_slot_rect(modal['position'], i)
                 if slot_rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     game.drag_candidate = (item, (i, 'container', container_item, modal['id']))
                     game.drag_start_pos = mouse_pos
                     game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
@@ -213,6 +221,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                 if item:
                     slot_rect = get_inventory_slot_rect(i, modal['position'])
                     if slot_rect.collidepoint(mouse_pos):
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_click()
                         game.drag_candidate = (item, (i, 'inventory'))
                         game.drag_start_pos = mouse_pos
                         game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
@@ -226,6 +236,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                     if item:
                         slot_rect = get_container_slot_rect(pos_for_calc, i)
                         if slot_rect.collidepoint(mouse_pos):
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             game.drag_candidate = (item, (i, 'container', container, modal['id']))
                             game.drag_start_pos = mouse_pos
                             game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
@@ -237,6 +249,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                     if slot_rect.collidepoint(mouse_pos):
                         item = game.player.clothes.get(slot_name)
                         if item:
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             game.drag_candidate = (item, (slot_name, 'gear'))
                             game.drag_start_pos = mouse_pos
                             game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
@@ -249,6 +263,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                 i = slot_data['index']
                 if i < len(c.inventory):
                     item = c.inventory[i]
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     game.drag_candidate = (item, (i, 'container', c))
                     game.drag_start_pos = mouse_pos
                     game.drag_offset = (mouse_pos[0] - slot_data['rect'].x, mouse_pos[1] - slot_data['rect'].y)
@@ -262,6 +278,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                     if slot_rect.collidepoint(mouse_pos):
                         item = game.player.clothes.get(slot_name)
                         if item:
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             game.drag_candidate = (item, (slot_name, 'gear'))
                             game.drag_start_pos = mouse_pos
                             game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
@@ -274,6 +292,8 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                     if item:
                         slot_rect = get_container_slot_rect(pos_for_calc, i)
                         if slot_rect.collidepoint(mouse_pos):
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             game.drag_candidate = (item, (i, 'container', container, modal['id']))
                             game.drag_start_pos = mouse_pos
                             game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)

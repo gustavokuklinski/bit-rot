@@ -145,13 +145,19 @@ def run_paused(game):
         elif event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:
                 if btn_continue.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     pygame.mixer.unpause()
                     pygame.mixer.music.unpause()
                     game.is_mixer_paused = False
                     game.game_state = 'PLAYING'
                 elif btn_save.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     game.save_game()
                 elif btn_exit.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     pygame.mixer.unpause()
                     pygame.mixer.music.unpause()
                     game.is_mixer_paused = False

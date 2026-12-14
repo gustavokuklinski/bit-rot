@@ -55,6 +55,8 @@ class CraftingRepairTab:
         surface.blit(title_surf, title_rect)
 
         if click and title_rect.collidepoint(mouse_pos) and target_opts and not self.modal.dropdown_state['active']:
+            if hasattr(self.modal.game, 'sound_manager'):
+                self.modal.game.sound_manager.play_ui_click()
             self.modal.dropdown_state.update({
                 'active': True, 'options': target_opts, 'items': target_ids,
                 'req_idx': 'target', 'position': mouse_pos

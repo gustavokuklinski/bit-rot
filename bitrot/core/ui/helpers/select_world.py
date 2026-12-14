@@ -481,32 +481,45 @@ def draw_select_world_screen(game, state, mouse_pos):
 def handle_select_world_events(game, state, event, mouse_pos, clickable_rects):
     if event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', 1) == 1:
         if clickable_rects.get('checkbox_all_visible') and clickable_rects['checkbox_all_visible'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['all_visible'] = not state.get('all_visible', False)
             return
 
         if clickable_rects.get('checkbox_infinite_liquid') and clickable_rects['checkbox_infinite_liquid'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['infinite_liquid'] = not state.get('infinite_liquid', True)
             return
         
         if clickable_rects.get('checkbox_permadeath') and clickable_rects['checkbox_permadeath'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['permadeath'] = not state.get('permadeath', False)
             return
-        
 
         if clickable_rects.get('checkbox_generate_images') and clickable_rects['checkbox_generate_images'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['generate_images'] = not state.get('generate_images', False)
             return
         
         if clickable_rects.get('checkbox_generate_structures') and clickable_rects['checkbox_generate_structures'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['generate_structures'] = not state.get('generate_structures', True)
             return
 
         if clickable_rects.get('back_button') and clickable_rects['back_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             delete_pending_world_save(game, state)
             game.game_state = 'MENU'
             return
             
         for mode, rect in clickable_rects.get('cards', []):
             if rect.collidepoint(mouse_pos):
+                if hasattr(game, 'sound_manager'):
+                    game.sound_manager.play_ui_click()
                 _apply_build_and_proceed(game, state, mode['id'], mode.get('filename'))
                 return

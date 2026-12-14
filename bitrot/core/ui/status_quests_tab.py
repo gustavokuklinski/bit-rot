@@ -242,9 +242,17 @@ class MilestoneTooltipDummy:
 
         msg = ms_data.get('message', '')
         if msg:
-            self.tooltip_lines.append(tr('milestone', msg))
+            tr_msg = tr('milestone', msg)
+            if '[NPC_CURR_NUMBER]' in tr_msg or '[NPC_WORLD_TOTAL]' in tr_msg:
+                curr_n = ms_data.get('npc_curr_number', ms_data.get('current_val', 0))
+                total_n = ms_data.get('npc_world_total', ms_data.get('number', 1))
+                tr_msg = tr_msg.replace('[NPC_CURR_NUMBER]', str(curr_n)).replace('[NPC_WORLD_TOTAL]', str(total_n))
+            self.tooltip_lines.append(tr_msg)
 
-        target_num = ms_data.get('number', 1)
+        if ms_data.get('type') == 'save' and ms_data.get('entity') == 'npc' and 'npc_world_total' in ms_data:
+            target_num = ms_data['npc_world_total']
+        else:
+            target_num = ms_data.get('number', 1)
         cur_val = ms_data.get('current_val', 0)
         self.tooltip_lines.append(f"{tr('ui', 'Progress')}: {min(cur_val, target_num)}/{target_num}")
 
@@ -372,6 +380,14 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
         ms_entry['is_milestone'] = True
         ms_entry['is_completed'] = is_completed
         ms_entry['current_val'] = cur_val
+        if ms.get('type') == 'save' and ms.get('entity') == 'npc' and hasattr(player, 'game'):
+            from core.systems.utils import get_world_npc_save_counts
+            npc_saved, npc_total = get_world_npc_save_counts(player.game)
+            cur_val = max(cur_val, npc_saved)
+            ms_entry['current_val'] = cur_val
+            ms_entry['npc_curr_number'] = cur_val
+            ms_entry['npc_world_total'] = max(npc_total, cur_val)
+
         all_milestones_display.append(ms_entry)
 
     # Completed milestones display first, followed by locked ones

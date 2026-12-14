@@ -251,7 +251,11 @@ class SoundManager:
 
 
     def play_ui_hover(self):
-        """Plays the UI button click/hover sound."""
+        """Plays the UI button hover sound."""
+        self.play_sound('hover.ogg', subdir='ui', base_volume=0.1, is_critical=True)
+    
+    def play_ui_click(self):
+        """Plays the UI button click sound."""
         self.play_sound('click.ogg', subdir='ui', base_volume=0.4, is_critical=True)
 
     def play_music(self, path, volume=1.0, loops=-1):

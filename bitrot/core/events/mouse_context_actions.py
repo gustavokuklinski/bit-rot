@@ -206,6 +206,9 @@ def _award_and_assign_quest_on_npc_saved(game, npc):
 
     display_message(game, f"{tr('msg', 'Survivor saved:')} {npc.name}! (+100 XP Lucky, +50 Money WBRL)")
 
+    from core.ui.notifications import check_milestone_progress
+    check_milestone_progress(game, 'save', 'npc')
+
 
 def _teleport_npc_to_port(game, npc):
     h = len(game.map_data) if game.map_data else 0
@@ -481,6 +484,9 @@ def handle_npc_save(game, npc):
                 consume_player_fuel_units(player, player_fuel)
                 game.boat_fuel_discount = 0.5
             _teleport_npc_to_port(game, npc)
+            npc.saved = True
+            from core.ui.notifications import check_milestone_progress
+            check_milestone_progress(game, 'save', 'npc')
             display_message(f"{tr('msg', 'Evacuated')} {npc.name} {tr('msg', 'to the Port!')}")
         else:
             display_message(tr('msg', "Rescue requires Fuel or Charm!"))

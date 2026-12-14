@@ -941,16 +941,22 @@ def handle_select_character_events(game, state, event, mouse_pos, clickable_rect
     elif event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', 1) == 1:
         # Carousel Arrow Controls
         if clickable_rects.get('prev_arrow') and clickable_rects['prev_arrow'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['char_carousel_index'] = max(0, state.get('char_carousel_index', 0) - 1)
             return
 
         if clickable_rects.get('next_arrow') and clickable_rects['next_arrow'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             max_idx = max(0, len(CHARACTER_CLASSES) - 4)
             state['char_carousel_index'] = min(max_idx, state.get('char_carousel_index', 0) + 1)
             return
 
         # Back Button
         if clickable_rects.get('back_button') and clickable_rects['back_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             if state.get('respawn_save_folder'):
                 game.current_save_folder_name = None
                 game.game_state = 'MENU'
@@ -961,6 +967,8 @@ def handle_select_character_events(game, state, event, mouse_pos, clickable_rect
 
         # Random Button (rerolls traits, colors, hair, head equips, name & sex)
         if clickable_rects.get('random_button') and clickable_rects['random_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['class_traits'] = init_all_class_traits()
             state['class_dynamic_gear'] = init_class_dynamic_gear()
             state['class_colors'] = init_class_colors(state['class_dynamic_gear'], randomize=True)
@@ -970,16 +978,19 @@ def handle_select_character_events(game, state, event, mouse_pos, clickable_rect
             state['player_name'] = fake.name_male() if new_sex == 'Male' else fake.name_female()
             return
 
-
         # Class Cards Click (Start Game directly with selected preset)
         for c_def, rect in clickable_rects.get('cards', []):
             if rect.collidepoint(mouse_pos):
+                if hasattr(game, 'sound_manager'):
+                    game.sound_manager.play_ui_click()
                 _start_with_class(game, state, c_def)
                 return
 
         # Name Input Field Activation
         name_rect = clickable_rects.get('name_input')
         if name_rect and name_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['name_input_active'] = True
         else:
             state['name_input_active'] = False
@@ -987,6 +998,8 @@ def handle_select_character_events(game, state, event, mouse_pos, clickable_rect
         # Random Name Dice Button
         rand_name_rect = clickable_rects.get('random_name')
         if rand_name_rect and rand_name_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             is_male = state['base_data'].get('sex', 'Male') == 'Male'
             state['player_name'] = fake.name_male() if is_male else fake.name_female()
             return
@@ -995,8 +1008,12 @@ def handle_select_character_events(game, state, event, mouse_pos, clickable_rect
         male_rect = clickable_rects.get('sex_male')
         female_rect = clickable_rects.get('sex_female')
         if male_rect and male_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['base_data']['sex'] = 'Male'
             return
         if female_rect and female_rect.collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['base_data']['sex'] = 'Female'
             return

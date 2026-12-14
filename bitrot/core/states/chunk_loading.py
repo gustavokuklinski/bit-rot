@@ -150,19 +150,19 @@ def run_chunk_loading(game):
             if event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', 1) == 1:
                 if btn_rect and btn_rect.collidepoint(mouse_pos):
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
                     _finalize_chunk_loading(game)
                     return
 
             elif event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_SPACE):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 _finalize_chunk_loading(game)
                 return
 
             elif event.type == pygame.JOYBUTTONDOWN and getattr(event, 'button', -1) == 0:
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 _finalize_chunk_loading(game)
                 return
 

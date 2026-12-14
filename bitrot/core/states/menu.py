@@ -123,7 +123,7 @@ def run_menu(game):
 
                 if selected_code:
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
                     core.data.config.save_language_to_config(selected_code)
                     core.data.localization.load_language(selected_code)
                     game._menu_lang_dd_open = False
@@ -132,13 +132,13 @@ def run_menu(game):
                 game._menu_lang_dd_open = False
                 if (dd_btn_rect and dd_btn_rect.collidepoint(mouse_pos)) or (popup_rect and popup_rect.collidepoint(mouse_pos)):
                     if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_hover()
+                        game.sound_manager.play_ui_click()
                     continue
 
             dd_btn_rect = lang_dd_info.get('button_rect')
             if dd_btn_rect and dd_btn_rect.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 game._menu_lang_dd_open = True
                 game._menu_lang_dd_scroll = 0
                 continue
@@ -146,21 +146,21 @@ def run_menu(game):
             # Toggle Help Menu
             if help_rect and help_rect.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 game._menu_lang_dd_open = False
                 help_ui.toggle()
                 continue
 
             if controls_rect and controls_rect.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 game._menu_lang_dd_open = False
                 keybinds_ui.toggle()
                 continue
             
             if start_btn.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 game.player_setup_state = {}
                 game.world_setup_state = {}
                 game.game_mode = None
@@ -169,7 +169,7 @@ def run_menu(game):
                 
             elif sandbox_btn.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 game.player_setup_state = {}
                 game.world_setup_state = {}
                 game.game_mode = 'sandbox'
@@ -192,19 +192,19 @@ def run_menu(game):
 
             elif has_save and load_btn.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 game.game_state = 'LOAD_GAME_MENU'
                 if 'save_list' in game.load_game_state:
                      del game.load_game_state['save_list']
                      
             elif settings_btn.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 preferences_ui.toggle() 
                 
             elif quit_btn.collidepoint(mouse_pos):
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
                 game.running = False
                 return
                 

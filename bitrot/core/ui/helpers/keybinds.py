@@ -247,6 +247,14 @@ class KeybindsMenuUI:
         self.scroll_offset_y = 0
         self.is_dragging_scrollbar = False
 
+    def _play_click(self):
+        g = getattr(self, '_game', None)
+        if not g:
+            import core.messages
+            g = getattr(core.messages, '_game_instance', None)
+        if g and hasattr(g, 'sound_manager'):
+            g.sound_manager.play_ui_click()
+
     def _clamp_scroll(self):
         _, _, _, _, _, list_rect, _, _, _ = self.get_rects()
         binds = DEFAULT_KB_MOUSE_BINDS if self.active_tab == 'keyboard_mouse' else DEFAULT_JOYSTICK_BINDS
@@ -330,10 +338,12 @@ class KeybindsMenuUI:
                 mouse_pos = event.pos
 
                 if back_btn_rect.collidepoint(mouse_pos):
+                    self._play_click()
                     self.active = False
                     continue
 
                 if reset_btn_rect.collidepoint(mouse_pos):
+                    self._play_click()
                     if self.active_tab == 'keyboard_mouse':
                         for action, data in DEFAULT_KB_MOUSE_BINDS.items():
                             keybind_manager.kb_binds[action] = data['val']
@@ -349,11 +359,13 @@ class KeybindsMenuUI:
                     continue
                 
                 if tab_kb_rect.collidepoint(mouse_pos):
+                    self._play_click()
                     self.active_tab = 'keyboard_mouse'
                     self.scroll_offset_y = 0
                     continue
 
                 if tab_joy_rect.collidepoint(mouse_pos):
+                    self._play_click()
                     self.active_tab = 'joystick'
                     self.scroll_offset_y = 0
                     continue
@@ -371,6 +383,7 @@ class KeybindsMenuUI:
                             key_btn_rect = pygame.Rect(row_rect.right - btn_w, row_rect.centery - btn_h//2, btn_w, btn_h)
                             
                             if key_btn_rect.collidepoint(mouse_pos):
+                                self._play_click()
                                 self.waiting_for_key = action
                                 clicked_button = True
                                 break
@@ -439,6 +452,8 @@ class KeybindsMenuUI:
         return center_x, center_y, bg_rect, tab_kb_rect, tab_joy_rect, list_rect, bar_rect, reset_btn_rect, back_btn_rect
 
     def draw(self, screen, mouse_pos, game=None):
+        if game is not None:
+            self._game = game
         if not self.active: return
 
         center_x, center_y, bg_rect, tab_kb_rect, tab_joy_rect, list_rect, bar_rect, reset_btn_rect, back_btn_rect = self.get_rects()

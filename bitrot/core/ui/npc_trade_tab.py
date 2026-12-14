@@ -404,6 +404,8 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
             is_hovered = slot_rect_abs.collidepoint(mouse_pos) and not is_over_dd_popup and not dd_open
 
             if is_hovered and mouse_just_pressed:
+                if hasattr(game, 'sound_manager'):
+                    game.sound_manager.play_ui_click()
                 modal['trade_selected_index'] = i
                 modal['trade_message'] = ""
 
@@ -518,6 +520,8 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
 
     # Dropdown Button Click
     if mouse_just_pressed and is_dd_hover:
+        if hasattr(game, 'sound_manager'):
+            game.sound_manager.play_ui_click()
         modal['trade_type_dd_open'] = not modal.get('trade_type_dd_open', False)
 
     # Gamble Click
@@ -773,7 +777,7 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
                 modal['trade_selected_type'] = clicked_new_type
                 modal['trade_type_dd_open'] = False
                 if hasattr(game, 'sound_manager'):
-                    game.sound_manager.play_ui_hover()
+                    game.sound_manager.play_ui_click()
             elif not popup_rect.collidepoint(mouse_pos):
                 modal['trade_type_dd_open'] = False
     else:

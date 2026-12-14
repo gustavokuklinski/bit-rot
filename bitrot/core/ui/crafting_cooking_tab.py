@@ -57,6 +57,8 @@ class CraftingCookingTab:
         """Processes keyboard typing and mouse interactions for the seasonings search box and scrollbar."""
         if event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', 1) == 1:
             if self.search_rect and self.search_rect.collidepoint(mouse_pos):
+                if hasattr(self.modal.game, 'sound_manager'):
+                    self.modal.game.sound_manager.play_ui_click()
                 self.seasoning_search_active = True
                 self.modal.search_active = False
                 self.modal.modal['search_active'] = False
@@ -302,7 +304,7 @@ class CraftingCookingTab:
                     else:
                         self.selected_extras.add(e_idx)
                     if hasattr(self.modal.game, 'sound_manager'):
-                        self.modal.game.sound_manager.play_ui_hover()
+                        self.modal.game.sound_manager.play_ui_click()
 
                 bg_col = (45, 45, 45) if is_hover and is_usable else (32, 32, 32)
                 pygame.draw.rect(surface, bg_col, card_rect, border_radius=3)

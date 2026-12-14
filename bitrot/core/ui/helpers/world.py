@@ -629,6 +629,8 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
 
         # Continue to Player Setup
         if clickable_rects.get('next_tab') and clickable_rects['next_tab'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             _save_temp_world(state)
 
             mode_id = state.get('chosen_mode', 'sandbox')
@@ -663,10 +665,14 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
             return
 
         if clickable_rects.get('save_button') and clickable_rects['save_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             _save_world_preset(state)
             return
 
         if clickable_rects.get('delete_button') and clickable_rects['delete_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             _delete_world_preset(state)
             return
 
@@ -674,6 +680,8 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
             if state.get('config_list_rect') and state['config_list_rect'].collidepoint(mouse_pos):
                 for option_name, option_rect in clickable_rects.get("load_dropdown_options", []):
                     if option_rect.collidepoint(mouse_pos):
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_click()
                         state['selected_config_preset'] = option_name
                         state['world_preset_name'] = option_name if option_name != 'world' else ''
                         state['config_dd_active'] = False
@@ -694,6 +702,8 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
             else:
                 state['config_dd_active'] = False
         elif clickable_rects.get('load_dropdown_button') and clickable_rects['load_dropdown_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['config_dd_active'] = True
             _load_world_presets(state)
             return
@@ -708,6 +718,8 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
         if not clicked_input:
             for block, key, rect in clickable_rects.get('world_bools', []):
                 if rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     setting_obj = state['world_data'][block][key]
                     if not isinstance(setting_obj, dict):
                          setting_obj = {'value': setting_obj, 'name': key}
@@ -750,6 +762,8 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
         if not clicked_input:
             for block, key, rect in clickable_rects.get('world_cycles', []):
                 if rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     setting_obj = state['world_data'][block][key]
                     if not isinstance(setting_obj, dict):
                          setting_obj = {'value': setting_obj, 'name': key}

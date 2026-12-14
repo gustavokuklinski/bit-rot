@@ -84,9 +84,13 @@ def run_game_over(game):
             
             if respawn_btn.collidepoint(mouse_pos):
                 if not getattr(core.data.config, 'PERMADEATH', False) and getattr(game, 'current_save_folder_name', None):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     _redirect_to_respawn_setup(game)
                     return
             elif menu_btn.collidepoint(mouse_pos):
+                if hasattr(game, 'sound_manager'):
+                    game.sound_manager.play_ui_click()
                 game.current_save_folder_name = None
                 game.game_state = 'MENU'
                 if pygame.mixer.get_init() and getattr(core.data.config, 'UI_BACKGROUND_MUSIC', False):

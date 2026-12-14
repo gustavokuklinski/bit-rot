@@ -828,6 +828,8 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
                 state['preset_dropdown_active'] = False
                 
         elif clickable_rects.get('load_dropdown_button') and clickable_rects['load_dropdown_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             state['preset_dropdown_active'] = True
             return
 
@@ -855,7 +857,9 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
         if clickable_rects.get('slot_color_buttons'):
             for slot_name, rect in clickable_rects['slot_color_buttons'].items():
                 if rect.collidepoint(mouse_pos):
-                    current_color = state['clothes_colors'].get(slot_name, WHITE)
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
+                    current_color = state['clothes_colors'].get(slot_name, WHITE)                    
                     try:
                         c_idx = CLOTHING_COLORS.index(current_color)
                         state['clothes_colors'][slot_name] = CLOTHING_COLORS[(c_idx + 1) % len(CLOTHING_COLORS)]
@@ -868,6 +872,8 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
         if clickable_rects.get('gear_cycle_buttons'):
             for slot_name, rect in clickable_rects['gear_cycle_buttons'].items():
                 if rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     options = state['available_clothes'].get(slot_name, [])
                     if options:
                         current_item = state['chosen_clothes'].get(slot_name, "None")
@@ -888,6 +894,8 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
 
         if clickable_rects.get("start_button") and clickable_rects["start_button"].collidepoint(mouse_pos):
             if state.get('total_trait_cost', 0) <= STARTING_POINTS:
+                if hasattr(game, 'sound_manager'):
+                    game.sound_manager.play_ui_click()
                 final_player_data = state['base_data'].copy()
                 final_player_data['player_id'] = str(uuid.uuid4())
 
@@ -970,6 +978,8 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
         if 'sex_buttons' in clickable_rects:
             for sex, rect in clickable_rects['sex_buttons'].items():
                 if rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     state['base_data']['sex'] = sex
                     if state['player_name'] == "Survivor" or not state['player_name']:
                          state['player_name'] = fake.name_male() if sex == 'Male' else fake.name_female()
@@ -978,6 +988,8 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
         for trait_name, rect in clickable_rects.get("add_trait", []):
             if rect.collidepoint(mouse_pos):
                 if trait_name in state['available_traits'] or trait_name in state.get('available_professions', []):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     state['chosen_traits'].append(trait_name)
                     _update_available_traits(state) 
                     break
@@ -985,15 +997,25 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
         for trait_name, rect in clickable_rects.get("remove_trait", []):
             if rect.collidepoint(mouse_pos):
                 if trait_name in state['chosen_traits']:
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     state['chosen_traits'].remove(trait_name)
                     _update_available_traits(state) 
                     break
         
-        if clickable_rects.get('save_button') and clickable_rects['save_button'].collidepoint(mouse_pos): _save_preset(state)
-        if clickable_rects.get('random_button') and clickable_rects['random_button'].collidepoint(mouse_pos): 
+        if clickable_rects.get('save_button') and clickable_rects['save_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
+            _save_preset(state)
+        if clickable_rects.get('random_button') and clickable_rects['random_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
             _randomize_character(state)
             _update_available_traits(state)
-        if clickable_rects.get('delete_button') and clickable_rects['delete_button'].collidepoint(mouse_pos): _delete_preset(state)
+        if clickable_rects.get('delete_button') and clickable_rects['delete_button'].collidepoint(mouse_pos):
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_ui_click()
+            _delete_preset(state)
 
     elif event.type == pygame.MOUSEBUTTONUP:
         if event.button == 1:
@@ -1008,6 +1030,8 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
                 if state.get('preset_list_rect') and state['preset_list_rect'].collidepoint(mouse_pos):
                     for option_name, option_rect in clickable_rects.get("load_dropdown_options", []):
                         if option_rect.collidepoint(mouse_pos):
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             state['selected_preset'] = option_name
                             state['preset_dropdown_active'] = False
                             _load_preset(state)
@@ -1312,14 +1336,20 @@ def run_player_setup(game):
         if event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', 1) == 1:
             if state['current_tab'] not in ('SelectWorld', 'SelectCharacter'):
                 if not is_client and not is_respawn and world_btn.collidepoint(event_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     state['current_tab'] = 'World'
                     continue
 
                 if player_btn.collidepoint(event_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     state['current_tab'] = 'Player'
                     continue
 
                 if back_btn.collidepoint(event_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     if is_respawn:
                         game.current_save_folder_name = None
                         game.game_state = 'MENU'

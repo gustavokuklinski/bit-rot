@@ -497,7 +497,7 @@ class PreferencesMenuUI:
                         self.settings_data.setdefault('ui', {}).setdefault('language', {})['value'] = picked_lang
                         self.lang_dd_open = False
                         if game and hasattr(game, 'sound_manager'):
-                            game.sound_manager.play_ui_hover()
+                            game.sound_manager.play_ui_click()
                         continue
 
                     if self.lang_dd_popup_rect and self.lang_dd_popup_rect.collidepoint(mouse_pos):
@@ -506,11 +506,13 @@ class PreferencesMenuUI:
                     self.lang_dd_open = False
                     if self.lang_dd_rect and self.lang_dd_rect.collidepoint(mouse_pos):
                         if game and hasattr(game, 'sound_manager'):
-                            game.sound_manager.play_ui_hover()
+                            game.sound_manager.play_ui_click()
                         continue
                     continue
 
                 if back_btn.collidepoint(mouse_pos):
+                    if game and hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     self.lang_dd_open = False
                     self.active = False
                     self.dragging_slider = None
@@ -559,13 +561,15 @@ class PreferencesMenuUI:
                                 pass
 
                         if game and hasattr(game, 'sound_manager'):
-                            game.sound_manager.play_ui_hover()
+                            game.sound_manager.play_ui_click()
 
                         self.active = False
                         self.dragging_slider = None
                         continue
 
                 if reset_btn.collidepoint(mouse_pos):
+                    if game and hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     self.lang_dd_open = False
                     for block, settings in self.settings_data.items():
                         for key, setting_obj in settings.items():
@@ -606,7 +610,7 @@ class PreferencesMenuUI:
                             self.active_setting = None
                             self.lang_dd_open = False
                             if game and hasattr(game, 'sound_manager'):
-                                game.sound_manager.play_ui_hover()
+                                game.sound_manager.play_ui_click()
                         tab_clicked = True
                         break
                 if tab_clicked:
@@ -649,7 +653,7 @@ class PreferencesMenuUI:
                                     }
                                     self._sync_language_with_enabled_mods(apply_live=True)
                                     if game and hasattr(game, 'sound_manager'):
-                                        game.sound_manager.play_ui_hover()
+                                        game.sound_manager.play_ui_click()
                                     clicked_input = True
                                     break
 
@@ -661,7 +665,7 @@ class PreferencesMenuUI:
                                         'order': mod_manager.mods_order
                                     }
                                     if game and hasattr(game, 'sound_manager'):
-                                        game.sound_manager.play_ui_hover()
+                                        game.sound_manager.play_ui_click()
                                     clicked_input = True
                                     break
 
@@ -673,7 +677,7 @@ class PreferencesMenuUI:
                                         'order': mod_manager.mods_order
                                     }
                                     if game and hasattr(game, 'sound_manager'):
-                                        game.sound_manager.play_ui_hover()
+                                        game.sound_manager.play_ui_click()
                                     clicked_input = True
                                     break
 
@@ -714,7 +718,7 @@ class PreferencesMenuUI:
                                     self.lang_dd_open = not self.lang_dd_open
                                     self.lang_dd_scroll = 0
                                     if game and hasattr(game, 'sound_manager'):
-                                        game.sound_manager.play_ui_hover()
+                                        game.sound_manager.play_ui_click()
                                 elif is_bool:
                                     new_val = "false" if str_val == "true" else "true"
                                     self.settings_data[block][key]['value'] = new_val
@@ -725,7 +729,7 @@ class PreferencesMenuUI:
                                         setattr(core.data.config, 'CRT_FILTER', bool_state)
 
                                     if game and hasattr(game, 'sound_manager'):
-                                        game.sound_manager.play_ui_hover()
+                                        game.sound_manager.play_ui_click()
                                 elif is_cycle:
                                     if key in ['resolution', 'ui_resolution']:
                                         res_list = self.available_resolutions or get_available_resolutions()
@@ -739,7 +743,7 @@ class PreferencesMenuUI:
                                         new_idx = (idx + dir_step) % len(res_list)
                                         self.settings_data[block][key]['value'] = res_list[new_idx]
                                         if game and hasattr(game, 'sound_manager'):
-                                            game.sound_manager.play_ui_hover()
+                                            game.sound_manager.play_ui_click()
 
                                     elif key == 'window_mode':
                                         modes = ['windowed', 'fullscreen']
@@ -747,7 +751,7 @@ class PreferencesMenuUI:
                                         idx = modes.index(current_val) if current_val in modes else 0
                                         self.settings_data[block][key]['value'] = modes[(idx + dir_step) % len(modes)]
                                         if game and hasattr(game, 'sound_manager'):
-                                            game.sound_manager.play_ui_hover()
+                                            game.sound_manager.play_ui_click()
                                     elif key == 'view_radius':
                                         try:
                                             cur_vr = int(float(val_data.get('value', 12)))
@@ -763,7 +767,7 @@ class PreferencesMenuUI:
                                         if game and hasattr(game, 'player_view_radius'):
                                             game.player_view_radius = core.data.config.BASE_PLAYER_VIEW_RADIUS
                                         if game and hasattr(game, 'sound_manager'):
-                                            game.sound_manager.play_ui_hover()
+                                            game.sound_manager.play_ui_click()
                                 else:
                                     self.active_setting = (block, key)
                                 clicked_input = True

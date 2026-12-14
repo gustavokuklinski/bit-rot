@@ -479,6 +479,8 @@ def draw_common_ingredients_grid(modal, recipe, details_x, ing_y, details_w, mou
 
         # Click on ingredient row opens the dropdown selection
         if click and is_hover and has_alternatives and not modal.dropdown_state['active']:
+            if hasattr(modal.game, 'sound_manager'):
+                modal.game.sound_manager.play_ui_click()
             opt_labels = []
             opt_ids = []
             for it, p in candidates:
@@ -572,31 +574,31 @@ def draw_craft_action_footer(modal, recipe, details_x, details_y, details_w, lis
             modal.craft_count = 1
             modal.modal['craft_count'] = 1
             if hasattr(modal.game, 'sound_manager'):
-                modal.game.sound_manager.play_ui_hover()
+                modal.game.sound_manager.play_ui_click()
         elif btn_half.collidepoint(mouse_pos):
             cur_count = max(1, max_crafts // 2) if max_crafts > 1 else 1
             modal.craft_count = cur_count
             modal.modal['craft_count'] = cur_count
             if hasattr(modal.game, 'sound_manager'):
-                modal.game.sound_manager.play_ui_hover()
+                modal.game.sound_manager.play_ui_click()
         elif btn_all.collidepoint(mouse_pos):
             cur_count = max(1, max_crafts) if max_crafts > 1 else 1
             modal.craft_count = cur_count
             modal.modal['craft_count'] = cur_count
             if hasattr(modal.game, 'sound_manager'):
-                modal.game.sound_manager.play_ui_hover()
+                modal.game.sound_manager.play_ui_click()
         elif btn_minus.collidepoint(mouse_pos):
             cur_count = max(1, cur_count - 1)
             modal.craft_count = cur_count
             modal.modal['craft_count'] = cur_count
             if hasattr(modal.game, 'sound_manager'):
-                modal.game.sound_manager.play_ui_hover()
+                modal.game.sound_manager.play_ui_click()
         elif btn_plus.collidepoint(mouse_pos):
             cur_count = min(max_crafts if max_crafts > 0 else 99, cur_count + 1)
             modal.craft_count = cur_count
             modal.modal['craft_count'] = cur_count
             if hasattr(modal.game, 'sound_manager'):
-                modal.game.sound_manager.play_ui_hover()
+                modal.game.sound_manager.play_ui_click()
 
     # Draw quantity controls
     surface.blit(lbl_qty, (details_x, q_bar_y + 7))
@@ -711,6 +713,8 @@ def draw_craft_action_footer(modal, recipe, details_x, details_y, details_w, lis
 
     if can_craft and click and not modal.dropdown_state['active']:
         if btn_rect.collidepoint(mouse_pos):
+            if hasattr(modal.game, 'sound_manager'):
+                modal.game.sound_manager.play_ui_click()
             on_execute(recipe, cur_count)
 
 def execute_recipe_craft(game, recipe, player=None, count=1, preferred_item_id=None):

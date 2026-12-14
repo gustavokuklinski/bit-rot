@@ -126,6 +126,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                         game.player.start_action(action_name, transfer_time, do_equip_vehicle, xp_reward=0.5)
                                         dropped_successfully = True
 
+                                    if hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     game.is_dragging = False; game.dragged_item = None; game.drag_origin = None; game.drag_candidate = None
                                     return
                                 else:
@@ -250,6 +252,8 @@ def handle_mouse_up(game, event, mouse_pos):
                         else:
                             game.player.inventory.append(game.dragged_item)
                             
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_click()
                         dropped_successfully = True
                         break
 
@@ -350,6 +354,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                         if hasattr(game.player, 'progression'):
                                             game.player.progression.add_xp(game.player, 'agility', 0.5)
 
+                                        if ok and hasattr(game, 'sound_manager'):
+                                            game.sound_manager.play_ui_click()
                                         game.is_dragging = False; game.dragged_item = None; game.drag_origin = None; game.drag_candidate = None
                                         return
                                     else:
@@ -357,6 +363,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                             target_container, game.dragged_item, target_index=-1, is_stack=(stack_it is not None)
                                         )
                                         if ok:
+                                            if hasattr(game, 'sound_manager'):
+                                                game.sound_manager.play_ui_click()
                                             if rem > 0 and not is_infinite_liquid_source(container_obj):
                                                 return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                                             game.dragged_item = None
@@ -606,6 +614,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     if hasattr(game.player, 'progression'):
                                         game.player.progression.add_xp(game.player, 'agility', 0.5)
 
+                                    if ok and hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     game.is_dragging = False; game.dragged_item = None; game.drag_origin = None; game.drag_candidate = None
                                     return
 
@@ -614,6 +624,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     container, game.dragged_item, target_index=target_index, is_stack=True
                                 )
                                 if ok:
+                                    if hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     if rem > 0 and not is_infinite_liquid_source(container_obj):
                                         return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                                     game.dragged_item = None
@@ -621,6 +633,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                 else:
                                     dropped_successfully = False
                             elif target_index != -1 and target_index < len(container.inventory):
+                                if hasattr(game, 'sound_manager'):
+                                    game.sound_manager.play_ui_click()
                                 item_to_swap = container.inventory.pop(target_index)
                                 container.inventory.insert(target_index, game.dragged_item)
                                 game.dragged_item = item_to_swap
@@ -630,6 +644,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     container, game.dragged_item, target_index=target_index, is_stack=False
                                 )
                                 if ok:
+                                    if hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     if rem > 0 and not is_infinite_liquid_source(container_obj):
                                         return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                                     game.dragged_item = None
@@ -711,6 +727,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     if hasattr(game.player, 'progression'):
                                         game.player.progression.add_xp(game.player, 'agility', 0.5)
 
+                                    if ok and hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     game.is_dragging = False; game.dragged_item = None; game.drag_origin = None; game.drag_candidate = None
                                     return
                             
@@ -719,6 +737,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     target_container, game.dragged_item, target_index=target_index, is_stack=True
                                 )
                                 if ok:
+                                    if hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     if rem > 0 and not is_infinite_liquid_source(container_obj):
                                         return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                                     game.dragged_item = None
@@ -726,6 +746,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                 else:
                                     dropped_successfully = False
                             elif target_index < len(target_container.inventory):
+                                if hasattr(game, 'sound_manager'):
+                                    game.sound_manager.play_ui_click()
                                 item_to_swap = target_container.inventory.pop(target_index)
                                 target_container.inventory.insert(target_index, game.dragged_item)
                                 game.dragged_item = item_to_swap
@@ -735,6 +757,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     target_container, game.dragged_item, target_index=target_index, is_stack=False
                                 )
                                 if ok:
+                                    if hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     if rem > 0 and not is_infinite_liquid_source(container_obj):
                                         return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                                     game.dragged_item = None
@@ -916,6 +940,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     if hasattr(game.player, 'progression'):
                                         game.player.progression.add_xp(game.player, 'agility', 0.5)
 
+                                    if ok and hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     game.is_dragging = False; game.dragged_item = None; game.drag_origin = None; game.drag_candidate = None
                                     return
                             
@@ -924,6 +950,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     container, game.dragged_item, target_index=target_index, is_stack=True
                                 )
                                 if ok:
+                                    if hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     if rem > 0 and not is_infinite_liquid_source(container_obj):
                                         return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                                     game.dragged_item = None
@@ -931,6 +959,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                 else:
                                     dropped_successfully = False
                             elif target_index != -1 and target_index < len(container.inventory):
+                                if hasattr(game, 'sound_manager'):
+                                    game.sound_manager.play_ui_click()
                                 item_to_swap = container.inventory.pop(target_index)
                                 container.inventory.insert(target_index, game.dragged_item)
                                 game.dragged_item = item_to_swap
@@ -940,6 +970,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                     container, game.dragged_item, target_index=target_index, is_stack=False
                                 )
                                 if ok:
+                                    if hasattr(game, 'sound_manager'):
+                                        game.sound_manager.play_ui_click()
                                     if rem > 0 and not is_infinite_liquid_source(container_obj):
                                         return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                                     game.dragged_item = None
@@ -982,6 +1014,8 @@ def handle_mouse_up(game, event, mouse_pos):
                                 slots[i] = dragged
                                 game.app_state = {'slots': slots}
 
+                                if hasattr(game, 'sound_manager'):
+                                    game.sound_manager.play_ui_click()
                                 if old_item:
                                     game.dragged_item = old_item
                                     dropped_successfully = False
@@ -1140,6 +1174,8 @@ def handle_mouse_up(game, event, mouse_pos):
                             container, game.dragged_item, target_index=target_index, is_stack=True
                         )
                         if ok:
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             if rem > 0 and not is_infinite_liquid_source(container_obj):
                                 return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                             game.dragged_item = None
@@ -1147,6 +1183,8 @@ def handle_mouse_up(game, event, mouse_pos):
                         else:
                             dropped_successfully = False
                     elif target_index != -1 and target_index < len(container.inventory):
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_click()
                         item_to_swap = container.inventory.pop(target_index)
                         container.inventory.insert(target_index, game.dragged_item)
                         game.dragged_item = item_to_swap
@@ -1156,6 +1194,8 @@ def handle_mouse_up(game, event, mouse_pos):
                             container, game.dragged_item, target_index=target_index, is_stack=False
                         )
                         if ok:
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_click()
                             if rem > 0 and not is_infinite_liquid_source(container_obj):
                                 return_remainder_to_origin(game, game.dragged_item, type_orig, i_orig, container_obj)
                             game.dragged_item = None

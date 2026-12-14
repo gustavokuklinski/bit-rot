@@ -1,5 +1,7 @@
 # core/systems/utils.py
 
+import os
+import csv
 import pygame
 import math
 import random
@@ -911,3 +913,122 @@ def clear_respawn_if_matches_tile(game, gx, gy, map_filename=None):
     curr_map = map_filename or getattr(getattr(game, 'map_manager', None), 'current_map_filename', '')
     if rp.get('map_filename') == curr_map and rp.get('gx') == gx and rp.get('gy') == gy:
         game.respawn_point = None
+    
+def get_world_npc_save_counts(game):
+    """
+    Returns (saved_count, world_total_count) for saveable FNPCs across the entire world,
+    excluding native Lobby NPCs.
+    """
+    if not game:
+        return 0, 0
+
+    gen = getattr(game, 'generator', None)
+    lobby_chunk = getattr(gen, 'lobby_chunk', None) if gen else None
+    lobby_map = f"map_L1_{lobby_chunk[0]}_{lobby_chunk[1]}_map.csv" if lobby_chunk is not None else None
+    curr_map = getattr(getattr(game, 'map_manager', None), 'current_map_filename', '')
+
+    seen_npc_ids = set()
+    saved_count = 0
+    unsaved_world_fnpc_count = 0
+
+    def _tally_npc(n, map_fname):
+        nonlocal saved_count, unsaved_world_fnpc_count
+        if not n:
+            return
+        n_id = getattr(n, 'id', None) or id(n)
+        if n_id in seen_npc_ids:
+            return
+        seen_npc_ids.add(n_id)
+
+        if getattr(n, 'is_dead', False):
+            return
+
+        is_saved = bool(getattr(n, 'saved', False))
+        is_lobby_native = bool(
+            (lobby_map and map_fname == lobby_map and not is_saved)
+            or (getattr(n, 'is_at_lobby', False) and not is_saved)
+        )
+        if is_lobby_native:
+            return
+
+        if is_saved:
+            saved_count += 1
+        elif getattr(n, 'is_static', False) or getattr(n, 'is_friendly', False):
+            unsaved_world_fnpc_count += 1
+
+    # 1. Active map live NPCs
+    for n in getattr(game, 'npcs', []):
+        n_map = getattr(n, 'map_filename', None) or curr_map
+        _tally_npc(n, n_map)
+
+    # 2. Other visited maps from map_states (including rescued NPCs in Lobby)
+    visited_maps = set()
+    if curr_map:
+        visited_maps.add(curr_map)
+    for map_fname in getattr(game, 'explored_tiles_dict', {}).keys():
+        visited_maps.add(map_fname)
+
+    for map_fname, m_state in getattr(game, 'map_states', {}).items():
+        if 'npcs' in m_state:
+            visited_maps.add(map_fname)
+            if map_fname == curr_map:
+                continue
+            for n in m_state.get('npcs', []):
+                _tally_npc(n, map_fname)
+
+    # 3. Unvisited L1 chunks on disk (excluding Lobby chunk)
+    map_mgr = getattr(game, 'map_manager', None)
+    map_files = getattr(map_mgr, 'map_files', {}) if map_mgr else {}
+    map_folder = getattr(map_mgr, 'map_folder', '') if map_mgr else ''
+
+    max_npc_chunk = getattr(core.data.config, 'NPC_MAX_CHUNK', 6)
+    max_npc_global = getattr(core.data.config, 'MAX_NPCS_GLOBAL', 1500)
+    can_spawn_npcs = (
+        max_npc_chunk > 0
+        and max_npc_global > 0
+        and getattr(core.data.config, 'NPC_SPAWN_CHANCE', 1.0) > 0.0
+    )
+
+    if can_spawn_npcs and map_files and map_folder:
+        if not hasattr(game, '_chunk_fnpc_spawn_counts'):
+            game._chunk_fnpc_spawn_counts = {}
+        spawn_cache = game._chunk_fnpc_spawn_counts
+        world_seed = getattr(game, 'world_seed', '')
+
+        for map_fname, map_info in map_files.items():
+            if map_fname in visited_maps:
+                continue
+            if lobby_map and map_fname == lobby_map:
+                continue
+            layer_num = map_info.get('layer') if isinstance(map_info, dict) else None
+            if layer_num != 1 and not str(map_fname).startswith('map_L1_'):
+                continue
+
+            spawn_fname = map_fname.replace('_map.csv', '_spawn.csv')
+            cache_key = (map_folder, spawn_fname, max_npc_chunk, world_seed)
+            if cache_key not in spawn_cache:
+                fnpc_cnt = 0
+                spawn_path = os.path.join(map_folder, spawn_fname)
+                if os.path.exists(spawn_path):
+                    try:
+                        with open(spawn_path, 'r', newline='', encoding='utf-8') as f:
+                            total_markers = 0
+                            for row in csv.reader(f):
+                                for cell in row:
+                                    c_str = cell.strip()
+                                    if c_str in ('HNPC', 'FNPC'):
+                                        if total_markers >= max_npc_chunk:
+                                            break
+                                        total_markers += 1
+                                        if c_str == 'FNPC':
+                                            fnpc_cnt += 1
+                                if total_markers >= max_npc_chunk:
+                                    break
+                    except Exception:
+                        pass
+                spawn_cache[cache_key] = fnpc_cnt
+
+            unsaved_world_fnpc_count += spawn_cache[cache_key]
+
+    world_total = saved_count + unsaved_world_fnpc_count
+    return saved_count, world_total

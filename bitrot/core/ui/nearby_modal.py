@@ -66,7 +66,10 @@ def _draw_closed_container_view(surface, game, container, content_rect, mouse_po
     surface.blit(btn_txt, btn_txt.get_rect(center=btn_rect.center))
     
     mouse_pressed = pygame.mouse.get_pressed()[0]
-    if is_hovered and mouse_pressed and not getattr(game, 'is_dragging', False):
+    prev_pressed = modal.get('_closed_open_btn_pressed', False)
+    mouse_just_pressed = mouse_pressed and not prev_pressed
+    modal['_closed_open_btn_pressed'] = mouse_pressed
+    if is_hovered and mouse_just_pressed and not getattr(game, 'is_dragging', False):
         if game.player.action_timer > 0:
             display_message(tr('msg', "Busy..."))
         else:

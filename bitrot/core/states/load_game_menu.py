@@ -56,12 +56,16 @@ def run_load_game_menu(game):
 
             for index, filename, rect in clickable_rects['save_items']:
                 if rect.collidepoint(mouse_pos):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     game.load_game_state['selected_save_index'] = index
                     break
             
             if clickable_rects['load_button'] and clickable_rects['load_button'].collidepoint(mouse_pos):
                 idx = game.load_game_state.get('selected_save_index')
                 if idx is not None and idx < len(game.load_game_state['save_list']):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     save_folder = game.load_game_state['save_list'][idx]['filename']
 
                     # Hand off to background loader (do not call load_game here synchronously)
@@ -72,12 +76,16 @@ def run_load_game_menu(game):
             elif clickable_rects['delete_button'] and clickable_rects['delete_button'].collidepoint(mouse_pos):
                 idx = game.load_game_state.get('selected_save_index')
                 if idx is not None and idx < len(game.load_game_state['save_list']):
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_click()
                     filename = game.load_game_state['save_list'][idx]['filename']
                     if delete_save(filename):
                         game.load_game_state['save_list'] = get_save_files()
                         game.load_game_state['selected_save_index'] = None
             
             elif clickable_rects['back_button'] and clickable_rects['back_button'].collidepoint(mouse_pos):
+                if hasattr(game, 'sound_manager'):
+                    game.sound_manager.play_ui_click()
                 game.game_state = 'MENU'
 
         if event.type == pygame.MOUSEBUTTONUP:
