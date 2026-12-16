@@ -26,6 +26,7 @@ class MapManager:
         
         # [NEW] Chunk Caching System
         self.chunk_surfaces = {} 
+        self.map_revision = 0
         self.CHUNK_SIZE = CHUNK_SIZE if 'CHUNK_SIZE' in globals() else 32
 
         # [NEW] Performance: Chunk Generation Throttling
@@ -122,6 +123,8 @@ class MapManager:
         
         for k in keys_to_remove:
             del self.chunk_surfaces[k]
+        
+        self.map_revision = getattr(self, 'map_revision', 0) + 1
 
     def _get_adjacent_bg(self, grid, x, y):
         """Helper to find the adjacent solid terrain to fill transparent gaps in live chunks."""

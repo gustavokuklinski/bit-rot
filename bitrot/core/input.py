@@ -109,11 +109,10 @@ def handle_movement(game):
     current_speed = 0
 
     # ---> 2. APPLY RUNNING AND AIMING <---
-    is_running = (is_action_held(game, 'run', keys, mouse_buttons) or keys[pygame.K_RSHIFT])
+    wants_run = (is_action_held(game, 'run', keys, mouse_buttons) or keys[pygame.K_RSHIFT])
     # Disable running while performing a walkable action
     if game.player.action_timer > 0 and getattr(game.player, 'action_allow_walk', False):
-        is_running = False
-    game.player.is_running = is_running
+        wants_run = False
 
     mouse_pos = game._get_scaled_mouse_pos()
     is_over_ui = game.context_menu.get('active', False)
@@ -124,9 +123,13 @@ def handle_movement(game):
                 break
 
     game.player.is_aiming = (is_action_held(game, 'aim', keys, mouse_buttons) or keys[pygame.K_RCTRL] or mouse_buttons[2] or joy_aim) and not is_over_ui
+    is_running = wants_run and not game.player.is_aiming
+    game.player.is_running = is_running
 
     if game.player.stamina <= 0:
         current_speed = final_base_speed / 3
+    elif wants_run and game.player.is_aiming:
+        current_speed = final_base_speed / 2
     elif is_running:
         current_speed = final_base_speed
     elif game.player.is_aiming:

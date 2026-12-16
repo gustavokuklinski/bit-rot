@@ -101,26 +101,9 @@ def update_camera(game):
     view_h = int(final_h / zoom)
 
     mouse_pos = game._get_scaled_mouse_pos()
-    mouse_buttons = pygame.mouse.get_pressed()
-    keys = pygame.key.get_pressed()
-
-    joy_lx, joy_ly = 0, 0
-    joy_run, joy_aim = False, False
-    if getattr(game, 'joystick_handler', None):
-        joy_lx, joy_ly = game.joystick_handler.get_movement_axes()
-        if hasattr(game.joystick_handler, 'is_rt_pressed'):
-            joy_aim = game.joystick_handler.is_rt_pressed()
-        if game.joystick_handler.active_controller:
-            joy_run_btn = keybind_manager.joy_binds.get('run')
-            if joy_run_btn is not None:
-                try:
-                    joy_run = game.joystick_handler.active_controller.get_button(joy_run_btn)
-                except pygame.error: pass
-
-    is_running = (keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT] or joy_run)
-    game.player.is_running = is_running
-    is_aiming = (keys[pygame.K_LCTRL] or keys[pygame.K_RCTRL] or mouse_buttons[2] or joy_aim)
-    game.player.is_aiming = is_aiming 
+    if getattr(game, 'game_state', None) != 'PLAYING' and game.player:
+        game.player.is_running = False
+        game.player.is_aiming = False
 
     target_pan_x, target_pan_y = 0, 0
     if game.player:

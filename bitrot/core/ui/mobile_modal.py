@@ -27,7 +27,7 @@ def draw_mobile_modal(surface, game, modal, assets):
         {'label': 'Map', 'icon_path':  SPRITE_PATH + 'ui/map.png'},
         {'label': 'Apps', 'icon_path':  SPRITE_PATH + 'ui/sd_card.png'},
         {'label': 'Radio', 'icon_path': SPRITE_PATH + 'ui/radio.png'},
-        {'label': 'Lan', 'icon_path': SPRITE_PATH + 'ui/radio.png'},
+        {'label': 'Lan', 'icon_path': SPRITE_PATH + 'ui/lan_radio.png'},
     ]
     modal['tabs_data'] = tabs_data
 
