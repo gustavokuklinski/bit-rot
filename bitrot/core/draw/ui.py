@@ -3,7 +3,6 @@
 import pygame
 import math
 import re
-import os
 from core.data.config import *
 import core.data.config
 from core.entities.animal.animal import Animal
@@ -36,10 +35,7 @@ from core.entities.item.item_helpers import (
     does_allow_liquid, get_container_available_liquid, is_container_closed_or_locked,
     get_container_liquid_capacity_units, player_has_mobile, has_app, get_active_sd_cards
 )
-from core.ui.mobile_map_tab import (
-    generate_minimap_cache, get_fogged_minimap_surface,
-    MINIMAP_PLAYER_COLOR, MINIMAP_COLORS
-)
+from core.ui.mobile_map_tab import generate_minimap_cache, get_fogged_minimap_surface, MINIMAP_PLAYER_COLOR
 
 # Hardcoded default English fallbacks for interaction tooltips
 DEFAULT_TOOLTIPS = {
@@ -472,129 +468,10 @@ def draw_hovers(game, surface, offset_x, offset_y, screen_rect, zoom):
     return target_world_rect
 
 
-def _get_mini_tile_sprite(game, char, tm_defs, tile_px=4):
-    cache = getattr(game, '_hud_mini_tile_cache', None)
-    if cache is None:
-        cache = {}
-        game._hud_mini_tile_cache = cache
-    key = (char, tile_px)
-    if key in cache:
-        return cache[key]
-    defn = tm_defs.get(char)
-    if not defn or not defn.get('image'):
-        cache[key] = None
-        return None
-    scaled = pygame.transform.smoothscale(defn['image'], (tile_px, tile_px))
-    cache[key] = scaled
-    return scaled
-
-def _build_hud_gps_chunk_surface(game, chunk_w, chunk_h, ground_data, base_data, light_data, roof_data, layer_idx, map_name=None, tile_px=4):
-    from core.draw.world import _is_transparent_overlay
-    surf = pygame.Surface((chunk_w * tile_px, chunk_h * tile_px)).convert()
-    bg_fill = MINIMAP_COLORS['void_l1'] if layer_idx == 1 else MINIMAP_COLORS['void_caves']
-    surf.fill(bg_fill)
-
-    tm_defs = game.tile_manager.definitions
-    map_mgr = game.map_manager
-    fallback_key = 'dirty_01' if layer_idx in (2, 3) else 'bg_grass'
-
-    for y in range(chunk_h):
-        row_g = ground_data[y] if ground_data and y < len(ground_data) else None
-        row_b = base_data[y] if base_data and y < len(base_data) else None
-        row_l = light_data[y] if light_data and y < len(light_data) else None
-        row_r = roof_data[y] if roof_data and y < len(roof_data) else None
-        py = y * tile_px
-
-        for x in range(chunk_w):
-            px = x * tile_px
-            pos = (px, py)
-
-            g_char = row_g[x] if row_g and x < len(row_g) else ''
-            if g_char and g_char != ' ':
-                if _is_transparent_overlay(g_char) and ground_data:
-                    bg_tile = map_mgr._get_adjacent_bg(ground_data, x, y)
-                    bg_img = _get_mini_tile_sprite(game, bg_tile, tm_defs, tile_px)
-                    if bg_img:
-                        surf.blit(bg_img, pos)
-                g_img = _get_mini_tile_sprite(game, g_char, tm_defs, tile_px)
-                if g_img:
-                    surf.blit(g_img, pos)
-                else:
-                    fb_img = _get_mini_tile_sprite(game, fallback_key, tm_defs, tile_px)
-                    if fb_img:
-                        surf.blit(fb_img, pos)
-            else:
-                fb_img = _get_mini_tile_sprite(game, fallback_key, tm_defs, tile_px)
-                if fb_img:
-                    surf.blit(fb_img, pos)
-
-            b_char = row_b[x] if row_b and x < len(row_b) else ''
-            if b_char and b_char != ' ':
-                b_img = _get_mini_tile_sprite(game, b_char, tm_defs, tile_px)
-                if b_img:
-                    surf.blit(b_img, pos)
-
-            l_char = row_l[x] if row_l and x < len(row_l) else ''
-            if l_char and l_char != ' ':
-                l_img = _get_mini_tile_sprite(game, l_char, tm_defs, tile_px)
-                if l_img:
-                    surf.blit(l_img, pos)
-
-            r_char = row_r[x] if row_r and x < len(row_r) else ''
-            if r_char and r_char != ' ':
-                r_img = _get_mini_tile_sprite(game, r_char, tm_defs, tile_px)
-                if r_img:
-                    surf.blit(r_img, pos)
-
-    if map_name and map_name in getattr(game, 'map_states', {}) and 'barricades' in game.map_states[map_name]:
-        for (gx, gy), b_data in list(game.map_states[map_name]['barricades'].items()):
-            if 0 <= gx < chunk_w and 0 <= gy < chunk_h:
-                b_sprite = b_data.get('sprite')
-                if b_sprite:
-                    scaled_b = pygame.transform.smoothscale(b_sprite, (tile_px, tile_px))
-                    surf.blit(scaled_b, (gx * tile_px, gy * tile_px))
-
-    return surf
-
-def _get_hud_gps_world_chunk_surface(game, cgx, cgy, current_layer, chunk_sz, tile_px=4):
-    from core.map.map_loader import load_map_from_file
-    if not hasattr(game, '_hud_gps_world_chunk_cache'):
-        game._hud_gps_world_chunk_cache = {}
-    cache = game._hud_gps_world_chunk_cache
-    map_folder = getattr(game.map_manager, 'map_folder', '')
-    key = (map_folder, current_layer, cgx, cgy)
-    if key in cache:
-        return cache[key]
-
-    prefix = f"map_L{current_layer}_{cgx}_{cgy}"
-    b_file = os.path.join(map_folder, f"{prefix}_map.csv")
-    g_file = os.path.join(map_folder, f"{prefix}_ground.csv")
-    l_file = os.path.join(map_folder, f"{prefix}_light.csv")
-    r_file = os.path.join(map_folder, f"{prefix}_roof.csv")
-
-    b_data = load_map_from_file(b_file) if os.path.exists(b_file) else []
-    g_data = load_map_from_file(g_file) if os.path.exists(g_file) else []
-    l_data = load_map_from_file(l_file) if os.path.exists(l_file) else []
-    r_data = load_map_from_file(r_file) if os.path.exists(r_file) else []
-
-    if not b_data and not g_data:
-        cache[key] = None
-        return None
-
-    surf = _build_hud_gps_chunk_surface(
-        game, chunk_sz, chunk_sz, g_data, b_data, l_data, r_data,
-        current_layer, map_name=f"{prefix}_map.csv", tile_px=tile_px
-    )
-    if len(cache) >= 16:
-        oldest_key = next(iter(cache))
-        del cache[oldest_key]
-    cache[key] = surf
-    return surf
-
 def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     """
-    Renders an enlarged, zoomed-in live GPS minimap displaying the current game map tiles
-    at the bottom right when the player carries a mobile phone and the mobile modal is closed.
+    Renders an enlarged, zoomed-in live GPS minimap of the current chunk at the bottom right
+    when the player carries a mobile phone and the mobile modal is closed.
     """
     player = getattr(game, 'player', None)
     if not player or not player_has_mobile(player):
@@ -609,46 +486,34 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
 
     current_layer = getattr(game, 'current_layer_index', 1)
     current_map_file = getattr(game.map_manager, 'current_map_filename', '')
-    map_revision = getattr(game.map_manager, 'map_revision', 0)
 
     has_gps_full = has_app(game, f'gps_l{current_layer}')
-    is_giant = getattr(game, 'is_giant_map', False)
-    tile_px = 4
+    map_count = len(getattr(getattr(game, 'map_manager', None), 'map_files', {}) or {})
 
-    base_data = getattr(game, 'map_data', None) or getattr(game, 'all_map_layers', {}).get(current_layer, [])
-    if not base_data:
-        game.mini_gps_rect = None
-        return None
-
-    cur_map_h = len(base_data)
-    cur_map_w = len(base_data[0]) if cur_map_h > 0 else 0
-    if cur_map_w == 0 or cur_map_h == 0:
-        game.mini_gps_rect = None
-        return None
-
-    # Cache the live current chunk/map tile surface and invalidate on chunk, layer, or tile edits
+    # Cache chunk/world surface on game instance (invalidated on chunk, layer, mode, or discovered map change)
     if (getattr(game, '_hud_gps_cache', None) is None or
         getattr(game, '_hud_gps_layer', None) != current_layer or
-        getattr(game, '_hud_gps_map_file', None) != current_map_file or
-        getattr(game, '_hud_gps_revision', None) != map_revision):
+        getattr(game, '_hud_gps_full', None) != has_gps_full or
+        (has_gps_full and getattr(game, '_hud_gps_map_count', None) != map_count) or
+        (not has_gps_full and getattr(game, '_hud_gps_map_file', None) != current_map_file)):
 
-        ground_data = getattr(game, 'ground_data', None) or getattr(game, 'all_ground_layers', {}).get(current_layer, [])
-        light_data = getattr(game, 'light_data', None) or getattr(game, 'all_light_layers', {}).get(current_layer, [])
-        roof_data = getattr(game, 'roof_data', None) or getattr(game, 'all_roof_layers', {}).get(current_layer, [])
-
-        game._hud_gps_cache = _build_hud_gps_chunk_surface(
-            game, cur_map_w, cur_map_h,
-            ground_data, base_data, light_data, roof_data,
-            current_layer, map_name=current_map_file, tile_px=tile_px
-        )
+        cache_surf = generate_minimap_cache(game, full_map=has_gps_full, target_chunk=None, target_layer=current_layer)
+        game._hud_gps_cache = cache_surf
         game._hud_gps_layer = current_layer
         game._hud_gps_map_file = current_map_file
-        game._hud_gps_revision = map_revision
+        game._hud_gps_full = has_gps_full
+        game._hud_gps_map_count = map_count
 
-    cur_chunk_surf = getattr(game, '_hud_gps_cache', None)
-    if not cur_chunk_surf:
+    cache_surf = getattr(game, '_hud_gps_cache', None)
+    if not cache_surf:
         game.mini_gps_rect = None
         return None
+
+    if not has_gps_full:
+        cache_surf = get_fogged_minimap_surface(game, cache_surf, current_layer, current_map_file)
+        if not cache_surf:
+            game.mini_gps_rect = None
+            return None
 
     # --- Enlarged Geometry (160x160 map area, 168x188 box) ---
     map_size = 160
@@ -672,7 +537,7 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     border_color = YELLOW if is_hovered else GRAY_70
     pygame.draw.rect(surface, border_color, box_rect, 1, border_radius=4)
 
-    # 2. Header Bar with Signal LED & Layer
+    # 2. Header Bar with Signal LED & Coordinates
     match = re.search(r'map_L\d+_(\d+)_(\d+)_map\.csv', current_map_file)
     try:
         wt = getattr(game, 'world_time', None)
@@ -690,121 +555,65 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
 
     header_text = f"GPS L{current_layer} - {time_str}"
 
+    # Green LED indicating active GPS lock
     pygame.draw.circle(surface, BRIGHT_GREEN, (start_x + 10, start_y + 10), 3)
 
     title_surf = font_12.render(header_text, False, WHITE)
     surface.blit(title_surf, (start_x + 18, start_y + 4))
 
-    # --- 3. Zoomed & Centered Current Game Map Viewport ---
-    map_zoom = float(tile_px)
-    tiles_in_view = map_size / map_zoom  # 40x40 tiles at 4px/tile
+    # --- 3. Zoomed & Centered Viewport Calculation ---
+    # Zoom factor: 2.5x (displays ~64 tiles across instead of the entire 128-tile chunk)
+    map_zoom = 2.5
 
-    chunk_sz = getattr(game, 'CHUNK_SIZE', 128)
-    cur_gx, cur_gy = (int(match.group(1)), int(match.group(2))) if match else (0, 0)
+    chunk_w, chunk_h = cache_surf.get_size()
+    tiles_in_view_w = map_size / map_zoom
+    tiles_in_view_h = map_size / map_zoom
+
     gx_offset, gy_offset = 0, 0
-    world_w_tiles, world_h_tiles = cur_map_w, cur_map_h
-    max_gx, max_gy = 0, 0
+    if has_gps_full and not getattr(game, 'is_giant_map', False):
+        m_off = re.search(r'map_L\d+_(\d+)_(\d+)_map\.csv', current_map_file)
+        if m_off:
+            chunk_sz = getattr(game, 'CHUNK_SIZE', 128)
+            gx_offset = int(m_off.group(1)) * chunk_sz
+            gy_offset = int(m_off.group(2)) * chunk_sz
 
-    if has_gps_full and not is_giant and match:
-        gx_offset = cur_gx * chunk_sz
-        gy_offset = cur_gy * chunk_sz
-        max_gx, max_gy = cur_gx, cur_gy
-        pattern = re.compile(rf'map_L{current_layer}_(\d+)_(\d+)_map\.csv')
-        for fname in getattr(getattr(game, 'map_manager', None), 'map_files', {}):
-            m_f = pattern.match(fname)
-            if m_f:
-                max_gx = max(max_gx, int(m_f.group(1)))
-                max_gy = max(max_gy, int(m_f.group(2)))
-        if hasattr(game, 'generator'):
-            max_gx = max(max_gx, getattr(game.generator, 'grid_w', 1) - 1)
-            max_gy = max(max_gy, getattr(game.generator, 'grid_h', 1) - 1)
-        world_w_tiles = (max_gx + 1) * chunk_sz
-        world_h_tiles = (max_gy + 1) * chunk_sz
-
+    # Player's tile coordinates in cached map surface
     p_tile_x = (player.rect.centerx / float(TILE_SIZE)) + gx_offset
     p_tile_y = (player.rect.centery / float(TILE_SIZE)) + gy_offset
 
-    src_x = max(0.0, min(p_tile_x - (tiles_in_view / 2.0), max(0.0, world_w_tiles - tiles_in_view)))
-    src_y = max(0.0, min(p_tile_y - (tiles_in_view / 2.0), max(0.0, world_h_tiles - tiles_in_view)))
+    # Center camera on player and clamp to chunk boundaries
+    src_x = p_tile_x - (tiles_in_view_w / 2.0)
+    src_y = p_tile_y - (tiles_in_view_h / 2.0)
 
-    src_x_px = int(round(src_x * tile_px))
-    src_y_px = int(round(src_y * tile_px))
+    max_src_x = max(0.0, chunk_w - tiles_in_view_w)
+    max_src_y = max(0.0, chunk_h - tiles_in_view_h)
+    src_x = max(0.0, min(src_x, max_src_x))
+    src_y = max(0.0, min(src_y, max_src_y))
+
+    # Subsurface extraction and scaling
+    src_x_int = int(math.floor(src_x))
+    src_y_int = int(math.floor(src_y))
+    src_w_int = int(math.ceil(tiles_in_view_w)) + 1
+    src_h_int = int(math.ceil(tiles_in_view_h)) + 1
+
+    src_rect = pygame.Rect(src_x_int, src_y_int, src_w_int, src_h_int)
+    clipped_src = src_rect.clip(cache_surf.get_rect())
 
     old_clip = surface.get_clip()
     surface.set_clip(map_rect)
 
-    bg_fill = MINIMAP_COLORS['void_l1'] if current_layer == 1 else MINIMAP_COLORS['void_caves']
-    pygame.draw.rect(surface, BLACK if not has_gps_full else bg_fill, map_rect)
+    pygame.draw.rect(surface, BLACK, map_rect)
 
-    if has_gps_full and not is_giant and match:
-        active_chunks = (
-            getattr(game.generator, 'active_chunks', None)
-            if hasattr(game, 'generator') and game.generator
-            else None
-        )
-        min_cgx = max(0, int(src_x // chunk_sz))
-        max_cgx = min(max_gx, int((src_x + tiles_in_view) // chunk_sz))
-        min_cgy = max(0, int(src_y // chunk_sz))
-        max_cgy = min(max_gy, int((src_y + tiles_in_view) // chunk_sz))
+    if clipped_src.width > 0 and clipped_src.height > 0:
+        sub_surf = cache_surf.subsurface(clipped_src)
+        dest_w = int(clipped_src.width * map_zoom)
+        dest_h = int(clipped_src.height * map_zoom)
 
-        for cgx in range(min_cgx, max_cgx + 1):
-            for cgy in range(min_cgy, max_cgy + 1):
-                if active_chunks is not None and (cgx, cgy) not in active_chunks:
-                    continue
-                if cgx == cur_gx and cgy == cur_gy:
-                    c_surf = cur_chunk_surf
-                else:
-                    c_surf = _get_hud_gps_world_chunk_surface(game, cgx, cgy, current_layer, chunk_sz, tile_px=tile_px)
-                if not c_surf:
-                    continue
-
-                chunk_origin_x = cgx * chunk_sz * tile_px
-                chunk_origin_y = cgy * chunk_sz * tile_px
-                view_local_rect = pygame.Rect(
-                    src_x_px - chunk_origin_x,
-                    src_y_px - chunk_origin_y,
-                    map_size,
-                    map_size
-                ).clip(c_surf.get_rect())
-
-                if view_local_rect.width > 0 and view_local_rect.height > 0:
-                    dest_x = map_rect.x + (chunk_origin_x + view_local_rect.x - src_x_px)
-                    dest_y = map_rect.y + (chunk_origin_y + view_local_rect.y - src_y_px)
-                    surface.blit(c_surf, (dest_x, dest_y), area=view_local_rect)
-    else:
-        view_local_rect = pygame.Rect(src_x_px, src_y_px, map_size, map_size).clip(cur_chunk_surf.get_rect())
-        if view_local_rect.width > 0 and view_local_rect.height > 0:
-            dest_x = map_rect.x + (view_local_rect.x - src_x_px)
-            dest_y = map_rect.y + (view_local_rect.y - src_y_px)
-            surface.blit(cur_chunk_surf, (dest_x, dest_y), area=view_local_rect)
-
-        # Apply Fog of War over unexplored tiles without disturbing Mobile's pending reveal queue
-        if not has_gps_full:
-            gps_explored = getattr(game, 'gps_explored_tiles', None)
-            if isinstance(gps_explored, (bytearray, bytes)) and len(gps_explored) == (cur_map_w * cur_map_h):
-                t_start_x = max(0, int(src_x))
-                t_end_x = min(cur_map_w, int(math.ceil(src_x + tiles_in_view)) + 1)
-                t_start_y = max(0, int(src_y))
-                t_end_y = min(cur_map_h, int(math.ceil(src_y + tiles_in_view)) + 1)
-
-                for ty in range(t_start_y, t_end_y):
-                    row_off = ty * cur_map_w
-                    draw_y = map_rect.y + (ty * tile_px) - src_y_px
-                    in_fog = False
-                    fog_start = t_start_x
-                    for tx in range(t_start_x, t_end_x):
-                        if gps_explored[row_off + tx] == 0:
-                            if not in_fog:
-                                in_fog = True
-                                fog_start = tx
-                        else:
-                            if in_fog:
-                                draw_x = map_rect.x + (fog_start * tile_px) - src_x_px
-                                pygame.draw.rect(surface, BLACK, (draw_x, draw_y, (tx - fog_start) * tile_px, tile_px))
-                                in_fog = False
-                    if in_fog:
-                        draw_x = map_rect.x + (fog_start * tile_px) - src_x_px
-                        pygame.draw.rect(surface, BLACK, (draw_x, draw_y, (t_end_x - fog_start) * tile_px, tile_px))
+        if dest_w > 0 and dest_h > 0:
+            scaled_surf = pygame.transform.scale(sub_surf, (dest_w, dest_h))
+            draw_off_x = (clipped_src.x - src_x) * map_zoom
+            draw_off_y = (clipped_src.y - src_y) * map_zoom
+            surface.blit(scaled_surf, (map_rect.x + draw_off_x, map_rect.y + draw_off_y))
 
     # --- 4. Entity Radar Dots (Active SD Card Apps) ---
     active_caps = set()
@@ -817,8 +626,8 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
         if map_val: active_caps.add(map_val.strip().lower())
 
     def draw_zoomed_dot(tile_x, tile_y, color):
-        dx = map_rect.x + int(round(tile_x * tile_px)) - src_x_px
-        dy = map_rect.y + int(round(tile_y * tile_px)) - src_y_px
+        dx = map_rect.x + int((tile_x - src_x) * map_zoom)
+        dy = map_rect.y + int((tile_y - src_y) * map_zoom)
         if map_rect.collidepoint(dx, dy):
             pygame.draw.circle(surface, color, (dx, dy), 2)
 
@@ -847,8 +656,8 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
                 draw_zoomed_dot((n.rect.centerx / float(TILE_SIZE)) + gx_offset, (n.rect.centery / float(TILE_SIZE)) + gy_offset, BRIGHT_RED)
 
     # --- 5. Live Player Marker ---
-    px = map_rect.x + int(round(p_tile_x * tile_px)) - src_x_px
-    py = map_rect.y + int(round(p_tile_y * tile_px)) - src_y_px
+    px = map_rect.x + int((p_tile_x - src_x) * map_zoom)
+    py = map_rect.y + int((p_tile_y - src_y) * map_zoom)
 
     p_dot = pygame.Rect(px - 2, py - 2, 5, 5)
     if map_rect.colliderect(p_dot):
