@@ -6,7 +6,6 @@
         "builder": true,
         "hotbar": true,
         "properties": {
-            "defence": 0.0,
             "capacity": 2,
             "sprite": "utils/util_belt.png"
         },

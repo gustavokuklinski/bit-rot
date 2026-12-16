@@ -1,0 +1,16 @@
+{
+    "cloth": {
+        "name": "Military Belt",
+        "type": "cloth",
+        "id": "util",
+        "builder": false,
+        "hotbar": true,
+        "properties": {
+            "capacity": 3,
+            "sprite": "utils/util_military_belt.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}
