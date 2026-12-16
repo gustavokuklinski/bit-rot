@@ -3,6 +3,8 @@
         "name": "garden_grass_2",
         "type": "maptile",
         "char": "garden_grass_2",
+        "can_pickup": false,
+        "can_destroy": false,
         "is_obstacle": false,
         "destructible": true,
         "properties": {

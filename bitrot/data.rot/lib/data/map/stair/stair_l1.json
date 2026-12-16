@@ -3,6 +3,8 @@
         "name": "stair_l1",
         "type": "maptile",
         "char": "stair_l1",
+        "can_pickup": false,
+        "can_destroy": false,
         "is_obstacle": false,
         "is_stair": true,
         "target_layer": 1,

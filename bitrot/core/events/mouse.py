@@ -77,6 +77,8 @@ def handle_mouse_down(game, event, mouse_pos):
 
             if not in_range:
                 display_message(tr('msg', "Too far to plant seed!"))
+            elif __import__('core.systems.utils', fromlist=['is_lobby_protected_tile']).is_lobby_protected_tile(game, mouse_tx, mouse_ty):
+                display_message(tr('msg', "Cannot plant in the Lobby!"))
             elif not is_soil:
                 display_message(tr('msg', "Seeds can only be planted on farm soil!"))
             elif not is_free:
@@ -139,6 +141,8 @@ def handle_mouse_down(game, event, mouse_pos):
 
             if not in_range:
                 display_message(tr('msg', "Too far away to create farm soil!"))
+            elif __import__('core.systems.utils', fromlist=['is_lobby_protected_tile']).is_lobby_protected_tile(game, mouse_tx, mouse_ty):
+                display_message(tr('msg', "Cannot create farm soil in the Lobby!"))
             elif not is_valid_terrain:
                 display_message(tr('msg', "Farm soil can only be created on grass or dirt!"))
             elif not is_free:
@@ -185,6 +189,12 @@ def handle_mouse_down(game, event, mouse_pos):
             if is_maptile:
                 if not in_range:
                     display_message(tr('msg', "Too far away to place tile!"))
+                    game.item_to_place = None
+                    return
+
+                from core.systems.utils import is_lobby_protected_tile
+                if is_lobby_protected_tile(game, mouse_tx, mouse_ty):
+                    display_message(tr('msg', "Cannot build tiles in the Lobby!"))
                     game.item_to_place = None
                     return
 
@@ -366,6 +376,23 @@ def handle_mouse_down(game, event, mouse_pos):
 
             d_info = game.item_to_destroy
             target_layer = d_info.get('target_layer', 'map')
+            from core.systems.utils import (
+                is_lobby_protected_tile, is_boat_teleport_tile,
+                is_lobby_destructible_garden_tile, can_destroy_tile_at
+            )
+            if is_lobby_protected_tile(game, mouse_tx, mouse_ty):
+                if not (target_layer == 'map' and is_lobby_destructible_garden_tile(game, mouse_tx, mouse_ty)):
+                    display_message(tr('msg', "Cannot destroy tiles in the Lobby!"))
+                    return
+
+            if target_layer != 'roof' and is_boat_teleport_tile(game, mouse_tx, mouse_ty):
+                display_message(tr('msg', "Cannot destroy boat!"))
+                return
+
+            if not can_destroy_tile_at(game, mouse_tx, mouse_ty, target_layer=target_layer):
+                display_message(tr('msg', "Cannot destroy this tile!"))
+                return
+            target_layer = d_info.get('target_layer', 'map')
             tool_item = d_info.get('item')
             curr_layer = getattr(game, 'current_layer_index', 1)
 
@@ -490,6 +517,21 @@ def handle_mouse_down(game, event, mouse_pos):
                 return
 
             p_info = game.item_to_pickup
+            target_layer = p_info.get('target_layer', 'map')
+            from core.systems.utils import (
+                is_lobby_protected_tile, is_boat_teleport_tile, can_pickup_tile_at
+            )
+            if is_lobby_protected_tile(game, mouse_tx, mouse_ty):
+                display_message(tr('msg', "Cannot pickup tiles in the Lobby!"))
+                return
+
+            if target_layer != 'roof' and is_boat_teleport_tile(game, mouse_tx, mouse_ty):
+                display_message(tr('msg', "Cannot pickup boat!"))
+                return
+
+            if not can_pickup_tile_at(game, mouse_tx, mouse_ty, target_layer=target_layer):
+                display_message(tr('msg', "Cannot pickup this tile!"))
+                return
             target_layer = p_info.get('target_layer', 'map')
             tool_item = p_info.get('item')
             curr_layer = getattr(game, 'current_layer_index', 1)

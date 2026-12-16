@@ -104,7 +104,24 @@ class TileManager:
                     allow_delete = self._to_bool(m_info.get('allow_delete'), False)
                     set_respawn = self._to_bool(m_info.get('set_respawn'), False)
 
+                    is_tree_tile = (
+                        'tree' in filename.lower()
+                        or 'tree' in str(char).lower()
+                        or 'tree' in str(m_info.get('name', '')).lower()
+                    )
+                    props_preview = m_info.get('properties', {}) or {}
+                    raw_can_pickup = m_info.get('can_pickup')
+                    if raw_can_pickup is None and isinstance(props_preview, dict):
+                        raw_can_pickup = props_preview.get('can_pickup')
+                    can_pickup = self._to_bool(raw_can_pickup, not is_tree_tile)
+
+                    raw_can_destroy = m_info.get('can_destroy')
+                    if raw_can_destroy is None and isinstance(props_preview, dict):
+                        raw_can_destroy = props_preview.get('can_destroy')
+                    can_destroy = self._to_bool(raw_can_destroy, not is_tree_tile)
+
                     image_path = mod_manager.get_override_path(os.path.join(self.asset_folder, sprite_file))
+
                     if not os.path.exists(image_path):
                         rel_sub = os.path.relpath(root_dir, self.tile_folder)
                         alt_path = mod_manager.get_override_path(os.path.join(self.asset_folder, rel_sub, sprite_file))
@@ -121,6 +138,9 @@ class TileManager:
                             'name': m_info.get('name', 'Unknown'),
                             'is_obstacle': is_obstacle,
                             'destructible': is_destructible,
+                            'allow_liquid': allow_liquid,
+                            'can_pickup': can_pickup,
+                            'can_destroy': can_destroy,
                             'allow_liquid': allow_liquid,
                             'infinite_liquid': infinite_liquid,
                             'is_opened': is_opened,
@@ -203,10 +223,29 @@ class TileManager:
                                         'max_qty': int(item_node.get('max', 1))
                                     })
 
-                        if definition['destructible'] or 'tree' in filename.lower():
+                        char_low = str(char).lower()
+                        fname_low = filename.lower()
+                        tname_low = str(definition.get('name', '')).lower()
+                        is_garden_grass = (
+                            'garden_grass' in char_low
+                            or 'garden_grass' in fname_low
+                            or 'garden_grass' in tname_low
+                            or 'garden_tall_grass' in char_low
+                        )
+                        is_garden_stone = (
+                            'garden_stone' in char_low
+                            or 'garden_stone' in fname_low
+                            or 'garden_stone' in tname_low
+                        )
+
+                        if definition['destructible'] or 'tree' in fname_low or is_garden_grass or is_garden_stone:
                             if 'health_max' not in definition:
-                                definition['health_min'] = 60
-                                definition['health_max'] = 100
+                                if is_garden_grass:
+                                    definition['health_min'] = 5
+                                    definition['health_max'] = 15
+                                else:
+                                    definition['health_min'] = 60
+                                    definition['health_max'] = 100
                             definition['destructible'] = True
 
                         sound_node = m_info.get('sound') or m_info.get('sounds')

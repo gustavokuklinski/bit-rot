@@ -3,6 +3,8 @@
         "name": "garden_stone_iron",
         "type": "maptile",
         "char": "garden_stone_iron",
+        "can_pickup": false,
+        "can_destroy": false,
         "is_obstacle": true,
         "destructible": true,
         "is_visible": true,

@@ -4,6 +4,8 @@
         "type": "maptile",
         "char": "garden_stone_powder",
         "is_obstacle": true,
+        "can_pickup": false,
+        "can_destroy": false,
         "destructible": true,
         "is_visible": true,
         "properties": {

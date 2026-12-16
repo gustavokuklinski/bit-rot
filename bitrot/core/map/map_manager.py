@@ -709,6 +709,10 @@ class MapManager:
             return
 
         crops = self.game.map_states[map_name]['farm_crops']
+        from core.systems.utils import is_lobby_protected_tile
+        if is_lobby_protected_tile(self.game, grid_x, grid_y):
+            return False
+
         curr_layer = getattr(self.game, 'current_layer_index', 1)
 
         for (gx, gy), crop in list(crops.items()):
@@ -787,9 +791,17 @@ class MapManager:
         """Checks if a tile can receive damage (has a barricade, destructible tag, or door/window)."""
         if not self.game.map_data or not (0 <= grid_y < len(self.game.map_data) and 0 <= grid_x < len(self.game.map_data[0])):
             return False
+        from core.systems.utils import is_lobby_protected_tile, is_boat_teleport_tile, is_lobby_destructible_garden_tile
+        if is_lobby_protected_tile(self.game, grid_x, grid_y) and not is_lobby_destructible_garden_tile(self.game, grid_x, grid_y):
+            return False
+        if is_boat_teleport_tile(self.game, grid_x, grid_y):
+            return False
         if self.get_barricade(grid_x, grid_y):
             return True
         char = self.game.map_data[grid_y][grid_x]
+        char_low = str(char).lower()
+        if 'garden_grass' in char_low or 'garden_tall_grass' in char_low or 'garden_stone' in char_low:
+            return True
         tile_def = self.game.tile_manager.definitions.get(char)
         if not tile_def:
             return False
@@ -808,6 +820,10 @@ class MapManager:
         return None
 
     def add_barricade(self, grid_x, grid_y, item):
+        from core.systems.utils import is_lobby_protected_tile
+        if is_lobby_protected_tile(self.game, grid_x, grid_y):
+            return
+
         map_name = self.current_map_filename
         if map_name not in self.game.map_states:
             self.game.map_states[map_name] = {}
@@ -862,6 +878,12 @@ class MapManager:
         
             
         if not self.game.map_data or not (0 <= grid_y < len(self.game.map_data) and 0 <= grid_x < len(self.game.map_data[0])):
+            return False
+
+        from core.systems.utils import is_lobby_protected_tile, is_boat_teleport_tile, is_lobby_destructible_garden_tile
+        if is_lobby_protected_tile(self.game, grid_x, grid_y) and not is_lobby_destructible_garden_tile(self.game, grid_x, grid_y):
+            return False
+        if is_boat_teleport_tile(self.game, grid_x, grid_y):
             return False
 
         char = self.game.map_data[grid_y][grid_x]

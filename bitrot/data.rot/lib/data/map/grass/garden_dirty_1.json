@@ -3,6 +3,8 @@
         "name": "garden_dirty_1",
         "type": "maptile",
         "char": "garden_dirty_1",
+        "can_pickup": false,
+        "can_destroy": true,
         "is_obstacle": false,
         "visuals": {
             "sprites": [

@@ -1534,6 +1534,12 @@ def handle_context_menu_click(game, mouse_pos):
                     gx = item['grid_x']
                     gy = item['grid_y']
 
+                    from core.systems.utils import is_lobby_protected_tile
+                    if is_lobby_protected_tile(game, gx, gy):
+                        display_message(tr('msg', "Cannot build tiles in the Lobby!"))
+                        clicked_on_menu = True
+                        return
+
                     found_barricade = None
                     barricade_source = None
                     barricade_idx = -1

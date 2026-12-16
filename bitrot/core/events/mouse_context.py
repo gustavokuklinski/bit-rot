@@ -681,7 +681,8 @@ def handle_right_click(game, mouse_pos):
                 (t_def and (t_def.get('is_statable') or 'door' in str(t_def.get('name', '')).lower() or 'window' in str(t_def.get('name', '')).lower()))
             )
 
-            if is_door_or_window:
+            from core.systems.utils import is_lobby_protected_tile
+            if is_door_or_window and not is_lobby_protected_tile(game, gx, gy):
                 if barricade:
                     options.append('Remove barricade')
                     req_tools = barricade.get('remove_items', ['Crowbar', 'Hammer', 'Metal Hammer', 'Primitive Hammer', 'Picaxe'])

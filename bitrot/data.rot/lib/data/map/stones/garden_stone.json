@@ -5,6 +5,8 @@
         "char": "garden_stone",
         "is_obstacle": true,
         "destructible": true,
+        "can_pickup": false,
+        "can_destroy": false,
         "is_visible": true,
         "properties": {
             "health": {

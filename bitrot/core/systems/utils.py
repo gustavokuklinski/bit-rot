@@ -2,6 +2,7 @@
 
 import os
 import csv
+import re
 import pygame
 import math
 import random
@@ -1032,3 +1033,156 @@ def get_world_npc_save_counts(game):
 
     world_total = saved_count + unsaved_world_fnpc_count
     return saved_count, world_total
+
+def is_lobby_protected_tile(game, grid_x, grid_y, layer_idx=None):
+    """
+    Returns True if (grid_x, grid_y) is within the Lobby building bounds
+    on Layer 1 or Layer 3 of the Lobby chunk.
+    """
+    if not game:
+        return False
+
+    gen = getattr(game, 'generator', None)
+    lobby_chunk = getattr(gen, 'lobby_chunk', None) if gen else None
+    if lobby_chunk is None:
+        return False
+
+    curr_map = getattr(getattr(game, 'map_manager', None), 'current_map_filename', '')
+    m = re.match(r'map_L(\d+)_(\d+)_(\d+)_map\.csv', curr_map)
+    if not m:
+        return False
+
+    map_layer = int(m.group(1))
+    check_layer = layer_idx if layer_idx is not None else map_layer
+    if check_layer not in (1, 3):
+        return False
+    if (int(m.group(2)), int(m.group(3))) != tuple(lobby_chunk):
+        return False
+
+    map_data = getattr(game, 'map_data', None)
+    h = len(map_data) if map_data else getattr(game, 'CHUNK_SIZE', 128)
+    w = len(map_data[0]) if (map_data and h > 0) else getattr(game, 'CHUNK_SIZE', 128)
+
+    templates = getattr(gen, 'templates', {}) or {}
+    lobby_l1_name = getattr(gen, 'lobby_template', None)
+    if not lobby_l1_name:
+        lobby_l1_name = next((k for k in templates if 'lobby' in k.lower() and 'l3' not in k.lower()), None)
+    tmpl_l1 = templates.get(lobby_l1_name) if lobby_l1_name else None
+
+    lobby_l3_name = getattr(gen, 'lobby_l3_template', None)
+    if not lobby_l3_name:
+        lobby_l3_name = next((k for k in templates if 'lobby' in k.lower() and 'l3' in k.lower()), None)
+    tmpl_l3 = templates.get(lobby_l3_name) if lobby_l3_name else None
+
+    tw, th = 30, 30
+    if tmpl_l1:
+        tw, th = tmpl_l1.get('width', 30), tmpl_l1.get('height', 30)
+    elif tmpl_l3:
+        tw, th = tmpl_l3.get('width', 30), tmpl_l3.get('height', 30)
+
+    tx = max(4, (w - tw) // 2)
+    ty = max(4, (h - th) // 2)
+
+    if check_layer == 1:
+        bw, bh = tw, th
+        pad = 2
+    else:
+        bw = tmpl_l3.get('width', tw) if tmpl_l3 else tw
+        bh = tmpl_l3.get('height', th) if tmpl_l3 else th
+        pad = 1
+
+    return (tx - pad <= grid_x < tx + bw + pad) and (ty - pad <= grid_y < ty + bh + pad)
+
+def is_boat_teleport_tile(game, grid_x, grid_y, tile_char=None):
+    """Returns True if the tile at (grid_x, grid_y) is a teleport boat (tp_boat)."""
+    if not game:
+        return False
+
+    chars_to_check = []
+    if tile_char:
+        chars_to_check.append(str(tile_char).strip())
+
+    map_data = getattr(game, 'map_data', None)
+    if map_data and 0 <= grid_y < len(map_data) and 0 <= grid_x < len(map_data[grid_y]):
+        chars_to_check.append(str(map_data[grid_y][grid_x]).strip())
+
+    ground_data = getattr(game, 'ground_data', None)
+    if ground_data and 0 <= grid_y < len(ground_data) and 0 <= grid_x < len(ground_data[grid_y]):
+        chars_to_check.append(str(ground_data[grid_y][grid_x]).strip())
+
+    defs = getattr(getattr(game, 'tile_manager', None), 'definitions', {})
+    for ch in chars_to_check:
+        if not ch or ch == ' ':
+            continue
+        if ch.lower() in ('tp_boat', 'teleport_boat'):
+            return True
+        t_def = defs.get(ch)
+        if t_def:
+            t_type = str(t_def.get('type', '')).lower().strip()
+            t_name = str(t_def.get('name', '')).lower().strip()
+            if t_type == 'maptile_teleport' or t_name in ('tp_boat', 'teleport_boat'):
+                return True
+    return False
+
+def is_lobby_destructible_garden_tile(game, grid_x, grid_y):
+    """Returns True if the map-layer tile at (grid_x, grid_y) is a garden_grass or garden_stone tile."""
+    if not game:
+        return False
+    map_data = getattr(game, 'map_data', None)
+    if not map_data or not (0 <= grid_y < len(map_data) and 0 <= grid_x < len(map_data[grid_y])):
+        return False
+    ch = str(map_data[grid_y][grid_x]).strip().lower()
+    if not ch:
+        return False
+    return (
+        ch in (
+            'garden_grass_1', 'garden_grass_2', 'garden_grass_3', 'garden_tall_grass',
+            'garden_stone', 'garden_stone_iron', 'garden_stone_powder'
+        )
+        or 'garden_grass' in ch
+        or 'garden_tall_grass' in ch
+        or 'garden_stone' in ch
+    )
+
+def _is_tree_tile_char(tile_char, t_def=None):
+    ch_low = str(tile_char or '').lower()
+    name_low = str((t_def or {}).get('name', '')).lower()
+    return 'tree' in ch_low or 'tree' in name_low
+
+def _get_tile_char_on_layer(game, grid_x, grid_y, target_layer='map'):
+    if target_layer == 'roof':
+        data = getattr(game, 'roof_data', None)
+    elif target_layer == 'ground':
+        data = getattr(game, 'ground_data', None)
+    else:
+        data = getattr(game, 'map_data', None)
+
+    if data and 0 <= grid_y < len(data) and 0 <= grid_x < len(data[grid_y]):
+        return data[grid_y][grid_x]
+    return ''
+
+def can_pickup_tile_at(game, grid_x, grid_y, target_layer='map'):
+    """Checks JSON 'can_pickup' flag and blocks picking up trees."""
+    if not game:
+        return True
+    tile_char = _get_tile_char_on_layer(game, grid_x, grid_y, target_layer=target_layer)
+    if not tile_char or tile_char == ' ':
+        return True
+    defs = getattr(getattr(game, 'tile_manager', None), 'definitions', {})
+    t_def = defs.get(tile_char, {})
+    if _is_tree_tile_char(tile_char, t_def):
+        return False
+    return bool(t_def.get('can_pickup', True))
+
+def can_destroy_tile_at(game, grid_x, grid_y, target_layer='map'):
+    """Checks JSON 'can_destroy' flag and blocks destroying trees with Destroy tools."""
+    if not game:
+        return True
+    tile_char = _get_tile_char_on_layer(game, grid_x, grid_y, target_layer=target_layer)
+    if not tile_char or tile_char == ' ':
+        return True
+    defs = getattr(getattr(game, 'tile_manager', None), 'definitions', {})
+    t_def = defs.get(tile_char, {})
+    if _is_tree_tile_char(tile_char, t_def):
+        return False
+    return bool(t_def.get('can_destroy', True))

@@ -3,6 +3,8 @@
         "name": "teleport_boat",
         "type": "maptile_teleport",
         "char": "tp_boat",
+        "can_pickup": false,
+        "can_destroy": false,
         "is_visible": true,
         "is_obstacle": true,
         "visuals": {

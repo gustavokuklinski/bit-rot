@@ -1278,6 +1278,11 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                 on_player = test_rect.colliderect(game.player.rect)
                 can_place = in_range and is_free and not on_player
 
+            if is_maptile:
+                from core.systems.utils import is_lobby_protected_tile
+                if is_lobby_protected_tile(game, mouse_tx, mouse_ty):
+                    can_place = False
+
             screen_snap_x = ((snap_x + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
             screen_snap_y = ((snap_y + offset_y) * zoom)
             grid_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
@@ -1372,6 +1377,14 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                 is_empty_or_no_cont = (cont is None) or (not hasattr(cont, 'inventory')) or (len(cont.inventory) == 0)
                 can_pickup = in_range and has_target_tile and not is_stair_tile and is_empty_or_no_cont and is_valid_open
 
+            from core.systems.utils import is_lobby_protected_tile, is_boat_teleport_tile, can_pickup_tile_at
+            if (
+                is_lobby_protected_tile(game, mouse_tx, mouse_ty)
+                or (target_layer != 'roof' and is_boat_teleport_tile(game, mouse_tx, mouse_ty))
+                or not can_pickup_tile_at(game, mouse_tx, mouse_ty, target_layer=target_layer)
+            ):
+                can_pickup = False
+
             screen_snap_x = ((snap_x + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
             screen_snap_y = ((snap_y + offset_y) * zoom)
             hover_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
@@ -1442,6 +1455,17 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                 is_empty_or_no_cont = (cont is None) or (not hasattr(cont, 'inventory')) or (len(cont.inventory) == 0)
                 can_destroy = in_range and has_target_tile and is_empty_or_no_cont
 
+            from core.systems.utils import (
+                is_lobby_protected_tile, is_boat_teleport_tile,
+                is_lobby_destructible_garden_tile, can_destroy_tile_at
+            )
+            if (
+                (is_lobby_protected_tile(game, mouse_tx, mouse_ty) and not (target_layer == 'map' and is_lobby_destructible_garden_tile(game, mouse_tx, mouse_ty)))
+                or (target_layer != 'roof' and is_boat_teleport_tile(game, mouse_tx, mouse_ty))
+                or not can_destroy_tile_at(game, mouse_tx, mouse_ty, target_layer=target_layer)
+            ):
+                can_destroy = False
+
             screen_snap_x = ((snap_x + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
             screen_snap_y = ((snap_y + offset_y) * zoom)
             hover_rect = pygame.Rect(screen_snap_x, screen_snap_y, max(1, int(TILE_SIZE * zoom)), max(1, int(TILE_SIZE * zoom)))
@@ -1503,7 +1527,8 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             is_soil = is_valid_soil_tile(game, mouse_tx, mouse_ty)
             test_rect = pygame.Rect(mouse_tx * TILE_SIZE, mouse_ty * TILE_SIZE, TILE_SIZE, TILE_SIZE)
             is_free = not any(ob.colliderect(test_rect) for ob in getattr(game, 'obstacles', []))
-            can_plant = in_range and is_soil and is_free
+            from core.systems.utils import is_lobby_protected_tile
+            can_plant = in_range and is_soil and is_free and not is_lobby_protected_tile(game, mouse_tx, mouse_ty)
 
             snap_x = mouse_tx * TILE_SIZE
             snap_y = mouse_ty * TILE_SIZE
@@ -1529,7 +1554,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
             mouse_ty = int(world_mouse_pos[1] // TILE_SIZE)
 
             from core.events.mouse import is_valid_terrain_for_soil
-            from core.systems.utils import is_door_or_window_tile
+            from core.systems.utils import is_door_or_window_tile, is_lobby_protected_tile
 
             for dx in range(-1, 2):
                 for dy in range(-1, 2):
@@ -1538,6 +1563,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                     t_rect = pygame.Rect(tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE)
                     t_valid = (
                         is_valid_terrain_for_soil(game, tx, ty)
+                        and not is_lobby_protected_tile(game, tx, ty)
                         and not any(ob.colliderect(t_rect) for ob in getattr(game, 'obstacles', []))
                         and not is_door_or_window_tile(game, tx, ty)
                         and not any(hasattr(c, 'rect') and c.rect.colliderect(t_rect) for c in getattr(game, 'containers', []))
@@ -1559,7 +1585,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
                 and not is_door_or_window_tile(game, mouse_tx, mouse_ty)
                 and not any(hasattr(c, 'rect') and c.rect.colliderect(test_rect) for c in getattr(game, 'containers', []))
             )
-            can_create = in_range and is_valid_terrain and is_free
+            can_create = in_range and is_valid_terrain and is_free and not is_lobby_protected_tile(game, mouse_tx, mouse_ty)
 
             snap_x = mouse_tx * TILE_SIZE
             snap_y = mouse_ty * TILE_SIZE

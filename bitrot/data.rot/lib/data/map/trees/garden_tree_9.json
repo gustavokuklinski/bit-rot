@@ -3,6 +3,8 @@
         "name": "garden_tree_9",
         "type": "maptile",
         "char": "garden_tree_9",
+        "can_pickup": false,
+        "can_destroy": false,
         "is_obstacle": true,
         "destructible": true,
         "properties": {
