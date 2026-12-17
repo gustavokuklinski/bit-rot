@@ -7,6 +7,8 @@ from core.data.config import *
 
 _logo_img = None
 
+_game_over_overlay = None
+
 def draw_btn(surface, rect, text, mouse_pos, enabled=True):
     is_hovered = rect.collidepoint(mouse_pos)
     
@@ -24,13 +26,19 @@ def draw_btn(surface, rect, text, mouse_pos, enabled=True):
     surface.blit(txt_surf, txt_rect)
 
 def draw_game_over(screen, zombies_killed, days_survived, mouse_pos):
+    global _logo_img, _game_over_overlay
     scale = UI_SCALE
     def S(val): return int(val * scale)
 
     center_offset_x = (GAME_WIDTH - S(1280)) // 2
     center_offset_y = (GAME_HEIGHT - S(720)) // 2
 
-    screen.fill(DARK_GRAY)
+    # Draw dark semi-transparent overlay over the visible world
+    if _game_over_overlay is None or _game_over_overlay.get_size() != screen.get_size():
+        _game_over_overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
+        _game_over_overlay.fill(GRAY_10_OVERLAY_220)
+
+    screen.blit(_game_over_overlay, (0, 0))
     
     global _logo_img
     try:

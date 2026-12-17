@@ -38,6 +38,9 @@ class PlayerGraphics:
             self.current_aim_factor = max(0.0, self.current_aim_factor - shrink_speed)
 
     def draw(self, surface, offset_x, offset_y, is_aiming=False):
+        if getattr(self, 'is_dead', False):
+            return
+
         if self.vehicle:
             veh_draw_pos = (self.vehicle.x + offset_x, self.vehicle.y + offset_y)
             surface.blit(self.vehicle.image, veh_draw_pos)

@@ -4,6 +4,7 @@ import pygame
 import core.data.config
 from core.ui.helpers.game_over import draw_game_over
 from core.systems.load_manager import handle_player_death
+from core.draw import draw_game
 
 def _redirect_to_respawn_setup(game):
     save_folder = game.current_save_folder_name
@@ -30,7 +31,10 @@ def run_game_over(game):
     
     # Preserve world state and create corpse of dead player if not done yet
     handle_player_death(game)
-        
+
+    # Render world and corpse in the background
+    draw_game(game)
+
     pygame.mouse.set_visible(True)
     pygame.mouse.set_cursor(game.assets.get('custom_cursor') or pygame.cursors.arrow)
     mouse_pos = game._get_scaled_mouse_pos()

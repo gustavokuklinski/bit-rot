@@ -405,6 +405,9 @@ def _get_hovered_enemy(game, world_mouse_pos, view_radius_sq):
     return None
 
 def draw_hovers(game, surface, offset_x, offset_y, screen_rect, zoom):
+    if getattr(game, 'game_state', None) == 'GAME_OVER':
+        return None
+
     view_radius_sq = (game.player_view_radius + TILE_SIZE) ** 2
     mouse_pos = game._get_scaled_mouse_pos()
     world_mouse_pos = game.screen_to_world((mouse_pos[0] - game.viewport_left_offset, mouse_pos[1]))
@@ -683,6 +686,9 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     return (box_rect, f"{tr('ui', 'GPS Minimap')} ({tr('ui', 'Click to open')})")
 
 def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world_rect):
+    if getattr(game, 'game_state', None) == 'GAME_OVER':
+        return
+
     from core.draw.camera import update_messages_modal_elastic_width
     update_messages_modal_elastic_width(game)
 

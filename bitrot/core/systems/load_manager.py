@@ -282,6 +282,12 @@ def handle_player_death(game):
         return
 
     game.player.is_dead = True
+    game.modals = []
+    if hasattr(game, 'context_menu'):
+        game.context_menu['active'] = False
+    game.is_aiming = False
+    game.player.is_aiming = False
+
     from core.map.spawn_manager import async_spawner
     async_spawner.clear_pending()
     raw_death_pos = (game.player.rect.centerx, game.player.rect.centery)
@@ -343,6 +349,9 @@ def handle_player_death(game):
             game.map_states[death_map]['items_on_ground'] = []
         if corpse not in game.map_states[death_map]['items_on_ground']:
             game.map_states[death_map]['items_on_ground'].append(corpse)
+
+        if hasattr(game, 'visible_items') and corpse not in game.visible_items:
+            game.visible_items.append(corpse)
 
         if hasattr(game, 'spatial_manager'):
             game.spatial_manager.rebuild_item_grid(force=True)
