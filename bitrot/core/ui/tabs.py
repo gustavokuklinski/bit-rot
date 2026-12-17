@@ -206,12 +206,15 @@ class Tabs:
             self.surface.blit(tab['icon'], icon_rect)
         else:
             # Fallback to text if icon fails to load or not provided
-            raw_label = tab.get('label', '')
-            display_text = tr('tab', raw_label)
-            if display_text == raw_label:
-                display_text = tr('ui', raw_label)
-            if display_text == raw_label:
-                display_text = tr('item', raw_label)
+            if tab.get('display'):
+                display_text = str(tab['display'])
+            else:
+                raw_label = tab.get('label', '')
+                display_text = tr('tab', raw_label)
+                if display_text == raw_label:
+                    display_text = tr('ui', raw_label)
+                if display_text == raw_label:
+                    display_text = tr('item', raw_label)
             text_color = YELLOW if (is_hovered and not is_active) else WHITE
             text = font_12.render(display_text, False, text_color)
             text_rect = text.get_rect(center=rect.center)
