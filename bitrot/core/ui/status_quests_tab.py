@@ -202,9 +202,9 @@ class QuestTooltipDummy:
         if assign_npc and str(assign_npc).strip() not in ("", "[NPC_NAME_HERE]"):
             is_saved = bool(q_data.get('saved', False))
             if is_saved:
-                self.tooltip_lines.append([(f"{tr('ui', 'NPC')}: ", WHITE), (str(assign_npc), YELLOW), (f" ({tr('ui', 'At Lobby')})", GREEN)])
+                self.tooltip_lines.append([(f"{tr('ui', 'Survivor')}: ", WHITE), (str(assign_npc), YELLOW), (f" ({tr('ui', 'At Lobby')})", GREEN)])
             else:
-                self.tooltip_lines.append([(f"{tr('ui', 'NPC')}: ", WHITE), (str(assign_npc), YELLOW)])
+                self.tooltip_lines.append([(f"{tr('ui', 'Survivor')}: ", WHITE), (str(assign_npc), YELLOW)])
 
         tip_text = q_data.get('tip', '')
         if tip_text and tip_text != "No tip provided":

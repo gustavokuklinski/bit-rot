@@ -328,7 +328,7 @@ def draw_trade_tab(surface, modal, game, start_x, start_y, width, height):
     scroll_y = modal.get('scroll_offset_y', 0)
 
     # 1. Title Header
-    title_str = tr('dialog', 'NPC Trade Shop')
+    title_str = tr('dialog', 'Survivor Trade')
     title_surf = font_12.render(title_str, True, WHITE)
     surface.blit(title_surf, (start_x + (width - title_surf.get_width()) // 2, start_y + 2))
 

@@ -872,8 +872,8 @@
                 "translation_ui": "Não Pode Resgatar"
             },
             {
-                "name": "NPC",
-                "translation_ui": "NPC"
+                "name": "Survivor",
+                "translation_ui": "Sobrevivente"
             },
             {
                 "name": "At Lobby",
@@ -2260,19 +2260,19 @@
                 "translation_dialog": "Nenhuma memória especial gravada."
             },
             {
-                "name": "NPC Trade Shop",
+                "name": "Survivor Trade",
                 "translation_dialog": "Comércio do Sobrevivente"
             },
             {
-                "name": "NPC Trade Shop:",
+                "name": "Survivor Trade:",
                 "translation_dialog": "Comércio do Sobrevivente:"
             },
             {
-                "name": "This NPC is sold out.",
+                "name": "This survivor is sold out.",
                 "translation_dialog": "Este sobrevivente esgotou seu estoque."
             },
             {
-                "name": "This NPC has nothing to trade.",
+                "name": "This survivor has nothing to trade.",
                 "translation_dialog": "Este sobrevivente não tem nada para negociar."
             },
             {
