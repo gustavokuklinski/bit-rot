@@ -212,12 +212,13 @@ def draw_npc_dialog_modal(surface, modal, game):
                     if item:
                         tmpl = ITEM_TEMPLATES.get(item.name) or ITEM_TEMPLATES.get(tr('item', item.name))
                         if tmpl and 'properties' in tmpl and 'hide_cloth' in tmpl['properties']:
-                            hidden_slots.update(tmpl['properties']['hide_cloth'])
+                            hidden_slots.update(str(s).strip().lower() for s in tmpl['properties']['hide_cloth'])
+                hidden_slots.discard('hair')
                 for s_name in slot_order:
-                    if s_name not in hidden_slots and npc.clothes.get(s_name):
+                    if s_name.lower() not in hidden_slots and npc.clothes.get(s_name):
                         ordered_items.append(npc.clothes[s_name])
                 for s_name, item in npc.clothes.items():
-                    if s_name not in slot_order and s_name not in hidden_slots and item:
+                    if s_name not in slot_order and str(s_name).lower() not in hidden_slots and item:
                         ordered_items.append(item)
             else:
                 ordered_items = [it for it in npc.clothes if it]

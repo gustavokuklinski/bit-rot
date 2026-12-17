@@ -20,6 +20,9 @@
                 }
             ]
         },
+        "sound": {
+            "src": "grass_cut.ogg"
+        },
         "drop": [
             {
                 "item": "Stone",

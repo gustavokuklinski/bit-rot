@@ -492,6 +492,8 @@ def _draw_player_build_screen(game, state, mouse_pos):
                 if template and 'properties' in template and 'hide_cloth' in template['properties']:
                     hidden_slots.update(template['properties']['hide_cloth'])
 
+        hidden_slots.discard('hair')
+
         for slot in state['clothes_slots']:
             if slot in hidden_slots:
                 continue

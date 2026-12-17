@@ -164,8 +164,20 @@ class Player(PlayerStats, PlayerMovement, PlayerGraphics,
             self.images['left'] = old_sprite
             self.images['right'] = old_sprite
 
-        if visuals_data.get('face'):
-            self.images['face'] = self._load_sprite(visuals_data.get('face'), scale_to_tile=False)
+        face_spec = visuals_data.get('face')
+        if face_spec:
+            self.images['face'] = self._load_sprite(face_spec, scale_to_tile=False)
+            dot_idx = str(face_spec).rfind('.')
+            if dot_idx != -1:
+                stem, ext = str(face_spec)[:dot_idx], str(face_spec)[dot_idx:]
+            else:
+                stem, ext = str(face_spec), '.png'
+            for thresh in (70, 50, 30, 10):
+                explicit = visuals_data.get(f'face_{thresh}')
+                cand = explicit if explicit else f"{stem}_{thresh}{ext}"
+                img = self._load_sprite(cand, scale_to_tile=False, silent=(not explicit))
+                if img:
+                    self.images[f'face_{thresh}'] = img
 
         self.image = self.images.get('center')
         if not self.image:
@@ -379,7 +391,7 @@ class Player(PlayerStats, PlayerMovement, PlayerGraphics,
                     subdir='player',
                     game=game,
                     source_pos=self.rect.center,
-                    base_volume=0.15,
+                    base_volume=0.50,
                     is_critical=True
                 )
                 

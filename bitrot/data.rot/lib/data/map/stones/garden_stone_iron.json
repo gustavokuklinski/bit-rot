@@ -21,6 +21,9 @@
                 }
             ]
         },
+        "sound": {
+            "src": "stone_hit.ogg"
+        },
         "drop": [
             {
                 "item": "Iron",

@@ -47,7 +47,32 @@ def draw_health_tab(surface, player, modal, assets, game=None):
     active_tooltip_item = None
 
     # --- 1. PLAYER IMAGE ---
-    face_base = player.images.get('face') if hasattr(player, 'images') else None
+    def _get_player_face_surface(p):
+        imgs = getattr(p, 'images', None)
+        if not imgs or not imgs.get('face'):
+            return None
+        max_hp = float(getattr(p, 'max_health', 100.0) or 100.0)
+        hp = float(getattr(p, 'health', max_hp))
+        hp_pct = (hp / max_hp) * 100.0 if max_hp > 0 else 100.0
+
+        if hp_pct <= 10.0:
+            for k in ('face_10', 'face_30', 'face_50', 'face_70'):
+                if imgs.get(k):
+                    return imgs[k]
+        elif hp_pct <= 30.0:
+            for k in ('face_30', 'face_50', 'face_70'):
+                if imgs.get(k):
+                    return imgs[k]
+        elif hp_pct <= 50.0:
+            for k in ('face_50', 'face_70'):
+                if imgs.get(k):
+                    return imgs[k]
+        elif hp_pct <= 70.0:
+            if imgs.get('face_70'):
+                return imgs['face_70']
+        return imgs['face']
+
+    face_base = _get_player_face_surface(player)
     if face_base or player.image:
         scale_factor = 6 
         new_w = TILE_SIZE * scale_factor
@@ -59,13 +84,14 @@ def draw_health_tab(surface, player, modal, assets, game=None):
             if item:
                 template = ITEM_TEMPLATES.get(item.name) or ITEM_TEMPLATES.get(tr('item', item.name))
                 if template and 'properties' in template and 'hide_cloth' in template['properties']:
-                    hidden_slots.update(template['properties']['hide_cloth'])
+                    hidden_slots.update(str(s).strip().lower() for s in template['properties']['hide_cloth'])
+        hidden_slots.discard('hair')
 
         if face_base:
             big_sprite = pygame.Surface((new_w, new_h), pygame.SRCALPHA)
             big_sprite.blit(pygame.transform.scale(face_base, (new_w, new_h)), (0, 0))
             for slot in player.clothes_slots:
-                if slot in hidden_slots: continue
+                if str(slot).lower() in hidden_slots: continue
                 item = player.clothes.get(slot)
                 face_img = getattr(item, 'face_image', None) if item else None
                 if item and face_img:
@@ -76,7 +102,7 @@ def draw_health_tab(surface, player, modal, assets, game=None):
             char_surface = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
             char_surface.blit(player.image, (0, 0))
             for slot in player.clothes_slots:
-                if slot in hidden_slots: continue
+                if str(slot).lower() in hidden_slots: continue
                 item = player.clothes.get(slot)
                 if item and item.image:
                     if getattr(item, 'item_type', '') in ('container', 'container_disposable'): continue

@@ -350,6 +350,8 @@ def _render_paper_doll(class_id, clothes_names, class_colors=None, size=(48, 48)
             if tmpl and 'properties' in tmpl and 'hide_cloth' in tmpl['properties']:
                 hidden_slots.update(tmpl['properties']['hide_cloth'])
 
+        hidden_slots.discard('hair')
+
         def _layer_rank(it):
             slot = getattr(it, 'slot', '')
             return layer_order.index(slot) if slot in layer_order else 99
