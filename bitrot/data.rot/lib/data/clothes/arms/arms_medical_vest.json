@@ -27,7 +27,8 @@
                 "min": 1,
                 "max": 100
             },
-            "sprite": "arms/arms_medical_vest.png"
+            "sprite": "arms/arms_medical_vest.png",
+            "face": "arms/face_arms_medical_vest.png"
         },
         "loot": [
             {

@@ -9,7 +9,8 @@
         ],
         "properties": {
             "defence": 0,
-            "sprite": "head/head_cowboy_hat.png"
+            "sprite": "head/head_cowboy_hat.png",
+            "face": "face_head_cowboy_hat.png"
         },
         "spawn": {
             "chance": 1

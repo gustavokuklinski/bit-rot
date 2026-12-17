@@ -14,7 +14,7 @@ SPRITE_CACHE = {}
 
 class Item:
     """Base class for all in-game items."""
-    def __init__(self, name, item_type, durability=None, load=None, capacity=None, color=WHITE, ammo_type=None, pellets=1, spread_angle=0, sprite_file=None, min_damage=None, max_damage=None, min_restore=None, max_restore=None, slot=None, defence=None, speed=None, state=None, min_light=None, max_light=None, fuel_type=None, text=None, attribute_modifiers=None, min_reduce=None, max_reduce=None, sounds=None, status_effect=None, effects=None, repair_list=None, knockback=None, machine_gun=False, firing_second=0.0, allow_sleep=False, set_respawn=False, key_id=None, firing_distance=None, disposable=False, liquid=False, allow_liquid=False, require=None, allow_belt=False, tip=None, consume_time=1.0, max_liquid=None, map_value=None, barricade_health=0, remove_items=None, remove_time=1.5, place_items=None, place_time=1.5, ammo_drop_capsule=None, allow_type=None, disallow_type=None, allow_use=False, hotbar=False, can_write=False, text_length=0, is_written=False, map_location=None, tile_char=None, is_maptile=False, destroy_tile=False, pickup_maptile=False, **kwargs):
+    def __init__(self, name, item_type, durability=None, load=None, capacity=None, color=WHITE, ammo_type=None, pellets=1, spread_angle=0, sprite_file=None, face_file=None, min_damage=None, max_damage=None, min_restore=None, max_restore=None, slot=None, defence=None, speed=None, state=None, min_light=None, max_light=None, fuel_type=None, text=None, attribute_modifiers=None, min_reduce=None, max_reduce=None, sounds=None, status_effect=None, effects=None, repair_list=None, knockback=None, machine_gun=False, firing_second=0.0, allow_sleep=False, set_respawn=False, key_id=None, firing_distance=None, disposable=False, liquid=False, allow_liquid=False, require=None, allow_belt=False, tip=None, consume_time=1.0, max_liquid=None, map_value=None, barricade_health=0, remove_items=None, remove_time=1.5, place_items=None, place_time=1.5, ammo_drop_capsule=None, allow_type=None, disallow_type=None, allow_use=False, hotbar=False, can_write=False, text_length=0, is_written=False, map_location=None, tile_char=None, is_maptile=False, destroy_tile=False, pickup_maptile=False, **kwargs):
         self.name = name
         self.item_type = item_type
         self.destroy_tile = bool(destroy_tile)
@@ -29,6 +29,8 @@ class Item:
         self.spread_angle = spread_angle
         self.image = self.load_sprite(sprite_file)
         self.base_image = self.image
+        self.face_image = self.load_sprite(face_file, scale_to_tile=False) if face_file else None
+        self.base_face_image = self.face_image
         self.rect = pygame.Rect(0, 0, TILE_SIZE, TILE_SIZE)
         
         self.x = 0
@@ -171,6 +173,14 @@ class Item:
                 self.image = get_tinted_sprite(base, self.name, self.color)
             else:
                 self.image = base
+
+        base_face = getattr(self, 'base_face_image', None) or getattr(self, 'face_image', None)
+        if base_face:
+            if self.color != WHITE:
+                from core.entities.item.item_factory import get_tinted_sprite
+                self.face_image = get_tinted_sprite(base_face, f"{self.name}__face", self.color)
+            else:
+                self.face_image = base_face
 
     def update_dynamic_text(self, player):
         """Replaces placeholders in the item's text dynamically."""
@@ -536,12 +546,13 @@ class Item:
             parts.append(f"Load:{self.load:.0f}")
         return "(" + ", ".join(parts) + ")"
 
-    def load_sprite(self, sprite_file):
+    def load_sprite(self, sprite_file, scale_to_tile=True):
         if not sprite_file:
             return None
         
-        if sprite_file in SPRITE_CACHE:
-            return SPRITE_CACHE[sprite_file]
+        cache_key = sprite_file if scale_to_tile else ('raw', sprite_file)
+        if cache_key in SPRITE_CACHE:
+            return SPRITE_CACHE[cache_key]
 
         try:
             if sprite_file.startswith("./data.rot/") or os.path.isabs(sprite_file):
@@ -564,9 +575,10 @@ class Item:
                     path = next((c for c in candidates if os.path.exists(c)), primary_path)
             
             image = pygame.image.load(path).convert_alpha()
-            image = pygame.transform.scale(image, (TILE_SIZE, TILE_SIZE))
+            if scale_to_tile:
+                image = pygame.transform.scale(image, (TILE_SIZE, TILE_SIZE))
             
-            SPRITE_CACHE[sprite_file] = image
+            SPRITE_CACHE[cache_key] = image
             return image
         except Exception as e:
             print(f"Warning: Could not load sprite '{sprite_file}': {e}")

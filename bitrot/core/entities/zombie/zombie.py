@@ -56,7 +56,7 @@ class Zombie(ZombieData, ZombieGraphics, ZombieAI, ZombieCombat, pygame.sprite.S
         
         if self.sprites_data:
             for sprite_id, sprite_file in self.sprites_data.items():
-                img = self.load_sprite(sprite_file)
+                img = self.load_sprite(sprite_file, scale_to_tile=(sprite_id != 'face'))
                 if img:
                     self.images[sprite_id] = img
         else:
@@ -261,9 +261,7 @@ class Zombie(ZombieData, ZombieGraphics, ZombieAI, ZombieCombat, pygame.sprite.S
 
                 # Only apply random tint to fallback/randomized clothing
                 if not is_explicitly_defined:
-                    item.color = random.choice(CLOTHING_COLORS)
-                    if item.image:
-                        item.image = get_tinted_sprite(item.image, item.name, item.color)
+                    item.apply_color(random.choice(CLOTHING_COLORS))
                 
                 actual_slot = getattr(item, 'slot', slot_name)
                 

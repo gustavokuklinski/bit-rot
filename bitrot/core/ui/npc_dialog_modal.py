@@ -1,10 +1,110 @@
 # core/ui/npc_dialog_modal.py
 
+import os
 import pygame
 from core.data.config import *
 from core.ui.modals import BaseModal, draw_scrollbar
 from core.data.localization import tr
+from core.entities.item.item_data import ITEM_TEMPLATES
+from core.entities.item.item_factory import get_tinted_sprite
+from core.systems.mod_manager import mod_manager
 from core.ui.tabs import Tabs
+
+def _resolve_npc_face(npc):
+    """Returns the NPC's face surface from images, sprites_data, or matching *_face.png on disk."""
+    if hasattr(npc, 'images') and npc.images.get('face'):
+        return npc.images['face']
+    if getattr(npc, '_face_lookup_done', False):
+        return None
+    npc._face_lookup_done = True
+
+    sprites_data = getattr(npc, 'sprites_data', None) or {}
+    candidates = []
+
+    face_entry = sprites_data.get('face')
+    if isinstance(face_entry, dict):
+        face_entry = face_entry.get('file')
+    if face_entry:
+        candidates.append(str(face_entry))
+
+    center_entry = sprites_data.get('center')
+    if isinstance(center_entry, dict):
+        center_entry = center_entry.get('file')
+    if center_entry and not face_entry:
+        stem, ext = os.path.splitext(str(center_entry))
+        if ext:
+            candidates.append(f"{stem}_face{ext}")
+
+    if not candidates:
+        candidates.extend([
+            "friendly/npc_face.png" if getattr(npc, 'is_friendly', False) else "hostile/npc_face.png",
+            "npc_face.png",
+            "player_face.png"
+        ])
+
+    for cand in candidates:
+        clean = str(cand).replace("./data.rot/lib/sprites/", "").replace("\\", "/").lstrip("/")
+        base_name = os.path.basename(clean)
+        paths = [
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "npc", clean)),
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, clean)),
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "npc", "friendly", base_name)),
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "npc", "hostile", base_name)),
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "npc", base_name)),
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "player", clean)),
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "player", base_name)),
+        ]
+        for path in paths:
+            if os.path.exists(path):
+                try:
+                    surf = pygame.image.load(path).convert_alpha()
+                    if not hasattr(npc, 'images') or npc.images is None:
+                        npc.images = {}
+                    npc.images['face'] = surf
+                    return surf
+                except Exception as e:
+                    print(f"Error loading NPC face sprite at {path}: {e}")
+    return None
+
+def _resolve_cloth_face(item):
+    """Returns item.face_image if defined (loading & tinting from template if needed)."""
+    if not item:
+        return None
+    face_img = getattr(item, 'face_image', None)
+    if face_img is not None:
+        return face_img
+    if getattr(item, '_face_lookup_done', False):
+        return None
+    item._face_lookup_done = True
+
+    tmpl = ITEM_TEMPLATES.get(item.name)
+    if not tmpl:
+        return None
+    face_node = tmpl.get('properties', {}).get('face')
+    face_file = face_node.get('file') if isinstance(face_node, dict) else face_node
+    if not face_file:
+        return None
+
+    clean_file = str(face_file).replace("../", "").replace("\\", "/").lstrip("/")
+    candidates = [
+        mod_manager.get_override_path(os.path.join(SPRITE_PATH, "clothes", clean_file)),
+        mod_manager.get_override_path(os.path.join(SPRITE_PATH, clean_file)),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                raw_face = pygame.image.load(path).convert_alpha()
+                item.base_face_image = raw_face
+                col = tuple(getattr(item, 'color', WHITE))[:3]
+                if col != WHITE:
+                    item.face_image = get_tinted_sprite(raw_face, f"{item.name}__face", col)
+                else:
+                    item.face_image = raw_face
+                return item.face_image
+            except Exception as e:
+                print(f"Error loading cloth face sprite at {path}: {e}")
+    return None
+
 from core.ui.npc_special_dialogs_tab import draw_special_dialogs_tab
 from core.ui.npc_trade_tab import draw_trade_tab
 
@@ -92,18 +192,50 @@ def draw_npc_dialog_modal(surface, modal, game):
     npc = modal['npc']
     
     scale_factor = 10
-    if hasattr(npc, 'image') and npc.image:
-        portrait_size = (npc.image.get_width() * scale_factor, npc.image.get_height() * scale_factor)
-        portrait_surf = pygame.Surface(npc.image.get_size(), pygame.SRCALPHA)
-        portrait_surf.blit(npc.image, (0, 0))
-        
+    npc_face_base = _resolve_npc_face(npc)
+    if npc_face_base or (hasattr(npc, 'image') and npc.image):
+        if npc_face_base:
+            portrait_size = (TILE_SIZE * scale_factor, TILE_SIZE * scale_factor)
+            scaled_portrait = pygame.Surface(portrait_size, pygame.SRCALPHA)
+            scaled_portrait.blit(pygame.transform.scale(npc_face_base, portrait_size), (0, 0))
+        else:
+            portrait_size = (npc.image.get_width() * scale_factor, npc.image.get_height() * scale_factor)
+            portrait_surf = pygame.Surface(npc.image.get_size(), pygame.SRCALPHA)
+            portrait_surf.blit(npc.image, (0, 0))
+
         if hasattr(npc, 'clothes') and npc.clothes:
-            clothes_iter = npc.clothes.values() if isinstance(npc.clothes, dict) else npc.clothes
-            for item in clothes_iter:
-                if item and hasattr(item, 'image') and item.image:
-                    portrait_surf.blit(item.image, (0, 0))
-        
-        scaled_portrait = pygame.transform.scale(portrait_surf, portrait_size)
+            slot_order = ['hair', 'head', 'legs', 'feet', 'body', 'util', 'arms', 'hands', 'facial', 'util2', 'util3']
+            ordered_items = []
+            if isinstance(npc.clothes, dict):
+                hidden_slots = set()
+                for item in npc.clothes.values():
+                    if item:
+                        tmpl = ITEM_TEMPLATES.get(item.name) or ITEM_TEMPLATES.get(tr('item', item.name))
+                        if tmpl and 'properties' in tmpl and 'hide_cloth' in tmpl['properties']:
+                            hidden_slots.update(tmpl['properties']['hide_cloth'])
+                for s_name in slot_order:
+                    if s_name not in hidden_slots and npc.clothes.get(s_name):
+                        ordered_items.append(npc.clothes[s_name])
+                for s_name, item in npc.clothes.items():
+                    if s_name not in slot_order and s_name not in hidden_slots and item:
+                        ordered_items.append(item)
+            else:
+                ordered_items = [it for it in npc.clothes if it]
+
+            for item in ordered_items:
+                if getattr(item, 'item_type', '') in ('container', 'container_disposable'):
+                    continue
+                if npc_face_base:
+                    face_img = _resolve_cloth_face(item)
+                    if face_img:
+                        scaled_face = face_img if face_img.get_size() == portrait_size else pygame.transform.scale(face_img, portrait_size)
+                        scaled_portrait.blit(scaled_face, (0, 0))
+                else:
+                    if hasattr(item, 'image') and item.image:
+                        portrait_surf.blit(item.image, (0, 0))
+
+        if not npc_face_base:
+            scaled_portrait = pygame.transform.scale(portrait_surf, portrait_size)
         portrait_x = x + (COL_1_WIDTH - portrait_size[0])  
         portrait_y = y + 50
         surface.blit(scaled_portrait, (portrait_x, portrait_y))

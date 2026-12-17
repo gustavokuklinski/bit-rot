@@ -7,7 +7,7 @@ from core.entities.item.item_data import ITEM_TEMPLATES
 from core.systems.mod_manager import mod_manager
 
 class ZombieGraphics:
-    def load_sprite(self, sprite_file):
+    def load_sprite(self, sprite_file, scale_to_tile=True):
         """Robustly loads a sprite, checking multiple paths."""
         
         if not sprite_file: return None
@@ -23,7 +23,7 @@ class ZombieGraphics:
             if os.path.exists(path):
                 try:
                     img = pygame.image.load(path).convert_alpha()
-                    return pygame.transform.scale(img, (TILE_SIZE, TILE_SIZE))
+                    return pygame.transform.scale(img, (TILE_SIZE, TILE_SIZE)) if scale_to_tile else img
                 except Exception as e:
                     print(f"Error loading sprite at {path}: {e}")
 

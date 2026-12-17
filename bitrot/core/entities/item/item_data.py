@@ -513,6 +513,12 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
                         if spr_val:
                             template['properties']['sprite'] = {'file': str(spr_val)}
 
+                    face_node = props_raw.get('face') if 'face' in props_raw else c_info.get('face')
+                    if face_node is not None:
+                        face_val = face_node.get('file') if isinstance(face_node, dict) else face_node
+                        if face_val:
+                            template['properties']['face'] = {'file': str(face_val)}
+
                     spawn_node = c_info.get('spawn')
                     if spawn_node is not None:
                         if isinstance(spawn_node, dict):

@@ -6,7 +6,8 @@
         "builder": true,
         "properties": {
             "defence": 0,
-            "sprite": "facial/facial_chop.png"
+            "sprite": "facial/facial_chop.png",
+            "face": "facial/face_facial_chop.png"
         },
         "spawn": {
             "chance": 1

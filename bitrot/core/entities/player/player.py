@@ -164,6 +164,9 @@ class Player(PlayerStats, PlayerMovement, PlayerGraphics,
             self.images['left'] = old_sprite
             self.images['right'] = old_sprite
 
+        if visuals_data.get('face'):
+            self.images['face'] = self._load_sprite(visuals_data.get('face'), scale_to_tile=False)
+
         self.image = self.images.get('center')
         if not self.image:
             self.image = self._load_sprite('player.png')

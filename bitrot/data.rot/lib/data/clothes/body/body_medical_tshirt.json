@@ -10,7 +10,8 @@
                 "min": 1,
                 "max": 100
             },
-            "sprite": "body/body_medical_tshirt.png"
+            "sprite": "body/body_medical_tshirt.png",
+            "face": "body/face_body_medical_tshirt.png"
         },
         "spawn": {
             "chance": 1

@@ -110,10 +110,16 @@ class NPCData:
                             sprites = {}
                             visuals = n_info.get('visuals', {})
                             if isinstance(visuals, dict):
-                                sprites = dict(visuals)
+                                for k_vis, v_vis in visuals.items():
+                                    if isinstance(v_vis, dict):
+                                        v_vis = v_vis.get('file')
+                                    if v_vis:
+                                        sprites[k_vis] = v_vis
                             if 'center' not in sprites and 'sprite' in n_info:
                                 sprite_file = n_info['sprite']
-                                sprites = {'center': sprite_file, 'left': sprite_file, 'right': sprite_file}
+                                sprites.setdefault('center', sprite_file)
+                                sprites.setdefault('left', sprite_file)
+                                sprites.setdefault('right', sprite_file)
 
                             # Parse Clothes
                             predefined_clothes = {}

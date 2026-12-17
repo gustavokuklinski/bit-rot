@@ -469,6 +469,10 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
     
     sprite_file = get_prop_val(props, 'sprite', 'file', None)
 
+    face_file = get_prop_val(props, 'face', 'file', None)
+    if not face_file and isinstance(props.get('face'), str):
+        face_file = props.get('face')
+
     min_damage = int(get_prop_val(props, 'damage', 'min', 0)) if 'damage' in props else None
     max_damage = int(get_prop_val(props, 'damage', 'max', 0)) if 'damage' in props else None
 
@@ -566,7 +570,7 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
     new_item = cls(
         actual_name, template['type'], durability=durability, load=load, 
         capacity=capacity, color=color, ammo_type=ammo_type, pellets=pellets, 
-        spread_angle=spread_angle, sprite_file=sprite_file, min_damage=min_damage, 
+        spread_angle=spread_angle, sprite_file=sprite_file, face_file=face_file, min_damage=min_damage, 
         max_damage=max_damage, min_restore=min_restore, max_restore=max_restore, 
         slot=slot, defence=defence, speed=speed, state=state, min_light=min_light, 
         max_light=max_light, fuel_type=fuel_type, text=text, min_reduce=min_reduce, 

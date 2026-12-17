@@ -9,7 +9,8 @@
         ],
         "properties": {
             "defence": 0,
-            "sprite": "head/head_medical_mask.png"
+            "sprite": "head/head_medical_mask.png",
+            "face": "head/face_head_medical_mask.png"
         },
         "spawn": {
             "chance": 1

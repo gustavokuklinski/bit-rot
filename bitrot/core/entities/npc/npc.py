@@ -304,9 +304,7 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
                 is_explicitly_defined = (slot_name in predefined_clothes and predefined_clothes.get(slot_name) == cloth_name)
 
                 if not is_explicitly_defined and cloth_name in ("Tshirt", "Pants", "Jacket", "Sneakers"):
-                    item.color = random.choice(CLOTHING_COLORS)
-                    if item.image:
-                        item.image = get_tinted_sprite(item.image, item.name, item.color)
+                    item.apply_color(random.choice(CLOTHING_COLORS))
                 
                 actual_slot = getattr(item, 'slot', slot_name)
                 

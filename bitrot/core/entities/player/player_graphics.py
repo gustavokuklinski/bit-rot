@@ -7,12 +7,14 @@ from core.entities.item.item_data import ITEM_TEMPLATES
 from core.data.localization import tr
 
 class PlayerGraphics:
-    def _load_sprite(self, sprite_path):
+    def _load_sprite(self, sprite_path, scale_to_tile=True):
         if not sprite_path: return None
         try:
-            path = SPRITE_PATH + "player/" + sprite_path
+            from core.systems.mod_manager import mod_manager
+            path = mod_manager.get_override_path(SPRITE_PATH + "player/" + sprite_path)
             image = pygame.image.load(path).convert_alpha()
-            image = pygame.transform.scale(image, (TILE_SIZE, TILE_SIZE))
+            if scale_to_tile:
+                image = pygame.transform.scale(image, (TILE_SIZE, TILE_SIZE))
             return image
         except pygame.error as e:
             print(f"Warning: Could not load player sprite '{sprite_path}': {e}")

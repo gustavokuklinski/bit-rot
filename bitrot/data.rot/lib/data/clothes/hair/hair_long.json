@@ -6,7 +6,8 @@
         "builder": true,
         "properties": {
             "defence": 0,
-            "sprite": "hair/hair_long.png"
+            "sprite": "hair/hair_long.png",
+            "face": "hair/face_hair_long.png"
         },
         "spawn": {
             "chance": 1

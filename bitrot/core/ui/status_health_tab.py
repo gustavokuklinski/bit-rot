@@ -47,29 +47,41 @@ def draw_health_tab(surface, player, modal, assets, game=None):
     active_tooltip_item = None
 
     # --- 1. PLAYER IMAGE ---
-    if player.image:
-        char_surface = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
-        char_surface.blit(player.image, (0, 0))
-        
+    face_base = player.images.get('face') if hasattr(player, 'images') else None
+    if face_base or player.image:
+        scale_factor = 6 
+        new_w = TILE_SIZE * scale_factor
+        new_h = TILE_SIZE * scale_factor
+
         hidden_slots = set()
         for slot in player.clothes_slots:
             item = player.clothes.get(slot)
             if item:
-                template = ITEM_TEMPLATES.get(tr('item', item.name))
+                template = ITEM_TEMPLATES.get(item.name) or ITEM_TEMPLATES.get(tr('item', item.name))
                 if template and 'properties' in template and 'hide_cloth' in template['properties']:
                     hidden_slots.update(template['properties']['hide_cloth'])
-        
-        for slot in player.clothes_slots:
-            if slot in hidden_slots: continue
-            item = player.clothes.get(slot)
-            if item and item.image:
-                if getattr(item, 'item_type', '') in ('container', 'container_disposable'): continue
-                char_surface.blit(item.image, (0, 0))
-        
-        scale_factor = 6 
-        new_w = TILE_SIZE * scale_factor
-        new_h = TILE_SIZE * scale_factor
-        big_sprite = pygame.transform.scale(char_surface, (new_w, new_h))
+
+        if face_base:
+            big_sprite = pygame.Surface((new_w, new_h), pygame.SRCALPHA)
+            big_sprite.blit(pygame.transform.scale(face_base, (new_w, new_h)), (0, 0))
+            for slot in player.clothes_slots:
+                if slot in hidden_slots: continue
+                item = player.clothes.get(slot)
+                face_img = getattr(item, 'face_image', None) if item else None
+                if item and face_img:
+                    if getattr(item, 'item_type', '') in ('container', 'container_disposable'): continue
+                    scaled_face = face_img if face_img.get_size() == (new_w, new_h) else pygame.transform.scale(face_img, (new_w, new_h))
+                    big_sprite.blit(scaled_face, (0, 0))
+        else:
+            char_surface = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
+            char_surface.blit(player.image, (0, 0))
+            for slot in player.clothes_slots:
+                if slot in hidden_slots: continue
+                item = player.clothes.get(slot)
+                if item and item.image:
+                    if getattr(item, 'item_type', '') in ('container', 'container_disposable'): continue
+                    char_surface.blit(item.image, (0, 0))
+            big_sprite = pygame.transform.scale(char_surface, (new_w, new_h))
         
         sprite_x = start_x + (content_width - new_w) // 2
         surface.blit(big_sprite, (sprite_x, current_y))

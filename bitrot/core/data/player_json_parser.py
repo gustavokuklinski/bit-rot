@@ -76,6 +76,9 @@ def parse_player_data(filepath=None):
     data['visuals']['left'] = visuals.get('left', 'player_left.png')
     data['visuals']['right'] = visuals.get('right', 'player_right.png')
 
+    if visuals.get('face'):
+        data['visuals']['face'] = visuals['face']
+
     trait_names = list(p_node.get('traits', []))
 
     return data, trait_names

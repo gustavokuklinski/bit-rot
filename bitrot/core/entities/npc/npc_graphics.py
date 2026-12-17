@@ -6,16 +6,17 @@ from core.data.config import SPRITE_PATH, TILE_SIZE, PURE_RED, PURE_GREEN
 class NPCGraphics:
     _base_cache = {} 
 
-    def load_sprite(self, sprite_file):
+    def load_sprite(self, sprite_file, scale_to_tile=True):
         if not sprite_file: return None
+        from core.systems.mod_manager import mod_manager
         candidates = [
-            os.path.join(SPRITE_PATH, "npc", sprite_file)
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "npc", sprite_file))
         ]
         for path in candidates:
             if os.path.exists(path):
                 try:
                     img = pygame.image.load(path).convert_alpha()
-                    return pygame.transform.scale(img, (TILE_SIZE, TILE_SIZE))
+                    return pygame.transform.scale(img, (TILE_SIZE, TILE_SIZE)) if scale_to_tile else img
                 except Exception as e:
                     print(f"Error loading NPC sprite at {path}: {e}")
         return None

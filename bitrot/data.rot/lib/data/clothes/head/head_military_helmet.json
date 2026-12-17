@@ -13,7 +13,8 @@
                 "min": 1,
                 "max": 100
             },
-            "sprite": "head/head_military_helmet.png"
+            "sprite": "head/head_military_helmet.png",
+            "face": "head/face_head_military_helmet.png"
         },
         "spawn": {
             "chance": 1

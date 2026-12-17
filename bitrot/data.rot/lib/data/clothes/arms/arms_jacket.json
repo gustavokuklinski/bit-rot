@@ -27,7 +27,8 @@
                 "min": 1,
                 "max": 100
             },
-            "sprite": "arms/arms_jacket.png"
+            "sprite": "arms/arms_jacket.png",
+            "face": "arms/face_arms_jacket.png"
         },
         "spawn": {
             "chance": 1

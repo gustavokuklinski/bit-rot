@@ -914,7 +914,14 @@ def handle_player_events(game, state, event, mouse_pos, clickable_rects):
                 final_player_data['name'] = state.get('player_name', "Player")
                 final_player_data['sex'] = state['base_data'].get('sex', 'Male')
                 final_player_data['traits'] = state['chosen_traits']
-                final_player_data['visuals'] = {'center': 'player.png', 'left': 'player_left.png', 'right': 'player_right.png'}
+                base_vis = state.get('base_data', {}).get('visuals', {})
+                final_player_data['visuals'] = {
+                    'center': base_vis.get('center', 'player.png'),
+                    'left': base_vis.get('left', 'player_left.png'),
+                    'right': base_vis.get('right', 'player_right.png')
+                }
+                if base_vis.get('face'):
+                    final_player_data['visuals']['face'] = base_vis['face']
                 final_player_data['sounds'] = { 'steps': 'steps.ogg' }
                 
                 if 'stats' not in final_player_data:

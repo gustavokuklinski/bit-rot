@@ -27,7 +27,8 @@
       "visuals": {
         "center": "friendly/npc.png",
         "left": "friendly/npc_left.png",
-        "right": "friendly/npc_right.png"
+        "right": "friendly/npc_right.png",
+        "face": "friendly/npc_face.png"
       },
       "loot": [
         { "item": "Kukaroach (Bit Rot publisher)", "chance": 0.1 },

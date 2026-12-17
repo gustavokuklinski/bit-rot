@@ -480,7 +480,14 @@ def _start_with_class(game, state, class_def):
     final_player_data['attributes'] = final_attrs
 
     # Visuals and Audio
-    final_player_data['visuals'] = {'center': 'player.png', 'left': 'player_left.png', 'right': 'player_right.png'}
+    base_vis = state.get('base_data', {}).get('visuals', {})
+    final_player_data['visuals'] = {
+        'center': base_vis.get('center', 'player.png'),
+        'left': base_vis.get('left', 'player_left.png'),
+        'right': base_vis.get('right', 'player_right.png')
+    }
+    if base_vis.get('face'):
+        final_player_data['visuals']['face'] = base_vis['face']
     final_player_data['sounds'] = {'steps': 'steps.ogg'}
 
     # Save and launch environment
