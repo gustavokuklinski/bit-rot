@@ -203,6 +203,7 @@ def handle_input(game):
     if game.game_state == 'PLAYING':
         handle_movement(game)
 
+    game._tab_wheel_handled = False
     for event in game.get_events():
         if getattr(game, 'joystick_handler', None):
             game.joystick_handler.process_event(event)
@@ -231,7 +232,24 @@ def handle_input(game):
                     game.zoom_level = max(core.data.config.FAR_ZOOM, min(game.zoom_level, core.data.config.NEAR_ZOOM))
             else:
                 modal = topmost_modal
-                if modal.get('type') == 'messages':
+                tab_bar_rect = modal.get('tab_bar_rect')
+                tabs_data = modal.get('tabs_data', [])
+                if (
+                    tab_bar_rect
+                    and tab_bar_rect.collidepoint(mouse_pos)
+                    and len(tabs_data) > 5
+                    and modal.get('rect')
+                    and modal['rect'].width < 512
+                ):
+                    max_s = len(tabs_data) - 5
+                    cur_s = int(modal.get('tab_scroll_offset', 0))
+                    new_s = max(0, min(cur_s - event.y, max_s))
+                    if new_s != cur_s:
+                        modal['tab_scroll_offset'] = new_s
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_hover()
+                    game._tab_wheel_handled = True
+                elif modal.get('type') == 'messages':
                     # Scroll open debug dropdown list
                     open_dd = modal.get('debug_open_dropdown')
                     dd_pop = modal.get('debug_dd_popup_rect')

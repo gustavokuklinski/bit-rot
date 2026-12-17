@@ -124,6 +124,7 @@ def run_paused(game):
     mouse_pos = game._get_scaled_mouse_pos()
     events = game.get_events()
 
+    game._tab_wheel_handled = False
     for event in events:
         if getattr(game, 'joystick_handler', None):
             game.joystick_handler.process_event(event)
@@ -142,6 +143,27 @@ def run_paused(game):
                     toggle_pause(game)
                     return
             
+        elif event.type == pygame.MOUSEWHEEL:
+            for modal in reversed(game.modals):
+                if modal.get('rect') and modal['rect'].collidepoint(mouse_pos):
+                    tab_bar_rect = modal.get('tab_bar_rect')
+                    tabs_data = modal.get('tabs_data', [])
+                    if (
+                        tab_bar_rect
+                        and tab_bar_rect.collidepoint(mouse_pos)
+                        and len(tabs_data) > 5
+                        and modal['rect'].width < 512
+                    ):
+                        max_s = len(tabs_data) - 5
+                        cur_s = int(modal.get('tab_scroll_offset', 0))
+                        new_s = max(0, min(cur_s - event.y, max_s))
+                        if new_s != cur_s:
+                            modal['tab_scroll_offset'] = new_s
+                            if hasattr(game, 'sound_manager'):
+                                game.sound_manager.play_ui_hover()
+                        game._tab_wheel_handled = True
+                    break
+
         elif event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:
                 if btn_continue.collidepoint(mouse_pos):

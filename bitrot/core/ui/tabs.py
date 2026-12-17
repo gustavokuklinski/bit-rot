@@ -48,25 +48,71 @@ class Tabs:
 
         if not self.tabs_data: # Handle case with no tabs
              self.modal['tab_rects'] = [] # Store empty list
+             self.modal['tab_bar_rect'] = None
              return
 
-        # Calculate tab widths dynamically to ensure they fill the space
+        # Calculate tab widths dynamically; enable 5-tab carousel on narrow modals when > 5 tabs exist
         total_tabs = len(self.tabs_data)
-        current_x = self.base_modal.modal_x
         tab_height = 30 # Hardcoded tab height
-
+        tab_y = self.base_modal.modal_y + self.base_modal.header_h
+        self.modal['tab_bar_rect'] = pygame.Rect(self.base_modal.modal_x, tab_y, self.base_modal.modal_w, tab_height)
         current_active_label = self.modal.get('active_tab', 'NONE SET')
 
-        # 1. Calculate Rects First
-        for i, tab in enumerate(self.tabs_data):
-            # Calculate width for this specific tab
-            tab_width = self.base_modal.modal_w // total_tabs
-            if i < self.base_modal.modal_w % total_tabs:
-                tab_width += 1
+        max_visible = 5
+        use_carousel = (total_tabs > max_visible and self.base_modal.modal_w < 512)
 
-            tab_rect = pygame.Rect(current_x, self.base_modal.modal_y + self.base_modal.header_h, tab_width, tab_height)
-            self.tab_rects.append(tab_rect)
-            current_x += tab_width
+        if use_carousel:
+            max_scroll = total_tabs - max_visible
+            scroll_offset = max(0, min(int(self.modal.get('tab_scroll_offset', 0)), max_scroll))
+
+            if self.modal.get('_last_active_tab_for_scroll') != current_active_label:
+                active_idx = next((idx for idx, t in enumerate(self.tabs_data) if t.get('label') == current_active_label), None)
+                if active_idx is not None:
+                    if active_idx < scroll_offset:
+                        scroll_offset = active_idx
+                    elif active_idx >= scroll_offset + max_visible:
+                        scroll_offset = active_idx - max_visible + 1
+                self.modal['_last_active_tab_for_scroll'] = current_active_label
+
+            scroll_offset = max(0, min(scroll_offset, max_scroll))
+            self.modal['tab_scroll_offset'] = scroll_offset
+
+            arrow_w = 18
+            prev_rect = pygame.Rect(self.base_modal.modal_x, tab_y, arrow_w, tab_height)
+            next_rect = pygame.Rect(self.base_modal.modal_x + self.base_modal.modal_w - arrow_w, tab_y, arrow_w, tab_height)
+            self.modal['tab_carousel_prev_rect'] = prev_rect
+            self.modal['tab_carousel_next_rect'] = next_rect
+
+            usable_w = self.base_modal.modal_w - (arrow_w * 2)
+            current_x = self.base_modal.modal_x + arrow_w
+            vis_start = scroll_offset
+            vis_end = scroll_offset + max_visible
+        else:
+            self.modal['tab_scroll_offset'] = 0
+            self.modal['tab_carousel_prev_rect'] = None
+            self.modal['tab_carousel_next_rect'] = None
+            self.modal['_last_active_tab_for_scroll'] = current_active_label
+            prev_rect = None
+            next_rect = None
+            usable_w = self.base_modal.modal_w
+            current_x = self.base_modal.modal_x
+            vis_start = 0
+            vis_end = total_tabs
+
+        visible_count = max(1, vis_end - vis_start)
+
+        # 1. Calculate Rects First (1-to-1 with tabs_data; hidden tabs get offscreen rects)
+        for i, tab in enumerate(self.tabs_data):
+            if vis_start <= i < vis_end:
+                vis_i = i - vis_start
+                tab_width = usable_w // visible_count
+                if vis_i < usable_w % visible_count:
+                    tab_width += 1
+                tab_rect = pygame.Rect(current_x, tab_y, tab_width, tab_height)
+                self.tab_rects.append(tab_rect)
+                current_x += tab_width
+            else:
+                self.tab_rects.append(pygame.Rect(-9999, -9999, 0, 0))
 
         # Check if cursor is over this modal and modal is topmost
         is_top_at_cursor = True
@@ -79,34 +125,56 @@ class Tabs:
                         is_top_at_cursor = (m is self.modal)
                         break
 
-        # 2. Draw Inactive Tabs
-        for i, tab in enumerate(self.tabs_data):
+        # 2. Draw Inactive Visible Tabs
+        for i in range(vis_start, vis_end):
+            tab = self.tabs_data[i]
             if tab['label'] != current_active_label:
                 rect = self.tab_rects[i]
                 is_hovered = bool(game and mouse_pos and is_top_at_cursor and rect.collidepoint(mouse_pos))
                 is_drag_target = bool(game and game.dragged_item and mouse_pos and rect.collidepoint(mouse_pos))
                 self._draw_single_tab(tab, rect, is_active=False, is_hovered=is_hovered, is_drag_target=is_drag_target)
 
-        # 3. Draw Active Tab (Last, so it stays on top)
-        for i, tab in enumerate(self.tabs_data):
+        # 3. Draw Active Tab (Last, so it stays on top if visible)
+        for i in range(vis_start, vis_end):
+            tab = self.tabs_data[i]
             if tab['label'] == current_active_label:
                 rect = self.tab_rects[i]
                 is_hovered = bool(game and mouse_pos and is_top_at_cursor and rect.collidepoint(mouse_pos))
                 is_drag_target = bool(game and game.dragged_item and mouse_pos and rect.collidepoint(mouse_pos))
                 self._draw_single_tab(tab, rect, is_active=True, is_hovered=is_hovered, is_drag_target=is_drag_target)
 
+        # 3.5 Draw Carousel '<' and '>' Buttons when > 5 tabs
+        if use_carousel:
+            can_prev = scroll_offset > 0
+            can_next = scroll_offset < (total_tabs - max_visible)
+            for arrow_rect, glyph, enabled in ((prev_rect, "<", can_prev), (next_rect, ">", can_next)):
+                is_ahov = bool(enabled and mouse_pos and is_top_at_cursor and arrow_rect.collidepoint(mouse_pos))
+                bg_col = GRAY_48 if is_ahov else (DARK_GRAY if enabled else GRAY_25)
+                bd_col = LIGHT_GRAY if is_ahov else (WHITE if enabled else GRAY_60)
+                tx_col = YELLOW if is_ahov else (WHITE if enabled else GRAY_80)
+                pygame.draw.rect(self.surface, bg_col, arrow_rect)
+                pygame.draw.rect(self.surface, bd_col, arrow_rect, 1)
+                a_surf = font_12.render(glyph, False, tx_col)
+                self.surface.blit(a_surf, a_surf.get_rect(center=arrow_rect.center))
+
         # Store calculated rects for click detection
         self.modal['tab_rects'] = self.tab_rects
         
-        # 4. Check for Tab Hovers, construct tooltip, and play hover sound
+        # 4. Check for Tab & Carousel Arrow Hovers, construct tooltip, and play hover sound
         hovered_tab_id = None
         if game and mouse_pos and is_top_at_cursor:
-            for i, tab in enumerate(self.tabs_data):
-                if self.tab_rects[i].collidepoint(mouse_pos):
-                    if self.modal.get('is_active', True):
-                        game.hovered_tab_tooltip = self._get_tab_tooltip(tab)
-                    hovered_tab_id = (i, tab.get('label'))
-                    break
+            if use_carousel and prev_rect and prev_rect.collidepoint(mouse_pos) and scroll_offset > 0:
+                hovered_tab_id = ('carousel_prev',)
+            elif use_carousel and next_rect and next_rect.collidepoint(mouse_pos) and scroll_offset < (total_tabs - max_visible):
+                hovered_tab_id = ('carousel_next',)
+            else:
+                for i in range(vis_start, vis_end):
+                    if self.tab_rects[i].collidepoint(mouse_pos):
+                        tab = self.tabs_data[i]
+                        if self.modal.get('is_active', True):
+                            game.hovered_tab_tooltip = self._get_tab_tooltip(tab)
+                        hovered_tab_id = (i, tab.get('label'))
+                        break
 
         if game:
             if hovered_tab_id is not None and hovered_tab_id != self.modal.get('_last_hovered_tab_id'):
@@ -193,6 +261,16 @@ class Tabs:
 
     # check_click is kept but might not be used directly by handle_mouse_down anymore
     def check_click(self, scaled_mouse_pos):
+        prev_rect = self.modal.get('tab_carousel_prev_rect')
+        next_rect = self.modal.get('tab_carousel_next_rect')
+        max_scroll = max(0, len(self.tabs_data) - 5)
+        if prev_rect and prev_rect.collidepoint(scaled_mouse_pos):
+            self.modal['tab_scroll_offset'] = max(0, int(self.modal.get('tab_scroll_offset', 0)) - 1)
+            return True
+        if next_rect and next_rect.collidepoint(scaled_mouse_pos):
+            self.modal['tab_scroll_offset'] = min(max_scroll, int(self.modal.get('tab_scroll_offset', 0)) + 1)
+            return True
+
         for i, tab_rect in enumerate(self.tab_rects):
             if tab_rect.collidepoint(scaled_mouse_pos):
                 if i < len(self.tabs_data): # Ensure index is valid

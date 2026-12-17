@@ -1055,6 +1055,27 @@ def handle_mouse_down(game, event, mouse_pos):
                     return
             
             if topmost_modal.get('type') in ['nearby', 'status', 'inventory', 'mobile', 'messages', 'vehicle', 'gear'] and 'tab_rects' in topmost_modal:
+                prev_rect = topmost_modal.get('tab_carousel_prev_rect')
+                next_rect = topmost_modal.get('tab_carousel_next_rect')
+                tabs_data_list = topmost_modal.get('tabs_data', [])
+                if prev_rect and prev_rect.collidepoint(mouse_pos):
+                    topmost_modal['is_scrolling_content'] = False
+                    cur_off = int(topmost_modal.get('tab_scroll_offset', 0))
+                    if cur_off > 0:
+                        topmost_modal['tab_scroll_offset'] = cur_off - 1
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_click()
+                    return
+                if next_rect and next_rect.collidepoint(mouse_pos):
+                    topmost_modal['is_scrolling_content'] = False
+                    max_off = max(0, len(tabs_data_list) - 5)
+                    cur_off = int(topmost_modal.get('tab_scroll_offset', 0))
+                    if cur_off < max_off:
+                        topmost_modal['tab_scroll_offset'] = cur_off + 1
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_click()
+                    return
+
                 for i, tab_rect in enumerate(topmost_modal.get('tab_rects', [])):
                     if tab_rect.collidepoint(mouse_pos):
                         tabs_data = topmost_modal.get('tabs_data', [])
@@ -1504,6 +1525,29 @@ def handle_mouse_down(game, event, mouse_pos):
             if (modal.get('rect') and modal['rect'].collidepoint(mouse_pos)) or (dd_popup and dd_popup.collidepoint(mouse_pos)):
                 topmost_modal = modal
                 break
+
+        if topmost_modal:
+            tab_bar_rect = topmost_modal.get('tab_bar_rect')
+            tabs_data = topmost_modal.get('tabs_data', [])
+            if (
+                tab_bar_rect
+                and tab_bar_rect.collidepoint(mouse_pos)
+                and len(tabs_data) > 5
+                and topmost_modal.get('rect')
+                and topmost_modal['rect'].width < 512
+            ):
+                if getattr(game, '_tab_wheel_handled', False):
+                    game._tab_wheel_handled = False
+                    return
+                dy = -1 if event.button == 4 else 1
+                max_s = len(tabs_data) - 5
+                cur_s = int(topmost_modal.get('tab_scroll_offset', 0))
+                new_s = max(0, min(cur_s + dy, max_s))
+                if new_s != cur_s:
+                    topmost_modal['tab_scroll_offset'] = new_s
+                    if hasattr(game, 'sound_manager'):
+                        game.sound_manager.play_ui_hover()
+                return
 
         if topmost_modal and topmost_modal.get('type') == 'messages':
             open_dd = topmost_modal.get('debug_open_dropdown')
