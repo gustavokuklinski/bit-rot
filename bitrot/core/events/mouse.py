@@ -1285,6 +1285,10 @@ def handle_mouse_down(game, event, mouse_pos):
                                         display_message(game, f"{tr('msg', 'New Quest:')} {tr_q_name}")
 
                                 complete = opt.get('complete_flag')
+                                if not complete and opt.get('stage') == 'turn_in' and (
+                                    str(opt_node_id).startswith("Quest:") or str(opt_node_id).startswith("Unexpected:")
+                                ):
+                                    complete = opt_node_id
                                 if complete:
                                     if npc and hasattr(game.player, 'quest_assignments'):
                                         for k_q in (complete, opt_node_id):

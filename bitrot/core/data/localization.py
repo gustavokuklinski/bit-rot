@@ -152,6 +152,13 @@ def _parse_quest_node_to_dict(q_node):
             translations.setdefault('dialog', {})[short_id] = str(short_tr)
             translations.setdefault('ui', {})[short_id] = str(short_tr)
 
+    q_tip = q_node.get('tip')
+    q_tr_tip = q_node.get('translation_tip')
+    if q_tip and q_tr_tip:
+        translations.setdefault('dialog', {})[q_tip] = str(q_tr_tip)
+        translations.setdefault('quest', {})[q_tip] = str(q_tr_tip)
+        translations.setdefault('ui', {})[q_tip] = str(q_tr_tip)
+
     for opt in q_node.get('options', []) or []:
         if isinstance(opt, dict):
             if 'player_question' in opt or 'npc_answer' in opt:

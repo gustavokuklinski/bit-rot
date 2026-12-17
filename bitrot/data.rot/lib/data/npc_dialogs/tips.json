@@ -16,7 +16,7 @@
           "npc_answer": "Exxoil left keys in all their jeeps. Same ignition. Corporate cost-cutting. Try these\u2014they might work.",
           "priority": 10,
           "req_level": "[lucky:3]",
-          "gain_xp": "[lucky:25]",
+          "gain_xp": "[lucky:40]",
           "dialog_type": "once",
           "award_item": "[Car Key Jeep]"
         },
@@ -37,7 +37,7 @@
         },
         {
           "player_question": "Is there any way to communicate around?",
-          "npc_answer": "Use your mobile and check the radio! I think some people are still alive.",
+          "npc_answer": "Use your mobile and check the radio! I think some people are still alive. You can attach SD Cards to it",
           "priority": 10,
           "gain_xp": "[lucky:20]",
           "dialog_type": "once"
@@ -55,13 +55,29 @@
           "priority": 10,
           "award_item": "[Carpentary Builder]",
           "req_level": "[lucky:2]",
-          "gain_xp": "[lucky:30]",
+          "gain_xp": "[lucky:60]",
           "dialog_type": "once"
         },
         {
           "player_question": "Heard there're people around.",
           "npc_answer": "Yes, those who hide. I heard on radio they have a paralel economy, just walk with a charm and fuel.",
           "priority": 10,
+          "gain_xp": "[lucky:20]",
+          "dialog_type": "once"
+        },
+        {
+          "player_question": "How can I reach other survivors?",
+          "npc_answer": "Your Luck is portant while talking to them.",
+          "priority": 10,
+          "gain_xp": "[lucky:20]",
+          "dialog_type": "once"
+        }
+        ,
+        {
+          "player_question": "If i feel dizzy, what do I do?",
+          "npc_answer": "Well...You drink too much or are infected. Try to rest or find some Infections pills or Vaccines",
+          "priority": 10,
+          "gain_xp": "[lucky:20]",
           "dialog_type": "once"
         }
       ]

@@ -43,11 +43,24 @@ class NPCDialog:
             except Exception as e:
                 print(f"NPC Error: Could not load milestones.json: {e}")
 
+        def _normalize_item_spec(val):
+            if isinstance(val, (list, tuple)):
+                return f"[{', '.join(str(x).strip() for x in val if str(x).strip())}]"
+            return val
+
+        def _normalize_gain_xp(val):
+            if isinstance(val, (int, float)):
+                return f"[lucky:{int(val)}]"
+            if isinstance(val, dict):
+                return f"[{', '.join(f'{k}:{v}' for k, v in val.items())}]"
+            return val
+
         # Helper to process mapped options for dialogues and quests
-        def process_options(node_id, options_list):
+        def process_options(node_id, options_list, quest_lucky=None, quest_tip=None):
             if node_id not in NPCDialog.NPC_DIALOGS:
                 NPCDialog.NPC_DIALOGS[node_id] = []
-            
+            is_quest = str(node_id).startswith("Quest:")
+
             for opt in options_list:
                 question = opt.get('player_question')
                 answer = opt.get('npc_answer')
@@ -57,20 +70,27 @@ class NPCDialog:
                     except (ValueError, TypeError):
                         priority = 100
 
+                    stage = opt.get('stage')
+                    unlock_flag = opt.get('unlock_flag') or (node_id if (is_quest and stage == 'offer') else None)
+                    complete_flag = opt.get('complete_flag') or (node_id if (is_quest and stage == 'turn_in') else None)
+                    req_level = opt.get('req_level')
+                    if req_level is None and stage == 'offer' and quest_lucky is not None:
+                        req_level = quest_lucky
+
                     NPCDialog.NPC_DIALOGS[node_id].append({
-                        'q': question, 
+                        'q': question,
                         'a': answer,
                         'priority': priority,
-                        'stage': opt.get('stage'),
-                        'tip': opt.get('tip'),
-                        'unlock_flag': opt.get('unlock_flag'),
-                        'award_item': opt.get('award_item'),
-                        'rqst_item': opt.get('rqst_item'),
-                        'complete_flag': opt.get('complete_flag'),
-                        'req_item': opt.get('req_item'),
-                        'req_level': opt.get('req_level'),
-                        'gain_xp': opt.get('gain_xp'),
-                        'dialog_type': opt.get('dialog_type'),
+                        'stage': stage,
+                        'tip': opt.get('tip') or quest_tip,
+                        'unlock_flag': unlock_flag,
+                        'award_item': _normalize_item_spec(opt.get('award_item')),
+                        'rqst_item': _normalize_item_spec(opt.get('rqst_item') or opt.get('take_item')),
+                        'complete_flag': complete_flag,
+                        'req_item': _normalize_item_spec(opt.get('req_item')),
+                        'req_level': req_level,
+                        'gain_xp': _normalize_gain_xp(opt.get('gain_xp')),
+                        'dialog_type': opt.get('dialog_type') or ('once' if is_quest else None),
                         'node_id': node_id
                     })
 
@@ -92,9 +112,15 @@ class NPCDialog:
                                 if str(node_id).startswith("Quest:"):
                                     NPCDialog.QUEST_META[node_id] = {
                                         'saved': bool(quest_node.get('saved', False)),
-                                        'assign_npc': quest_node.get('assign_npc')
+                                        'assign_npc': quest_node.get('assign_npc'),
+                                        'lucky': quest_node.get('lucky', quest_node.get('req_level'))
                                     }
-                                process_options(node_id, options)
+                                process_options(
+                                    node_id,
+                                    options,
+                                    quest_lucky=quest_node.get('lucky', quest_node.get('req_level')),
+                                    quest_tip=quest_node.get('tip')
+                                )
             except Exception as e:
                 print(f"NPC Error: Could not load quests.json: {e}")
 
@@ -280,12 +306,28 @@ class NPCDialog:
                         continue
 
                 req = opt.get('req_level')
-                if req and "[lucky:" in req:
+                if req is not None:
                     try:
-                        req_val = int(req.split(':')[1].replace(']', ''))
-                        if player_lucky < req_val:
-                            continue
-                    except Exception: 
+                        if isinstance(req, (int, float)):
+                            if player_lucky < float(req):
+                                continue
+                        elif isinstance(req, dict):
+                            failed_req = False
+                            for attr_k, lvl_v in req.items():
+                                cur_lvl = player_lucky if attr_k == 'lucky' else self.game.player.progression.get_level(attr_k)
+                                if cur_lvl < float(lvl_v):
+                                    failed_req = True
+                                    break
+                            if failed_req:
+                                continue
+                        elif isinstance(req, str) and "[lucky:" in req:
+                            req_val = float(req.split(':')[1].replace(']', ''))
+                            if player_lucky < req_val:
+                                continue
+                        elif isinstance(req, str) and req.strip().isdigit():
+                            if player_lucky < float(req.strip()):
+                                continue
+                    except Exception:
                         pass
 
                 req_item = opt.get('req_item')
@@ -514,6 +556,12 @@ class NPCDialog:
         q_txt = tr('dialog', raw_q)
         a_txt = tr('dialog', raw_a).replace('[RANDOM_ITEM_NAME]', tr('item', req_item))
 
+        raw_offer_xp = template_offer.get('gain_xp', '[lucky:1]')
+        if isinstance(raw_offer_xp, (int, float)):
+            offer_gain_xp = f"[lucky:{int(raw_offer_xp)}]"
+        else:
+            offer_gain_xp = raw_offer_xp
+
         return {
             'q': q_txt,
             'a': a_txt,
@@ -522,7 +570,7 @@ class NPCDialog:
             'node_id': dyn_id,
             'dialog_type': 'once',
             'priority': 100,
-            'gain_xp': '[lucky:1]',
+            'gain_xp': offer_gain_xp,
             'dynamic_payload': {
                 'req_item': req_item,
                 'award_item': award_item,

@@ -16,6 +16,34 @@ from core.entities.item.item_data import ITEM_TEMPLATES, load_item_templates_dat
 _QUESTS_CACHE = None
 _RECIPE_BOOKS_CACHE = None
 
+def _parse_quest_lucky_level(node):
+    """Extracts numeric Lucky unlock level from quest node or its offer option."""
+    candidates = [node.get('lucky'), node.get('req_level')]
+    for option in node.get('options', []):
+        if option.get('stage') == 'offer':
+            candidates.extend([option.get('lucky'), option.get('req_level')])
+    for option in node.get('options', []):
+        candidates.extend([option.get('lucky'), option.get('req_level')])
+
+    for raw in candidates:
+        if raw is None:
+            continue
+        try:
+            if isinstance(raw, (int, float)):
+                return int(raw)
+            if isinstance(raw, dict):
+                if 'lucky' in raw:
+                    return int(float(raw['lucky']))
+            elif isinstance(raw, str):
+                s = raw.strip()
+                if '[lucky:' in s.lower():
+                    return int(float(s.split(':', 1)[1].replace(']', '').strip()))
+                if s.isdigit():
+                    return int(s)
+        except (ValueError, TypeError):
+            continue
+    return None
+
 def load_quests():
     global _QUESTS_CACHE
     if _QUESTS_CACHE is not None:
@@ -40,19 +68,21 @@ def load_quests():
                         seen_ids.add(node_id)
                         quest_name = node_id[6:].strip() 
                         raw_item_str = None
-                        tip = "No tip provided"
+                        tip = node.get('tip') or "No tip provided"
                         complete_flag = quest_name
                         
                         for option in node.get('options', []):
-                            if option.get('rqst_item'): raw_item_str = option.get('rqst_item')
-                            elif not raw_item_str and option.get('award_item'): raw_item_str = option.get('award_item')
+                            if option.get('rqst_item') or option.get('take_item'):
+                                raw_item_str = option.get('rqst_item') or option.get('take_item')
+                            elif not raw_item_str and option.get('award_item'):
+                                raw_item_str = option.get('award_item')
                             if option.get('tip'): tip = option.get('tip')
                             if option.get('complete_flag'): complete_flag = str(option.get('complete_flag')).strip()
                             
                         rqst_item = None
                         if raw_item_str:
                             cleaned_str = raw_item_str.replace('[', '').replace(']', '')
-                            rqst_item = cleaned_str.split(',')[0].strip()
+                            rqst_item = cleaned_str.split(',')[0].split(':')[0].strip()
                             
                         item = Item.create_from_name(rqst_item) if rqst_item else None
                             
@@ -62,6 +92,7 @@ def load_quests():
                             'rqst_item_name': rqst_item,
                             'item_obj': item,
                             'tip': tip,
+                            'req_lucky': _parse_quest_lucky_level(node),
                             'complete_flag': complete_flag,
                             'saved': bool(node.get('saved', False)),
                             'assign_npc': node.get('assign_npc')
@@ -178,7 +209,7 @@ class RecipeBookTooltipDummy:
 
 class QuestTooltipDummy:
     """Tooltip proxy showing quest name, current state, and mission objective."""
-    def __init__(self, q_data):
+    def __init__(self, q_data, player_lucky=0.0):
         self.name = tr('quest', q_data['name'])
         is_completed = q_data.get('is_completed', False)
         is_open = q_data.get('is_open', False)
@@ -195,8 +226,19 @@ class QuestTooltipDummy:
 
         self.tooltip_lines = [
             [(f"{tr('ui', 'Status')}: ", WHITE), (tr('ui', status), status_color)],
-            ""
         ]
+
+        req_lucky = q_data.get('req_lucky')
+        if req_lucky is not None:
+            meets_lucky = (player_lucky >= req_lucky) or is_completed or is_open
+            req_col = LIGHT_GREEN if meets_lucky else SALMON_RED
+            self.tooltip_lines.append([
+                (f"{tr('tooltip', 'Requires:')} ", WHITE),
+                (f"{tr('ui', 'Lucky')} {int(req_lucky)}", req_col)
+            ])
+
+        self.tooltip_lines.append("")
+
 
         assign_npc = q_data.get('assign_npc')
         if assign_npc and str(assign_npc).strip() not in ("", "[NPC_NAME_HERE]"):
@@ -324,6 +366,7 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
     all_quests_display = []
     np_total = len(quests)
     np_comp = 0
+    player_lucky = player.progression.get_lucky(player) if (player and hasattr(player, 'progression')) else 0.0
 
     for q in quests:
         is_completed = (
@@ -358,8 +401,13 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
 
         all_quests_display.append(q_entry)
 
-    # Active (In Progress) and Completed quests display first, followed by locked quests
-    all_quests_display.sort(key=lambda x: (not (x['is_open'] or x['is_completed']), not x['is_open'], x['name']))
+    # Active (In Progress) and Completed quests display first, followed by locked quests ordered by required level
+    all_quests_display.sort(key=lambda x: (
+        not (x['is_open'] or x['is_completed']),
+        not x['is_open'],
+        x.get('req_lucky') if x.get('req_lucky') is not None else 999,
+        x['name']
+    ))
 
     # 2. PROCESS MILESTONES (All in one section; Completed=Green, Locked=Gray)
     all_milestones_display = []
@@ -561,6 +609,9 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
                     if is_faded:
                         fallback_text.set_alpha(100)
                     surface.blit(fallback_text, fallback_text.get_rect(center=slot_rect.center))
+                req_lucky = q.get('req_lucky')
+                
+
                 pygame.draw.rect(surface, item_outline, slot_rect, 2 if (is_completed or is_open) else 1)
             
             # --- HOVER TOOLTIPS ---
@@ -571,7 +622,9 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
                     elif q.get('is_milestone'):
                         pending_tooltip = MilestoneTooltipDummy(q)
                     else:
-                        pending_tooltip = QuestTooltipDummy(q)
+                        pending_tooltip = QuestTooltipDummy(q, player_lucky=player_lucky)
+
+                
                     
         rows = (len(items) + cols - 1) // cols
         return y_offset + (rows * (slot_size + gap)) + 15
