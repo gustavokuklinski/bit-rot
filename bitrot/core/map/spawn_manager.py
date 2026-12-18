@@ -662,18 +662,33 @@ def spawn_random_vehicles(game, count=10):
   valid_tiles = []
   spawn_layer = getattr(game, 'all_spawn_layers', {}).get(layer_idx)
 
+  if layer_idx != 1:
+    return
+
+  curr_map = getattr(getattr(game, 'map_manager', None), 'current_map_filename', '')
+  gen = getattr(game, 'generator', None)
+  lobby_chunk = getattr(gen, 'lobby_chunk', None) if gen else None
+  if lobby_chunk is not None:
+    m_curr = re.match(r'map_L(\d+)_(\d+)_(\d+)_map\.csv', curr_map)
+    if m_curr and int(m_curr.group(1)) == 1 and (int(m_curr.group(2)), int(m_curr.group(3))) == tuple(lobby_chunk):
+      return
+
+  from core.systems.utils import is_lobby_protected_tile
+
   if spawn_layer:
     h = len(spawn_layer)
     w = len(spawn_layer[0]) if h > 0 else 0
     for y in range(h):
       for x in range(w):
-        if spawn_layer[y][x] == 'VEH':
+        if spawn_layer[y][x] == 'VEH' and not is_lobby_protected_tile(game, x, y, layer_idx=layer_idx):
           valid_tiles.append((x, y))
 
   if not valid_tiles:
     map_data = getattr(game, 'all_ground_layers', {}).get(layer_idx, [])
     for y, row in enumerate(map_data):
       for x, char in enumerate(row):
+        if is_lobby_protected_tile(game, x, y, layer_idx=layer_idx):
+          continue
         t_def = game.tile_manager.definitions.get(char)
         if t_def:
           t_name = t_def.get('name', '').lower()
@@ -690,6 +705,8 @@ def spawn_random_vehicles(game, count=10):
   for tx, ty in valid_tiles:
     if spawned >= limit:
       break
+    if is_lobby_protected_tile(game, tx, ty, layer_idx=layer_idx):
+      continue
     defn = VehicleData.get_random_definition()
     if not defn:
       break

@@ -263,6 +263,14 @@ def load_map(game, map_filename):
         if v in containers: containers.remove(v)
         if v.rect in obstacles: obstacles.remove(v.rect)
     
+    from core.systems.utils import is_lobby_protected_tile
+    map_vehicles = [
+        v for v in map_vehicles
+        if not is_lobby_protected_tile(
+            game, int(v.rect.x // TILE_SIZE), int(v.rect.y // TILE_SIZE), layer_idx=layer_index
+        )
+    ]
+
     game.map_manager.vehicles = map_vehicles
     game.vehicles = map_vehicles
     game.is_giant_map = False
@@ -583,6 +591,8 @@ def start_new_game(game, player_data, save_dir_name=None, spawn_entities=True):
     game.respawn_point = None
     game.explored_tiles = bytearray()
     game.explored_map_name = ''
+    game.quest_markers = []
+    game.processed_quest_marker_ids = set()
     game.gps_explored_dict = {}
     game.gps_explored_tiles = bytearray()
     game.gps_explored_map_name = ''
@@ -1402,6 +1412,11 @@ def load_game(game, save_folder_name):
             if active_map in game.gps_explored_dict:
                 game.gps_explored_tiles = game.gps_explored_dict[active_map]
                 game.gps_explored_map_name = active_map
+
+        game.quest_markers = world_data.get('quest_markers', [])
+        game.processed_quest_marker_ids = set(world_data.get('processed_quest_marker_ids', []))
+        game.sync_quest_containers_for_current_map()
+        game.update_quest_markers()
 
         saved_items = world_data.get('items', [])
 

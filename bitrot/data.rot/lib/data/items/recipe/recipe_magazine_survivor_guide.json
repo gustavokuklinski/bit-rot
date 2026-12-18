@@ -3,6 +3,7 @@
         "name": "Survivor Guide Basic",
         "type": "recipe",
         "allow_belt": false,
+        "allow_use": true,
         "consume_time": 1.5,
         "properties": {
             "load": {

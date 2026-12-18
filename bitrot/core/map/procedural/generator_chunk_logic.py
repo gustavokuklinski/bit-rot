@@ -310,7 +310,7 @@ class ProceduralGeneratorChunk:
         for y in range(h):
             for x in range(w):
                 sp = layers['spawn'][y][x]
-                if sp in ('HNPC', 'FNPC', 'Z', 'ANM'):
+                if sp in ('HNPC', 'FNPC', 'Z', 'ANM', 'VEH'):
                     layers['spawn'][y][x] = ' '
 
         boat_coords = None
@@ -381,7 +381,7 @@ class ProceduralGeneratorChunk:
         for y in range(h):
             for x in range(w):
                 sp = layers['spawn'][y][x]
-                if sp in ('HNPC', 'FNPC', 'Z', 'ANM'):
+                if sp in ('HNPC', 'FNPC', 'Z', 'ANM', 'VEH'):
                     layers['spawn'][y][x] = ' '
 
         # 8. Spawn Builds Marked for L3 on Layer 3 (strip unpaired stairs)

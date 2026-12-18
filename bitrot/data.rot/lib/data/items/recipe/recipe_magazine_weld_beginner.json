@@ -3,6 +3,7 @@
         "name": "Weld Beginner",
         "type": "recipe",
         "allow_belt": false,
+        "allow_use": true,
         "consume_time": 2.0,
         "properties": {
             "load": {

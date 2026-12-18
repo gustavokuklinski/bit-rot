@@ -3,6 +3,7 @@
         "name": "Weapons Guns Almanach",
         "type": "recipe",
         "allow_belt": false,
+        "allow_use": true,
         "consume_time": 5.5,
         "properties": {
             "load": {

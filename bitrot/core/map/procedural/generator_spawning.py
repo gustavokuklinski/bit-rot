@@ -189,6 +189,7 @@ class ProceduralGeneratorSpawning:
             for x in range(w):
                 if x < 2 or x >= w - 2 or y < 2 or y >= h - 2: continue
                 if is_connector_zone(x, y, w, h): continue
+                if layers.get('protected_mask') and layers['protected_mask'][y][x] == 1: continue
                 if layers['base'][y][x] != ' ' or layers['spawn'][y][x] != ' ': continue
                 
                 ground = layers['ground'][y][x]

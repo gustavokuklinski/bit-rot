@@ -605,6 +605,9 @@ def set_active_layer(game, layer_index, skip_cache_save=False):
         if veh.rect in game.obstacles:
             game.obstacles.remove(veh.rect)
 
+    if hasattr(game, 'sync_quest_containers_for_current_map'):
+        game.sync_quest_containers_for_current_map()
+
     game.layer_items[layer_index] = game.items_on_ground
     game.layer_zombies[layer_index] = game.zombies
 

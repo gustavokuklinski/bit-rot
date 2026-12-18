@@ -631,7 +631,7 @@ def draw_quests_tab(surface, player, modal, assets, mouse_pos):
         
     # Render the 3 unified sections
     if show_next_petrol:
-        current_y = draw_quest_section(f"{tr('ui', 'Next Petrol')} ({np_comp}/{np_total})", all_quests_display, current_y)
+        current_y = draw_quest_section(f"{tr('ui', 'Quests')} ({np_comp}/{np_total})", all_quests_display, current_y)
     current_y = draw_quest_section(f"{tr('ui', 'Recipe Books')} ({read_books_count}/{total_books_count})", recipe_books_display, current_y)
     current_y = draw_quest_section(f"{tr('ui', 'Milestones')} ({ms_comp_count}/{len(milestones)})", all_milestones_display, current_y)
 

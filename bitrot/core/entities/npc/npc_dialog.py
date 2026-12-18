@@ -442,9 +442,6 @@ class NPCDialog:
 
                 if belongs:
                     req_item = info.get('req_item') or info.get('item') or active_dyn_id[11:].strip()
-                    award_item = info.get('award_item') or req_item
-                    attr_name = info.get('attr', 'lucky')
-
                     # CRITICAL: ONLY display turn-in option if player actually carries the item!
                     if not player_has_item_func(req_item):
                         return None
@@ -463,7 +460,8 @@ class NPCDialog:
                     tip_txt = template_turn_in.get('tip', "")
 
                     q_txt = tr('dialog', raw_q)
-                    a_txt = tr('dialog', raw_a).replace('[RANDOM_AWARD_ITEM_NAME]', tr('item', award_item)).replace('[RANDOM_ITEM_NAME]', tr('item', req_item))
+                    reward_label = f"200 {tr('item', 'Money WBRL')}"
+                    a_txt = tr('dialog', raw_a).replace('[RANDOM_AWARD_ITEM_NAME]', reward_label).replace('[RANDOM_ITEM_NAME]', tr('item', req_item))
 
                     return {
                         'q': q_txt,
@@ -471,8 +469,8 @@ class NPCDialog:
                         'stage': 'turn_in',
                         'req_item': f"[{req_item}]",
                         'rqst_item': f"[{req_item}]",
-                        'award_item': f"[{award_item}, Money WBRL:50]",
-                        'gain_xp': f"[{attr_name}:10]",
+                        'award_item': "[Money WBRL:200]",
+                        'gain_xp': "[lucky:500]",
                         'complete_flag': active_dyn_id,
                         'node_id': active_dyn_id,
                         'dialog_type': 'once',
@@ -497,48 +495,40 @@ class NPCDialog:
         if not template_offer:
             return None
 
+        artifact_items = sorted([
+            name for name, d in ITEM_TEMPLATES.items()
+            if str(d.get('type', '')).strip().lower() == 'artifact'
+        ])
+        if not artifact_items:
+            return None
+
+        uncompleted_candidates = [it for it in artifact_items if f"Unexpected: {it}" not in completed_quests]
+        if not uncompleted_candidates:
+            # All artifact items have been completed once -> reset cycle to loop over artifacts again
+            player_completed = getattr(getattr(self, 'game', None), 'player', None)
+            target_completed = getattr(player_completed, 'completed_quests', completed_quests) if player_completed else completed_quests
+            for it in artifact_items:
+                q_key = f"Unexpected: {it}"
+                while q_key in target_completed:
+                    target_completed.remove(q_key)
+                while q_key in completed_quests:
+                    completed_quests.remove(q_key)
+                if getattr(self, 'game', None) and hasattr(self.game, 'processed_quest_marker_ids'):
+                    self.game.processed_quest_marker_ids.discard(q_key)
+            uncompleted_candidates = list(artifact_items)
+
+        # Clear cached offer if it was already completed or is no longer a valid candidate
+        if getattr(self, '_offered_dynamic_quest', None):
+            if self._offered_dynamic_quest.get('req_item') not in uncompleted_candidates:
+                self._offered_dynamic_quest = None
+
         # Retrieve or generate the persistent offered quest item for this NPC
         if not hasattr(self, '_offered_dynamic_quest') or not self._offered_dynamic_quest:
-            candidate_items = [
-                name for name, d in ITEM_TEMPLATES.items()
-                if not name.startswith("Empty") and not name.endswith(" on")
-                and d.get('type') not in ('currency', 'quest', 'maptile', 'maptile_container', 'vehicle','cloth')
-                and d.get('spawn_chance', 1.0) > 0
-                and not d.get('liquid', False)
-            ]
-
-            uncompleted_candidates = [it for it in candidate_items if f"Unexpected: {it}" not in completed_quests]
-            if uncompleted_candidates:
-                candidate_items = uncompleted_candidates
-
-            # 1. Select the required item [RANDOM_ITEM_NAME]
-            req_item = random.choice(candidate_items)
-            req_type = ITEM_TEMPLATES.get(req_item, {}).get('type')
-
-            # 2. Select award item [RANDOM_AWARD_ITEM_NAME] (must be SAME type, but DIFFERENT item)
-            same_type_candidates = [
-                name for name, d in ITEM_TEMPLATES.items()
-                if d.get('type') == req_type
-                and name != req_item
-                and not name.startswith("Empty") and not name.endswith(" on")
-                and d.get('type') not in ('currency', 'quest', 'maptile', 'maptile_container', 'cloth','vehicle')
-                and d.get('spawn_chance', 1.0) > 0
-                and not d.get('liquid', False)
-            ]
-
-            if same_type_candidates:
-                award_item = random.choice(same_type_candidates)
-            else:
-                other_candidates = [name for name in candidate_items if name != req_item]
-                award_item = random.choice(other_candidates) if other_candidates else req_item
-
-            attrs = list(getattr(PROGRESSION_CONFIG, 'attributes', {}).keys()) or ['lucky', 'strength', 'fitness', 'agility', 'intelligence']
-            rand_attr = random.choice(attrs)
-
+            req_item = random.choice(uncompleted_candidates)
             self._offered_dynamic_quest = {
                 'req_item': req_item,
-                'award_item': award_item,
-                'attr': rand_attr
+                'award_item': 'Money WBRL',
+                'attr': 'lucky'
             }
 
         dyn_data = self._offered_dynamic_quest

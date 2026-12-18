@@ -477,6 +477,8 @@ def handle_mouse_down(game, event, mouse_pos):
                             return
                         if cont in game.containers:
                             game.containers.remove(cont)
+                        if hasattr(game, 'on_container_opened'):
+                            game.on_container_opened(cont)
                         game.modals = [m for m in game.modals if m.get('item') != cont]
                         if hasattr(game, 'spatial_manager'):
                             game.spatial_manager.rebuild_container_grid()
@@ -1295,6 +1297,9 @@ def handle_mouse_down(game, event, mouse_pos):
                                     assign_data.update(payload)
                                     game.player.quest_assignments[quest_unlock_key] = assign_data
 
+                                    if hasattr(game, 'update_quest_markers'):
+                                        game.update_quest_markers()
+
                                     if is_new_assignment or str(unlock).startswith("Quest:") or str(unlock).startswith("Unexpected:"):
                                         from core.ui.notifications import add_notification
                                         if str(quest_unlock_key).startswith("Quest:"):
@@ -1326,6 +1331,13 @@ def handle_mouse_down(game, event, mouse_pos):
                                         for q_entry in (complete, clean_q, f"Quest: {clean_q}"):
                                             if q_entry in game.player.quests:
                                                 game.player.quests.remove(q_entry)
+
+                                    if str(complete).startswith("Unexpected:"):
+                                        if hasattr(game, 'processed_quest_marker_ids'):
+                                            game.processed_quest_marker_ids.discard(complete)
+                                            game.processed_quest_marker_ids.discard(clean_q)
+                                        if npc and hasattr(npc, '_offered_dynamic_quest'):
+                                            npc._offered_dynamic_quest = None
 
                                     from core.ui.notifications import add_notification
                                     display_quest_name = str(complete)[6:].strip() if str(complete).startswith("Quest:") else str(complete)

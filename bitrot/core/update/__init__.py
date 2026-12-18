@@ -51,6 +51,9 @@ def update_game_state(game):
       game.game_state = 'GAME_OVER'
       return
 
+  if game.frame_count % 30 == 0 and hasattr(game, 'update_quest_markers'):
+    game.update_quest_markers()
+
   # Check spawns and flush background-threaded spawns
   check_dynamic_zombie_spawns(game, GRID_SIZE)
   check_dynamic_animal_spawns(game, GRID_SIZE)

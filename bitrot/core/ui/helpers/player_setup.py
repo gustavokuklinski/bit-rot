@@ -14,6 +14,7 @@ import core.data.player_json_parser  # Points to the updated parser
 from core.entities.item.item import Item, ITEM_TEMPLATES
 from core.entities.zombie.zombie import Zombie
 from core.ui.tooltip import draw_tooltip
+from core.entities.item.item_factory import get_tinted_sprite
 from core.ui.helpers.trait_config_loader import _load_config_presets, save_config_json, load_config_data, TRAIT_DEFINITIONS
 from core.ui.helpers.world import _draw_world_screen, handle_world_events
 from core.data.localization import tr
@@ -477,39 +478,68 @@ def _draw_player_build_screen(game, state, mouse_pos):
     else:
         state['chosen_scrollbar_handle_rect'] = None
 
-    sprite_rect_container = pygame.Rect(col4_x, base_y, col4_width, S(310))
-    pygame.draw.rect(game.game_screen, DARK_GRAY, sprite_rect_container)
-    pygame.draw.rect(game.game_screen, WHITE, sprite_rect_container, 1,border_top_left_radius=4, border_top_right_radius=4,border_bottom_left_radius=4, border_bottom_right_radius=4)
+    box_gap = S(11)
+    box_w = (col4_width - box_gap) // 2
+    box_h = box_w
+    face_rect_container = pygame.Rect(col4_x, base_y, box_w, box_h)
+    sprite_rect_container = pygame.Rect(face_rect_container.right + box_gap, base_y, col4_width - box_w - box_gap, box_h)
+
+    pygame.draw.rect(game.game_screen, DARK_GRAY, face_rect_container, border_radius=border_radius)
+    pygame.draw.rect(game.game_screen, WHITE, face_rect_container, 1, border_radius=border_radius)
+    pygame.draw.rect(game.game_screen, DARK_GRAY, sprite_rect_container, border_radius=border_radius)
+    pygame.draw.rect(game.game_screen, WHITE, sprite_rect_container, 1, border_radius=border_radius)
+
+    hidden_slots = set()
+    for slot in state['clothes_slots']:
+        item_name = state['chosen_clothes'].get(slot)
+        if item_name and item_name != "None":
+            template = ITEM_TEMPLATES.get(item_name)
+            if template and 'properties' in template and 'hide_cloth' in template['properties']:
+                hidden_slots.update(str(s).strip().lower() for s in template['properties']['hide_cloth'])
+
+    preview_slot_order = ['hair', 'feet', 'legs', 'body', 'util', 'arms', 'hands', 'facial', 'head']
+    ordered_slots = [s for s in preview_slot_order if s in state['clothes_slots']]
+    ordered_slots.extend(s for s in state['clothes_slots'] if s not in ordered_slots)
+
+    # Left Box: Player Face + Clothing Face Overlays
+    face_base = state.get('player_face_large') or state.get('player_sprite_large')
+    if face_base:
+        face_rect = face_base.get_rect(center=face_rect_container.center)
+        game.game_screen.blit(face_base, face_rect)
+
+        face_sprites = state.get('clothing_face_sprites', {})
+        for slot in ordered_slots:
+            if str(slot).strip().lower() in hidden_slots:
+                continue
+            item_name = state['chosen_clothes'].get(slot)
+            if item_name and item_name != "None":
+                face_img = face_sprites.get(item_name)
+                if face_img:
+                    tint_color = state.get('clothes_colors', {}).get(slot, WHITE)
+                    if tint_color != WHITE:
+                        face_img = get_tinted_sprite(face_img, f"{item_name}__setup_face_{face_img.get_width()}", tint_color)
+                    game.game_screen.blit(face_img, face_img.get_rect(center=face_rect_container.center))
+
+    # Right Box: Player Character + Clothing Overlays
     if state.get('player_sprite_large'):
         sprite_rect = state['player_sprite_large'].get_rect(center=sprite_rect_container.center)
         game.game_screen.blit(state['player_sprite_large'], sprite_rect)
 
-        hidden_slots = set()
-        for slot in state['clothes_slots']:
-            item_name = state['chosen_clothes'].get(slot)
-            if item_name and item_name != "None":
-                template = ITEM_TEMPLATES.get(item_name)
-                if template and 'properties' in template and 'hide_cloth' in template['properties']:
-                    hidden_slots.update(template['properties']['hide_cloth'])
-
-        hidden_slots.discard('hair')
-
-        for slot in state['clothes_slots']:
-            if slot in hidden_slots:
+        for slot in ordered_slots:
+            if str(slot).strip().lower() in hidden_slots:
                 continue
             item_name = state['chosen_clothes'].get(slot)
             if item_name and item_name != "None":
                 clothing_img = state['clothing_sprites'].get(item_name)
-                if clothing_img: 
+                if clothing_img:
                     tint_color = state.get('clothes_colors', {}).get(slot, WHITE)
                     if tint_color != WHITE:
-                        tinted = clothing_img.copy()
-                        tinted.fill((*tint_color, 255)[:4], special_flags=pygame.BLEND_RGBA_MULT)
-                        game.game_screen.blit(tinted, sprite_rect)
-                    else:
-                        game.game_screen.blit(clothing_img, sprite_rect)
+                        clothing_img = get_tinted_sprite(clothing_img, f"{item_name}__setup_{clothing_img.get_width()}", tint_color)
+                    game.game_screen.blit(clothing_img, sprite_rect)
 
-    stats_rect = pygame.Rect(col4_x, sprite_rect_container.bottom + S(20), col4_width, S(240))
+    stats_y = face_rect_container.bottom + S(20)
+    stats_h = (base_y + S(570)) - stats_y
+    stats_rect = pygame.Rect(col4_x, stats_y, col4_width, stats_h)
     stats_header_rect = pygame.Rect(stats_rect.x, stats_rect.y, stats_rect.width, header_height)
     stats_body_rect = pygame.Rect(stats_rect.x, stats_rect.y + header_height, stats_rect.width, stats_rect.height - header_height)
     pygame.draw.rect(game.game_screen, DARK_GRAY, stats_body_rect, border_bottom_left_radius=border_radius, border_bottom_right_radius=border_radius)
@@ -1157,31 +1187,71 @@ def run_player_setup(game):
         state['chosen_clothes'] = {slot: "None" for slot in state['clothes_slots']}
         state['clothing_sprites'] = {}
 
+        state['clothing_face_sprites'] = {}
+        preview_s = S(112)
+
         for item_name, template in ITEM_TEMPLATES.items():
             if template.get('type') == 'cloth':
-                if not template.get('builder', False): continue
                 slot = template.get('properties', {}).get('slot', {}).get('value')
-                if slot == 'hand': slot = 'hands' 
+                if slot == 'hand': slot = 'hands'
                 if slot in state['available_clothes']:
-                    if not item_name.startswith("Empty"): state['available_clothes'][slot].append(item_name)
+                    if template.get('builder', False) and not item_name.startswith("Empty"):
+                        state['available_clothes'][slot].append(item_name)
+
                     sprite_file = template.get('properties', {}).get('sprite', {}).get('file')
                     if sprite_file:
                         try:
                             primary_path = os.path.join(SPRITE_PATH, "clothes", sprite_file)
                             path = mod_manager.get_override_path(primary_path)
-                            img = pygame.image.load(path).convert_alpha()
-                            state['clothing_sprites'][item_name] = pygame.transform.scale(img, (S(256), S(256)))
-                        except Exception as e: 
+                            if os.path.exists(path):
+                                img = pygame.image.load(path).convert_alpha()
+                                state['clothing_sprites'][item_name] = pygame.transform.scale(img, (preview_s, preview_s))
+                        except Exception as e:
                             print(f"Error loading cloth {item_name}: {e}")
+
+                    face_file = template.get('properties', {}).get('face', {}).get('file')
+                    if face_file:
+                        try:
+                            clean_f = str(face_file).replace("../", "").replace("\\", "/").lstrip("/")
+                            f_path = mod_manager.get_override_path(os.path.join(SPRITE_PATH, "clothes", clean_f))
+                            if not os.path.exists(f_path):
+                                f_path = mod_manager.get_override_path(os.path.join(SPRITE_PATH, clean_f))
+                            if os.path.exists(f_path):
+                                f_img = pygame.image.load(f_path).convert_alpha()
+                                state['clothing_face_sprites'][item_name] = pygame.transform.scale(f_img, (preview_s, preview_s))
+                        except Exception as e:
+                            print(f"Error loading cloth face {item_name}: {e}")
+
         for slot in state['available_clothes']: state['available_clothes'][slot].insert(0, "None")
 
         try:
             sprite_path = state['base_data']['visuals']['sprite']
-            sprite_img = pygame.image.load(SPRITE_PATH + sprite_path).convert_alpha()
-            state['player_sprite_large'] = pygame.transform.scale(sprite_img, (S(256), S(256)))
+            sprite_img = pygame.image.load(mod_manager.get_override_path(SPRITE_PATH + sprite_path)).convert_alpha()
+            state['player_sprite_large'] = pygame.transform.scale(sprite_img, (preview_s, preview_s))
         except Exception:
-            state['player_sprite_large'] = pygame.Surface((S(256), S(256)), pygame.SRCALPHA); state['player_sprite_large'].fill(BLUE)
+            state['player_sprite_large'] = pygame.Surface((preview_s, preview_s), pygame.SRCALPHA); state['player_sprite_large'].fill(BLUE)
 
+        face_spec = state.get('base_data', {}).get('visuals', {}).get('face') or 'player_face.png'
+        clean_face = str(face_spec).replace("\\", "/").lstrip("/")
+        if clean_face.startswith("player/"):
+            clean_face = clean_face[len("player/"):]
+        face_candidates = [
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "player", clean_face)),
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, clean_face)),
+            mod_manager.get_override_path(os.path.join(SPRITE_PATH, "player", "player_face.png")),
+        ]
+        state['player_face_large'] = None
+        for fpath in face_candidates:
+            if os.path.exists(fpath):
+                try:
+                    f_img = pygame.image.load(fpath).convert_alpha()
+                    state['player_face_large'] = pygame.transform.scale(f_img, (preview_s, preview_s))
+                    break
+                except Exception as e:
+                    print(f"Error loading player face sprite {fpath}: {e}")
+        if state['player_face_large'] is None:
+            state['player_face_large'] = state['player_sprite_large']
+            
         state['player_name'] = fake.name()
         state['name_input_active'] = False
         # state['world_seed'] = "".join(str(random.randint(0, 9)) for _ in range(12))

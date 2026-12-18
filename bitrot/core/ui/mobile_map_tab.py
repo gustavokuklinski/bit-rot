@@ -96,7 +96,8 @@ def parse_map_item_info(item_or_name):
         }
 
     # 3. Dungeon Map {layer} -> L2 or L3 full map
-    m = re.match(r'Dungeon Map\s+(\d+)', name, re.IGNORECASE)
+    # 3. Dungeon Map {layer} -> L2 or L3 full map
+    m = re.search(r'Dungeon Map\s+(\d+)', name, re.IGNORECASE)
     if m:
         return {
             'is_map': True,
@@ -105,9 +106,17 @@ def parse_map_item_info(item_or_name):
             'target_chunk': None,
             'display_name': name
         }
+    elif 'dungeon map' in name.lower() and 'sector' not in name.lower():
+        return {
+            'is_map': True,
+            'layer': 2,
+            'full_map': True,
+            'target_chunk': None,
+            'display_name': name
+        }
 
     # 4. Island Map -> L1 full map
-    if name.lower() == 'island map':
+    if name.strip().lower() == 'island map':
         return {
             'is_map': True,
             'layer': 1,
@@ -124,6 +133,17 @@ def parse_map_item_info(item_or_name):
         'target_chunk': None,
         'display_name': name
     }
+
+def is_full_world_map(name):
+    """Returns True if the map is a full world map ('Island Map' or 'Dungeon Map [LYR_N]')."""
+    if not name:
+        return False
+    n_low = str(name).strip().lower()
+    if n_low == 'island map':
+        return True
+    if 'dungeon map' in n_low and 'sector' not in n_low:
+        return True
+    return False
 
 def get_player_held_maps(player):
     """Gathers all map items held in player inventory, belt, and clothes/gear."""
@@ -604,6 +624,46 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
                     sy = map_area_rect.y + (ny - src_y) * map_zoom + (map_zoom / 2)
                     if map_area_rect.collidepoint(sx, sy):
                         pygame.draw.circle(surface, BRIGHT_RED, (int(sx), int(sy)), 3)
+
+            # Resolve active map name to verify if full map item allows quest markers
+        active_map_item = modal.get('item')
+        if is_mobile_modal and active_held_map_name:
+            held_obj = next((m for m in get_player_held_maps(game.player) if m.name == active_held_map_name), None)
+            if held_obj:
+                active_map_item = held_obj
+
+        ref_map_name = getattr(active_map_item, 'name', '') or modal.get('selected_map_name', '')
+        is_full_map_allowed = full_map and (target_chunk is None) and is_full_world_map(ref_map_name)
+
+        # Render Yellow Quest Markers on Mobile GPS and full maps ('Island Map' & 'Dungeon Map [LYR_N]')
+        if (not is_view_only) or is_full_map_allowed:
+            old_clip = surface.get_clip()
+            surface.set_clip(map_area_rect)
+
+            for marker in getattr(game, 'quest_markers', []):
+                if marker.get('layer', 1) != current_layer:
+                    continue
+                m_gx = marker.get('gx', 0)
+                m_gy = marker.get('gy', 0)
+                if full_map:
+                    mx_tile = marker['tx'] + (m_gx * chunk_size)
+                    my_tile = marker['ty'] + (m_gy * chunk_size)
+                else:
+                    m_cur = re.search(r'map_L\d+_(\d+)_(\d+)_map\.csv', current_map_file)
+                    c_gx = int(m_cur.group(1)) if m_cur else 0
+                    c_gy = int(m_cur.group(2)) if m_cur else 0
+                    if (m_gx, m_gy) != (c_gx, c_gy):
+                        continue
+                    mx_tile = marker['tx']
+                    my_tile = marker['ty']
+
+                sx = map_area_rect.x + (mx_tile - src_x) * map_zoom + (map_zoom / 2)
+                sy = map_area_rect.y + (my_tile - src_y) * map_zoom + (map_zoom / 2)
+                if map_area_rect.collidepoint(sx, sy):
+                    pygame.draw.circle(surface, BLACK, (int(sx), int(sy)), 4)
+                    pygame.draw.circle(surface, YELLOW, (int(sx), int(sy)), 3)
+
+            surface.set_clip(old_clip)
 
     modal['_map_transform'] = (map_area_rect, src_x, src_y, map_zoom)
 

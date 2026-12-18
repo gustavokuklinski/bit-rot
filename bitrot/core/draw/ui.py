@@ -658,6 +658,31 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
             if not getattr(n, 'is_dead', False) and not getattr(n, 'is_friendly', True) and getattr(n, 'layer', 1) == current_layer:
                 draw_zoomed_dot((n.rect.centerx / float(TILE_SIZE)) + gx_offset, (n.rect.centery / float(TILE_SIZE)) + gy_offset, BRIGHT_RED)
 
+    # --- 4.5 Quest Container Markers (Yellow dots on Mobile GPS) ---
+    for marker in getattr(game, 'quest_markers', []):
+        if marker.get('layer', 1) != current_layer:
+            continue
+        m_gx = marker.get('gx', 0)
+        m_gy = marker.get('gy', 0)
+        if has_gps_full:
+            chunk_sz = getattr(game, 'CHUNK_SIZE', 128)
+            mx_tile = marker['tx'] + (m_gx * chunk_sz)
+            my_tile = marker['ty'] + (m_gy * chunk_sz)
+        else:
+            m_off = re.search(r'map_L\d+_(\d+)_(\d+)_map\.csv', current_map_file)
+            c_gx = int(m_off.group(1)) if m_off else 0
+            c_gy = int(m_off.group(2)) if m_off else 0
+            if (m_gx, m_gy) != (c_gx, c_gy):
+                continue
+            mx_tile = marker['tx']
+            my_tile = marker['ty']
+
+        mdx = map_rect.x + int((mx_tile - src_x) * map_zoom)
+        mdy = map_rect.y + int((my_tile - src_y) * map_zoom)
+        if map_rect.collidepoint(mdx, mdy):
+            pygame.draw.circle(surface, BLACK, (mdx, mdy), 3)
+            pygame.draw.circle(surface, YELLOW, (mdx, mdy), 2)
+
     # --- 5. Live Player Marker ---
     px = map_rect.x + int((p_tile_x - src_x) * map_zoom)
     py = map_rect.y + int((p_tile_y - src_y) * map_zoom)

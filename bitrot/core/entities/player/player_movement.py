@@ -346,7 +346,13 @@ def perform_chunk_transition(game, dir_x, dir_y, new_map, layer):
                 game.items_on_ground.append(a)
 
         if layer == 1:
-            spawn_random_vehicles(game, count=getattr(core.data.config, 'MAX_VEH_CHUNK', 6))
+            is_dest_lobby = bool(
+                getattr(game, 'generator', None)
+                and getattr(game.generator, 'lobby_chunk', None) is not None
+                and (new_gx, new_gy) == tuple(game.generator.lobby_chunk)
+            )
+            if not is_dest_lobby:
+                spawn_random_vehicles(game, count=getattr(core.data.config, 'MAX_VEH_CHUNK', 6))
 
     game.zombies.extend(chasing_zombies)
     if hasattr(game, 'active_animals'):

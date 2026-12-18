@@ -1,0 +1,16 @@
+{
+    "map": {
+        "name": "Church Grave",
+        "type": "maptile",
+        "char": "church_grave",
+        "is_visible": true,
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "decor/church_grave.png"
+                }
+            ]
+        }
+    }
+}

@@ -10,7 +10,7 @@
             {
               "stage": "offer",
               "player_question": "Do you need something?",
-              "npc_answer": "I've been looking for someone capable to find a: [RANDOM_ITEM_NAME]",
+              "npc_answer": "I've been looking for someone to find a: [RANDOM_ITEM_NAME]",
               "gain_xp": 25
             },
             {
@@ -113,7 +113,7 @@
             {
               "stage": "offer",
               "player_question": "I've been scavenging after the island fell.",
-              "npc_answer": "Everybody is. Keep an eye out for a Harddrive with genome data.",
+              "npc_answer": "Everybody is. Keep an eye out for a Harddrive with genome data. Probably someone dragged it to the dungeons deepest bunkers.",
               "gain_xp": 250
             },
             {
@@ -134,7 +134,7 @@
             {
               "stage": "offer",
               "player_question": "Do you know anything about the leaked files?",
-              "npc_answer": "People are talking about pharmas trying to steal vaccine simulations on a Pendrive.",
+              "npc_answer": "People are talking about pharmas trying to steal vaccine simulations on a Pendrive. Some labs are at the dungeons.",
               "gain_xp": 300
             },
             {
@@ -155,7 +155,7 @@
             {
               "stage": "offer",
               "player_question": "What are those missing lab reports about?",
-              "npc_answer": "Those docs are the complement to cypher the research and get the test vaccines running again! Bring them to me.",
+              "npc_answer": "Those docs are the complement to cypher the research and get the test vaccines running again! Bring them to me. Check the deepest labs underground",
               "gain_xp": 350
             },
             {

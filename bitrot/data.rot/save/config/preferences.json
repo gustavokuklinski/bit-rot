@@ -1,5 +1,11 @@
 {
   "preferences": {
+    "game_path": {
+      "data_dir":"/data.rot/lib/data/",
+      "sprite_dir":"/data.rot/lib/sprites",
+      "sfx_dir":"/data.rot/lib/sfx",
+      "map_dir":"/data.rot/lib/map/buildings"
+    },
     "mods": {
       "enabled": [
         "language_pt_br"

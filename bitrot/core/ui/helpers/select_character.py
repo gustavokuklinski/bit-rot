@@ -30,6 +30,7 @@ from core.systems.save_manager import delete_pending_world_save
 fake = Faker()
 _cloth_item_cache = {}
 _base_player_sprite = None
+_base_face_cache = {}
 _char_preview_cache = {}
 
 # Strictly allow ONLY these generic clothes to be tinted
@@ -136,6 +137,35 @@ def _get_base_player_sprite():
     _base_player_sprite = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
     _base_player_sprite.fill(AZURE_BLUE)
     return _base_player_sprite
+
+
+def _get_base_face_sprite(face_spec=None):
+    """Loads and caches the base player face sprite."""
+    spec = face_spec or "player_face.png"
+    if spec in _base_face_cache:
+        return _base_face_cache[spec]
+
+    from core.systems.mod_manager import mod_manager
+    clean = str(spec).replace("\\", "/").lstrip("/")
+    if clean.startswith("player/"):
+        clean = clean[len("player/"):]
+
+    candidates = [
+        mod_manager.get_override_path(os.path.join(SPRITE_PATH, "player", clean)),
+        mod_manager.get_override_path(os.path.join(SPRITE_PATH, clean)),
+        mod_manager.get_override_path(os.path.join(SPRITE_PATH, "player", "player_face.png")),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                img = pygame.image.load(path).convert_alpha()
+                _base_face_cache[spec] = img
+                return img
+            except Exception as e:
+                print(f"[SelectCharacter] Error loading base face sprite '{path}': {e}")
+
+    _base_face_cache[spec] = None
+    return None
 
 
 def _find_cloth_item(name):
@@ -343,27 +373,26 @@ def _render_paper_doll(class_id, clothes_names, class_colors=None, size=(48, 48)
             if it:
                 resolved_items.append(it)
 
-        # Check hide_cloth rules (e.g. helmets hiding hair)
+        # Check hide_cloth rules (e.g. helmets hiding hair, masks hiding facial)
         hidden_slots = set()
         for it in resolved_items:
             tmpl = ITEM_TEMPLATES.get(it.name)
-            if tmpl and 'properties' in tmpl and 'hide_cloth' in tmpl['properties']:
-                hidden_slots.update(tmpl['properties']['hide_cloth'])
-
-        hidden_slots.discard('hair')
+            props = tmpl.get('properties', {}) if tmpl else getattr(it, 'properties', {})
+            if props and 'hide_cloth' in props:
+                hidden_slots.update(str(s).strip().lower() for s in props['hide_cloth'])
 
         def _layer_rank(it):
-            slot = getattr(it, 'slot', '')
+            slot = str(getattr(it, 'slot', '') or '').strip().lower()
             return layer_order.index(slot) if slot in layer_order else 99
 
         resolved_items.sort(key=_layer_rank)
 
         for it in resolved_items:
-            slot = getattr(it, 'slot', '')
+            slot = str(getattr(it, 'slot', '') or '').strip().lower()
             if slot in hidden_slots:
                 continue
 
-            img = getattr(it, 'image', None)
+            img = getattr(it, 'base_image', None) or getattr(it, 'image', None)
             if img:
                 color = None
                 if slot == 'hair':
@@ -379,6 +408,67 @@ def _render_paper_doll(class_id, clothes_names, class_colors=None, size=(48, 48)
     scaled = pygame.transform.scale(surf, size)
     _char_preview_cache[cache_key] = scaled
     return scaled
+
+
+def _render_face_doll(class_id, clothes_names, class_colors=None, face_spec=None, size=(48, 48)):
+    """Renders the character face portrait with clothing face overlays, respecting hide_cloth."""
+    colors_key = tuple(sorted((class_colors or {}).items()))
+    clothes_key = tuple(clothes_names)
+    cache_key = ('face', class_id, clothes_key, colors_key, face_spec, size)
+    if cache_key in _char_preview_cache:
+        return _char_preview_cache[cache_key]
+
+    face_base = _get_base_face_sprite(face_spec)
+    if face_base is not None:
+        surf = pygame.transform.scale(face_base, size).convert_alpha()
+    else:
+        base = _get_base_player_sprite()
+        surf = pygame.transform.scale(base, size).convert_alpha()
+
+    if class_id != 'custom':
+        layer_order = ['hair', 'feet', 'legs', 'body', 'arms', 'hands', 'facial', 'head']
+        resolved_items = []
+        for name in clothes_names:
+            it = _find_cloth_item(name)
+            if it:
+                resolved_items.append(it)
+
+        hidden_slots = set()
+        for it in resolved_items:
+            tmpl = ITEM_TEMPLATES.get(it.name)
+            props = tmpl.get('properties', {}) if tmpl else getattr(it, 'properties', {})
+            if props and 'hide_cloth' in props:
+                hidden_slots.update(str(s).strip().lower() for s in props['hide_cloth'])
+
+        def _layer_rank(it):
+            slot = str(getattr(it, 'slot', '') or '').strip().lower()
+            return layer_order.index(slot) if slot in layer_order else 99
+
+        resolved_items.sort(key=_layer_rank)
+
+        for it in resolved_items:
+            slot = str(getattr(it, 'slot', '') or '').strip().lower()
+            if slot in hidden_slots:
+                continue
+            if getattr(it, 'item_type', '') in ('container', 'container_disposable'):
+                continue
+
+            face_img = getattr(it, 'base_face_image', None) or getattr(it, 'face_image', None)
+            if face_img:
+                color = None
+                if slot == 'hair':
+                    color = (class_colors or {}).get('hair')
+                elif is_tintable_cloth(it.name):
+                    color = (class_colors or {}).get(slot)
+
+                if color and color != WHITE:
+                    face_img = get_tinted_sprite(face_img, f"{it.name}__face", color)
+
+                scaled_face = face_img if face_img.get_size() == size else pygame.transform.scale(face_img, size)
+                surf.blit(scaled_face, (0, 0))
+
+    _char_preview_cache[cache_key] = surf
+    return surf
 
 
 def _start_with_class(game, state, class_def):
@@ -706,18 +796,31 @@ def draw_select_character_screen(game, state, mouse_pos):
         pygame.draw.rect(game.game_screen, bg_col, card_rect, border_radius=S(8))
         pygame.draw.rect(game.game_screen, border_col, card_rect, width=border_width, border_radius=S(8))
 
-        # Icon Frame with Paper Doll
+        # Icon Frames: [Character] [Face]
         icon_box_size = S(64)
-        icon_box = pygame.Rect(0, 0, icon_box_size, icon_box_size)
-        icon_box.center = (card_rect.centerx, card_rect.top + S(50))
+        box_gap = S(14)
+        total_preview_w = (icon_box_size * 2) + box_gap
+        preview_start_x = card_rect.centerx - (total_preview_w // 2)
+        preview_top_y = card_rect.top + S(50) - (icon_box_size // 2)
+
+        icon_box = pygame.Rect(preview_start_x, preview_top_y, icon_box_size, icon_box_size)
+        face_box = pygame.Rect(icon_box.right + box_gap, preview_top_y, icon_box_size, icon_box_size)
+
         pygame.draw.rect(game.game_screen, GRAY_22, icon_box, border_radius=S(6))
         pygame.draw.rect(game.game_screen, border_col, icon_box, width=1, border_radius=S(6))
 
+        pygame.draw.rect(game.game_screen, GRAY_22, face_box, border_radius=S(6))
+        pygame.draw.rect(game.game_screen, border_col, face_box, width=1, border_radius=S(6))
+
         c_colors = state.get('class_colors', {}).get(c_def['id'], {})
         active_clothes = state.get('class_dynamic_gear', {}).get(c_def['id'], {}).get('clothes', c_def['clothes'])
+        face_spec = state.get('base_data', {}).get('visuals', {}).get('face')
 
         doll_preview = _render_paper_doll(c_def['id'], active_clothes, class_colors=c_colors, size=(S(48), S(48)))
         game.game_screen.blit(doll_preview, doll_preview.get_rect(center=icon_box.center))
+
+        face_preview = _render_face_doll(c_def['id'], active_clothes, class_colors=c_colors, face_spec=face_spec, size=(S(48), S(48)))
+        game.game_screen.blit(face_preview, face_preview.get_rect(center=face_box.center))
 
         # Title
         name_font = font_14 if font_16.size(c_def['name'])[0] > card_w - S(30) else font_16

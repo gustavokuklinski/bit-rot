@@ -1,0 +1,25 @@
+{
+    "item": {
+        "name": "Painting",
+        "type": "artifact",
+        "allow_belt": false,
+        "tip": "This may mean something to anyone",
+        "spawn_amount_global": 1,
+        "spawn_maptile": [
+            "lab_cupboard_01",
+            "house_computer",
+            "military_radio"
+        ],
+        "spawn_layer": [
+            1
+        ],
+        "properties": {
+            "load": {
+                "min": 1,
+                "max": 1
+            },
+            "capacity": 1,
+            "sprite": "artifact/painting.png"
+        }
+    }
+}

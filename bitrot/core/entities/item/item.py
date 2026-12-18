@@ -670,6 +670,9 @@ class Container(Item):
         else:
             self.inventory = list(getattr(self, 'pre_loot', []))
 
+        if game and hasattr(game, 'on_container_opened'):
+            game.on_container_opened(self)
+
         # Play open_maptile.ogg once when finished opening
         if game and hasattr(game, 'sound_manager'):
             game.sound_manager.play_sound(

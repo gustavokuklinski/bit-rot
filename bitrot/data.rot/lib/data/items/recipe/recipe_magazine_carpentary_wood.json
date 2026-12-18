@@ -4,6 +4,7 @@
         "type": "recipe",
         "allow_belt": false,
         "consume_time": 2.0,
+        "allow_use": true,
         "properties": {
             "load": {
                 "min": 1,

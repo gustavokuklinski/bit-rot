@@ -686,7 +686,7 @@ def create_item_from_name(cls, item_name, randomize_durability=False, force_colo
                 for _ in range(qty):
                     _append_loot_item(cls.create_from_name(loot_name))
     
-    if template.get('type') == 'quest':
+    if template.get('type') in ('quest', 'artifact'):
         new_item.spawn_amount_global = template.get('spawn_amount_global', 1)
         new_item.spawn_maptile = template.get('spawn_maptile', [])
         new_item.spawn_layer = template.get('spawn_layer', [])

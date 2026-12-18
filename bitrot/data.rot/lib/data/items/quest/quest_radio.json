@@ -4,13 +4,13 @@
         "type": "quest",
         "allow_belt": false,
         "tip": "This item is used for quest",
-        "spawn_amount_global": 1,
+        "spawn_amount_global": 2,
         "spawn_maptile": [
             "military_crate",
             "military_radio"
         ],
         "spawn_layer": [
-            2
+            3
         ],
         "properties": {
             "sprite": "quest/quest_radio.png"

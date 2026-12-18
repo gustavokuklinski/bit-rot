@@ -1,0 +1,38 @@
+{
+    "map": {
+        "name": "Altar",
+        "type": "maptile_container",
+        "char": "altar",
+        "is_obstacle": true,
+        "visuals": {
+            "sprites": [
+                {
+                    "file": "container/church_altar.png"
+                }
+            ]
+        },
+        "capacity": 10,
+        "loot": [
+            
+            {
+                "type": "trash",
+                "min": 1,
+                "max": 3,
+                "chance": 0.4
+            },
+            {
+                "type": "text",
+                "min": 1,
+                "max": 3,
+                "chance": 0.2
+            },
+            {
+                "type": "charm",
+                "min": 1,
+                "max": 3,
+                "chance": 0.2
+            }
+            
+        ]
+    }
+}

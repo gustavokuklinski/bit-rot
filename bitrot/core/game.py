@@ -1,6 +1,7 @@
 import pygame
 import os
 import math
+import random
 import core.data.config
 from core.data.config import *
 from core.ui.assets import load_assets
@@ -271,6 +272,9 @@ class Game:
 
         self.network_manager = NetworkManager(self)
 
+        self.quest_markers = []
+        self.processed_quest_marker_ids = set()
+
         if debug_config and debug_config.get('debug'):
             from core.systems.load_manager import prepare_debug_game
             prepare_debug_game(self, debug_config)
@@ -345,7 +349,261 @@ class Game:
         self.cached_obstacle_grid = {}
         self.cached_obstacle_count = -1
 
+        self.sync_quest_containers_for_current_map()
+
         return result
+
+    def get_quest_item_name(self, quest_id):
+        if not quest_id:
+            return None
+        from core.entities.item.item_data import ITEM_TEMPLATES
+        if hasattr(self, 'player') and hasattr(self.player, 'quest_assignments'):
+            info = self.player.quest_assignments.get(quest_id, {})
+            req = info.get('req_item') or info.get('item')
+            if req and req in ITEM_TEMPLATES:
+                return req
+
+        from core.entities.npc.npc_dialog import NPCDialog
+        if getattr(NPCDialog, 'NPC_DIALOGS', None) and quest_id in NPCDialog.NPC_DIALOGS:
+            for opt in NPCDialog.NPC_DIALOGS[quest_id]:
+                raw = opt.get('rqst_item') or opt.get('take_item') or opt.get('req_item')
+                if raw:
+                    clean = str(raw).replace('[', '').replace(']', '').split(',')[0].split(':')[0].strip()
+                    if clean in ITEM_TEMPLATES:
+                        return clean
+
+        clean_title = quest_id[6:].strip() if str(quest_id).startswith("Quest:") else (
+            quest_id[11:].strip() if str(quest_id).startswith("Unexpected:") else quest_id
+        )
+        if clean_title in ITEM_TEMPLATES:
+            return clean_title
+
+        low_title = clean_title.lower()
+        for t_name in ITEM_TEMPLATES:
+            if t_name.lower() == low_title:
+                return t_name
+        return None
+
+    def update_quest_markers(self):
+        if not getattr(self, 'player', None):
+            return
+        if not hasattr(self, 'quest_markers'):
+            self.quest_markers = []
+        if not hasattr(self, 'processed_quest_marker_ids'):
+            self.processed_quest_marker_ids = set()
+
+        completed = set(getattr(self.player, 'completed_quests', []))
+        active = set(getattr(self.player, 'quests', []))
+
+        for m in list(self.quest_markers):
+            qid = m.get('quest_id')
+            if qid in completed or (qid and str(qid).startswith("Quest:") and qid[6:].strip() in completed):
+                self.quest_markers.remove(m)
+
+        for qid in active:
+            if qid in completed or qid in self.processed_quest_marker_ids:
+                continue
+            self.processed_quest_marker_ids.add(qid)
+            item_name = self.get_quest_item_name(qid)
+            if item_name:
+                self.spawn_quest_item_containers(qid, item_name)
+
+    def spawn_quest_item_containers(self, quest_id, item_name):
+        from core.entities.item.item_data import ITEM_TEMPLATES, load_item_templates_data
+        if not ITEM_TEMPLATES:
+            load_item_templates_data()
+        tmpl = ITEM_TEMPLATES.get(item_name)
+        if not tmpl:
+            return
+
+        raw_maptiles = tmpl.get('spawn_maptile', [])
+        raw_layers = tmpl.get('spawn_layer', [])
+        if not raw_maptiles or not raw_layers:
+            return
+
+        if isinstance(raw_maptiles, str):
+            raw_maptiles = [s.strip() for s in raw_maptiles.replace('[', '').replace(']', '').split(',') if s.strip()]
+        target_maptiles = {str(m).strip().lower() for m in raw_maptiles if str(m).strip()}
+
+        target_layers = set()
+        if isinstance(raw_layers, (int, str)):
+            raw_layers = [raw_layers]
+        for l in raw_layers:
+            try:
+                target_layers.add(int(str(l).upper().replace('L', '').strip()))
+            except (ValueError, TypeError):
+                pass
+
+        if not target_maptiles or not target_layers:
+            return
+
+        amount_global = int(tmpl.get('spawn_amount_global', 1) or 1)
+
+        if not hasattr(self.map_manager, 'map_files') or not self.map_manager.map_files:
+            self.map_manager.refresh_maps()
+
+        candidates = []
+        fallback_candidates = []
+        from core.map.map_loader import load_map_from_file
+
+        for filename, minfo in self.map_manager.map_files.items():
+            l_num = minfo.get('layer', 1)
+            if l_num not in target_layers:
+                continue
+            gx = minfo.get('gx', 0)
+            gy = minfo.get('gy', 0)
+
+            cur_l = getattr(self, 'current_layer_index', 1)
+            cur_map = getattr(self.map_manager, 'current_map_filename', '')
+            if filename == cur_map and l_num == cur_l and getattr(self, 'map_data', None):
+                grid = self.map_data
+            else:
+                fpath = os.path.join(self.map_manager.map_folder, filename)
+                grid = load_map_from_file(fpath)
+
+            if not grid:
+                continue
+
+            for ty in range(len(grid)):
+                for tx in range(len(grid[ty])):
+                    cell = str(grid[ty][tx]).strip()
+                    if not cell or cell == ' ':
+                        continue
+
+                    t_def = self.tile_manager.definitions.get(cell) if hasattr(self, 'tile_manager') else None
+                    t_name = str(t_def.get('name', '')).strip().lower() if t_def else ''
+                    t_type = str(t_def.get('type', '')).strip().lower() if t_def else ''
+
+                    cell_low = cell.lower()
+                    matches = (cell_low in target_maptiles or t_name in target_maptiles or any(target in cell_low or target in t_name for target in target_maptiles))
+                    is_container = (t_type == 'maptile_container') or (t_def and t_def.get('type') == 'maptile_container')
+
+                    px = tx * TILE_SIZE
+                    py = ty * TILE_SIZE
+
+                    is_opened = False
+                    if filename == cur_map and l_num == cur_l:
+                        for c in getattr(self, 'containers', []):
+                            if hasattr(c, 'rect') and c.rect.x == px and c.rect.y == py:
+                                if getattr(c, 'is_opened', False):
+                                    is_opened = True
+                                break
+                    elif filename in self.map_states and 'containers' in self.map_states[filename]:
+                        for c in self.map_states[filename]['containers']:
+                            if hasattr(c, 'rect') and c.rect.x == px and c.rect.y == py:
+                                if getattr(c, 'is_opened', False):
+                                    is_opened = True
+                                break
+
+                    if not is_opened:
+                        cand_entry = {
+                            'filename': filename,
+                            'layer': l_num,
+                            'gx': gx,
+                            'gy': gy,
+                            'tx': tx,
+                            'ty': ty
+                        }
+                        if matches:
+                            candidates.append(cand_entry)
+                        elif is_container:
+                            fallback_candidates.append(cand_entry)
+
+        chosen = []
+        if candidates:
+            k = min(len(candidates), amount_global)
+            chosen = random.sample(candidates, k)
+        elif fallback_candidates:
+            k = min(len(fallback_candidates), amount_global)
+            chosen = random.sample(fallback_candidates, k)
+
+        for cand in chosen:
+            marker_id = str(uuid.uuid4())
+            marker = {
+                'id': marker_id,
+                'quest_id': quest_id,
+                'item_name': item_name,
+                'map_filename': cand['filename'],
+                'layer': cand['layer'],
+                'gx': cand['gx'],
+                'gy': cand['gy'],
+                'tx': cand['tx'],
+                'ty': cand['ty'],
+                'x': cand['tx'] * TILE_SIZE,
+                'y': cand['ty'] * TILE_SIZE
+            }
+            self.quest_markers.append(marker)
+            self._inject_quest_item_into_container(marker)
+
+    def _inject_quest_item_into_container(self, marker):
+        item_name = marker['item_name']
+        cur_map = getattr(self.map_manager, 'current_map_filename', '')
+        cur_layer = getattr(self, 'current_layer_index', 1)
+
+        # 1. Current active chunk
+        if marker['map_filename'] == cur_map and marker['layer'] == cur_layer:
+            for c in getattr(self, 'containers', []):
+                if hasattr(c, 'rect') and c.rect.x == marker['x'] and c.rect.y == marker['y']:
+                    c._quest_marker_id = marker['id']
+                    has_item = any(
+                        getattr(it, 'name', '') == item_name
+                        for it in getattr(c, 'pre_loot', []) + getattr(c, 'inventory', [])
+                    )
+                    if not has_item:
+                        from core.entities.item.item import Item
+                        new_item = Item.create_from_name(item_name)
+                        if new_item:
+                            c.pre_loot.append(new_item)
+                    return
+
+        # 2. Visited map states
+        if marker['map_filename'] in self.map_states and 'containers' in self.map_states[marker['map_filename']]:
+            for c in self.map_states[marker['map_filename']]['containers']:
+                if hasattr(c, 'rect') and c.rect.x == marker['x'] and c.rect.y == marker['y']:
+                    c._quest_marker_id = marker['id']
+                    has_item = any(
+                        getattr(it, 'name', '') == item_name
+                        for it in getattr(c, 'pre_loot', []) + getattr(c, 'inventory', [])
+                    )
+                    if not has_item:
+                        from core.entities.item.item import Item
+                        new_item = Item.create_from_name(item_name)
+                        if new_item:
+                            c.pre_loot.append(new_item)
+                    return
+
+    def sync_quest_containers_for_current_map(self):
+        if not hasattr(self, 'quest_markers') or not self.quest_markers:
+            return
+        cur_map = getattr(self.map_manager, 'current_map_filename', '')
+        cur_layer = getattr(self, 'current_layer_index', 1)
+
+        for marker in list(self.quest_markers):
+            if marker.get('map_filename') == cur_map and marker.get('layer', 1) == cur_layer:
+                self._inject_quest_item_into_container(marker)
+
+    def on_container_opened(self, container):
+        if not hasattr(self, 'quest_markers') or not self.quest_markers:
+            return
+        marker_id = getattr(container, '_quest_marker_id', None)
+        cur_map = getattr(self.map_manager, 'current_map_filename', '')
+        cur_layer = getattr(self, 'current_layer_index', 1)
+
+        ctx = container.rect.x // TILE_SIZE if hasattr(container, 'rect') else -1
+        cty = container.rect.y // TILE_SIZE if hasattr(container, 'rect') else -1
+
+        for marker in list(self.quest_markers):
+            if marker_id and marker.get('id') == marker_id:
+                self.quest_markers.remove(marker)
+                return
+            if (
+                marker.get('layer', 1) == cur_layer
+                and marker.get('map_filename') == cur_map
+                and marker.get('tx') == ctx
+                and marker.get('ty') == cty
+            ):
+                self.quest_markers.remove(marker)
+                return
 
     def capture_pause_screen(self):
         capture_pause_screen(self)
