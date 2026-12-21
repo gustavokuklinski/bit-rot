@@ -343,7 +343,7 @@ def draw_npc_dialog_modal(surface, modal, game):
                         extra_y = 25
                         last_node = node_id
                         
-                    q_text_str = f"- {option['q']}"
+                    q_text_str = str(option['q']) if option.get('disabled') else f"- {option['q']}"
                     lines = get_wrapped_lines(q_text_str, font_12, opt_width)
                     current_height = max(30, len(lines) * 20 + 10)
                     
@@ -419,8 +419,9 @@ def draw_npc_dialog_modal(surface, modal, game):
                     title_surf = font_12.render(tr('dialog', raw_title), True, GRAY_170)
                     surface.blit(title_surf, (col2_x, rect.y - 20))
                     
-                is_hovered = rect.collidepoint(mouse_pos) and clip_rect.collidepoint(mouse_pos)
-                color = YELLOW if is_hovered else WHITE
+                is_disabled = bool(option.get('disabled', False))
+                is_hovered = (not is_disabled) and rect.collidepoint(mouse_pos) and clip_rect.collidepoint(mouse_pos)
+                color = GRAY if is_disabled else (YELLOW if is_hovered else WHITE)
                 
                 for line_idx, line in enumerate(lay['lines']):
                     q_line_surf = font_12.render(line, True, color)
@@ -513,6 +514,8 @@ def draw_npc_dialog_modal(surface, modal, game):
     if hovered_elem_id is None and active_tab == 0 and modal.get('active_dialog_index', -1) == -1:
         clip_r = modal.get('content_rect')
         for opt_data in modal.get('dialog_option_rects', []):
+            if opt_data.get('option', {}).get('disabled'):
+                continue
             if opt_data['rect'].collidepoint(mouse_pos):
                 if not clip_r or clip_r.collidepoint(mouse_pos):
                     hovered_elem_id = f"opt_{opt_data['index']}"

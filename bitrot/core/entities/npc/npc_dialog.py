@@ -344,7 +344,18 @@ class NPCDialog:
                 
                 valid_options.append(opt)
 
-            if not valid_options: 
+            if not valid_options:
+                if is_quest_active and any(
+                    o.get('stage') == 'turn_in' or o.get('complete_flag') or o.get('rqst_item') or o.get('req_item')
+                    for o in node_options
+                ):
+                    options.append({
+                        'q': "Find the item to unlock dialog",
+                        'a': "",
+                        'priority': 1100,
+                        'node_id': node_id,
+                        'disabled': True
+                    })
                 continue
 
             if is_quest_node:
@@ -444,7 +455,14 @@ class NPCDialog:
                     req_item = info.get('req_item') or info.get('item') or active_dyn_id[11:].strip()
                     # CRITICAL: ONLY display turn-in option if player actually carries the item!
                     if not player_has_item_func(req_item):
-                        return None
+                        return {
+                            'q': "Find the item to unlock dialog",
+                            'a': "",
+                            'stage': 'locked',
+                            'node_id': active_dyn_id,
+                            'priority': 1100,
+                            'disabled': True
+                        }
 
                     template_turn_in = None
                     for tmpl in getattr(NPCDialog, 'DYNAMIC_QUEST_TEMPLATES', []):

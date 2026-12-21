@@ -1132,10 +1132,12 @@ def handle_mouse_down(game, event, mouse_pos):
                     if active_idx == -1:
                         for opt_data in topmost_modal.get('dialog_option_rects', []):
                             if opt_data['rect'].collidepoint(mouse_pos):
+                                opt = opt_data['option']
+                                if opt.get('disabled', False):
+                                    return
                                 if hasattr(game, 'sound_manager'):
                                     game.sound_manager.play_ui_click()
                                 clicked_idx = opt_data['index']
-                                opt = opt_data['option']
                                 npc = topmost_modal.get('npc')
 
                                 topmost_modal['active_dialog_index'] = clicked_idx
