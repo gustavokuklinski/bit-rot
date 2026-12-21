@@ -9,6 +9,11 @@
             "maintenance": 0.2,
             "ranged": 0.2
         },
+        "req_level": {
+            "maintenance": 1,
+            "intelligence": 1,
+            "ranged": 1
+        },
         "time": 2.0,
         "ingredients": [
             {

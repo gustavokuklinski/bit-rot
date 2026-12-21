@@ -14,7 +14,8 @@
             "consumable_drugs",
             "consumable_food",
             "consumable_drink",
-            "recipe"
+            "recipe",
+            "car_key"
         ],
         "disallow_type": [
             "container",

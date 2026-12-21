@@ -168,7 +168,7 @@ def get_trade_type_options():
         if name.startswith("Empty ") or name.endswith(" on"):
             continue
         itype = tmpl.get('type')
-        if itype and itype not in ('quest', 'maptile', 'maptile_container', 'currency', 'vehicle'):
+        if itype and itype not in ('quest', 'maptile', 'maptile_container', 'currency', 'vehicle', 'artifact', 'recipe'):
             available_types.add(itype)
 
     preferred_order = [

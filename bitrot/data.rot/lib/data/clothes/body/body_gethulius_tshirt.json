@@ -11,7 +11,8 @@
             "map",
             "utility",
             "consumable_drugs",
-            "recipe"
+            "recipe",
+            "car_key"
         ],
         "disallow_type": [
             "container",
