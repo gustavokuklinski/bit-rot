@@ -573,7 +573,7 @@ def start_new_game(game, player_data, save_dir_name=None, spawn_entities=True):
     if pygame.mixer.get_init():
         pygame.mixer.stop()
         if getattr(core.data.config, 'UI_BACKGROUND_MUSIC', False):
-            game.sound_manager.play_music('data.rot/lib/sfx/ui/music.ogg', volume=getattr(core.data.config, 'VOLUME_MUSIC', 0.5))
+            game.sound_manager.play_music('data.rot/lib/sfx/ui/music.ogg', volume=1.0)
 
     game.is_giant_map = False
     

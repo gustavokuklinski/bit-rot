@@ -283,7 +283,7 @@ class PreferencesMenuUI:
         new_val = round(max(0.0, min(1.0, float(new_val))), 2)
 
         if block in self.settings_data and key in self.settings_data[block]:
-            self.settings_data[block][key]['value'] = str(new_val)
+            self.settings_data[block][key]['value'] = new_val
 
         attr_name = key.upper()
         if hasattr(core.data.config, attr_name):
@@ -293,7 +293,7 @@ class PreferencesMenuUI:
             if pygame.mixer.get_init():
                 pygame.mixer.music.set_volume(new_val)
 
-        if key in ('volume_atmospheric', 'volume_background'):
+        if key == 'volume_atmospheric':
             wt = getattr(game, 'world_time', None)
             if wt:
                 vol_atm = getattr(core.data.config, 'VOLUME_ATMOSPHERIC', new_val)
@@ -304,7 +304,7 @@ class PreferencesMenuUI:
                     getattr(wt, 'rain_channel', None)
                 ]:
                     if ch and ch.get_busy():
-                        ch.set_volume(0.6 * vol_atm, 0.6 * vol_atm)
+                        ch.set_volume(0.6 * vol_atm)
 
     ZOOM_MIN_PCT = 0.50
     ZOOM_MAX_PCT = 2.00

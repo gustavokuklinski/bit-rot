@@ -25,7 +25,7 @@ def finish_splash(game):
     # Start the main menu music cleanly
     if core.data.config.UI_BACKGROUND_MUSIC and not pygame.mixer.music.get_busy():
         music_path = os.path.join(BASE_DIR, "data.rot", "lib", "sfx", "ui", "music.ogg")
-        game.sound_manager.play_music(music_path, volume=core.data.config.VOLUME_MUSIC)
+        game.sound_manager.play_music(music_path, volume=1.0)
 
     # Clean up temporary splash attributes
     for attr in ('_splash_start_time', '_splash_logo_surf', '_splash_logo_rect', '_splash_sound_played'):
@@ -88,7 +88,7 @@ def run_splash(game):
         if sound_path and pygame.mixer.get_init():
             try:
                 splash_sound = pygame.mixer.Sound(sound_path)
-                splash_sound.set_volume(getattr(core.data.config, 'VOLUME_ITEMS', 0.8))
+                splash_sound.set_volume(getattr(core.data.config, 'VOLUME_UI', 0.5))
                 game._splash_channel = splash_sound.play()
             except Exception as e:
                 print(f"[Splash] Error playing sound: {e}")

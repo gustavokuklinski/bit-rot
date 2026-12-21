@@ -313,7 +313,7 @@ MAX_NPCS_GLOBAL = 1500
 NPC_SPAWN_CHANCE = 1.0
 NPC_HEALTH_MULTIPLIER = 1.0
 NPC_DAMAGE_MULTIPLIER = 1.0
-NPC_SPEED_MULTIPLIER = 0.2
+NPC_SPEED_MULTIPLIER = 1.0
 NPC_DETECTION_RADIUS = 5 * 16
 NPC_STATIC_PERCENT = 0.40
 NPC_RESPAWN = True
@@ -355,6 +355,7 @@ START_ZOOM = 1.0
 FAR_ZOOM = 0.5
 NEAR_ZOOM = 2.0
 VOLUME_MUSIC = 0.50
+VOLUME_UI = 0.50
 VOLUME_BACKGROUND = 0.50
 VOLUME_ATMOSPHERIC = 0.50
 VOLUME_ANIMAL = 0.50
@@ -498,7 +499,7 @@ def load_settings(world_preset="world"):
     global UI_BACKGROUND_MUSIC, UI_SHOW_TUTORIAL_DEFAULT, RESOLUTION, WINDOW_MODE
     global UI_CRT_FILTER, CRT_FILTER
     global ANIMAL_MAX_CHUNK, ANIMALS_PER_SPAWN, ANIMAL_RESPAWN, ANIMAL_SPAWN_COUNT
-    global VOLUME_MUSIC, VOLUME_BACKGROUND, VOLUME_ATMOSPHERIC, VOLUME_ANIMAL, VOLUME_NPC, VOLUME_ZOMBIE, VOLUME_PLAYER, VOLUME_VEHICLE, VOLUME_ITEMS, VOLUME_MAP
+    global VOLUME_MUSIC, VOLUME_UI, VOLUME_BACKGROUND, VOLUME_ATMOSPHERIC, VOLUME_ANIMAL, VOLUME_NPC, VOLUME_ZOMBIE, VOLUME_PLAYER, VOLUME_VEHICLE, VOLUME_ITEMS, VOLUME_MAP
     global GAME_LANGUAGE 
     global PERMADEATH, ALL_VISIBLE, INFINITE_LIQUID, START_AT_THE_LOBBY
     global DISABLE_DISCOVER_ISLAND, NO_BOAT_TO_LOBBY
@@ -543,7 +544,8 @@ def load_settings(world_preset="world"):
             audio_config = root.get('audio', {})
             if audio_config:
                 for k, attr in [
-                    ('volume_music', 'VOLUME_MUSIC'), ('volume_background', 'VOLUME_BACKGROUND'),
+                    ('volume_music', 'VOLUME_MUSIC'), ('volume_ui', 'VOLUME_UI'),
+                    ('volume_background', 'VOLUME_BACKGROUND'),
                     ('volume_atmospheric', 'VOLUME_ATMOSPHERIC'), ('volume_map', 'VOLUME_MAP'),
                     ('volume_items', 'VOLUME_ITEMS'), ('volume_vehicle', 'VOLUME_VEHICLE'),
                     ('volume_player', 'VOLUME_PLAYER'), ('volume_zombie', 'VOLUME_ZOMBIE'),

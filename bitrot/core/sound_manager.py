@@ -28,9 +28,16 @@ CATEGORY_TO_CONFIG_ATTR = {
     'animal': 'VOLUME_ANIMAL', 
     'animals': 'VOLUME_ANIMAL',
     'radio': 'VOLUME_ITEMS',
-    'ui': 'VOLUME_ITEMS',
-    'craft': 'VOLUME_ITEMS',
-    'crafting': 'VOLUME_ITEMS'
+    'ui': 'VOLUME_UI',
+    'craft': 'VOLUME_UI',
+    'crafting': 'VOLUME_UI'
+}
+
+UI_ITEM_SOUNDS = {'equip_belt.ogg', 'equip_gear.ogg', 'drop.ogg', 'grab.ogg', 'place.ogg'}
+UI_DIRECT_SOUNDS = {'hover.ogg', 'click.ogg', 'write.ogg', 'eraser.ogg', 'buy.ogg', 'notification.ogg', 'cancel.ogg'}
+WORLD_SFX_ATTRS = {
+    'VOLUME_MAP', 'VOLUME_ITEMS', 'VOLUME_VEHICLE',
+    'VOLUME_PLAYER', 'VOLUME_ZOMBIE', 'VOLUME_NPC', 'VOLUME_ANIMAL'
 }
 
 class SoundManager:
@@ -46,20 +53,38 @@ class SoundManager:
         pygame.mixer.set_num_channels(32)
         
         # Channels 0..3: Ambient loops (day, night, rain, cave)
-        # Channels 4..7: Critical/priority sounds (weapons, hits, radio, notifications)
-        # Channels 8..31: Dynamic channels for entity/spatial SFX
-        pygame.mixer.set_reserved(8)
+        # Channels 4..9: Critical/priority gameplay sounds (weapons, hits, radio, notifications)
+        # Channel 10: Dedicated UI hover channel
+        # Channel 11: Dedicated UI click channel
+        # Channels 12..31: Dynamic channels for entity/spatial SFX
+        pygame.mixer.set_reserved(12)
         
         self.ambient_channels = [0, 1, 2, 3]
-        self.critical_channels = [4, 5, 6, 7]
+        self.critical_channels = [4, 5, 6, 7, 8, 9]
+        self.ui_hover_channel = 10
+        self.ui_click_channel = 11
         self.current_critical_idx = 0
+        self._last_hover_time = 0
 
     @staticmethod
-    def get_volume_modifier(subdir):
-        if not subdir:
-            return 1.0
-        attr_name = CATEGORY_TO_CONFIG_ATTR.get(subdir.lower())
-        return getattr(core.data.config, attr_name, 1.0) if attr_name else 1.0
+    def get_volume_modifier(subdir, name=""):
+        name_lower = os.path.basename((name or "").lower())
+        subdir_lower = (subdir or "").lower()
+
+        if subdir_lower in ('items', 'item', '') and name_lower in UI_ITEM_SOUNDS:
+            return float(getattr(core.data.config, 'VOLUME_UI', 0.5))
+
+        if not subdir_lower and name_lower in UI_DIRECT_SOUNDS:
+            return float(getattr(core.data.config, 'VOLUME_UI', 0.5))
+
+        attr_name = CATEGORY_TO_CONFIG_ATTR.get(subdir_lower)
+        if not attr_name:
+            return float(getattr(core.data.config, 'VOLUME_BACKGROUND', 1.0))
+
+        vol = float(getattr(core.data.config, attr_name, 1.0))
+        if attr_name in WORLD_SFX_ATTRS:
+            vol *= float(getattr(core.data.config, 'VOLUME_BACKGROUND', 1.0))
+        return vol
 
     @staticmethod
     def calculate_zoom_multiplier(game):
@@ -152,7 +177,7 @@ class SoundManager:
         name_lower = name.lower()
         subdir_lower = (subdir or "").lower()
 
-        volume_modifier = self.get_volume_modifier(subdir)
+        volume_modifier = self.get_volume_modifier(subdir, name=name)
         if volume_modifier <= 0.0 or base_volume <= 0.0:
             return None
 
@@ -202,8 +227,12 @@ class SoundManager:
                     break
             if not channel:
                 channel = pygame.mixer.Channel(self.ambient_channels[0])
+        elif subdir_lower == 'ui' and name_lower == 'hover.ogg':
+            channel = pygame.mixer.Channel(self.ui_hover_channel)
+        elif subdir_lower == 'ui' and name_lower == 'click.ogg':
+            channel = pygame.mixer.Channel(self.ui_click_channel)
         elif is_critical:
-            # Pick from critical channels (4..7) without stealing ambient channels
+            # Pick from critical channels (4..9) without stealing ambient or UI channels
             for ch_idx in self.critical_channels:
                 c = pygame.mixer.Channel(ch_idx)
                 if not c.get_busy():
@@ -213,26 +242,30 @@ class SoundManager:
                 channel = pygame.mixer.Channel(self.critical_channels[self.current_critical_idx])
                 self.current_critical_idx = (self.current_critical_idx + 1) % len(self.critical_channels)
         else:
-            # Dynamic general SFX channel (8..31)
+            # Dynamic general SFX channel (12..31)
             channel = pygame.mixer.find_channel(False)
             if not channel:
                 # Pygame's find_channel(True) ignores reserved channels and steals ambience.
-                # We manually rotate through safe channels 8..31
-                if not hasattr(self, 'current_sfx_idx'):
-                    self.current_sfx_idx = 8
+                # We manually rotate through safe channels 12..31
+                if not hasattr(self, 'current_sfx_idx') or self.current_sfx_idx < 12:
+                    self.current_sfx_idx = 12
                 channel = pygame.mixer.Channel(self.current_sfx_idx)
                 self.current_sfx_idx += 1
                 if self.current_sfx_idx > 31:
-                    self.current_sfx_idx = 8
+                    self.current_sfx_idx = 12
 
         if not channel:
             return None
 
-        # Calculate spatial volume or standard UI volume
+        # Pre-calculate volume before stopping/playing on the channel
+        is_spatial_stereo = False
+        mono_vol = 0.0
+        left_vol = 0.0
+        right_vol = 0.0
+
         if game and source_pos and game.player:
             if is_player:
-                final_vol = min(1.0, base_volume * zoom_multiplier * volume_modifier)
-                channel.set_volume(final_vol, final_vol)
+                mono_vol = min(1.0, base_volume * zoom_multiplier * volume_modifier)
             else:
                 max_dist = self.get_max_audible_distance(game, subdir=subdir_lower, name=name_lower)
                 left_vol, right_vol = self.calculate_spatial_audio(
@@ -241,17 +274,32 @@ class SoundManager:
                 )
                 if left_vol <= 0.0 and right_vol <= 0.0:
                     return None
-                channel.set_volume(left_vol, right_vol)
+                is_spatial_stereo = True
         else:
-            final_ui_vol = min(1.0, base_volume * zoom_multiplier * volume_modifier)
-            channel.set_volume(final_ui_vol, final_ui_vol)
+            mono_vol = min(1.0, base_volume * zoom_multiplier * volume_modifier)
+
+        if channel.get_busy():
+            channel.stop()
+        if subdir_lower == 'ui':
+            channel.unpause()
 
         channel.play(sound, loops=loops, fade_ms=fade_ms)
+
+        # Apply volume/panning AFTER play() so SDL_mixer does not reset or unregister it
+        if is_spatial_stereo:
+            channel.set_volume(left_vol, right_vol)
+        else:
+            channel.set_volume(mono_vol)
+
         return channel
 
 
     def play_ui_hover(self):
         """Plays the UI button hover sound."""
+        now = pygame.time.get_ticks()
+        if now - self._last_hover_time < 35:
+            return
+        self._last_hover_time = now
         self.play_sound('hover.ogg', subdir='ui', base_volume=0.1, is_critical=True)
     
     def play_ui_click(self):
@@ -283,7 +331,7 @@ class SoundManager:
         if not channel or not game or not game.player:
             return
 
-        volume_modifier = self.get_volume_modifier(subdir)
+        volume_modifier = self.get_volume_modifier(subdir, name=name)
         zoom_multiplier = self.calculate_zoom_multiplier(game)
         max_dist = self.get_max_audible_distance(game, subdir=subdir, name=name)
 

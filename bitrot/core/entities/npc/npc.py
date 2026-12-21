@@ -91,9 +91,12 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
         self.min_attack = int(self.min_attack * NPC_DAMAGE_MULTIPLIER)
         self.max_attack = int(self.max_attack * NPC_DAMAGE_MULTIPLIER)
         
-        if not hasattr(self, 'speed') or self.speed == 0:
-            self.speed = 1.0
-        self.speed = self.speed * NPC_SPEED_MULTIPLIER
+        min_spd = float(template.get('min_speed', template.get('speed', 1.0)))
+        max_spd = float(template.get('max_speed', template.get('speed', 1.0)))
+        base_spd = random.uniform(min_spd, max(min_spd, max_spd))
+        if base_spd <= 0:
+            base_spd = 1.0
+        self.speed = base_spd * core.data.config.ZOMBIE_SPEED * core.data.config.NPC_SPEED_MULTIPLIER
 
         self.base_search_range = NPC_DETECTION_RADIUS
         

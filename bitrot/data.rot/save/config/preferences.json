@@ -1,11 +1,5 @@
 {
   "preferences": {
-    "game_path": {
-      "data_dir":"/data.rot/lib/data/",
-      "sprite_dir":"/data.rot/lib/sprites",
-      "sfx_dir":"/data.rot/lib/sfx",
-      "map_dir":"/data.rot/lib/map/buildings"
-    },
     "mods": {
       "enabled": [
         "language_pt_br"
@@ -54,6 +48,11 @@
         "name": "Music Volume",
         "default": 0.5
       },
+      "volume_ui": {
+        "value": 0.5,
+        "name": "Hover, Click, Equip, Drop, Craft sounds",
+        "default": 0.5
+      },
       "volume_background": {
         "value": 0.5,
         "name": "Background Volume: Items, Steps, Zombies",
@@ -66,37 +65,37 @@
       },
       "volume_map": {
         "value": 0.5,
-        "name": "Map tiles (Windows, Doors, Trees)",
+        "name": "Map tiles: Windows, Doors, Trees",
         "default": 0.5
       },
       "volume_items": {
         "value": 0.5,
-        "name": "Items volume (Weapons)",
+        "name": "Items volume: Weapons",
         "default": 0.5
       },
       "volume_vehicle": {
         "value": 0.5,
-        "name": "Vehicle volume",
+        "name": "Vehicle volume: Engine on/off",
         "default": 0.5
       },
       "volume_player": {
         "value": 0.5,
-        "name": "Player volume (Steps, Items)",
+        "name": "Player volume: Steps, Items",
         "default": 0.5
       },
       "volume_zombie": {
         "value": 0.5,
-        "name": "Zombie volume",
+        "name": "Zombie volume: Steps, Hit, Death",
         "default": 0.5
       },
       "volume_npc": {
         "value": 0.5,
-        "name": "NPC volume",
+        "name": "NPC volume: Steps, Hit, Death",
         "default": 0.5
       },
       "volume_animal": {
         "value": 0.5,
-        "name": "Animal volume",
+        "name": "Animal volume: Steps, Hit, Death",
         "default": 0.5
       }
     },
