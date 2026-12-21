@@ -407,7 +407,7 @@ class Animal(Zombie):
             animals_per_spawn = int(getattr(core.data.config, 'ANIMALS_PER_SPAWN', 1))
             if animals_per_spawn > 0:
                 for _ in range(animals_per_spawn):
-                    spawn_pos = get_out_of_sight_spawn_pos(game)
+                    spawn_pos = get_out_of_sight_spawn_pos(game, layer=self.layer)
                     if spawn_pos:
                         diverse_type = AnimalLoader.get_random_animal_type(layer=self.layer)
                         if diverse_type:

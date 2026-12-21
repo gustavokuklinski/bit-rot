@@ -22,38 +22,36 @@ NPC_SPAWN_RADIUS = 70 * TILE_SIZE
 NPC_DESPAWN_RADIUS = 80 * TILE_SIZE
 NPC_MIN_SPAWN_DIST = 50 * TILE_SIZE
 
-def is_walkable_spawn_tile(game, gx, gy, layer=None):
-  """Returns True if (gx, gy) on target layer is dry, walkable, non-obstacle, non-door/window ground."""
-  if not game:
+def _is_water_or_petrol_tile(char, defs):
+  if not char or char == ' ':
+    return False
+  c_low = str(char).lower()
+  if 'water' in c_low or 'petrol' in c_low:
     return True
-  target_layer = layer if layer is not None else getattr(game, 'current_layer_index', 1)
+  t_def = defs.get(char)
+  if t_def:
+    n_low = str(t_def.get('name', '')).lower()
+    if 'water' in n_low or 'petrol' in n_low:
+      return True
+  return False
 
-  m_data = getattr(game, 'all_map_layers', {}).get(target_layer)
-  if m_data is None and target_layer == getattr(game, 'current_layer_index', 1):
-    m_data = getattr(game, 'map_data', None)
 
-  g_data = getattr(game, 'all_ground_layers', {}).get(target_layer)
-  if g_data is None and target_layer == getattr(game, 'current_layer_index', 1):
-    g_data = getattr(game, 'ground_data', None)
-
+def _is_open_spawn_cell(game, m_data, g_data, defs, gx, gy, target_layer, curr_layer):
   if not m_data or not (1 <= gy < len(m_data) - 1 and 1 <= gx < len(m_data[gy]) - 1):
     return False
 
-  defs = getattr(getattr(game, 'tile_manager', None), 'definitions', {})
-
-  if g_data and 0 <= gy < len(g_data) and 0 <= gx < len(g_data[gy]):
+  if g_data:
+    if not (0 <= gy < len(g_data) and 0 <= gx < len(g_data[gy])):
+      return False
     g_char = str(g_data[gy][gx]).strip()
-    g_low = g_char.lower()
-    if not g_char or g_char in ('@', '#') or 'water' in g_low or 'petrol' in g_low:
+    if not g_char or g_char in ('@', '#') or _is_water_or_petrol_tile(g_char, defs):
       return False
     if g_char in defs and defs[g_char].get('is_obstacle', False):
       return False
-  elif g_data is not None:
-    return False
 
   b_char = str(m_data[gy][gx]).strip()
   if b_char:
-    if b_char in ('@', '#'):
+    if b_char in ('@', '#') or _is_water_or_petrol_tile(b_char, defs):
       return False
     b_def = defs.get(b_char)
     if b_def and (
@@ -67,7 +65,7 @@ def is_walkable_spawn_tile(game, gx, gy, layer=None):
     if any(k in b_low for k in ('door', 'window', 'stair', 'barricad', '_open', '_close', '_broke')):
       return False
 
-  if target_layer == getattr(game, 'current_layer_index', 1):
+  if target_layer == curr_layer:
     tile_rect = pygame.Rect(gx * TILE_SIZE, gy * TILE_SIZE, TILE_SIZE, TILE_SIZE)
     if any(tile_rect.colliderect(ob) for ob in getattr(game, 'obstacles', [])):
       return False
@@ -79,24 +77,82 @@ def is_walkable_spawn_tile(game, gx, gy, layer=None):
   return True
 
 
+def is_walkable_spawn_tile(game, gx, gy, layer=None, strict_dry=False):
+  """Returns True if (gx, gy) on target layer is dry, away from water/petrol edges, and not trapped."""
+  if not game:
+    return True
+  curr_layer = getattr(game, 'current_layer_index', 1)
+  target_layer = layer if layer is not None else curr_layer
+
+  m_data = getattr(game, 'all_map_layers', {}).get(target_layer)
+  if m_data is None and target_layer == curr_layer:
+    m_data = getattr(game, 'map_data', None)
+
+  g_data = getattr(game, 'all_ground_layers', {}).get(target_layer)
+  if g_data is None and target_layer == curr_layer:
+    g_data = getattr(game, 'ground_data', None)
+
+  defs = getattr(getattr(game, 'tile_manager', None), 'definitions', {})
+
+  if not _is_open_spawn_cell(game, m_data, g_data, defs, gx, gy, target_layer, curr_layer):
+    return False
+
+  # Reject shoreline / water / petrol edge tiles and verify at least 2 walkable exits
+  walkable_cardinals = 0
+  for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+    nx, ny = gx + dx, gy + dy
+    if g_data:
+      if not (0 <= ny < len(g_data) and 0 <= nx < len(g_data[ny])):
+        return False
+      ng = str(g_data[ny][nx]).strip()
+      if not ng or _is_water_or_petrol_tile(ng, defs):
+        return False
+    if 0 <= ny < len(m_data) and 0 <= nx < len(m_data[ny]):
+      nb = str(m_data[ny][nx]).strip()
+      if _is_water_or_petrol_tile(nb, defs):
+        return False
+    if _is_open_spawn_cell(game, m_data, g_data, defs, nx, ny, target_layer, curr_layer):
+      walkable_cardinals += 1
+
+  if walkable_cardinals < 2:
+    return False
+
+  if strict_dry:
+    for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+      nx, ny = gx + dx, gy + dy
+      if g_data:
+        if not (0 <= ny < len(g_data) and 0 <= nx < len(g_data[ny])):
+          return False
+        ng = str(g_data[ny][nx]).strip()
+        if not ng or _is_water_or_petrol_tile(ng, defs):
+          return False
+      if 0 <= ny < len(m_data) and 0 <= nx < len(m_data[ny]):
+        nb = str(m_data[ny][nx]).strip()
+        if _is_water_or_petrol_tile(nb, defs):
+          return False
+
+  return True
+
+
 def find_free_spawn_tile(game, world_x, world_y, layer=None, max_radius=8, occupied_tiles=None):
-  """Finds the nearest dry, obstacle-free, non-door/window tile to (world_x, world_y)."""
+  """Finds the nearest dry, obstacle-free, non-shoreline tile to (world_x, world_y)."""
   start_gx = int(world_x // TILE_SIZE)
   start_gy = int(world_y // TILE_SIZE)
   occ = occupied_tiles if occupied_tiles is not None else set()
 
-  for radius in range(0, max_radius + 1):
-    for dy in range(-radius, radius + 1):
-      for dx in range(-radius, radius + 1):
-        if radius > 0 and abs(dx) < radius and abs(dy) < radius:
-          continue
-        gx = start_gx + dx
-        gy = start_gy + dy
-        if (gx, gy) in occ:
-          continue
-        if is_walkable_spawn_tile(game, gx, gy, layer=layer):
-          occ.add((gx, gy))
-          return (gx * TILE_SIZE, gy * TILE_SIZE)
+  for strict in (True, False):
+    for radius in range(0, max_radius + 1):
+      for dy in range(-radius, radius + 1):
+        for dx in range(-radius, radius + 1):
+          if radius > 0 and abs(dx) < radius and abs(dy) < radius:
+            continue
+          gx = start_gx + dx
+          gy = start_gy + dy
+          if (gx, gy) in occ:
+            continue
+          if is_walkable_spawn_tile(game, gx, gy, layer=layer, strict_dry=strict):
+            occ.add((gx, gy))
+            return (gx * TILE_SIZE, gy * TILE_SIZE)
   return None
 
 # =====================================================================
@@ -291,29 +347,20 @@ class AsyncSpawnManager:
           continue
         current_anim_count = len(getattr(game, 'active_animals', []))
         if max_anim > 0 and current_anim_count < max_anim:
+          occupied_a = {
+              (int(a.rect.centerx // TILE_SIZE), int(a.rect.centery // TILE_SIZE))
+              for a in getattr(game, 'active_animals', [])
+              if not getattr(a, 'is_dead', False) and getattr(a, 'layer', 1) == layer
+          }
+          spawn_xy = find_free_spawn_tile(game, x, y, layer=layer, max_radius=8, occupied_tiles=occupied_a)
+          if not spawn_xy and not item.get('from_marker', False):
+            spawn_xy = get_out_of_sight_spawn_pos(game, layer=layer, occupied_tiles=occupied_a)
+          if not spawn_xy:
+            continue
+
           a_type = AnimalLoader.get_random_animal_type(layer=layer)
-          animal = Animal(x, y, a_type, game=game, layer=layer)
+          animal = Animal(spawn_xy[0], spawn_xy[1], a_type, game=game, layer=layer)
           animal.map_filename = curr_map
-          if layer == getattr(game, 'current_layer_index', 1):
-            blocked_obs = list(getattr(game, 'obstacles', [])) + [
-                a.rect for a in getattr(game, 'active_animals', [])
-            ]
-            free_pos = find_free_tile(animal.rect, blocked_obs, max_radius=8, initial_pos=(x, y))
-            if not free_pos:
-              continue
-            ax, ay = free_pos
-          else:
-            ax, ay = x, y
-
-          gx, gy = int(ax // TILE_SIZE), int(ay // TILE_SIZE)
-          gd = getattr(game, 'all_ground_layers', {}).get(layer) or getattr(game, 'ground_data', None)
-          if gd and 0 <= gy < len(gd) and 0 <= gx < len(gd[gy]):
-            gt = str(gd[gy][gx]).lower().strip()
-            if not gt or 'water' in gt or 'petrol' in gt:
-              continue
-
-          animal.rect.topleft = (ax, ay)
-          animal.x, animal.y = ax, ay
           if hasattr(game, 'active_animals'):
             game.active_animals.append(animal)
           if hasattr(game, 'items_on_ground'):
@@ -324,40 +371,39 @@ class AsyncSpawnManager:
         max_npc = getattr(core.data.config, 'MAX_NPCS_GLOBAL', 1500)
         max_npc_chunk = getattr(core.data.config, 'NPC_MAX_CHUNK', 6)
         if max_npc > 0 and max_npc_chunk > 0 and len(game.npcs) < max_npc:
-          npc = NPC(x, y, game, is_static=False, layer=layer)
-          npc.is_friendly = False
-          blocked_obs = list(getattr(game, 'obstacles', [])) + [n.rect for n in game.npcs]
-          free_pos = find_free_tile(npc.rect, blocked_obs, max_radius=8, initial_pos=(x, y))
+          occupied_n = {
+              (int(n.rect.centerx // TILE_SIZE), int(n.rect.centery // TILE_SIZE))
+              for n in game.npcs
+              if not getattr(n, 'is_dead', False) and getattr(n, 'layer', 1) == layer
+          }
+          free_pos = find_free_spawn_tile(game, x, y, layer=layer, max_radius=8, occupied_tiles=occupied_n)
+          if not free_pos and not item.get('from_marker', False):
+            free_pos = get_out_of_sight_spawn_pos(game, layer=layer, occupied_tiles=occupied_n)
           if free_pos:
-            npc.rect.topleft = free_pos
-            npc.x, npc.y = free_pos
+            npc = NPC(free_pos[0], free_pos[1], game, is_static=False, layer=layer)
+            npc.is_friendly = False
             game.npcs.add(npc)
 
       # Friendly NPC (FNPC)
       elif e_type in ('fnpc'):
         # Never spawn FNPC at L2 or L3
-        if layer in (2, 3):
-          e_type = 'hnpc'
-          npc = NPC(x, y, game, is_static=False, layer=layer)
-          npc.is_friendly = False
-          blocked_obs = list(getattr(game, 'obstacles', [])) + [n.rect for n in game.npcs]
-          free_pos = find_free_tile(npc.rect, blocked_obs, max_radius=8, initial_pos=(x, y))
+        is_hostile_fallback = layer in (2, 3)
+        max_npc = getattr(core.data.config, 'MAX_NPCS_GLOBAL', 1500)
+        max_npc_chunk = getattr(core.data.config, 'NPC_MAX_CHUNK', 6)
+        if max_npc > 0 and max_npc_chunk > 0 and len(game.npcs) < max_npc:
+          occupied_n = {
+              (int(n.rect.centerx // TILE_SIZE), int(n.rect.centery // TILE_SIZE))
+              for n in game.npcs
+              if not getattr(n, 'is_dead', False) and getattr(n, 'layer', 1) == layer
+          }
+          free_pos = find_free_spawn_tile(game, x, y, layer=layer, max_radius=8, occupied_tiles=occupied_n)
+          if not free_pos and not item.get('from_marker', False):
+            free_pos = get_out_of_sight_spawn_pos(game, layer=layer, occupied_tiles=occupied_n)
           if free_pos:
-            npc.rect.topleft = free_pos
-            npc.x, npc.y = free_pos
+            is_static = not is_hostile_fallback
+            npc = NPC(free_pos[0], free_pos[1], game, is_static=is_static, layer=layer)
+            npc.is_friendly = is_static
             game.npcs.add(npc)
-        else:
-          max_npc = getattr(core.data.config, 'MAX_NPCS_GLOBAL', 1500)
-          max_npc_chunk = getattr(core.data.config, 'NPC_MAX_CHUNK', 6)
-          if max_npc > 0 and max_npc_chunk > 0 and len(game.npcs) < max_npc:
-            npc = NPC(x, y, game, is_static=True, layer=layer)
-            npc.is_friendly = True
-            blocked_obs = list(getattr(game, 'obstacles', [])) + [n.rect for n in game.npcs]
-            free_pos = find_free_tile(npc.rect, blocked_obs, max_radius=8, initial_pos=(x, y))
-            if free_pos:
-              npc.rect.topleft = free_pos
-              npc.x, npc.y = free_pos
-              game.npcs.add(npc)
 
       elif e_type in ('hnpc', 'fnpc'):
         curr_map = getattr(game.map_manager, 'current_map_filename', '')
@@ -836,26 +882,27 @@ def get_out_of_sight_spawn_pos(game, layer=None, occupied_tiles=None):
 
     start_angle = random.uniform(0, math.pi * 2)
     steps = 32
-    offsets = [0, TILE_SIZE, -TILE_SIZE, 2 * TILE_SIZE, 4 * TILE_SIZE]
+    offsets = [0, TILE_SIZE, -TILE_SIZE, 2 * TILE_SIZE, 4 * TILE_SIZE, 8 * TILE_SIZE, 14 * TILE_SIZE]
     spawn_r = view_r + (10 * TILE_SIZE)
 
-    for r_off in offsets:
-        cur_r = max(TILE_SIZE * 5, spawn_r + r_off)
-        for i in range(steps):
-            angle = start_angle + (i * (2 * math.pi / steps))
-            tx = (int(px + math.cos(angle) * cur_r) // TILE_SIZE) * TILE_SIZE
-            ty = (int(py + math.sin(angle) * cur_r) // TILE_SIZE) * TILE_SIZE
+    for strict in (True, False):
+        for r_off in offsets:
+            cur_r = max(TILE_SIZE * 5, spawn_r + r_off)
+            for i in range(steps):
+                angle = start_angle + (i * (2 * math.pi / steps))
+                tx = (int(px + math.cos(angle) * cur_r) // TILE_SIZE) * TILE_SIZE
+                ty = (int(py + math.sin(angle) * cur_r) // TILE_SIZE) * TILE_SIZE
 
-            if not (0 <= tx < map_w - TILE_SIZE and 0 <= ty < map_h - TILE_SIZE):
-                continue
+                if not (0 <= tx < map_w - TILE_SIZE and 0 <= ty < map_h - TILE_SIZE):
+                    continue
 
-            gx = tx // TILE_SIZE
-            gy = ty // TILE_SIZE
-            if (gx, gy) in occ:
-                continue
-            if not is_walkable_spawn_tile(game, gx, gy, layer=target_layer):
-                continue
+                gx = tx // TILE_SIZE
+                gy = ty // TILE_SIZE
+                if (gx, gy) in occ:
+                    continue
+                if not is_walkable_spawn_tile(game, gx, gy, layer=target_layer, strict_dry=strict):
+                    continue
 
-            occ.add((gx, gy))
-            return (tx, ty)
+                occ.add((gx, gy))
+                return (tx, ty)
     return None

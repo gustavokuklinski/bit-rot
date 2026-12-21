@@ -869,9 +869,9 @@ class NPC(NPCData, NPCGraphics, NPCDialog, NPCCombat, Zombie):
                 for _ in range(num_npcs):
                     if len(game.npcs) >= max_npc:
                         break
-                    spawn_pos = get_out_of_sight_spawn_pos(game)
+                    respawn_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
+                    spawn_pos = get_out_of_sight_spawn_pos(game, layer=respawn_layer)
                     if spawn_pos:
-                        respawn_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1))
                         is_friendly_respawn = (respawn_layer not in (2, 3)) and (random.random() > getattr(core.data.config, 'NPC_HOSTILE_PERCENT', 0.6))
                         new_npc = NPC(
                             spawn_pos[0], 
