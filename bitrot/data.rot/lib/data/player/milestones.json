@@ -71,13 +71,6 @@
       "message": "Some animals can provide food or death!"
     },
     {
-      "type": "hit",
-      "entity": "static_npc",
-      "name": "Was it friendly?",
-      "number": 1,
-      "message": "You hit a friend! It will become Hostile!"
-    },
-    {
       "type": "craft_craft",
       "entity": "item",
       "name": "The Builder",

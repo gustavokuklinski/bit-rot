@@ -12,6 +12,7 @@ class NPCDialog:
 
     QUEST_META = {}
     DYNAMIC_QUEST_TEMPLATES = []
+    NPC_HEADLINES = {}
 
     @staticmethod
     def load_dialogs(game=None):
@@ -24,6 +25,7 @@ class NPCDialog:
         NPCDialog.MILESTONES = []
         NPCDialog.QUEST_META = {}
         NPCDialog.DYNAMIC_QUEST_TEMPLATES = []
+        NPCDialog.NPC_HEADLINES = {}
         
         # 1. Load Milestones JSON
         milestones_path = mod_manager.get_override_path(os.path.join(DATA_PATH, 'player', 'milestones.json'))
@@ -136,6 +138,19 @@ class NPCDialog:
                             dialog_data = json.load(f)
                             # Iterate through root objects mapping to our config format
                             for root_key, nodes in dialog_data.items():
+                                if root_key == 'npc_headlines' and isinstance(nodes, list):
+                                    for h_node in nodes:
+                                        if not isinstance(h_node, dict):
+                                            continue
+                                        h_id = h_node.get('id', 'headline')
+                                        entry = NPCDialog.NPC_HEADLINES.setdefault(h_id, {'option_lobby': [], 'option_island': []})
+                                        opt_lobby = h_node.get('option_lobby', [])
+                                        opt_island = h_node.get('option_island', [])
+                                        if isinstance(opt_lobby, list):
+                                            entry['option_lobby'].extend(str(x) for x in opt_lobby if x)
+                                        if isinstance(opt_island, list):
+                                            entry['option_island'].extend(str(x) for x in opt_island if x)
+                                    continue
                                 if isinstance(nodes, list):
                                     for node in nodes:
                                         if not isinstance(node, dict):
@@ -147,26 +162,73 @@ class NPCDialog:
                     except Exception as e:
                         print(f"NPC Error: Could not load dialog file {filename}: {e}")
 
+        if not NPCDialog.NPC_HEADLINES:
+            headlines_path = mod_manager.get_override_path(os.path.join(DATA_PATH, 'player', 'npc_headlines.json'))
+            if os.path.exists(headlines_path):
+                try:
+                    with open(headlines_path, 'r', encoding='utf-8') as f:
+                        h_data = json.load(f)
+                        for h_node in h_data.get('npc_headlines', []):
+                            if not isinstance(h_node, dict):
+                                continue
+                            h_id = h_node.get('id', 'headline')
+                            entry = NPCDialog.NPC_HEADLINES.setdefault(h_id, {'option_lobby': [], 'option_island': []})
+                            opt_lobby = h_node.get('option_lobby', [])
+                            opt_island = h_node.get('option_island', [])
+                            if isinstance(opt_lobby, list):
+                                entry['option_lobby'].extend(str(x) for x in opt_lobby if x)
+                            if isinstance(opt_island, list):
+                                entry['option_island'].extend(str(x) for x in opt_island if x)
+                except Exception as e:
+                    print(f"NPC Error: Could not load npc_headlines.json: {e}")
+
+    def _is_lobby_npc(self):
+        if getattr(self, 'is_at_lobby', False) or getattr(self, 'saved', False):
+            return True
+        gen = getattr(self.game, 'generator', None)
+        lobby_chunk = getattr(gen, 'lobby_chunk', None) if gen else None
+        if lobby_chunk is not None and getattr(self, 'layer', 1) == 1 and getattr(self, 'is_friendly', False):
+            lobby_map = f"map_L1_{lobby_chunk[0]}_{lobby_chunk[1]}_map.csv"
+            cur_map = getattr(self.game.map_manager, 'current_map_filename', '')
+            npc_map = getattr(self, 'map_filename', '') or cur_map
+            if npc_map == lobby_map:
+                return True
+        return False
+
+    def get_dialog_headline(self):
+        if NPCDialog.NPC_DIALOGS is None:
+            NPCDialog.load_dialogs(getattr(self, 'game', None))
+
+        headlines_map = getattr(NPCDialog, 'NPC_HEADLINES', None) or {}
+        node = headlines_map.get('headline') or next(iter(headlines_map.values()), None)
+        if not node:
+            return None
+
+        is_lobby = self._is_lobby_npc()
+        pool = node.get('option_lobby' if is_lobby else 'option_island', [])
+        if not pool:
+            pool = node.get('option_island' if is_lobby else 'option_lobby', [])
+        if not pool:
+            return None
+
+        raw_headline = random.choice(pool)
+        headline = tr('dialog', raw_headline)
+        player_name = getattr(getattr(self.game, 'player', None), 'name', 'Survivor') or 'Survivor'
+        npc_name = getattr(self, 'name', 'Survivor')
+        resolved = (
+            headline
+            .replace('[PLAYER_NAME]', str(player_name))
+            .replace('[PLAYER NAME]', str(player_name))
+            .replace('[NPC_NAME_HERE]', str(npc_name))
+        )
+        return f"{npc_name}: {resolved}"
+
     def get_dialog_options(self):
         if NPCDialog.NPC_DIALOGS is None:
             NPCDialog.load_dialogs(getattr(self, 'game', None))
         
         options = []
-        
-        def _is_lobby_npc():
-            if getattr(self, 'is_at_lobby', False) or getattr(self, 'saved', False):
-                return True
-            gen = getattr(self.game, 'generator', None)
-            lobby_chunk = getattr(gen, 'lobby_chunk', None) if gen else None
-            if lobby_chunk is not None and getattr(self, 'layer', 1) == 1 and getattr(self, 'is_friendly', False):
-                lobby_map = f"map_L1_{lobby_chunk[0]}_{lobby_chunk[1]}_map.csv"
-                cur_map = getattr(self.game.map_manager, 'current_map_filename', '')
-                npc_map = getattr(self, 'map_filename', '') or cur_map
-                if npc_map == lobby_map:
-                    return True
-            return False
-
-        is_lobby_npc = _is_lobby_npc()
+        is_lobby_npc = self._is_lobby_npc()
         completed_quests = getattr(self.game.player, 'completed_quests', [])
         active_quests = getattr(self.game.player, 'quests', [])
         quest_assignments = getattr(self.game.player, 'quest_assignments', {})
@@ -381,18 +443,24 @@ class NPCDialog:
                     chosen_story['priority'] = 1000  
                     options.append(chosen_story)
                     
-            elif node_id in ("greeting", "tips", "lore_branch"):
+            elif node_id == "greeting":
                 weights = [int(opt.get('priority', 100)) for opt in valid_options]
                 chosen_opt = random.choices(valid_options, weights=weights, k=1)[0].copy()
-                
-                if node_id == "greeting":
-                    chosen_opt['priority'] = 100 
-                elif node_id == "lore_branch":
-                    chosen_opt['priority'] = 80  
-                elif node_id == "tips":
-                    chosen_opt['priority'] = 40  
-                    
+                chosen_opt['priority'] = 100
                 options.append(chosen_opt)
+
+            elif node_id in ("lore_branch", "tips"):
+                pool = list(valid_options)
+                pool_weights = [max(1, int(opt.get('priority', 100))) for opt in pool]
+                pick_count = min(3, len(pool))
+                for _ in range(pick_count):
+                    picked = random.choices(pool, weights=pool_weights, k=1)[0]
+                    idx = pool.index(picked)
+                    pool.pop(idx)
+                    pool_weights.pop(idx)
+                    chosen_opt = picked.copy()
+                    chosen_opt['priority'] = 80 if node_id == "lore_branch" else 40
+                    options.append(chosen_opt)
             else:
                 for opt in valid_options:
                     c_opt = opt.copy()
@@ -407,25 +475,43 @@ class NPCDialog:
 
         inv_str = ", ".join([tr('item', i.name) for i in self.inventory]) if self.inventory else tr('dialog', "nothing")
         cloth_str = ", ".join([tr('cloth', i.name) if tr('cloth', i.name) != i.name else tr('item', i.name) for i in self.clothes.values()]) if self.clothes else tr('dialog', "ragged clothes")
+        player_name_str = str(getattr(getattr(self.game, 'player', None), 'name', 'Survivor') or 'Survivor')
         
         for opt in options:
             npc_name_str = getattr(self, 'name', 'Survivor')
             if opt.get('q'):
                 raw_q = opt['q']
                 tr_q = tr('dialog', raw_q)
-                opt['q'] = tr_q.replace('[NPC_NAME_HERE]', npc_name_str)
+                opt['q'] = tr_q.replace('[NPC_NAME_HERE]', npc_name_str).replace('[PLAYER_NAME]', player_name_str).replace('[PLAYER NAME]', player_name_str)
             if opt.get('a'):
                 raw_a = opt['a']
                 tr_a = tr('dialog', raw_a)
-                opt['a'] = tr_a.replace('[inventory_list]', inv_str).replace('[clothes_list]', cloth_str).replace('[NPC_NAME_HERE]', npc_name_str)
+                opt['a'] = tr_a.replace('[inventory_list]', inv_str).replace('[clothes_list]', cloth_str).replace('[NPC_NAME_HERE]', npc_name_str).replace('[PLAYER_NAME]', player_name_str).replace('[PLAYER NAME]', player_name_str)
             if opt.get('tip'):
                 raw_tip = opt['tip']
                 tr_tip = tr('dialog', raw_tip)
                 if tr_tip == raw_tip:
                     tr_tip = tr('quest', raw_tip)
-                opt['tip'] = tr_tip.replace('[NPC_NAME_HERE]', npc_name_str)
-                
-        options.sort(key=lambda x: int(x.get('priority', 100)), reverse=True)
+                opt['tip'] = tr_tip.replace('[NPC_NAME_HERE]', npc_name_str).replace('[PLAYER_NAME]', player_name_str).replace('[PLAYER NAME]', player_name_str)
+
+        def _dialog_sort_key(opt):
+            n_id = str(opt.get('node_id', ''))
+            if n_id == 'greeting':
+                group = 0
+            elif n_id == 'quest_branch' or n_id.startswith('Quest:'):
+                group = 1
+            elif n_id.startswith('Unexpected:'):
+                group = 2
+            elif n_id == 'lore_branch':
+                group = 3
+            elif n_id == 'tips':
+                group = 4
+            else:
+                group = 5
+            return (group, -int(opt.get('priority', 100)))
+
+        options.sort(key=_dialog_sort_key)
+        self.current_headline = self.get_dialog_headline()
         return options
 
     def _resolve_dynamic_quest_option(self, has_active_dynamic, active_quests, completed_quests, quest_assignments, player_has_item_func):

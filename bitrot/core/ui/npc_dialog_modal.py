@@ -329,19 +329,38 @@ def draw_npc_dialog_modal(surface, modal, game):
             
         if active_index == -1:
             opt_width = text_area_width - 20
-            cache_key = f"dialog_list_{id(dialogs)}_{opt_width}"
+            headline_text = modal.get('headline')
+            if headline_text is None:
+                headline_text = getattr(npc, 'current_headline', None)
+                if headline_text is None and hasattr(npc, 'get_dialog_headline'):
+                    headline_text = npc.get_dialog_headline()
+                    npc.current_headline = headline_text
+
+            cache_key = f"dialog_list_{id(dialogs)}_{headline_text}_{opt_width}"
             
             if modal.get('dialog_list_cache_key') != cache_key:
                 total_height = 0
                 layout_data = []
                 last_node = None
+
+                headline_lines = get_wrapped_lines(headline_text, font_12, text_area_width - 10) if headline_text else []
+                if headline_lines:
+                    total_height += len(headline_lines) * 20 + 10
                 
                 for option in dialogs:
                     node_id = option.get('node_id')
+                    node_key = str(node_id or '')
+                    has_title = not (
+                        node_key == 'greeting'
+                        or node_key == 'quest_branch'
+                        or node_key.startswith('Quest:')
+                        or node_key.startswith('Unexpected:')
+                    )
                     extra_y = 0
                     if node_id != last_node:
-                        extra_y = 25
                         last_node = node_id
+                        if has_title:
+                            extra_y = 25
                         
                     q_text_str = str(option['q']) if option.get('disabled') else f"- {option['q']}"
                     lines = get_wrapped_lines(q_text_str, font_12, opt_width)
@@ -357,6 +376,7 @@ def draw_npc_dialog_modal(surface, modal, game):
                     total_height += extra_y + current_height
                     
                 modal['dialog_list_cache_key'] = cache_key
+                modal['dialog_headline_lines'] = headline_lines
                 modal['dialog_list_layout'] = layout_data
                 modal['dialog_total_height'] = total_height
 
@@ -385,6 +405,10 @@ def draw_npc_dialog_modal(surface, modal, game):
 
             original_clip = surface.get_clip()
             surface.set_clip(clip_rect)
+
+            for h_idx, h_line in enumerate(modal.get('dialog_headline_lines', [])):
+                h_surf = font_12.render(h_line, True, GRAY_170)
+                surface.blit(h_surf, (col2_x, content_y - scroll_offset_y + (h_idx * 20)))
 
             for i, option in enumerate(dialogs):
                 lay = layout_data[i]

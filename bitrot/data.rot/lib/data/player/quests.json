@@ -56,10 +56,10 @@
             },
             {
               "stage": "turn_in",
-              "player_question": "If I find a boat, how can I get this up and running?",
-              "npc_answer": "Probably get fuel from the Pumps! Here is a Fuel Canister. The farther you go, the more fuel you'll need! The Archipealogo is huge but dangereus",
+              "player_question": "If I find fuel, how can I get this up and running?",
+              "npc_answer": "Probably, get fuel from the Pumps! Here is a Fuel Canister. The farther you go, the more fuel you'll need! The Archipealogo is huge but dangereus",
               "award_item": "[Fuel Canister]",
-              "gain_xp": 150
+              "gain_xp": 250
             }
           ]
         },

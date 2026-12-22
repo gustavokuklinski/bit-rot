@@ -17,6 +17,16 @@
           "player_question": "Where did the name Pox come from?",
           "npc_answer": "Pale skin and red dots first, then the bleeding. Some doc said 'the Pox' on radio, and the name stuck better than the cure.",
           "priority": 10
+        },
+        {
+          "player_question": "Where did the name Pox come from? 2",
+          "npc_answer": "Pale skin and red dots first, then the bleeding. Some doc said 'the Pox' on radio, and the name stuck better than the cure.",
+          "priority": 10
+        },
+        {
+          "player_question": "Where did the name Pox come from? 3",
+          "npc_answer": "Pale skin and red dots first, then the bleeding. Some doc said 'the Pox' on radio, and the name stuck better than the cure.",
+          "priority": 10
         }
       ]
     }

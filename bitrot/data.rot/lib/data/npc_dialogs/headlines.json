@@ -1,0 +1,31 @@
+{
+    "npc_headlines": [
+        {
+            "id": "headline",
+            "option_lobby": [
+                "At least these walls hold the rotters back. We can actually catch our breath in here, [PLAYER_NAME].",
+                "Rio is falling apart out there, [PLAYER_NAME], but inside this lobby we're still breathing.",
+                "Think you've got what it takes to survive another run past the shore, [PLAYER_NAME]?",
+                "Don't get soft just because it's quiet in here. The real mess is still waiting outside.",
+                "Rio is falling apart! But that's another story. I may need help, or you may need something.",
+                "If you're heading back out, I've got work that needs doing—and I don't pay for empty hands.",
+                "Lucky you, [PLAYER_NAME]—still alive. Thanks for keeping folks like us standing.",
+                "I wouldn't have lasted another night on those islands without help. I owe you one, [PLAYER_NAME].",
+                "Try not to track mud on the floor. Some of us were keeping this place together before you showed up.",
+                "You look half-dead already, [PLAYER_NAME]. Stay sharp if you expect to keep up with me."
+            ],
+            "option_island": [
+                "There's nothing left out here but salt, rot, and dead ends. We're all just waiting to turn.",
+                "I've watched the boats burn and the infected crawl out of the brush... nobody's coming for us.",
+                "You've got nerve wandering this far out, [PLAYER_NAME]. Let's see if you live long enough to brag.",
+                "Most scavengers end up face-down in the sand. Prove you're tougher than the last one.",
+                "Out of my way, [PLAYER_NAME]. I don't need charity—I can clear this sector myself.",
+                "Keep your hands where I can see them, [PLAYER_NAME]. Out here, the living bleed just as easy as the dead.",
+                "Funny thing about this island—nobody hears you scream over the surf. Watch your back.",
+                "Took you long enough to show up. If you're empty-handed, don't bother wasting my time.",
+                "Can you save me?! Just need Fuel and something to trade!",
+                "Get me off this cursed island, [PLAYER_NAME]! Find some Fuel or a Charm and pull me back to the Lobby!"
+            ]
+        }
+    ]
+}
