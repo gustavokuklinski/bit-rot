@@ -1,0 +1,23 @@
+{
+    "cloth": {
+        "name": "Santa",
+        "type": "cloth",
+        "id": "head",
+        "builder": true,
+        "hide_cloth": [
+            "hair"
+        ],
+        "properties": {
+            "defence": 0,
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "sprite": "head/head_santa.png",
+            "face": "head/face_head_santa.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}
