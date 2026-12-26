@@ -1,0 +1,19 @@
+{
+    "language": {
+        "name": "pt_BR",
+        "cloth": [
+            {
+                "name": "Overcoat",
+                "translation_cloth": "Sobretudo"
+            },
+            {
+                "name": "Hoddie",
+                "translation_cloth": "Casaco com capuz"
+            },
+            {
+                "name": "Santa Hat",
+                "translation_cloth": "Gorro Noel"
+            }
+        ]
+    }
+}

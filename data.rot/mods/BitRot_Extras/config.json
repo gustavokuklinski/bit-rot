@@ -6,7 +6,7 @@
     "description": "BitRot Extras - Official game mod",
     "repository": "https://github.com/gustavokuklinski/bit-rot/",
     "overide_dir":[
-        "./data.rot/lib/data/*"
+        "./data.rot/lib/*"
     ],
     "editor_config": [
         "code"

@@ -1,6 +1,6 @@
 {
     "cloth": {
-        "name": "Santa",
+        "name": "Santa Hat",
         "type": "cloth",
         "id": "head",
         "builder": true,
@@ -13,8 +13,8 @@
                 "min": 1,
                 "max": 100
             },
-            "sprite": "head/head_santa.png",
-            "face": "head/face_head_santa.png"
+            "sprite": "head/head_santa_hat.png",
+            "face": "head/face_head_santa_hat.png"
         },
         "spawn": {
             "chance": 1

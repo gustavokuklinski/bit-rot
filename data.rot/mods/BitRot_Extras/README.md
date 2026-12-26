@@ -36,7 +36,6 @@ Setup where your mod will work.
         ],
     "editor_config": [
         "code", # Code tab on editor
-        "art" # Art tab on editor
     ],
     "fallack": true # If false mode will override config instead add to default  
 }
