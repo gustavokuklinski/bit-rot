@@ -110,6 +110,9 @@ def is_valid_send_to_container(obj):
     if not obj:
         return False
 
+    if getattr(obj, 'hotbar', False):
+        return False
+
     itype = getattr(obj, 'item_type', '') or getattr(obj, 'type', '') or ''
 
     # Weapons and non-container items are strictly prohibited
@@ -199,6 +202,9 @@ def can_container_accept_item(container, item):
     if not container or not item:
         return False
     if item is container:
+        return False
+
+    if getattr(container, 'hotbar', False):
         return False
 
     if hasattr(item, 'inventory') and item.inventory:

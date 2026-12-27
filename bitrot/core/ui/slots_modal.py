@@ -31,14 +31,14 @@ def draw_slots_modal(surface, game, player, modal, assets, mouse_pos):
                 
     if hasattr(player, 'belt') and player.belt:
         for i, item in enumerate(player.belt):
-            if item and getattr(item, 'item_type', '') in valid_types and get_safe_capacity(item) > 0:
+            if item and getattr(item, 'item_type', '') in valid_types and get_safe_capacity(item) > 0 and not getattr(item, 'hotbar', False):
                 item_tr = tr('item', getattr(item, 'name', 'Unknown'))
                 bc = f"{tr('ui', 'Belt')} > {tr('ui', 'Slot')} {i+1} > {item_tr}"
                 containers.append((item, bc))
                 
     if hasattr(player, 'inventory') and player.inventory:
         for item in player.inventory:
-            if item and getattr(item, 'item_type', '') in valid_types and get_safe_capacity(item) > 0:
+            if item and getattr(item, 'item_type', '') in valid_types and get_safe_capacity(item) > 0 and not getattr(item, 'hotbar', False):
                 item_tr = tr('item', getattr(item, 'name', 'Unknown'))
                 bc = f"{tr('ui', 'Inventory')} > {item_tr}"
                 containers.append((item, bc))

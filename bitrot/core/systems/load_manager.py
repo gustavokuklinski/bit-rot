@@ -1190,8 +1190,15 @@ def load_game(game, save_folder_name):
             else:
                 game.player.belt.append(None)
         
-        game.player.clothes = {}
-        for slot, item_data in player_data.get('clothes', {}).items():
+        game.player.clothes = {s: None for s in game.player.clothes_slots}
+        slot_aliases = {
+            'hand': 'hands',
+            'artfact': 'artifact',
+            'artfact2': 'artifact2',
+            'artfact3': 'artifact3',
+        }
+        for raw_slot, item_data in player_data.get('clothes', {}).items():
+            slot = slot_aliases.get(raw_slot, raw_slot)
             if item_data:
                 if isinstance(item_data, dict):
                     game.player.clothes[slot] = Item.from_dict(item_data)

@@ -106,16 +106,26 @@ class Player(PlayerStats, PlayerMovement, PlayerGraphics,
 
         self.last_decay_time = time.time()
         
-        self.clothes_slots = ['hair', 'head', 'legs', 'feet', 'body', 'util', 'arms', 'hands', 'facial', 'util2', 'util3']
+        self.clothes_slots = [
+            'hair', 'head', 'legs', 'feet', 'body', 'util', 'arms', 'hands', 'facial',
+            'util2', 'util3', 'artifact', 'artifact2', 'artifact3'
+        ]
         self.clothes = {slot: None for slot in self.clothes_slots}
         
         chosen_clothes_dict = data.get('clothes', {})
         clothes_colors_dict = data.get('clothes_colors', {}) 
         self.clothes_colors = dict(clothes_colors_dict)
 
-        for slot, item_data in chosen_clothes_dict.items():
+        slot_aliases = {
+            'hand': 'hands',
+            'artfact': 'artifact',
+            'artfact2': 'artifact2',
+            'artfact3': 'artifact3',
+        }
+        for raw_slot, item_data in chosen_clothes_dict.items():
+            slot = slot_aliases.get(raw_slot, raw_slot)
             if item_data and item_data != "None" and slot in self.clothes_slots:
-                setup_color = clothes_colors_dict.get(slot, WHITE)
+                setup_color = clothes_colors_dict.get(slot, clothes_colors_dict.get(raw_slot, WHITE))
                 if isinstance(item_data, dict):
                     c_item = Item.from_dict(item_data)
                     if c_item and setup_color != WHITE:

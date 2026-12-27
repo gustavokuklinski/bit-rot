@@ -1,12 +1,30 @@
 ### Books:
+* A Journey to Arzrum (1829) - Alexander Pushkin
+* Notes from Underground (1864) - Fyodor Dostoevsky
+* The Death of Ivan Ilyich (1886) - Leo Tolstoy
 * The War of the Worlds (1898) - H. G. Wells
+* The Lost World (1912) - Sir Arthur Conan Doyle
+* The Metamorphosis (1915) - Franz Kafka
 * The Night of the Living Dead (1968) - John Russo
 * The Return of the Living Dead (1978) - John Russo
+* Jurassic Park (1990) - Michael Crichton
+* The Lost World (1995) - Michael Crichton
 * Apocalypse Z - The Beginning of the End (2007) - Manel Loureiro
-* Apocalypse Z - Dark Days - Manel Loureiro (2010) - Manel Loureiro
-* Apocalypse Z - The Wrath of the Just - Manel Loureiro (2011) - Manel Loureiro
+* Apocalypse Z - Dark Days (2010) - Manel Loureiro
+* Apocalypse Z - The Wrath of the Just (2011) - Manel Loureiro
+* The Head of the Saint (2014) - Socorro Acioli
+* The Murderbot Diaries: All Systems Red (2017) - Martha Wells
+* The Murderbot Diaries: Artificial Condition (2018) - Martha Wells
+* The Murderbot Diaries: Rogue Protocol (2018) - Martha Wells
+* The Murderbot Diaries: Exit Strategy (2018) - Martha Wells
+* The Murderbot Diaries: Network Effect (2020) - Martha Wells
+* The Murderbot Diaries: Home: Habitat, Range, Niche, Territory (2021) - Martha Wells
+* The Murderbot Diaries: Fugitive Telemetry (2021) - Martha Wells
+* The Murderbot Diaries: System Collapse (2023) - Martha Wells
+* The Murderbot Diaries: Platform Decay (2026) - Martha Wells
 
 ### Movies:
+* Metropolis (1927) - Fritz Lang
 * Night of the Living Dead (1968) - George A. Romero
 * Westworld (1973) - Michael Crichton
 * Futureworld (1976) - Richard T. Heffron
@@ -35,10 +53,16 @@
 
 ### Series
 * The Walking Dead (2010)
+* Falling Skies (2011)
 * Z Nation (2014)
 * Black Summer (2019)
 * The Last of Us (2023)
 * Westworld (2016)
+* Halo (2022)
+* Twisted Metal (2023)
+* Silo (2023)
+* Fallout (2024)
+* Murderbot (2024)
 * Blade Runner 2099 (2026)
 
 ### Games:

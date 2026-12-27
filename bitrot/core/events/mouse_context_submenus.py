@@ -64,6 +64,17 @@ def build_equip_submenu(clicked_item, click_source, game):
                 else:
                     display_map[s] = f"{tr('ui', s_label)} ({tr('ui', 'Empty')})"
 
+    if item_type in ('artifact', 'charm') and not is_liquid:
+        for idx_a, s in enumerate(('artifact', 'artifact2', 'artifact3'), start=1):
+            sub_opts.append(s)
+            existing = game.player.clothes.get(s)
+            s_label = f"Artifact {idx_a}"
+            if existing:
+                display_map[s] = tr('ui', s_label)
+                replace_map[s] = existing.name
+            else:
+                display_map[s] = f"{tr('ui', s_label)} ({tr('ui', 'Empty')})"
+
     if sub_opts:
         return {
             'label': 'Equip',

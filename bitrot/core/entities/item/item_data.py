@@ -454,10 +454,12 @@ def load_item_templates_data(items_dir=DATA_PATH + 'items/'):
                     builder_val = c_info.get('builder', False)
                     template['builder'] = builder_val if isinstance(builder_val, bool) else (str(builder_val).lower() == 'true')
 
-                    hotbar_val = c_info.get('hotbar', False)
-                    template['hotbar'] = hotbar_val if isinstance(hotbar_val, bool) else (str(hotbar_val).lower() == 'true')
-
                     props_raw = c_info.get('properties', {}) or {}
+
+                    hotbar_val = c_info.get('hotbar') if 'hotbar' in c_info else props_raw.get('hotbar')
+                    if isinstance(hotbar_val, dict):
+                        hotbar_val = hotbar_val.get('value', False)
+                    template['hotbar'] = _to_bool(hotbar_val, False)
 
                     template['allow_liquid'] = _to_bool(
                         c_info.get('allow_liquid') if 'allow_liquid' in c_info else props_raw.get('allow_liquid'),

@@ -95,7 +95,7 @@ def draw_health_tab(surface, player, modal, assets, game=None):
                 item = player.clothes.get(slot)
                 face_img = getattr(item, 'face_image', None) if item else None
                 if item and face_img:
-                    if getattr(item, 'item_type', '') in ('container', 'container_disposable'): continue
+                    if getattr(item, 'item_type', '') in ('container', 'container_disposable', 'artifact', 'charm'): continue
                     scaled_face = face_img if face_img.get_size() == (new_w, new_h) else pygame.transform.scale(face_img, (new_w, new_h))
                     big_sprite.blit(scaled_face, (0, 0))
         else:
@@ -105,7 +105,7 @@ def draw_health_tab(surface, player, modal, assets, game=None):
                 if str(slot).lower() in hidden_slots: continue
                 item = player.clothes.get(slot)
                 if item and item.image:
-                    if getattr(item, 'item_type', '') in ('container', 'container_disposable'): continue
+                    if getattr(item, 'item_type', '') in ('container', 'container_disposable', 'artifact', 'charm'): continue
                     char_surface.blit(item.image, (0, 0))
             big_sprite = pygame.transform.scale(char_surface, (new_w, new_h))
         

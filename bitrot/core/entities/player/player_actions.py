@@ -579,6 +579,8 @@ class PlayerActions:
             if (getattr(item, 'capacity', 0) or 0) > 0 and not getattr(item, 'hotbar', False):
                 options.append('Open')
             options.append('Equip')
+        elif item_type in ('artifact', 'charm'):
+            options.append('Equip')
         elif item_type in ['weapon_melee', 'weapon_ranged', 'weapon_throw', 'tool']:
             options.append('Equip')
             if item_type == 'weapon_ranged': options.append('Reload')

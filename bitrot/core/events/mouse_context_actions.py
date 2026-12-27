@@ -781,6 +781,9 @@ def handle_context_menu_click(game, mouse_pos):
                     if s_low in ('leg', 'legs', 'pant', 'pants', 'jeans'): return 'legs'
                     if s_low in ('arm', 'arms', 'jacket'): return 'arms'
                     if s_low in ('face', 'facial', 'mask'): return 'facial'
+                    if s_low in ('artfact', 'artifact', 'charm'): return 'artifact'
+                    if s_low in ('artfact2', 'artifact2', 'charm2'): return 'artifact2'
+                    if s_low in ('artfact3', 'artifact3', 'charm3'): return 'artifact3'
                     return s_low
 
                 # 1. Equip to Belt Slot
@@ -835,12 +838,24 @@ def handle_context_menu_click(game, mouse_pos):
                     item_slot = normalize_slot(getattr(item, 'slot', None))
                     is_util_item = item_slot in ['util', 'util1', 'util2', 'util3']
 
+                    item_type = getattr(item, 'item_type', None) or getattr(item, 'type', None)
+                    is_artifact_slot = slot_name in ['artifact', 'artifact2', 'artifact3']
+                    is_artifact_item = item_type in ('artifact', 'charm')
+
                     if is_util_slot and not is_util_item:
                         display_message(tr('msg', "Only utility items can be equipped in Util slots."))
                         game.context_menu['active'] = False
                         return
                     if is_util_item and not is_util_slot:
                         display_message(tr('msg', "Utility items can only be equipped in Util slots."))
+                        game.context_menu['active'] = False
+                        return
+                    if is_artifact_slot and not is_artifact_item:
+                        display_message(tr('msg', "Only artifacts or charms can be equipped in Artifact slots."))
+                        game.context_menu['active'] = False
+                        return
+                    if is_artifact_item and not is_artifact_slot:
+                        display_message(tr('msg', "Artifacts and charms can only be equipped in Artifact slots."))
                         game.context_menu['active'] = False
                         return
 
@@ -873,11 +888,13 @@ def handle_context_menu_click(game, mouse_pos):
 
                 # 3. Direct Click Fallback on "Equip" (Auto-detects appropriate slot)
                 else:
-                    item_type = getattr(item, 'item_type', '') or ''
+                    item_type = getattr(item, 'item_type', None) or getattr(item, 'type', None) or ''
                     item_slot = normalize_slot(getattr(item, 'slot', None))
                     
                     target_s = None
-                    if item_slot in ('util', 'util1', 'util2', 'util3'):
+                    if item_type in ('artifact', 'charm'):
+                        target_s = next((s for s in ['artifact', 'artifact2', 'artifact3'] if game.player.clothes.get(s) is None), 'artifact')
+                    elif item_slot in ('util', 'util1', 'util2', 'util3'):
                         target_s = next((s for s in ['util', 'util2', 'util3'] if game.player.clothes.get(s) is None), 'util')
                     elif item_slot and item_slot in game.player.clothes:
                         target_s = item_slot

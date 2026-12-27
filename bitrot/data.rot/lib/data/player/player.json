@@ -68,7 +68,10 @@
       "arms": null,
       "legs": null,
       "util2": null,
-      "util3": null
+      "util3": null,
+      "artifact":null,
+      "artifact2":null,
+      "artifact3":null
     },
     "recipes": []
   }

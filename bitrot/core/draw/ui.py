@@ -88,12 +88,20 @@ def is_item_allowed_in_slot(item, slot_type, index_or_name, target_obj=None):
         is_util_slot = slot_name in ['util', 'util2', 'util3']
         is_util_item = item_slot in ['util', 'util1', 'util2', 'util3']
 
+        is_artifact_slot = slot_name in ['artifact', 'artifact2', 'artifact3']
+        item_type = getattr(item, 'item_type', None) or getattr(item, 'type', None)
+        is_artifact_or_charm = item_type in ('artifact', 'charm')
+
         # Util slots ONLY accept items with id="util"
         if is_util_slot:
             return is_util_item
 
-        # Items with id="util" cannot be placed in non-util slots
-        if is_util_item:
+        # Artifact slots ONLY accept items with type="artifact" or type="charm"
+        if is_artifact_slot:
+            return is_artifact_or_charm
+
+        # Items with id="util" or type="artifact"/"charm" cannot be placed in normal slots
+        if is_util_item or is_artifact_or_charm:
             return False
 
         return item_slot == slot_name

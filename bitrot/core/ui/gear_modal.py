@@ -82,10 +82,10 @@ def get_gear_slot_rects(modal_position, modal_width=GEAR_MODAL_WIDTH):
     modal_x, modal_y = modal_position
     slot_size = 40 
     gap = 6        
-    large_gap = 28 # Space separating the main slots from the Util column
+    large_gap = 16 # Space separating the main slots from the Util and Artifact columns
     
     # Calculate total width of the entire block to center it dynamically
-    total_width = (slot_size * 4) + (gap * 2) + large_gap
+    total_width = (slot_size * 5) + (gap * 3) + large_gap
     start_x = modal_x + (modal_width - total_width) / 2
     
     # Column X coordinates
@@ -93,6 +93,7 @@ def get_gear_slot_rects(modal_position, modal_width=GEAR_MODAL_WIDTH):
     c2 = c1 + slot_size + gap
     c3 = c2 + slot_size + gap
     c4 = c3 + slot_size + large_gap
+    c5 = c4 + slot_size + gap
 
     # Row Y coordinates (Keeping your original vertical spacing logic)
     y1 = modal_y + 85
@@ -105,18 +106,21 @@ def get_gear_slot_rects(modal_position, modal_width=GEAR_MODAL_WIDTH):
         'hair': pygame.Rect(c2, y1, slot_size, slot_size),
         'facial': pygame.Rect(c3, y1, slot_size, slot_size),
         'util': pygame.Rect(c4, y1, slot_size, slot_size),
+        'artifact': pygame.Rect(c5, y1, slot_size, slot_size),
         
         # --- ROW 2 ---
         'hands': pygame.Rect(c1, y2 - 5, slot_size, slot_size),
         'body': pygame.Rect(c2, y2 - 5, slot_size, slot_size),
         'arms': pygame.Rect(c3, y2 - 5, slot_size, slot_size),
         'util2': pygame.Rect(c4, y2 - 5, slot_size, slot_size),
+        'artifact2': pygame.Rect(c5, y2 - 5, slot_size, slot_size),
         
         # --- ROW 3 ---
         'legs': pygame.Rect(c1, y3 - 10, slot_size, slot_size),
         'feet': pygame.Rect(c2, y3 - 10, slot_size, slot_size),
         # Column 3 is left empty here to match the 3x3 layout missing the bottom right
         'util3': pygame.Rect(c4, y3 - 10, slot_size, slot_size),
+        'artifact3': pygame.Rect(c5, y3 - 10, slot_size, slot_size),
     }
 
     return rects
@@ -136,9 +140,26 @@ def _draw_gear_tab(surface, player, modal, assets, mouse_pos):
         pygame.draw.rect(surface, GRAY_60, slot_rect, 1, 3)
 
         # Draw label, shifting slightly up into the smaller square 
-        label_text = font_14.render(tr('ui', slot_name.capitalize()), False, GRAY)
-        label_rect = label_text.get_rect(centerx=slot_rect.centerx, y=slot_rect.top + 13)
-        surface.blit(label_text, label_rect)
+        if slot_name in ('util', 'util2', 'util3'):
+            label_text = font_14.render(tr('ui', "Util"), False, GRAY)
+            label_rect = label_text.get_rect(centerx=slot_rect.centerx, y=slot_rect.top + 13)
+            surface.blit(label_text, label_rect)
+        elif slot_name in ('artifact', 'artifact2', 'artifact3'):
+            translated = tr('ui', "Arti/Charm")
+            if "/" in translated and font_14.size(translated)[0] > slot_rect.width - 4:
+                part1, part2 = translated.split("/", 1)
+                line1 = font_14.render(f"{part1}/", False, GRAY)
+                line2 = font_14.render(part2, False, GRAY)
+                surface.blit(line1, line1.get_rect(centerx=slot_rect.centerx, y=slot_rect.top + 8))
+                surface.blit(line2, line2.get_rect(centerx=slot_rect.centerx, y=slot_rect.top + 20))
+            else:
+                label_text = font_14.render(translated, False, GRAY)
+                label_rect = label_text.get_rect(centerx=slot_rect.centerx, y=slot_rect.top + 13)
+                surface.blit(label_text, label_rect)
+        else:
+            label_text = font_14.render(tr('ui', slot_name.capitalize()), False, GRAY)
+            label_rect = label_text.get_rect(centerx=slot_rect.centerx, y=slot_rect.top + 13)
+            surface.blit(label_text, label_rect)
 
         # Get item from player's clothes
         item = player.clothes.get(slot_name) 

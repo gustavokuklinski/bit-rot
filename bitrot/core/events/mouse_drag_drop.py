@@ -783,13 +783,20 @@ def handle_mouse_up(game, event, mouse_pos):
                                     is_util_slot = slot_name in ['util', 'util2', 'util3']
                                     is_util_item = item_slot in ['util', 'util1', 'util2', 'util3']
 
+                                    is_artifact_slot = slot_name in ['artifact', 'artifact2', 'artifact3']
+                                    item_type = getattr(dragged_item, 'item_type', None) or getattr(dragged_item, 'type', None)
+                                    is_artifact_or_charm = item_type in ('artifact', 'charm')
+
                                     # 2. Strict Rule:
                                     # - Util slots ONLY accept items with id="util"
-                                    # - Normal slots ONLY accept items matching their slot name (and never id="util")
+                                    # - Artifact slots ONLY accept items with type="artifact" or type="charm"
+                                    # - Normal slots ONLY accept items matching their slot name (and never util/artifact/charm)
                                     if is_util_slot:
                                         can_equip = is_util_item
+                                    elif is_artifact_slot:
+                                        can_equip = is_artifact_or_charm
                                     else:
-                                        can_equip = (item_slot == slot_name) and not is_util_item
+                                        can_equip = (item_slot == slot_name) and not is_util_item and not is_artifact_or_charm
 
                                     if can_equip:
                                         if getattr(dragged_item, 'liquid', False):
