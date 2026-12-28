@@ -1,0 +1,20 @@
+{
+    "item": {
+        "name": "Building EXL-22",
+        "type": "sd_card",
+        "tip": "Player boost:\\+2 Level and boost 50%: Builder\\nUse with Mobile > Apps",
+        "properties": {
+            "sprite": "sd_card/sd_card.png",
+            "map": "player_boost",
+            "level": {
+                "builder": 2
+            },
+            "xp_boost": {
+                "builder": 50
+            }
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

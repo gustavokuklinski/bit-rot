@@ -312,7 +312,8 @@
       "anxiety": {
         "horde_gain": 0.05,
         "passive_gain": 0.001,
-        "alert_threshold": 30.0
+        "alert_threshold": 30.0,
+        "kill_reduce": 0.05
       },
       "infection": {
         "passive_gain": 0.001,

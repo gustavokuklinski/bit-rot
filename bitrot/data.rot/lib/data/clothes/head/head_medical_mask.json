@@ -8,7 +8,11 @@
             "facial"
         ],
         "properties": {
-            "defence": 0,
+            "defence": 1,
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
             "sprite": "head/head_medical_mask.png",
             "face": "head/face_head_medical_mask.png"
         },

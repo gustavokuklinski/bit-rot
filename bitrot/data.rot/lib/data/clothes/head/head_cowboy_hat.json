@@ -8,7 +8,11 @@
             "hair"
         ],
         "properties": {
-            "defence": 0,
+            "defence": 1,
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
             "sprite": "head/head_cowboy_hat.png",
             "face": "head/face_head_cowboy_hat.png"
         },

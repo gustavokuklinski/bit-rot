@@ -43,6 +43,8 @@ class ZombieCombat:
                             check_milestone_progress(game, 'kill', 'hostile_npc')
                     else:
                         check_milestone_progress(game, 'kill', 'zombie')
+                        if player and hasattr(player, 'progression') and getattr(self, 'type', 'zombie') != 'animal':
+                            player.progression.reduce_anxiety_on_kill(player)
             # --------------------------------------------------------------------
 
         self.show_health_bar_timer = 120 

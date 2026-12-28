@@ -1,0 +1,16 @@
+{
+    "item": {
+        "name": "SD Cards Directory",
+        "type": "text",
+        "tip": "List of game SD Cards",
+        "properties": {
+            "sprite": "text/text_newspaper.png",
+            "text": {
+                "content": "SD Cards Directory\n\nBuilding EXL-22.\nScavanged from Exxoil 22.\nBoost building skills.\n\nWelding GHT-49\nDelivered from Gethulius 49\nBoost welding skills"
+            }
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

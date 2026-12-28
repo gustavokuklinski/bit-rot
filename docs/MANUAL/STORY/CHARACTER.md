@@ -1,0 +1,5 @@
+# BIT ROT
+
+## Character
+
+Survive

@@ -1,0 +1,5 @@
+# BIT ROT
+
+## Lore
+
+Survive

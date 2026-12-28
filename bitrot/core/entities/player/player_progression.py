@@ -262,6 +262,13 @@ class PlayerProgression:
             anxiety_gain = base * (1.0 + (bonus_perc / 100.0)) * gain_scale * dt
             player.anxiety = min(max_anxiety, player.anxiety + anxiety_gain)
 
+    def reduce_anxiety_on_kill(self, player):
+        if not player:
+            return
+        kill_reduce = self.config.get_stat('anxiety', 'kill_reduce', 0.0)
+        if kill_reduce > 0:
+            player.anxiety = max(0.0, float(getattr(player, 'anxiety', 0.0)) - kill_reduce)
+
     def update_infection(self, player):
         if player.infection > 0:
             cap = self.config.get_stat('infection', 'death_threshold', 100.0)

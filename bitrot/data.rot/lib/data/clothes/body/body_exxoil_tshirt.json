@@ -4,16 +4,7 @@
         "type": "cloth",
         "id": "body",
         "builder": true,
-        "allow_type": [
-            "consumable_ammo",
-            "trash",
-            "text",
-            "map",
-            "utility",
-            "consumable_drugs",
-            "recipe",
-            "car_key"
-        ],
+        
         "disallow_type": [
             "container",
             "resource"
