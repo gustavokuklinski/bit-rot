@@ -10,7 +10,7 @@ from core.entities.item.item import Container
 from core.data.localization import tr
 from core.ui.helpers.keybinds import keybind_manager
 from core.messages import display_message
-from core.entities.item.item_helpers import has_app
+from core.entities.item.item_helpers import has_app, is_container_closed_or_locked
 
 def get_key_name(action):
     val = keybind_manager.kb_binds.get(action)
@@ -76,7 +76,7 @@ def _draw_closed_container_view(surface, game, container, content_rect, mouse_po
             def do_open_container():
                 if hasattr(container, 'open'):
                     container.open(game)
-                    modal['active_tab'] = container.name
+                    modal['active_tab'] = "Corpse" if isinstance(container, Corpse) else container.name
 
             if getattr(core.data.config, 'ALL_VISIBLE', False) or has_app(game, 'open_container_instant'):
                 do_open_container()
@@ -154,10 +154,12 @@ def draw_nearby_modal(surface, game, modal, assets, mouse_pos):
     current_tab_labels = set() 
     for container in nearby_containers:
         is_closed_maptile = (getattr(container, 'item_type', '') == 'maptile_container' and not getattr(container, 'is_opened', False))
+        is_closed_corpse = (isinstance(container, Corpse) and not getattr(container, 'is_opened', False))
+        is_closed_box = is_closed_maptile or is_closed_corpse
         is_locked_vehicle = (getattr(container, 'item_type', '') == 'vehicle' and hasattr(container, 'has_key_access') and not container.has_key_access(game.player))
 
-        if is_closed_maptile or is_locked_vehicle:
-            label = tr('ui', "Closed container") if is_closed_maptile else f"{container.name} ({tr('ui', 'Locked')})"
+        if is_closed_box or is_locked_vehicle:
+            label = tr('ui', "Closed container") if is_closed_box else f"{container.name} ({tr('ui', 'Locked')})"
             icon = None
             icon_path = None
             if hasattr(container, 'image') and container.image:
@@ -195,7 +197,7 @@ def draw_nearby_modal(surface, game, modal, assets, mouse_pos):
             'label': label,
             'container': container
         }
-        if is_closed_maptile:
+        if is_closed_box:
             tab_info['tooltip'] = tr('ui', "Closed container")
 
         if icon:
@@ -230,10 +232,7 @@ def draw_nearby_modal(surface, game, modal, assets, mouse_pos):
         container = active_tab_data['container']
         container_modal_view = {'rect': content_rect}
 
-        is_closed_maptile = (getattr(container, 'item_type', '') == 'maptile_container' and not getattr(container, 'is_opened', False))
-        is_locked_vehicle = (getattr(container, 'item_type', '') == 'vehicle' and hasattr(container, 'has_key_access') and not container.has_key_access(game.player))
-
-        if is_closed_maptile or is_locked_vehicle:
+        if is_container_closed_or_locked(container, game.player):
             _draw_closed_container_view(surface, game, container, content_rect, mouse_pos, modal)
         else:
             draw_container_content(surface, game, container, container_modal_view, assets, mouse_pos)

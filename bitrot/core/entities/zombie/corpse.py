@@ -10,7 +10,7 @@ PLAYER_CORPSE_DECAY_MS = 30 * 60 * 1000  # 30 minutes in milliseconds (1,800,000
 class Corpse(Item):
     """Lootable corpse container with automatic decay."""
 
-    def __init__(self, name="Dead corpse", capacity=15, image_path=None, pos=(0, 0), decay_ms=160000, is_permanent=False, is_player_corpse=False, layer=None, map_filename=None):
+    def __init__(self, name="Dead corpse", capacity=15, image_path=None, pos=(0, 0), decay_ms=160000, is_permanent=False, is_player_corpse=False, layer=None, map_filename=None, is_opened=None, pre_loot=None, loot_table=None):
         img_path = image_path or "zombie/dead.png"
         super().__init__(name, 'container', capacity=capacity, sprite_file=img_path)
         
@@ -32,6 +32,11 @@ class Corpse(Item):
         self.decay_ms = decay_ms
         self.is_permanent = is_permanent
         self.is_player_corpse = is_player_corpse
+        self.is_corpse = True
+        self.is_opening = False
+        self.is_opened = bool(is_player_corpse) if is_opened is None else bool(is_opened)
+        self.pre_loot = list(pre_loot) if pre_loot is not None else []
+        self.loot_table = list(loot_table) if loot_table is not None else []
 
         # Dead player corpse is full size (16x16) and yellow; zombie corpses stay small (8x8)
         if self.is_player_corpse:
@@ -75,7 +80,64 @@ class Corpse(Item):
 
         if hasattr(self, 'color'):
             data['color'] = self.color
+        data['is_opened'] = getattr(self, 'is_opened', True)
+        if getattr(self, 'pre_loot', None):
+            data['pre_loot'] = [i.to_dict() if hasattr(i, 'to_dict') else i for i in self.pre_loot]
+        if getattr(self, 'loot_table', None):
+            data['loot_table'] = list(self.loot_table)
         return data
+
+    def open(self, game=None):
+        """Rolls random loot_table items on first open and reveals pre_loot."""
+        if getattr(self, 'is_opened', False):
+            return
+
+        if not game:
+            import core.messages
+            game = getattr(core.messages, '_game_instance', None)
+
+        self.is_opened = True
+        self.is_opening = False
+
+        corpse_layer = getattr(self, 'layer', getattr(game, 'current_layer_index', 1) if game else 1)
+        map_name = getattr(self, 'map_filename', None)
+        if not map_name and game and hasattr(game, 'map_manager'):
+            map_name = getattr(game.map_manager, 'current_map_filename', '')
+
+        generated = []
+        if getattr(self, 'loot_table', None):
+            import random
+            for loot_entry in self.loot_table:
+                if self.capacity and (len(self.pre_loot) + len(generated)) >= self.capacity:
+                    break
+                chance_val = float(loot_entry.get('chance', 0))
+                if chance_val > 1.0:
+                    chance_val /= 100.0
+                if random.random() <= chance_val:
+                    item_name = loot_entry.get('item') or loot_entry.get('name')
+                    if not item_name or item_name in ('Bald', 'Mowalk', 'Cut', 'Crew', 'Long'):
+                        continue
+                    new_item = Item.create_from_name(item_name)
+                    if new_item:
+                        if getattr(new_item, 'slot', None) in ('hair', 'facial'):
+                            continue
+                        new_item.layer = corpse_layer
+                        new_item.map_filename = map_name
+                        generated.append(new_item)
+
+        self.inventory = list(getattr(self, 'pre_loot', [])) + generated
+        self.pre_loot = []
+        self.loot_table = []
+
+        if game and hasattr(game, 'sound_manager'):
+            game.sound_manager.play_sound(
+                'open_maptile.ogg',
+                subdir='map',
+                game=game,
+                source_pos=self.rect.center,
+                base_volume=0.5,
+                is_critical=True
+            )
 
     def is_expired(self, now_ms=None):
         """Return True if corpse lifetime exceeded decay_ms."""

@@ -346,20 +346,12 @@ class Animal(Zombie):
             pos=safe_death_pos,
             decay_ms=60000,
             layer=corpse_layer,
-            map_filename=map_name
+            map_filename=map_name,
+            is_opened=False
         )
 
         if hasattr(self, 'loot_table') and self.loot_table:
-            for loot_entry in self.loot_table:
-                chance_val = float(loot_entry.get('chance', 0))
-                if chance_val > 1.0: chance_val /= 100.0
-                if random.random() <= chance_val:
-                    item_name = loot_entry.get('item')
-                    new_item = Item.create_from_name(item_name)
-                    if new_item:
-                        new_item.layer = corpse_layer
-                        new_item.map_filename = map_name
-                        corpse.inventory.append(new_item)
+            corpse.loot_table = list(self.loot_table)
 
         game.items_on_ground.append(corpse)
 

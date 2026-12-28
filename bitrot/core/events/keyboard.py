@@ -1296,7 +1296,14 @@ def handle_keyboard_events(game, event, action_triggered=None):
                     handle_right_click(game, (screen_x, screen_y))
                 elif target['type'] == 'container':
                     found_container = target['entity']
-                    is_closed_maptile = getattr(found_container, 'item_type', '') == 'maptile_container' and not getattr(found_container, 'is_opened', False)
+                    is_closed_target = (
+                        (
+                            getattr(found_container, 'item_type', '') == 'maptile_container'
+                            or getattr(found_container, 'is_corpse', False)
+                            or type(found_container).__name__ == 'Corpse'
+                        )
+                        and not getattr(found_container, 'is_opened', False)
+                    )
                     def open_and_show_modal():
                         if hasattr(found_container, 'open'):
                             found_container.open(game)
@@ -1305,7 +1312,7 @@ def handle_keyboard_events(game, event, action_triggered=None):
 
                         nearby_modal = next((m for m in game.modals if m['type'] == 'nearby'), None)
                         if nearby_modal:
-                            nearby_modal['active_tab'] = found_container.name
+                            nearby_modal['active_tab'] = "Corpse" if type(found_container).__name__ == 'Corpse' else found_container.name
                             game.modals.remove(nearby_modal)
                             game.modals.append(nearby_modal)
                         else:
@@ -1327,7 +1334,7 @@ def handle_keyboard_events(game, event, action_triggered=None):
                                 }
                                 game.modals.append(new_modal)
 
-                    if is_closed_maptile:
+                    if is_closed_target:
                         if getattr(core.data.config, 'ALL_VISIBLE', False) or has_app(game, 'open_container_instant'):
                             open_and_show_modal()
                         else:

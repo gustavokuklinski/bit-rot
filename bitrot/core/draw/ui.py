@@ -192,7 +192,7 @@ def get_targeted_slot_info(game, mouse_pos, dynamic_h=GAME_HEIGHT):
         elif m_type == 'container':
             c = top_modal.get('item')
             if c:
-                is_closed = (getattr(c, 'item_type', '') == 'maptile_container' and not getattr(c, 'is_opened', False))
+                is_closed = is_container_closed_or_locked(c, game.player)
                 if not is_closed:
                     for i in range(c.capacity or 0):
                         slot = get_container_slot_rect(top_modal['position'], i)

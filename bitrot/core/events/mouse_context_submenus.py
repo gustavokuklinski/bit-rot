@@ -6,7 +6,7 @@ from core.data.localization import tr
 from core.data.recipe_manager import RecipeManager
 from core.entities.item.item_helpers import (
     does_allow_liquid, get_container_available_liquid, item_allows_belt,
-    is_valid_send_to_container, is_item_liquid, get_container_liquid_capacity_units, can_container_accept_item, does_allow_delete
+    is_valid_send_to_container, is_item_liquid, get_container_liquid_capacity_units, can_container_accept_item, does_allow_delete, is_container_closed_or_locked
 )
 from core.events.mouse_drag_utils import check_container_weight_limit, check_recursive_containment
 from core.ui.crafting_common import get_recipe_status_details, is_recipe_relevant_to_item
@@ -332,16 +332,7 @@ def build_send_to_submenu(clicked_item, click_source, click_container_item, game
     for nearby_obj in game.find_nearby_containers():
         if is_valid_send_to_container(nearby_obj) and hasattr(nearby_obj, 'inventory') and nearby_obj.inventory is not None:
             is_ground = (getattr(nearby_obj, 'item_type', '') == 'ground')
-            is_closed_maptile = (
-                getattr(nearby_obj, 'item_type', '') == 'maptile_container' 
-                and not getattr(nearby_obj, 'is_opened', False)
-            )
-            is_locked_veh = (
-                getattr(nearby_obj, 'item_type', '') == 'vehicle' 
-                and hasattr(nearby_obj, 'has_key_access') 
-                and not nearby_obj.has_key_access(game.player)
-            )
-            if not is_ground and not is_closed_maptile and not is_locked_veh:
+            if not is_ground and not is_container_closed_or_locked(nearby_obj, game.player):
                 candidate_containers.append((nearby_obj, tr('ui', 'Nearby Container')))
 
     for i, b_item in enumerate(game.player.belt):
@@ -364,9 +355,7 @@ def build_send_to_submenu(clicked_item, click_source, click_container_item, game
         c_key = str(getattr(c, 'id', id(c)))
         if c_key in seen_c_keys: continue
 
-        if getattr(c, 'item_type', '') == 'maptile_container' and not getattr(c, 'is_opened', False):
-            continue
-        if getattr(c, 'item_type', '') == 'vehicle' and hasattr(c, 'has_key_access') and not c.has_key_access(game.player):
+        if is_container_closed_or_locked(c, game.player):
             continue
 
         c_cap = getattr(c, 'capacity', 0)

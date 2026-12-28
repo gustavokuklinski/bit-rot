@@ -15,7 +15,7 @@ from core.entities.item.item_helpers import (
     get_container_available_liquid, is_container_on_player,
     item_allows_belt, is_valid_send_to_container, does_allow_liquid,
     is_item_liquid, get_container_liquid_capacity_units, is_infinite_liquid_source,
-    get_transfer_time, has_app, does_allow_delete
+    get_transfer_time, has_app, does_allow_delete, is_container_closed_or_locked
 )
 from core.events.mouse_drag_utils import check_container_weight_limit
 from core.events.mouse_context_helpers import (
@@ -1192,7 +1192,7 @@ def handle_context_menu_click(game, mouse_pos):
                             game.context_menu['active'] = False
                             return
 
-                        if getattr(target_container, 'item_type', '') == 'maptile_container' and not getattr(target_container, 'is_opened', False):
+                        if is_container_closed_or_locked(target_container, game.player):
                             display_message(tr('msg', "Cannot send items into a closed container."))
                             game.context_menu['active'] = False
                             return
@@ -2496,13 +2496,14 @@ def handle_context_menu_click(game, mouse_pos):
 
                     def open_and_show_modal():
                         item.is_opening = False
+                        was_closed_with_open = hasattr(item, 'open') and not getattr(item, 'is_opened', True)
                         if hasattr(item, 'open'):
                             item.open(game)
                         else:
                             item.is_opened = True
 
-                        # Play opening sound consistently for all containers (maptiles, corpses, containers)
-                        if game and hasattr(game, 'sound_manager'):
+                        # Play opening sound if not already played by open()
+                        if not was_closed_with_open and game and hasattr(game, 'sound_manager'):
                             sound_pos = item.rect.center if hasattr(item, 'rect') else game.player.rect.center
                             game.sound_manager.play_sound(
                                 'open_maptile.ogg',
@@ -2519,7 +2520,12 @@ def handle_context_menu_click(game, mouse_pos):
                             for tab in nearby_modal['tabs_data']:
                                 if tab.get('container') == item:
                                     is_nearby_tab = True
-                                    nearby_modal['active_tab'] = tab['label']
+                                    if type(item).__name__ == 'Corpse':
+                                        nearby_modal['active_tab'] = "Corpse"
+                                    elif tab.get('label') == tr('ui', "Closed container"):
+                                        nearby_modal['active_tab'] = item.name
+                                    else:
+                                        nearby_modal['active_tab'] = tab['label']
                                     game.modals.remove(nearby_modal)
                                     game.modals.append(nearby_modal)
                                     break
@@ -2563,8 +2569,12 @@ def handle_context_menu_click(game, mouse_pos):
 
                     # Containers in the world / ground and closed maptiles perform the loader
                     is_on_player = is_container_on_player(item, game.player)
-                    is_closed_maptile = getattr(item, 'item_type', '') == 'maptile_container' and not getattr(item, 'is_opened', False)
-                    needs_loader = (not is_on_player) or is_closed_maptile
+                    is_closed_container = (
+                        getattr(item, 'item_type', '') == 'maptile_container'
+                        or getattr(item, 'is_corpse', False)
+                        or type(item).__name__ == 'Corpse'
+                    ) and not getattr(item, 'is_opened', False)
+                    needs_loader = (not is_on_player) or is_closed_container
 
                     instant = getattr(core.data.config, 'ALL_VISIBLE', False) or has_app(game, 'open_container_instant')
 

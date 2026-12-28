@@ -1464,7 +1464,8 @@ def load_game(game, save_folder_name):
                         is_permanent=is_permanent,
                         is_player_corpse=is_player_corpse,
                         layer=item_layer,
-                        map_filename=item_map
+                        map_filename=item_map,
+                        is_opened=bool(data.get('is_opened', True))
                     )
                     
                     if 'id' in data: item.id = data['id']
@@ -1472,6 +1473,10 @@ def load_game(game, save_folder_name):
                     
                     if 'inventory' in data and data['inventory']:
                         item.inventory = [Item.from_dict(x) for x in data['inventory'] if x]
+                    if 'pre_loot' in data and data['pre_loot']:
+                        item.pre_loot = [deserialize_item(x) for x in data['pre_loot'] if deserialize_item(x)]
+                    if 'loot_table' in data and data['loot_table']:
+                        item.loot_table = list(data['loot_table'])
                     
                     item.x = int(i_data.get('x', 0))
                     item.y = int(i_data.get('y', 0))

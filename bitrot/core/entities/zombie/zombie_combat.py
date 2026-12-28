@@ -178,7 +178,8 @@ class ZombieCombat:
             pos=safe_death_pos,
             decay_ms=60000,
             layer=corpse_layer,
-            map_filename=map_name
+            map_filename=map_name,
+            is_opened=False
         )
 
         for item in self.inventory:
@@ -187,24 +188,10 @@ class ZombieCombat:
                 continue
             if hasattr(item, 'layer'):
                 item.layer = corpse_layer
-            corpse.inventory.append(item)
+            corpse.pre_loot.append(item)
 
         if getattr(self, 'loot_table', None):
-            for loot_entry in self.loot_table:
-                chance_val = float(loot_entry.get('chance', 0))
-                if chance_val > 1.0:
-                    chance_val /= 100.0
-                if random.random() <= chance_val:
-                    item_name = loot_entry.get('item')
-                    if item_name in ('Bald', 'Mowalk', 'Cut', 'Crew', 'Long'):
-                        continue
-                    new_item = Item.create_from_name(item_name)
-                    if new_item:
-                        if getattr(new_item, 'slot', None) in EXCLUDED_CORPSE_SLOTS:
-                            continue
-                        new_item.layer = corpse_layer
-                        new_item.map_filename = map_name
-                        corpse.inventory.append(new_item)
+            corpse.loot_table = list(self.loot_table)
 
         game.items_on_ground.append(corpse)
 

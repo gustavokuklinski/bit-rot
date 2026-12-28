@@ -185,7 +185,8 @@ class NPCCombat:
             image_path="zombie/dead.png",
             decay_ms=60000,
             layer=corpse_layer,
-            map_filename=map_name
+            map_filename=map_name,
+            is_opened=False
         )
         
         EXCLUDED_CORPSE_SLOTS = ('hair', 'facial')
@@ -194,12 +195,12 @@ class NPCCombat:
                 continue
             if hasattr(item, 'layer'):
                 item.layer = corpse_layer
-            corpse.inventory.append(item)
+            corpse.pre_loot.append(item)
             
         if self.equipped_weapon:
             if hasattr(self.equipped_weapon, 'layer'):
                 self.equipped_weapon.layer = corpse_layer
-            corpse.inventory.append(self.equipped_weapon)
+            corpse.pre_loot.append(self.equipped_weapon)
             
         if hasattr(self, 'clothes') and self.clothes:
             for slot_key, cloth_data in self.clothes.items():
@@ -209,7 +210,7 @@ class NPCCombat:
                     if getattr(cloth_data, 'slot', None) in EXCLUDED_CORPSE_SLOTS:
                         continue
                     cloth_data.layer = corpse_layer
-                    corpse.inventory.append(cloth_data)
+                    corpse.pre_loot.append(cloth_data)
                 elif isinstance(cloth_data, dict):
                     if cloth_data.get('slot') in EXCLUDED_CORPSE_SLOTS:
                         continue
@@ -218,13 +219,13 @@ class NPCCombat:
                         it = Item.create_from_name(name)
                         if it and getattr(it, 'slot', None) not in EXCLUDED_CORPSE_SLOTS:
                             it.layer = corpse_layer
-                            corpse.inventory.append(it)
+                            corpse.pre_loot.append(it)
                 elif isinstance(cloth_data, str):
                     if cloth_data not in ('Bald', 'Mowalk', 'Cut', 'Crew', 'Long'):
                         it = Item.create_from_name(cloth_data)
                         if it and getattr(it, 'slot', None) not in EXCLUDED_CORPSE_SLOTS:
                             it.layer = corpse_layer
-                            corpse.inventory.append(it)
+                            corpse.pre_loot.append(it)
 
         game.items_on_ground.append(corpse)
 

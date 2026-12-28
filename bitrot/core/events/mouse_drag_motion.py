@@ -9,7 +9,10 @@ from core.ui.inventory_modal import get_inventory_slot_rect, get_belt_hud_slot_r
 from core.ui.container_modal import get_container_slot_rect
 from core.messages import display_message
 from core.data.localization import tr
-from core.entities.item.item_helpers import is_infinite_liquid_source, is_container_closed_or_locked
+from core.entities.item.item_helpers import (
+    is_infinite_liquid_source, is_container_closed_or_locked,
+    is_item_liquid, is_container_on_player
+)
 
 def find_item_at_pos(game, mouse_pos):
     # 1. Identify the single topmost modal under the mouse cursor based on z-order
@@ -118,6 +121,101 @@ def find_item_at_pos(game, mouse_pos):
 
     return None
 
+def _double_click_grab_to_inventory(game, item, index, container_obj):
+    if not game or not getattr(game, 'player', None) or not item or not container_obj:
+        return
+    if type(item).__name__ == 'Corpse' or getattr(item, 'is_corpse', False) or getattr(item, 'type', None) in ('animal', 'zombie'):
+        return
+    if is_item_liquid(item):
+        display_message(tr('msg', "Cannot grab liquid without a container."))
+        return
+
+    item_to_grab = item
+    if getattr(item, 'name', '') in ("Campfire on", "Lantern on"):
+        new_item = Item.create_from_name(item.name.replace(" on", " off"))
+        if new_item:
+            new_item.durability = item.durability
+            new_item.load = item.load
+            new_item.rect.center = item.rect.center
+            new_item.x = item.x
+            new_item.y = item.y
+            item_to_grab = new_item
+            display_message(tr('msg', f"{item_to_grab.name.split(' ')[0]} extinguished when picked up."))
+
+    is_ground = (getattr(container_obj, 'item_type', '') == 'ground')
+    is_external = is_ground or (not is_container_on_player(container_obj, game.player))
+    target_inventory = game.player.inventory
+    target_capacity = game.player.get_total_inventory_slots()
+
+    any_transferred = False
+    is_stackable = hasattr(item_to_grab, 'is_stackable') and item_to_grab.is_stackable()
+
+    if is_stackable:
+        if getattr(item_to_grab, 'load', None) is None:
+            item_to_grab.load = 1
+        for inv_it in target_inventory:
+            if inv_it and inv_it.can_stack_with(item_to_grab):
+                inv_cap = inv_it.capacity if (inv_it.capacity is not None and inv_it.capacity > 0) else (
+                    50 if getattr(inv_it, 'is_maptile', False) else 100
+                )
+                inv_load = inv_it.load if inv_it.load is not None else 1
+                avail = max(0, inv_cap - inv_load)
+                if avail > 0:
+                    trans = min(avail, item_to_grab.load)
+                    inv_it.load = inv_load + trans
+                    inv_it.capacity = inv_cap
+                    item_to_grab.load -= trans
+                    any_transferred = True
+                    if item_to_grab.load <= 0:
+                        break
+
+    def _remove_from_container():
+        if hasattr(container_obj, 'inventory'):
+            if 0 <= index < len(container_obj.inventory) and container_obj.inventory[index] == item:
+                container_obj.inventory.pop(index)
+            elif item in container_obj.inventory:
+                container_obj.inventory.remove(item)
+        if is_ground:
+            if item in game.items_on_ground:
+                game.items_on_ground.remove(item)
+            from core.systems.utils import clear_respawn_if_matches_item
+            clear_respawn_if_matches_item(game, item)
+            if hasattr(game, 'spatial_manager'):
+                game.spatial_manager.rebuild_item_grid(force=True)
+
+    if is_stackable and item_to_grab.load <= 0:
+        _remove_from_container()
+        if hasattr(game, 'sound_manager'):
+            game.sound_manager.play_sound(
+                'grab.ogg', subdir='items', game=game,
+                source_pos=game.player.rect.center, base_volume=0.5, is_critical=True
+            )
+        if is_external and hasattr(game.player, 'progression'):
+            game.player.progression.add_xp(game.player, 'agility', 0.5)
+        return
+
+    if len(target_inventory) < target_capacity:
+        _remove_from_container()
+        item_to_grab.is_placed = False
+        target_inventory.append(item_to_grab)
+        if hasattr(game, 'sound_manager'):
+            game.sound_manager.play_sound(
+                'grab.ogg', subdir='items', game=game,
+                source_pos=game.player.rect.center, base_volume=0.5, is_critical=True
+            )
+        if is_external and hasattr(game.player, 'progression'):
+            game.player.progression.add_xp(game.player, 'agility', 0.5)
+    else:
+        if any_transferred:
+            if hasattr(game, 'sound_manager'):
+                game.sound_manager.play_sound(
+                    'grab.ogg', subdir='items', game=game,
+                    source_pos=game.player.rect.center, base_volume=0.5, is_critical=True
+                )
+            if is_external and hasattr(game.player, 'progression'):
+                game.player.progression.add_xp(game.player, 'agility', 0.5)
+        display_message(tr('msg', "Inventory is full."))
+
 def handle_left_click_drag_candidate(game, mouse_pos):
     if game.player.action_timer > 0:
         return
@@ -195,6 +293,16 @@ def handle_left_click_drag_candidate(game, mouse_pos):
                         if item: 
                             slot_rect = get_container_slot_rect(pos, i)
                             if slot_rect.collidepoint(mouse_pos):
+                                now_ms = pygame.time.get_ticks()
+                                cont_key = 'ground' if getattr(active_container, 'item_type', '') == 'ground' else getattr(active_container, 'id', id(active_container))
+                                click_sig = (modal['id'], cont_key, i, getattr(item, 'id', id(item)))
+                                last_click = getattr(game, '_last_container_slot_click', None)
+                                if last_click and last_click['sig'] == click_sig and (now_ms - last_click['time']) <= 350:
+                                    game._last_container_slot_click = None
+                                    _double_click_grab_to_inventory(game, item, i, active_container)
+                                    return
+                                game._last_container_slot_click = {'sig': click_sig, 'time': now_ms}
+
                                 if hasattr(game, 'sound_manager'):
                                     game.sound_manager.play_ui_click()
                                 game.drag_candidate = (item, (i, 'nearby', active_container, modal['id']))
@@ -204,16 +312,27 @@ def handle_left_click_drag_candidate(game, mouse_pos):
 
     elif modal['type'] == 'container':
         container_item = modal['item']
-        for i, item in enumerate(container_item.inventory):
-            if item:
-                slot_rect = get_container_slot_rect(modal['position'], i)
-                if slot_rect.collidepoint(mouse_pos):
-                    if hasattr(game, 'sound_manager'):
-                        game.sound_manager.play_ui_click()
-                    game.drag_candidate = (item, (i, 'container', container_item, modal['id']))
-                    game.drag_start_pos = mouse_pos
-                    game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
-                    return 
+        if not is_container_closed_or_locked(container_item, game.player):
+            for i, item in enumerate(container_item.inventory):
+                if item:
+                    slot_rect = get_container_slot_rect(modal['position'], i)
+                    if slot_rect.collidepoint(mouse_pos):
+                        now_ms = pygame.time.get_ticks()
+                        cont_key = getattr(container_item, 'id', id(container_item))
+                        click_sig = (modal['id'], cont_key, i, getattr(item, 'id', id(item)))
+                        last_click = getattr(game, '_last_container_slot_click', None)
+                        if last_click and last_click['sig'] == click_sig and (now_ms - last_click['time']) <= 350:
+                            game._last_container_slot_click = None
+                            _double_click_grab_to_inventory(game, item, i, container_item)
+                            return
+                        game._last_container_slot_click = {'sig': click_sig, 'time': now_ms}
+
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_ui_click()
+                        game.drag_candidate = (item, (i, 'container', container_item, modal['id']))
+                        game.drag_start_pos = mouse_pos
+                        game.drag_offset = (mouse_pos[0] - slot_rect.x, mouse_pos[1] - slot_rect.y)
+                        return 
 
     elif modal['type'] == 'inventory':
         if modal.get('active_tab', 'Inventory') == 'Inventory':

@@ -761,7 +761,12 @@ def is_container_closed_or_locked(container, player=None):
     """Returns True if the container is closed or if it is a vehicle trunk locked without key access."""
     if not container:
         return True
-    if getattr(container, 'item_type', '') == 'maptile_container' and not getattr(container, 'is_opened', False):
+    is_closeable = (
+        getattr(container, 'item_type', '') == 'maptile_container'
+        or getattr(container, 'is_corpse', False)
+        or type(container).__name__ == 'Corpse'
+    )
+    if is_closeable and not getattr(container, 'is_opened', False):
         return True
     if getattr(container, 'item_type', '') == 'vehicle' and hasattr(container, 'has_key_access'):
         if player and not container.has_key_access(player):
