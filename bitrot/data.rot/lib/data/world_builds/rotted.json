@@ -69,9 +69,9 @@
         },
         "map": {
           "map_chunks": {
-            "value": 24,
+            "value": 12,
             "name": "Number of islands",
-            "default": 6
+            "default": 12
           },
           "generate_structures": {
             "value": true,

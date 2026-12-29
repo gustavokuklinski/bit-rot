@@ -44,14 +44,14 @@
     },
     "audio": {
       "volume_music": {
-        "value": 0.5,
+        "value": 0.1,
         "name": "Music Volume",
-        "default": 0.5
+        "default": 0.1
       },
       "volume_ui": {
-        "value": 0.5,
+        "value": 0.6,
         "name": "Hover, Click, Equip, Drop, Craft sounds",
-        "default": 0.5
+        "default": 0.6
       },
       "volume_background": {
         "value": 0.5,
@@ -59,9 +59,9 @@
         "default": 0.5
       },
       "volume_atmospheric": {
-        "value": 0.5,
+        "value": 0.4,
         "name": "Atmospheric Volume: Day, Rain, Cave",
-        "default": 0.5
+        "default": 0.4
       },
       "volume_map": {
         "value": 0.5,
@@ -69,34 +69,34 @@
         "default": 0.5
       },
       "volume_items": {
-        "value": 0.5,
+        "value": 0.6,
         "name": "Items volume: Weapons",
-        "default": 0.5
+        "default": 0.6
       },
       "volume_vehicle": {
-        "value": 0.5,
+        "value": 0.7,
         "name": "Vehicle volume: Engine on/off",
-        "default": 0.5
+        "default": 0.7
       },
       "volume_player": {
-        "value": 0.5,
+        "value": 0.7,
         "name": "Player volume: Steps, Items",
-        "default": 0.5
+        "default": 0.7
       },
       "volume_zombie": {
-        "value": 0.5,
+        "value": 0.6,
         "name": "Zombie volume: Steps, Hit, Death",
-        "default": 0.5
+        "default": 0.6
       },
       "volume_npc": {
-        "value": 0.5,
+        "value": 0.6,
         "name": "NPC volume: Steps, Hit, Death",
-        "default": 0.5
+        "default": 0.6
       },
       "volume_animal": {
-        "value": 0.5,
+        "value": 0.6,
         "name": "Animal volume: Steps, Hit, Death",
-        "default": 0.5
+        "default": 0.6
       }
     },
     "player": {

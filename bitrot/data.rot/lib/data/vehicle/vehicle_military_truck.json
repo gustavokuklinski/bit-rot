@@ -138,7 +138,8 @@
             "on": "vehicle_on.ogg",
             "off": "vehicle_on.ogg",
             "fail": "vehicle_fail.ogg",
-            "moving": "vehicle_moving.ogg"
+            "moving": "vehicle_moving.ogg",
+            "horn": "vehicle_horn.ogg"
         }
     }
 }

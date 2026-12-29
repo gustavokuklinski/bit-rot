@@ -66,11 +66,25 @@
 * Blade Runner 2099 (2026)
 
 ### Games:
+* Prince of Persia (1989) - Brøderbund
+* Commander Keen (1990) - Id Software
+* Doom (1993) - Id Software
+* Duke Nukem 3D (1996) - 3D Realms
 * Resident Evil (1996) - Capcom
+* Death Rally (1996) - Apogee Software
+* Grand Theft Auto (1997) - DMA Design
+* Blood (1997) - Monolith Productions
+* Star Wars: Yoda Stories (1997) - LucasArts
+* Redneck Rampage (1997) - Xatrix Entertainment
+* Quake 2 (1997) - Id Software
 * Diablo (1997) - Blizzard
 * Fallout 1 (1997) - Interplay Productions
 * Tibia (1997) - Cipsoft
+* Half Life (1998) - Valve
+* Grand Theft Auto 2 (1999) - DMA Design
 * Diablo 2 (2000) - Blizzard
+* Grand Theft Auto: Vice City (2002) - Rockstar North
+* Grand Theft Auto: San Andreas (2004) - Rockstar North
 * Minecraft (2009) - Mojang
 * Cataclysm: Dark Days Ahead (2013) - CleverRaven, Kevin Granade, Community
 * Project Zomboid (2013) - Indie Stone

@@ -1158,6 +1158,29 @@ def handle_keyboard_events(game, event, action_triggered=None):
             else:
                 print("No vehicle nearby.")
                 
+        elif action_triggered == 'shout':
+            if getattr(game, 'player', None) and not getattr(game.player, 'is_dead', False):
+                now_ms = pygame.time.get_ticks()
+                if now_ms - getattr(game, '_last_shout_time', 0) >= 800:
+                    game._last_shout_time = now_ms
+                    veh = getattr(game.player, 'vehicle', None)
+                    if veh is not None:
+                        if hasattr(veh, 'honk'):
+                            veh.honk(game=game)
+                    else:
+                        if hasattr(game, 'sound_manager'):
+                            game.sound_manager.play_sound(
+                                'shout.ogg',
+                                subdir='player',
+                                game=game,
+                                source_pos=game.player.rect.center,
+                                base_volume=0.7,
+                                is_critical=True
+                            )
+                        if hasattr(game, 'emit_noise'):
+                            game.emit_noise(game.player.rect.center, radius=TILE_SIZE * 20, source_type="shout")
+                        display_message(game, f"{game.player.name} {tr('msg', 'shouted!')}")
+
         elif action_triggered == 'action_shove':
             if game.player and game.player.action_timer > 0:
                 game.player.cancel_action()

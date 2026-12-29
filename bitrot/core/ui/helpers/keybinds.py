@@ -15,7 +15,7 @@ DEFAULT_KB_MOUSE_BINDS = {
     'run': {'val': pygame.K_LSHIFT, 'name': 'Run'},
     'aim': {'val': pygame.K_LCTRL, 'name': 'Aim'},
     'interact': {'val': pygame.K_e, 'name': 'Interact'},
-    'chat': {'val': pygame.K_t, 'name': 'Chat (T)'},
+    'chat': {'val': pygame.K_t, 'name': 'Messages'},
     
     # --- Function Keys F1 - F10 ---
     'help': {'val': pygame.K_F1, 'name': 'Help and Tutorial'},
@@ -31,7 +31,8 @@ DEFAULT_KB_MOUSE_BINDS = {
 
     'toggle_crafting': {'val': pygame.K_c, 'name': 'Toggle Crafting'},
     'reload': {'val': pygame.K_r, 'name': 'Reload Weapon'},
-    'vehicle_engine': {'val': pygame.K_q, 'name': 'Toggle Engine'},
+    'vehicle_engine': {'val': pygame.K_v, 'name': 'Toggle Engine'},
+    'shout': {'val': pygame.K_q, 'name': 'Shout'},
     'action_shove': {'val': pygame.K_SPACE, 'name': 'Shove / Brake'},
     'toggle_modals': {'val': pygame.K_TAB, 'name': 'Toggle Modals'},
     
@@ -41,15 +42,15 @@ DEFAULT_KB_MOUSE_BINDS = {
 
 # Joystick uses button integers directly (0, 1, 2, 3...)
 DEFAULT_JOYSTICK_BINDS = {
-    'move_up': {'val': 11, 'name': 'Move Up (D-Pad)'},
-    'move_down': {'val': 12, 'name': 'Move Down (D-Pad)'},
-    'move_left': {'val': 13, 'name': 'Move Left (D-Pad)'},
-    'move_right': {'val': 14, 'name': 'Move Right (D-Pad)'},
-    'interact': {'val': 0, 'name': 'Interact (A)'},
-    'run': {'val': 1, 'name': 'Run (B)'},
-    'reload': {'val': 3, 'name': 'Reload Weapon (Y)'},
-    'vehicle_engine': {'val': 4, 'name': 'Toggle Engine (LB)'},
-    'action_shove': {'val': 5, 'name': 'Shove / Brake (RB)'},
+    'move_up': {'val': 11, 'name': 'Move Up'},
+    'move_down': {'val': 12, 'name': 'Move Down'},
+    'move_left': {'val': 13, 'name': 'Move Left'},
+    'move_right': {'val': 14, 'name': 'Move Right'},
+    'interact': {'val': 0, 'name': 'Interact'},
+    'run': {'val': 1, 'name': 'Run'},
+    'reload': {'val': 3, 'name': 'Reload Weapon'},
+    'vehicle_engine': {'val': 4, 'name': 'Toggle Engine'},
+    'action_shove': {'val': 5, 'name': 'Shove / Brake'},
     
     # ---> ADDED: System Controls for Joystick <---
     'toggle_modals': {'val': 7, 'name': 'Toggle Modals'},
@@ -177,6 +178,11 @@ class KeybindManager:
                 needs_save = True
             if self.kb_binds.get('toggle_slots') in (pygame.K_y,):
                 self.kb_binds['toggle_slots'] = pygame.K_F9
+                needs_save = True
+
+            if 'shout' not in kb_data:
+                if self.kb_binds.get('vehicle_engine') == pygame.K_q:
+                    self.kb_binds['vehicle_engine'] = pygame.K_v
                 needs_save = True
 
             if needs_save:

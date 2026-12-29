@@ -40,7 +40,7 @@ def _get_chunk_bg(bg_type):
                 _CHUNK_BG_CACHE[cache_key] = scaled
                 return scaled
             except Exception as e:
-                print(f"[ChunkLoading] Error loading background {path}: {e}")
+                self.game.logger.info(f"[ChunkLoading] Error loading background {path}: {e}")
 
     _CHUNK_BG_CACHE[cache_key] = None
     return None

@@ -510,7 +510,25 @@ class Vehicle:
             else:
                 display_message(tr('msg', "Cannot turn on lights: No Battery Power."))
 
+    def honk(self, game=None):
+        """Plays the vehicle horn sound and alerts nearby zombies."""
+        if not game and self.driver and hasattr(self.driver, 'game'):
+            game = self.driver.game
+        horn_sound = self.sounds.get('horn', 'vehicle_horn.ogg') if hasattr(self, 'sounds') else 'vehicle_horn.ogg'
+        if game and hasattr(game, 'sound_manager') and horn_sound:
+            game.sound_manager.play_sound(
+                horn_sound,
+                subdir='vehicles',
+                game=game,
+                source_pos=self.rect.center,
+                base_volume=0.7,
+                is_critical=True
+            )
+        if game and hasattr(game, 'emit_noise'):
+            game.emit_noise(self.rect.center, radius=TILE_SIZE * 25, source_type="horn")
+
     def toggle_engine(self, game=None):
+
         driver_seat = self.driver
         if not driver_seat or type(driver_seat).__name__ != 'Player':
             display_message(tr('msg', "Cannot start engine: No driver."))

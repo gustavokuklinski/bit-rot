@@ -73,9 +73,9 @@ class ProceduralGeneratorRendering:
             tiny_surf = pygame.image.frombytes(bytes(buf), (map_w, map_h), "RGB")
             surf = pygame.transform.scale(tiny_surf, (map_w * scale, map_h * scale))
             pygame.image.save(surf, out_path)
-            print(f"[ProceduralGenerator] Saved map image to {out_path}")
+            self.game.logger.info(f"[ProceduralGenerator] Saved map image to {out_path}")
         except Exception as e:
-            print(f"[ProceduralGenerator] Failed to save map image: {e}")
+            self.game.logger.info(f"[ProceduralGenerator] Failed to save map image: {e}")
 
     def export_world_images_async(self, layer_indices=(1, 2, 3)):
         """Exports world map JPGs in a background thread using a thread-safe snapshot."""

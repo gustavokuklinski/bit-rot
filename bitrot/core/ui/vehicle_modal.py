@@ -33,8 +33,8 @@ def _draw_switch(surface, x, y, width, height, is_on, is_hovered, on_color=GREEN
         track_bg = GRAY_26
         border_col = WHITE if is_hovered else GRAY_65
 
-    pygame.draw.rect(surface, track_bg, switch_rect, border_radius=height // 2)
-    pygame.draw.rect(surface, border_col, switch_rect, 1, border_radius=height // 2)
+    pygame.draw.rect(surface, track_bg, switch_rect, border_radius=2)
+    pygame.draw.rect(surface, border_col, switch_rect, 1, border_radius=2)
 
     # 2. Sliding Knob / Thumb
     knob_size = height - 4
@@ -47,8 +47,8 @@ def _draw_switch(surface, x, y, width, height, is_on, is_hovered, on_color=GREEN
 
     knob_y = switch_rect.top + 2
     knob_rect = pygame.Rect(knob_x, knob_y, knob_size, knob_size)
-    pygame.draw.rect(surface, knob_col, knob_rect, border_radius=knob_size // 2)
-    pygame.draw.rect(surface, WHITE if is_hovered else GRAY_40, knob_rect, 1, border_radius=knob_size // 2)
+    pygame.draw.rect(surface, knob_col, knob_rect, border_radius=1)
+    pygame.draw.rect(surface, WHITE if is_hovered else GRAY_40, knob_rect, 1, border_radius=1)
 
     return switch_rect
 

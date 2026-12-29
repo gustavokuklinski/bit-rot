@@ -383,7 +383,7 @@ class ProceduralGenerator(
         start_gx, start_gy = self.start_chunk
         return f'map_L1_{start_gx}_{start_gy}_map.csv'
       except Exception as e:
-        print(f'Error reading existing macro_world.json: {e}')
+        self.game.logger.info(f'Error reading existing macro_world.json: {e}')
 
     current_chunks = core.data.config.MAP_CHUNKS
 
@@ -391,7 +391,7 @@ class ProceduralGenerator(
     actual_seed = seed_pattern or 'DEFAULT'
 
     target_chunks = max(1, req_n)
-    print(f'[ProceduralGenerator] Seed: {actual_seed} | Target Chunks: {target_chunks} - {CHUNK_SIZE}x{CHUNK_SIZE}')
+    self.game.logger.info(f'[ProceduralGenerator] Seed: {actual_seed} | Target Chunks: {target_chunks} - {CHUNK_SIZE}x{CHUNK_SIZE}')
     self._world_seed_str = str(actual_seed)
     random.seed(actual_seed)
 
@@ -948,7 +948,7 @@ class ProceduralGenerator(
       self.generate_chunk_on_demand(gx, gy)
 
     if getattr(core.data.config, 'GENERATE_IMAGES', True):
-      print("[ProceduralGenerator] Generating world map JPG images...")
+      self.game.logger.info("[ProceduralGenerator] Generating world map JPG images...")
       self.export_world_images_async((1, 2, 3))
 
     try:
@@ -986,7 +986,7 @@ class ProceduralGenerator(
             indent=4,
         )
     except Exception as e:
-      print(f'Error saving macro_world.json: {e}')
+      self.game.logger.info(f'Error saving macro_world.json: {e}')
 
     start_gx, start_gy = self.start_chunk
     return f'map_L1_{start_gx}_{start_gy}_map.csv'
@@ -1126,7 +1126,7 @@ class ProceduralGenerator(
                 indent=4,
             )
     except Exception as e:
-        print(f'Error updating macro_world.json: {e}')
+        self.game.logger.info(f'Error updating macro_world.json: {e}')
 
     return new_gx, new_gy
 
@@ -1333,7 +1333,7 @@ class ProceduralGenerator(
     chunk_type_lbl = (
         'MILITARY ISLAND' if is_military else ('ISOLATED ISLAND' if is_isolated else ('FOREST' if is_forest else 'URBAN'))
     )
-    print(
+    self.game.logger.info(
         f'[ProceduralGenerator] Generated {chunk_type_lbl} chunk ({gx},'
         f' {gy}) [Layers 1, 2, 3 - {CHUNK_SIZE}x{CHUNK_SIZE}] successfully.'
     )
