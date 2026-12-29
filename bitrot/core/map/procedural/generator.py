@@ -4,6 +4,7 @@ import json
 import math
 import os
 import random
+import threading
 import core.data.config
 from core.data.config import *
 from core.map.building_loader import load_building_templates
@@ -68,6 +69,8 @@ class ProceduralGenerator(
     self.urban_chunks = set()
     self.islet_chunks = set()
     self.generated_chunks = set()
+    self._chunk_gen_lock = threading.Lock()
+    self._pregen_inflight = set()
 
     self._init_templates()
 
@@ -946,8 +949,7 @@ class ProceduralGenerator(
 
     if getattr(core.data.config, 'GENERATE_IMAGES', True):
       print("[ProceduralGenerator] Generating world map JPG images...")
-      for layer_idx in (1, 2, 3):
-        self.export_world_image(layer_idx, f"map_L{layer_idx}.jpg")
+      self.export_world_images_async((1, 2, 3))
 
     try:
       with open(macro_meta_path, 'w') as f:
@@ -1129,6 +1131,58 @@ class ProceduralGenerator(
     return new_gx, new_gy
 
   def generate_chunk_on_demand(self, gx, gy):
+    if not hasattr(self, '_chunk_gen_lock'):
+      self._chunk_gen_lock = threading.Lock()
+    if not hasattr(self, '_pregen_inflight'):
+      self._pregen_inflight = set()
+
+    with self._chunk_gen_lock:
+      if (gx, gy) in self.generated_chunks or (gx, gy) not in self.active_chunks:
+        return
+      self._generate_chunk_on_demand_locked(gx, gy)
+
+  def pregenerate_neighbor_chunks_async(self, gx, gy):
+    """Pre-generates missing neighbor chunk CSVs on a background thread before transition."""
+    if not hasattr(self, '_chunk_gen_lock'):
+      self._chunk_gen_lock = threading.Lock()
+    if not hasattr(self, '_pregen_inflight'):
+      self._pregen_inflight = set()
+
+    targets = []
+    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+      nx, ny = gx + dx, gy + dy
+      coord = (nx, ny)
+      if coord not in self.active_chunks:
+        continue
+      csv_path = os.path.join(self.output_folder, f"map_L1_{nx}_{ny}_map.csv")
+      if coord in self.generated_chunks and os.path.exists(csv_path):
+        continue
+      if coord not in self._pregen_inflight:
+        self._pregen_inflight.add(coord)
+        targets.append(coord)
+
+    if not targets:
+      return
+
+    def _worker():
+      generated_any = False
+      try:
+        for nx, ny in targets:
+          with self._chunk_gen_lock:
+            csv_path = os.path.join(self.output_folder, f"map_L1_{nx}_{ny}_map.csv")
+            if (nx, ny) in self.active_chunks and ((nx, ny) not in self.generated_chunks or not os.path.exists(csv_path)):
+              self.generated_chunks.discard((nx, ny))
+              self._generate_chunk_on_demand_locked(nx, ny)
+              generated_any = True
+        if generated_any and hasattr(self.game, 'map_manager') and self.game.map_manager:
+          self.game.map_manager.refresh_maps()
+      finally:
+        for coord in targets:
+          self._pregen_inflight.discard(coord)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+  def _generate_chunk_on_demand_locked(self, gx, gy):
     if (gx, gy) in self.generated_chunks or (gx, gy) not in self.active_chunks:
       return
 

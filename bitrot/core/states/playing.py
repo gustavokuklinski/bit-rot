@@ -1,5 +1,6 @@
 import pygame
 import math
+import time
 from core.data.config import BASE_PLAYER_VIEW_RADIUS, NPC_DETECTION_RADIUS, BASE_PLAYER_VIEW_RADIUS, TILE_SIZE
 from core.input import handle_input
 from core.update import update_game_state
@@ -17,7 +18,10 @@ def run_playing(game):
         game.is_mixer_paused = False
         
     game.world_time.update()
+    prof_on = getattr(game, 'enable_profiler', False)
+    t0 = time.perf_counter() if prof_on else 0.0
     handle_input(game)
+    t_in = time.perf_counter() if prof_on else 0.0
     game.frame_count += 1
     game._astar_calls_this_frame = 0
 
@@ -165,7 +169,9 @@ def run_playing(game):
                  if abs(v.rect.centerx - px) < SIMULATION_DISTANCE and abs(v.rect.centery - py) < SIMULATION_DISTANCE:
                     game.quadtree.insert(v)
 
+    t_upd_start = time.perf_counter() if prof_on else 0.0
     update_game_state(game)
+    t_upd_end = time.perf_counter() if prof_on else 0.0
     
     if game.player:
         # Take the baseline view radius (calculated by world_time for day/night/weather)
@@ -202,7 +208,41 @@ def run_playing(game):
     if game.player:
          game.map_manager.update_chunks(game.player.rect.center)
 
+    t_draw_start = time.perf_counter() if prof_on else 0.0
     draw_game(game)
+    t_draw_end = time.perf_counter() if prof_on else 0.0
+
+    if prof_on:
+        dp = getattr(game, '_draw_profile', {})
+        samples = getattr(game, '_prof_samples', None)
+        if samples is None:
+            samples = []
+            game._prof_samples = samples
+        samples.append((
+            (t_in - t0) * 1000.0,
+            (t_upd_end - t_upd_start) * 1000.0,
+            (t_draw_end - t_draw_start) * 1000.0,
+            dp.get('world', 0.0),
+            dp.get('entities', 0.0),
+            dp.get('lighting', 0.0),
+            dp.get('effects', 0.0),
+            dp.get('ui', 0.0),
+            (t_draw_end - t0) * 1000.0,
+        ))
+        if len(samples) >= 60:
+            n = float(len(samples))
+            avg = [sum(s[i] for s in samples) / n for i in range(9)]
+            fps = game.clock.get_fps() if hasattr(game, 'clock') else 0.0
+            msg = (
+                f"[PERF] FPS:{fps:.1f} total:{avg[8]:.2f}ms | "
+                f"in:{avg[0]:.2f} upd:{avg[1]:.2f} draw:{avg[2]:.2f} "
+                f"(world:{avg[3]:.2f} ent:{avg[4]:.2f} light:{avg[5]:.2f} fx:{avg[6]:.2f} ui:{avg[7]:.2f})"
+            )
+            if hasattr(game, 'logger') and game.logger:
+                game.logger.info(msg)
+            else:
+                print(msg)
+            samples.clear()
 
     if game.hovered_item and not game.context_menu.get('active', False):
         mouse_pos = game._get_scaled_mouse_pos()

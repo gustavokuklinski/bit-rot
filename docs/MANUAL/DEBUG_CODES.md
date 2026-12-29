@@ -1,7 +1,8 @@
-### 0. Debug modal
+### 0. Debug
 | Command | Info |
 | :--- | :--- |
 | `%rot debug` | Open Message Debug UI |
+| `%rot profile` | Profile game FPS at log file |
 
 ### 1. God mode
 | Command | Info |

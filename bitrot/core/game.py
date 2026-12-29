@@ -11,7 +11,7 @@ from core.sound_manager import SoundManager
 from core.messages import init_messages
 from core.logger import GameLogger
 from core.systems.quadtree import Quadtree
-from core.systems.save_manager import save_game
+from core.systems.save_manager import save_game, flush_pending_save
 from core.systems.load_manager import load_game, start_new_game, load_map, respawn_player_in_world
 from core.systems.utils import (
     capture_pause_screen, get_scaled_mouse_pos, find_interactable_tile, 
@@ -333,6 +333,7 @@ class Game:
         return start_new_game(self, player_data, save_dir_name)
 
     def load_map(self, map_filename):
+        flush_pending_save()
         result = load_map(self, map_filename)
         if self.map_manager:
             self.map_manager.clear_cache()
@@ -768,6 +769,7 @@ class Game:
         finally:
             if hasattr(self, 'network_manager') and self.network_manager:
                 self.network_manager.disconnect()
+            flush_pending_save()
             self.logger.info("Game Execution Ended safely.")
 
     def _draw_crt_filter(self):

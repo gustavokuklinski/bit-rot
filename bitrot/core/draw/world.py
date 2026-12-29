@@ -60,54 +60,76 @@ def draw_world(game, surface, offset_x, offset_y, view_w, view_h):
 
     map_mgr = game.map_manager
 
-    # 3. Direct On-Screen Blitting (Zero chunk surface memory allocation)
-    for y in range(start_y, end_y):
-        row_ground = ground_data[y] if ground_data and y < len(ground_data) else None
-        row_base = base_data[y]
-        row_light = light_data[y] if light_data and y < len(light_data) else None
+    def _draw_tile_range(sx, ex, sy, ey):
+        fallback_key = 'dirty_01' if game.current_layer_index in (2, 3) else 'bg_grass'
+        fallback_img = tm_defs[fallback_key]['image'] if fallback_key in tm_defs else None
+        for y in range(sy, ey):
+            row_ground = ground_data[y] if ground_data and y < len(ground_data) else None
+            row_base = base_data[y]
+            row_light = light_data[y] if light_data and y < len(light_data) else None
+            screen_py = int(y * tile_size + offset_y)
 
-        screen_py = int(y * tile_size + offset_y)
+            for x in range(sx, ex):
+                screen_px = int(x * tile_size + offset_x)
+                if row_ground and x < len(row_ground):
+                    g_char = row_ground[x]
+                    if g_char and g_char != ' ':
+                        if _is_transparent_overlay(g_char):
+                            bg_tile = map_mgr._get_adjacent_bg(ground_data, x, y)
+                            if bg_tile in tm_defs:
+                                surface.blit(tm_defs[bg_tile]['image'], (screen_px, screen_py))
+                        defn = tm_defs.get(g_char)
+                        if defn:
+                            surface.blit(defn['image'], (screen_px, screen_py))
+                        elif fallback_img:
+                            surface.blit(fallback_img, (screen_px, screen_py))
+                    elif fallback_img:
+                        surface.blit(fallback_img, (screen_px, screen_py))
+                elif fallback_img:
+                    surface.blit(fallback_img, (screen_px, screen_py))
 
-        for x in range(start_x, end_x):
-            screen_px = int(x * tile_size + offset_x)
+                if not hide_map_layer and (x, y) not in shaking_tiles and x < len(row_base):
+                    b_char = row_base[x]
+                    if b_char and b_char != ' ':
+                        defn = tm_defs.get(b_char)
+                        if defn:
+                            surface.blit(defn['image'], (screen_px, screen_py))
 
-            # --- A. Ground Layer ---
-            if row_ground and x < len(row_ground):
-                g_char = row_ground[x]
-                if g_char and g_char != ' ':
-                    # Draw solid background underlay for rounded transparent path edges
-                    if _is_transparent_overlay(g_char):
-                        bg_tile = map_mgr._get_adjacent_bg(ground_data, x, y)
-                        if bg_tile in tm_defs:
-                            surface.blit(tm_defs[bg_tile]['image'], (screen_px, screen_py))
-                    
-                    defn = tm_defs.get(g_char)
-                    if defn:
-                        surface.blit(defn['image'], (screen_px, screen_py))
-                    else:
-                        fallback_key = 'dirty_01' if game.current_layer_index in (2, 3) else 'bg_grass'
-                        if fallback_key in tm_defs:
-                            surface.blit(tm_defs[fallback_key]['image'], (screen_px, screen_py))
+                if not hide_map_layer and row_light and x < len(row_light):
+                    l_char = row_light[x]
+                    if l_char and l_char != ' ':
+                        defn = tm_defs.get(l_char)
+                        if defn:
+                            surface.blit(defn['image'], (screen_px, screen_py))
+
+    # 3. Cached Render-Chunk Blitting (16x16 tiles per cached surface)
+    if not hide_map_layer:
+        curr_layer = getattr(game, 'current_layer_index', 1)
+        r_tiles = getattr(map_mgr, 'RENDER_CHUNK_TILES', 16)
+        r_px = r_tiles * tile_size
+
+        min_rcx = max(0, start_x // r_tiles)
+        max_rcx = max(0, (end_x - 1) // r_tiles) if end_x > 0 else 0
+        min_rcy = max(0, start_y // r_tiles)
+        max_rcy = max(0, (end_y - 1) // r_tiles) if end_y > 0 else 0
+
+        if getattr(game, 'frame_count', 0) % 120 == 0:
+            map_mgr.unload_far_chunks((min_rcx + max_rcx) // 2, (min_rcy + max_rcy) // 2, keep_radius=8)
+
+        for rcy in range(min_rcy, max_rcy + 1):
+            for rcx in range(min_rcx, max_rcx + 1):
+                chunk_surf = map_mgr.get_chunk_surface(rcx, rcy, curr_layer, 'world')
+                if chunk_surf is not None:
+                    surface.blit(chunk_surf, (int(rcx * r_px + offset_x), int(rcy * r_px + offset_y)))
                 else:
-                    fallback_key = 'dirty_01' if game.current_layer_index in (2, 3) else 'bg_grass'
-                    if fallback_key in tm_defs:
-                        surface.blit(tm_defs[fallback_key]['image'], (screen_px, screen_py))
-
-            # --- B. Base Layer (Walls, Objects) ---
-            if not hide_map_layer and (x, y) not in shaking_tiles and x < len(row_base):
-                b_char = row_base[x]
-                if b_char and b_char != ' ':
-                    defn = tm_defs.get(b_char)
-                    if defn:
-                        surface.blit(defn['image'], (screen_px, screen_py))
-
-            # --- C. Light Layer ---
-            if not hide_map_layer and row_light and x < len(row_light):
-                l_char = row_light[x]
-                if l_char and l_char != ' ':
-                    defn = tm_defs.get(l_char)
-                    if defn:
-                        surface.blit(defn['image'], (screen_px, screen_py))
+                    _draw_tile_range(
+                        max(start_x, rcx * r_tiles),
+                        min(end_x, (rcx + 1) * r_tiles),
+                        max(start_y, rcy * r_tiles),
+                        min(end_y, (rcy + 1) * r_tiles),
+                    )
+    else:
+        _draw_tile_range(start_x, end_x, start_y, end_y)
 
     # --- 4. Draw Placed Barricades over Doors and Windows ---
     if not hide_map_layer:
@@ -152,8 +174,16 @@ def draw_world(game, surface, offset_x, offset_y, view_w, view_h):
                         try:
                             g_char = game.all_ground_layers[game.current_layer_index][gy][gx]
                             g_def = tm_defs.get(g_char)
+                            if _is_transparent_overlay(g_char):
+                                bg_tile = map_mgr._get_adjacent_bg(ground_data, gx, gy)
+                                if bg_tile in tm_defs:
+                                    surface.blit(tm_defs[bg_tile]['image'], (screen_px, screen_py))
                             if g_def:
                                 surface.blit(g_def['image'], (screen_px, screen_py))
+                            else:
+                                fb = 'dirty_01' if game.current_layer_index in (2, 3) else 'bg_grass'
+                                if fb in tm_defs:
+                                    surface.blit(tm_defs[fb]['image'], (screen_px, screen_py))
                         except Exception:
                             pass
 

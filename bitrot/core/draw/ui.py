@@ -35,7 +35,8 @@ from core.entities.item.item_helpers import (
     does_allow_liquid, get_container_available_liquid, is_container_closed_or_locked,
     get_container_liquid_capacity_units, player_has_mobile, has_app, get_active_sd_cards
 )
-from core.ui.mobile_map_tab import generate_minimap_cache, get_fogged_minimap_surface, MINIMAP_PLAYER_COLOR
+from core.ui.mobile_map_tab import get_minimap_cache_async, get_fogged_minimap_surface, MINIMAP_PLAYER_COLOR
+
 
 # Hardcoded default English fallbacks for interaction tooltips
 DEFAULT_TOOLTIPS = {
@@ -499,23 +500,16 @@ def draw_mini_gps_hud(surface, game, view_right, dynamic_h, mouse_pos):
     current_map_file = getattr(game.map_manager, 'current_map_filename', '')
 
     has_gps_full = has_app(game, f'gps_l{current_layer}')
-    map_count = len(getattr(getattr(game, 'map_manager', None), 'map_files', {}) or {})
-
-    # Cache chunk/world surface on game instance (invalidated on chunk, layer, mode, or discovered map change)
-    if (getattr(game, '_hud_gps_cache', None) is None or
-        getattr(game, '_hud_gps_layer', None) != current_layer or
-        getattr(game, '_hud_gps_full', None) != has_gps_full or
-        (has_gps_full and getattr(game, '_hud_gps_map_count', None) != map_count) or
-        (not has_gps_full and getattr(game, '_hud_gps_map_file', None) != current_map_file)):
-
-        cache_surf = generate_minimap_cache(game, full_map=has_gps_full, target_chunk=None, target_layer=current_layer)
+    cache_surf = get_minimap_cache_async(game, full_map=has_gps_full, target_chunk=None, target_layer=current_layer)
+    if cache_surf is not None:
         game._hud_gps_cache = cache_surf
-        game._hud_gps_layer = current_layer
-        game._hud_gps_map_file = current_map_file
-        game._hud_gps_full = has_gps_full
-        game._hud_gps_map_count = map_count
-
-    cache_surf = getattr(game, '_hud_gps_cache', None)
+    elif (getattr(game, '_hud_gps_layer', None) == current_layer and
+          getattr(game, '_hud_gps_full', None) == has_gps_full and
+          (has_gps_full or getattr(game, '_hud_gps_map_file', None) == current_map_file)):
+        cache_surf = getattr(game, '_hud_gps_cache', None)
+    game._hud_gps_layer = current_layer
+    game._hud_gps_map_file = current_map_file
+    game._hud_gps_full = has_gps_full
     if not cache_surf:
         game.mini_gps_rect = None
         return None

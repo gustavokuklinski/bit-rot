@@ -19,14 +19,124 @@
           "priority": 10
         },
         {
-          "player_question": "Where did the name Pox come from? 2",
-          "npc_answer": "Pale skin and red dots first, then the bleeding. Some doc said 'the Pox' on radio, and the name stuck better than the cure.",
+          "player_question": "I think I saw a survivor.",
+          "npc_answer": "Probably. Indoors they can be saved. Outdoors only god knows what happened.",
           "priority": 10
         },
         {
-          "player_question": "Where did the name Pox come from? 3",
-          "npc_answer": "Pale skin and red dots first, then the bleeding. Some doc said 'the Pox' on radio, and the name stuck better than the cure.",
+          "player_question": "Where did the name Pox come from?",
+          "npc_answer": "Pale skin and red dots first, then the bleeding. Some doc said 'the Pox' on the radio, and the name stuck better than the cure did.",
           "priority": 10
+        },
+        {
+          "player_question": "How do you catch it?",
+          "npc_answer": "Fluids, mostly. Blood, spit, the wet stuff in a nest. Dust in closed rooms too — spores settle in the vents. Wear the mask. Boil the water. Don't open a sealed door without thinking first.",
+          "priority": 14
+        },
+        {
+          "player_question": "What are the stages?",
+          "npc_answer": "Exposed, then Bloom — fever and spots. Then Rot, where the pain stops and they stop being people. A Rotter's just the last stage with legs.",
+          "priority": 12
+        },
+        {
+          "player_question": "Am I immune?",
+          "npc_answer": "No. You're lucky, and luck runs out. That's why the gloves and the mask aren't optional. I've buried three men who thought they were special.",
+          "priority": 16
+        },
+        {
+          "player_question": "Why do they gather in certain places?",
+          "npc_answer": "Heat, water, noise. Generator sheds, flooded basements, drainage tunnels — anywhere warm and wet. That's a nest. Burn the nest, and the island goes quiet for a while.",
+          "priority": 12
+        },
+        {
+          "player_question": "Do they ever stop moving?",
+          "npc_answer": "Not really. The Pox keeps them going. They don't eat, they don't sleep. They just... drift toward whatever's warm until something stops them.",
+          "priority": 10
+        },
+        {
+          "player_question": "I think I saw a survivor.",
+          "npc_answer": "Probably. Indoors they can be saved. Outdoors, only God knows what happened. If they're still talking, they're still worth talking to.",
+          "priority": 10
+        },
+        {
+          "player_question": "What was Exxoil doing out here?",
+          "npc_answer": "Drilling. Oil kept the lights on, the ships moving, the money flowing. We were the first ones out here and the last ones to admit the wells were coming up wrong.",
+          "priority": 10
+        },
+        {
+          "player_question": "Coming up wrong how?",
+          "npc_answer": "Cores came up with this grey sediment in them. Gethulius wanted it. We wanted to get paid. Nobody asked what was living in it.",
+          "priority": 14
+        },
+        {
+          "player_question": "Did Exxoil know about the Pox?",
+          "npc_answer": "The bosses? They knew something was in the water. Whether they knew what it did to people — I'd like to think not. But I've been wrong about bosses before.",
+          "priority": 12
+        },
+        {
+          "player_question": "Any Exxoil supplies left?",
+          "npc_answer": "Depots, platforms, generator sheds. Fuel, parts, welding kits. The rig's hardware came from there, so it'll fix the rig. Watch the greasers — they cluster near anything that hums.",
+          "priority": 8
+        },
+        {
+          "player_question": "What was Gethulius researching?",
+          "npc_answer": "The deep core. Sediment samples from under the sea floor. They thought they'd found a new organism. They had. It just wasn't friendly.",
+          "priority": 10
+        },
+        {
+          "player_question": "So the Pox came from the ocean?",
+          "npc_answer": "From under it. Miles down, in the same rock the oil was in. The drills brought it up. The vaccine came from a marine organism too. The cure and the disease share a mother.",
+          "priority": 16
+        },
+        {
+          "player_question": "Why are the samples still important?",
+          "npc_answer": "Because you can't make a cure without knowing what you're curing. The sealed vials are the only clean Pox left in the world. Don't break them.",
+          "priority": 12
+        },
+        {
+          "player_question": "What happened to the researchers?",
+          "npc_answer": "Some fled on the rescue ships. Some stayed to keep testing. The ones who stayed are the bloomers in the lab coats. I try not to look at the badges.",
+          "priority": 10
+        },
+        {
+          "player_question": "Who were the Rosskrild and Silva family?",
+          "npc_answer": "Philanthropists. Bought the islands, funded the clinics, paid for the vaccine research out of their own pockets. Good people. It didn't save them.",
+          "priority": 10
+        },
+        {
+          "player_question": "So the vaccine was made here?",
+          "npc_answer": "On these islands, yes. The whole continent was running on vials shipped from this archipelago. Then the blackout came, and the shipments stopped.",
+          "priority": 14
+        },
+        {
+          "player_question": "Why did the rescue cut us off?",
+          "npc_answer": "Because the rescue brought the Pox with it. Ships came in to evacuate vaccine and personnel, and the sickness came off the boats. The continent sealed the zone to save itself.",
+          "priority": 16
+        },
+        {
+          "player_question": "Are there still vaccine vials out there?",
+          "npc_answer": "Clinics, depots, the estate. Most were taken. Some were hidden. A vial buys a lot of trust with the people who are still trying to help.",
+          "priority": 12
+        },
+        {
+          "player_question": "Who ordered the quarantine?",
+          "npc_answer": "Nobody said a name. One day there was a rescue fleet, the next there was a radio message saying the archipelago was a dead zone. The ships turned around and never came back.",
+          "priority": 12
+        },
+        {
+          "player_question": "Did anyone get out?",
+          "npc_answer": "A few flights, a few boats. Not enough. The last helicopter out of this rig had one empty seat. I've thought about that seat every day since.",
+          "priority": 10
+        },
+        {
+          "player_question": "Why not just leave the islands to the Rotters?",
+          "npc_answer": "Because the Pox doesn't stay put. Storms, tides, leaking quarantine ships — it washes back in every season. Someone has to keep it contained. That someone is us.",
+          "priority": 14
+        },
+        {
+          "player_question": "How far does the archipelago go?",
+          "npc_answer": "Far enough that nobody's mapped the whole thing since the quarantine. Every trip out past the last buoy is a gamble. That's the job now.",
+          "priority": 8
         }
       ]
     }

@@ -2520,9 +2520,10 @@ def handle_context_menu_click(game, mouse_pos):
                             for tab in nearby_modal['tabs_data']:
                                 if tab.get('container') == item:
                                     is_nearby_tab = True
+                                    nearby_modal['pending_focus_container'] = item
                                     if type(item).__name__ == 'Corpse':
                                         nearby_modal['active_tab'] = "Corpse"
-                                    elif tab.get('label') == tr('ui', "Closed container"):
+                                    elif tab.get('label', '').startswith(tr('ui', "Closed container")):
                                         nearby_modal['active_tab'] = item.name
                                     else:
                                         nearby_modal['active_tab'] = tab['label']

@@ -29,7 +29,7 @@ from core.systems.quadtree import Quadtree
 from core.entities.item.item_helpers import deserialize_item
 from core.data.radio_manager import RadioManager
 from core.placement import find_free_tile
-from core.systems.save_manager import save_game
+from core.systems.save_manager import save_game, flush_pending_save
 from core.systems.utils import teleport_player_to_chunk
 from core.ui.notifications import add_notification
 from core.data.localization import tr
@@ -221,6 +221,10 @@ def load_map(game, map_filename):
     match = re.search(r'map_L(\d+)_', map_filename)
     layer_index = int(match.group(1)) if match else 1
     
+    chunk_match = re.match(r'map_L\d+_(\d+)_(\d+)_map\.csv', map_filename)
+    if chunk_match and getattr(game, 'generator', None) and hasattr(game.generator, 'pregenerate_neighbor_chunks_async'):
+        game.generator.pregenerate_neighbor_chunks_async(int(chunk_match.group(1)), int(chunk_match.group(2)))
+
     set_active_layer(game, layer_index, skip_cache_save=True)
     
     # Parse the active chunk layer layout to extract physical barriers and containers
@@ -1064,6 +1068,7 @@ def start_new_game(game, player_data, save_dir_name=None, spawn_entities=True):
 
 
 def load_game(game, save_folder_name):
+    flush_pending_save()
     save_path = os.path.join(get_writable_dir(), "data.rot", "save", "game", save_folder_name)
     map_path = os.path.join(save_path, "map")
     player_dir = os.path.join(save_path, "player")

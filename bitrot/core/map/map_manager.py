@@ -6,6 +6,7 @@ import csv
 import pygame
 import random
 import time
+import threading
 import core.data.config
 from core.data.config import *
 from core.messages import display_message
@@ -28,9 +29,12 @@ class MapManager:
         self.chunk_surfaces = {} 
         self.CHUNK_SIZE = CHUNK_SIZE if 'CHUNK_SIZE' in globals() else 32
 
+        self.RENDER_CHUNK_TILES = 16
+
         # [NEW] Performance: Chunk Generation Throttling
         self.chunks_generated_this_frame = 0
-        self.MAX_CHUNKS_PER_FRAME = 2  # Throttling limit per frame
+        self.MAX_CHUNKS_PER_FRAME = 4  # Throttling limit per frame
+        self._discover_lock = threading.Lock()
 
         if not hasattr(self.game, 'vehicles'):
             self.game.vehicles = []
@@ -38,7 +42,12 @@ class MapManager:
     def refresh_maps(self):
         """Re-scans the map folder and updates the map_files list."""
         print("Refreshing map file list...")
-        self.map_files = self._discover_maps()
+        lock = getattr(self, '_discover_lock', None)
+        if lock:
+            with lock:
+                self.map_files = self._discover_maps()
+        else:
+            self.map_files = self._discover_maps()
         print(f"Found {len(self.map_files)} map files.")
 
     def _discover_maps(self):
@@ -114,14 +123,20 @@ class MapManager:
         if layer_idx is None: 
             layer_idx = self.game.current_layer_index
             
-        cx = grid_x // self.CHUNK_SIZE
-        cy = grid_y // self.CHUNK_SIZE
+        r_tiles = getattr(self, 'RENDER_CHUNK_TILES', 16)
+        cx = grid_x // r_tiles
+        cy = grid_y // r_tiles
         
-        # Identify keys to remove (matching layer and chunk coordinates)
+        # Identify keys to remove (matching layer and render sub-chunk coordinates)
         keys_to_remove = [k for k in self.chunk_surfaces if k[0] == layer_idx and k[1] == cx and k[2] == cy]
         
         for k in keys_to_remove:
             del self.chunk_surfaces[k]
+
+        if hasattr(self.game, '_minimap_dirty_rev'):
+            self.game._minimap_dirty_rev += 1
+        else:
+            self.game._minimap_dirty_rev = 1
 
     def _get_adjacent_bg(self, grid, x, y):
         """Helper to find the adjacent solid terrain to fill transparent gaps in live chunks."""
@@ -203,13 +218,18 @@ class MapManager:
         self.chunks_generated_this_frame += 1
 
         # Calculate dimensions
-        pixel_size = self.CHUNK_SIZE * TILE_SIZE
-        surface = pygame.Surface((pixel_size, pixel_size), pygame.SRCALPHA)
+        r_tiles = getattr(self, 'RENDER_CHUNK_TILES', 16)
+        pixel_size = r_tiles * TILE_SIZE
+        if layer_type == 'world':
+            surface = pygame.Surface((pixel_size, pixel_size)).convert()
+            surface.fill(PANEL_COLOR)
+        else:
+            surface = pygame.Surface((pixel_size, pixel_size), pygame.SRCALPHA)
         
-        min_x = cx * self.CHUNK_SIZE
-        min_y = cy * self.CHUNK_SIZE
-        max_x = min_x + self.CHUNK_SIZE
-        max_y = min_y + self.CHUNK_SIZE
+        min_x = cx * r_tiles
+        min_y = cy * r_tiles
+        max_x = min_x + r_tiles
+        max_y = min_y + r_tiles
 
         # Determine data sources
         ground_data = None
@@ -238,80 +258,66 @@ class MapManager:
 
         # Render Tiles to Surface
         if layer_type == 'world':
-            # 1. Ground Layer
-            if ground_data:
-                # [FIX] Safer bounds checking (ragged array support + negative index prevention)
-                y_start = max(0, min_y)
-                y_end = min(max_y, len(ground_data))
-                
-                for y in range(y_start, y_end):
-                    row_data = ground_data[y]
-                    # Calculate row length per row to prevent IndexError on ragged maps
-                    row_len = len(row_data) 
-                    
-                    x_start = max(0, min_x)
-                    x_end = min(max_x, row_len)
-                    
-                    for x in range(x_start, x_end):
-                        char = row_data[x]
+            map_h = len(base_data) if base_data else (len(ground_data) if ground_data else 0)
+            map_w = len(base_data[0]) if (base_data and map_h > 0) else (len(ground_data[0]) if (ground_data and map_h > 0) else 0)
+            y_start = max(0, min_y)
+            y_end = min(max_y, map_h)
+            x_start = max(0, min_x)
+            x_end = min(max_x, map_w)
+
+            fallback_key = 'dirty_01' if layer_idx in (2, 3) else 'bg_grass'
+            fallback_img = tm.definitions[fallback_key]['image'] if fallback_key in tm.definitions else None
+
+            for y in range(y_start, y_end):
+                row_ground = ground_data[y] if ground_data and y < len(ground_data) else None
+                row_base = base_data[y] if base_data and y < len(base_data) else None
+                row_light = light_data[y] if light_data and y < len(light_data) else None
+                py = (y - min_y) * TILE_SIZE
+
+                for x in range(x_start, x_end):
+                    px = (x - min_x) * TILE_SIZE
+
+                    # 1. Ground Layer
+                    if row_ground and x < len(row_ground):
+                        char = row_ground[x]
                         if char and char != ' ':
-                            is_dirty_overlay = char.startswith('dirty_') and char != 'dirty_01'
-                            is_sand_overlay = char.startswith('sand_') and char != 'sand_01'
-                            is_beach_sand_overlay = char.startswith('beach_sand_') and char != 'beach_sand_01'
-                            # [UPDATED] Add Asphalt overlay check
-                            is_asphalt_overlay = char.startswith('asphalt_') and char != 'asphalt_01'
-                            
-                            is_farm_soil_overlay = (char == 'farm_soil')
-                            if is_dirty_overlay or is_sand_overlay or is_beach_sand_overlay or is_asphalt_overlay or is_farm_soil_overlay:
+                            is_overlay = (
+                                (char.startswith('dirty_') and char != 'dirty_01') or
+                                (char.startswith('sand_') and char != 'sand_01') or
+                                (char.startswith('beach_sand_') and char != 'beach_sand_01') or
+                                (char.startswith('asphalt_') and char != 'asphalt_01') or
+                                (char == 'farm_soil')
+                            )
+                            if is_overlay:
                                 bg_tile = self._get_adjacent_bg(ground_data, x, y)
                                 if bg_tile in tm.definitions:
-                                    surface.blit(tm.definitions[bg_tile]['image'], ((x - min_x) * TILE_SIZE, (y - min_y) * TILE_SIZE))
+                                    surface.blit(tm.definitions[bg_tile]['image'], (px, py))
 
                             defn = tm.definitions.get(char)
                             if defn:
-                                surface.blit(defn['image'], ((x - min_x) * TILE_SIZE, (y - min_y) * TILE_SIZE))
-                        else:
-                            fallback = 'dirty_01' if layer_idx in (2, 3) else 'bg_grass'
-                            if fallback in tm.definitions:
-                                surface.blit(tm.definitions[fallback]['image'], ((x - min_x) * TILE_SIZE, (y - min_y) * TILE_SIZE))
-            
-            # 2. Base Layer (Walls, Objects)
-            if base_data:
-                y_start = max(0, min_y)
-                y_end = min(max_y, len(base_data))
+                                surface.blit(defn['image'], (px, py))
+                            elif fallback_img:
+                                surface.blit(fallback_img, (px, py))
+                        elif fallback_img:
+                            surface.blit(fallback_img, (px, py))
+                    elif fallback_img:
+                        surface.blit(fallback_img, (px, py))
 
-                for y in range(y_start, y_end):
-                    row_data = base_data[y]
-                    row_len = len(row_data)
-
-                    x_start = max(0, min_x)
-                    x_end = min(max_x, row_len)
-
-                    for x in range(x_start, x_end):
-                        char = row_data[x]
-                        if char and char != ' ':
-                            defn = tm.definitions.get(char)
+                    # 2. Base Layer (Walls, Objects)
+                    if row_base and x < len(row_base):
+                        b_char = row_base[x]
+                        if b_char and b_char != ' ':
+                            defn = tm.definitions.get(b_char)
                             if defn:
-                                surface.blit(defn['image'], ((x - min_x) * TILE_SIZE, (y - min_y) * TILE_SIZE))
+                                surface.blit(defn['image'], (px, py))
 
-            # 3. Light Layer (Light source tiles)
-            if light_data:
-                y_start = max(0, min_y)
-                y_end = min(max_y, len(light_data))
-
-                for y in range(y_start, y_end):
-                    row_data = light_data[y]
-                    row_len = len(row_data)
-
-                    x_start = max(0, min_x)
-                    x_end = min(max_x, row_len)
-
-                    for x in range(x_start, x_end):
-                        char = row_data[x]
-                        if char and char != ' ':
-                            defn = tm.definitions.get(char)
+                    # 3. Light Layer
+                    if row_light and x < len(row_light):
+                        l_char = row_light[x]
+                        if l_char and l_char != ' ':
+                            defn = tm.definitions.get(l_char)
                             if defn:
-                                surface.blit(defn['image'], ((x - min_x) * TILE_SIZE, (y - min_y) * TILE_SIZE))
+                                surface.blit(defn['image'], (px, py))
 
         elif layer_type == 'roof':
             if roof_data:
@@ -332,7 +338,8 @@ class MapManager:
                             if defn:
                                 surface.blit(defn['image'], ((x - min_x) * TILE_SIZE, (y - min_y) * TILE_SIZE))
 
-        surface = surface.convert_alpha() 
+        if layer_type != 'world':
+            surface = surface.convert_alpha()
         self.chunk_surfaces[key] = surface
         return surface
 

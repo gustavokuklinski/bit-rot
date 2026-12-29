@@ -288,9 +288,18 @@ def draw_screen_effects(game, offset_x, offset_y, zoom):
                 fy = int(game.fog_offset_y)
 
                 # Soft, visible cloud puffs (modulated alpha, no blinding additive burn)
-                cloud_surf = game.fog_texture.copy()
                 cloud_alpha = int(105 * game.weather_fog_alpha)
-                cloud_surf.fill((*FOG_CLOUD, cloud_alpha), special_flags=pygame.BLEND_RGBA_MULT)
+                q_cloud_alpha = cloud_alpha if cloud_alpha < 8 else ((cloud_alpha // 4) * 4 if cloud_alpha < 105 else 105)
+                if (not hasattr(game, '_fog_tinted_surf') or
+                    game._fog_tinted_surf.get_size() != (dyn_w, dyn_h) or
+                    getattr(game, '_fog_tinted_alpha', -1) != q_cloud_alpha):
+                    if not hasattr(game, '_fog_tinted_surf') or game._fog_tinted_surf.get_size() != (dyn_w, dyn_h):
+                        game._fog_tinted_surf = pygame.Surface((dyn_w, dyn_h), pygame.SRCALPHA).convert_alpha()
+                    game._fog_tinted_surf.fill(TRANSPARENT)
+                    game._fog_tinted_surf.blit(game.fog_texture, (0, 0))
+                    game._fog_tinted_surf.fill((*FOG_CLOUD, q_cloud_alpha), special_flags=pygame.BLEND_RGBA_MULT)
+                    game._fog_tinted_alpha = q_cloud_alpha
+                cloud_surf = game._fog_tinted_surf
 
                 # 4-quadrant seamless toroidal wrap
                 weather_surf.blit(cloud_surf, (fx, fy))
@@ -315,9 +324,18 @@ def draw_screen_effects(game, offset_x, offset_y, zoom):
                 game.rain_offset = (game.rain_offset + 16.0 * dt) % dyn_h
 
                 ro = int(game.rain_offset)
-                rain_surf = game.rain_texture.copy()
                 rain_alpha = int(170 * game.weather_rain_alpha)
-                rain_surf.fill((*WHITE, rain_alpha), special_flags=pygame.BLEND_RGBA_MULT)
+                q_rain_alpha = rain_alpha if rain_alpha < 8 else ((rain_alpha // 4) * 4 if rain_alpha < 170 else 170)
+                if (not hasattr(game, '_rain_tinted_surf') or
+                    game._rain_tinted_surf.get_size() != (dyn_w, dyn_h) or
+                    getattr(game, '_rain_tinted_alpha', -1) != q_rain_alpha):
+                    if not hasattr(game, '_rain_tinted_surf') or game._rain_tinted_surf.get_size() != (dyn_w, dyn_h):
+                        game._rain_tinted_surf = pygame.Surface((dyn_w, dyn_h), pygame.SRCALPHA).convert_alpha()
+                    game._rain_tinted_surf.fill(TRANSPARENT)
+                    game._rain_tinted_surf.blit(game.rain_texture, (0, 0))
+                    game._rain_tinted_surf.fill((*WHITE, q_rain_alpha), special_flags=pygame.BLEND_RGBA_MULT)
+                    game._rain_tinted_alpha = q_rain_alpha
+                rain_surf = game._rain_tinted_surf
 
                 weather_surf.blit(rain_surf, (0, ro))
                 weather_surf.blit(rain_surf, (0, ro - dyn_h))
@@ -359,9 +377,11 @@ def draw_screen_effects(game, offset_x, offset_y, zoom):
         if game.crt_texture:
             game.game_screen.set_clip(game_viewport_rect)
             shake = int((anxiety_level / 100) * 5)
-            jitter_surf = game.crt_texture.copy()
-            jitter_surf.set_alpha(min(110, int(anxiety_level * 1.1)))
-            game.game_screen.blit(jitter_surf, (v_left + random.randint(-shake, shake) - 10, random.randint(-shake, shake) - 10))
+            crt_alpha = min(110, int(anxiety_level * 1.1))
+            if getattr(game, '_crt_last_alpha', -1) != crt_alpha:
+                game.crt_texture.set_alpha(crt_alpha)
+                game._crt_last_alpha = crt_alpha
+            game.game_screen.blit(game.crt_texture, (v_left + random.randint(-shake, shake) - 10, random.randint(-shake, shake) - 10))
             game.game_screen.set_clip(None)
 
     # --- GUN FLASH ---

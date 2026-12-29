@@ -4,6 +4,7 @@ import pygame
 import math
 import os
 import re
+import threading
 from core.data.config import *
 from core.ui.modals import BaseModal
 from core.map.map_loader import load_map_from_file
@@ -172,22 +173,23 @@ def get_player_held_maps(player):
 
     return maps
 
-def generate_minimap_cache(game, full_map=False, target_chunk=None, target_layer=None):
-    if target_layer is None:
-        target_layer = getattr(game, 'current_layer_index', 1)
-    current_layer = target_layer
+_MINIMAP_LOCK = threading.Lock()
+_MINIMAP_INFLIGHT = set()
+_MINIMAP_PENDING_BUFFERS = {}
+_MINIMAP_SURFACE_CACHE = {}
 
-    tile_defs = game.tile_manager.definitions
-    chunk_size = getattr(game, 'CHUNK_SIZE', 128)
+def _build_minimap_rgb_buffer(tile_defs, current_layer, chunk_size, full_map, target_chunk,
+                              map_folder, map_filenames, grid_w, grid_h, active_chunks,
+                              is_giant_map, base_layer, ground_layer, roof_layer):
+    """Builds a raw RGB bytearray offscreen (thread-safe, no PyGame Surface calls)."""
     bg_fill = MINIMAP_COLORS['void_l1'] if current_layer == 1 else MINIMAP_COLORS['void_caves']
+    bg_bytes = bytes((bg_fill[0], bg_fill[1], bg_fill[2]))
 
     if target_chunk:
-        cache_surf = pygame.Surface((chunk_size, chunk_size))
-        cache_surf.fill(bg_fill)
-        pixels = pygame.PixelArray(cache_surf)
+        map_width, map_height = chunk_size, chunk_size
+        buf = bytearray(bg_bytes * (map_width * map_height))
 
         gx, gy = target_chunk
-        map_folder = game.map_manager.map_folder
         prefix = f"map_L{current_layer}_{gx}_{gy}"
         b_file = os.path.join(map_folder, f"{prefix}_map.csv")
         g_file = os.path.join(map_folder, f"{prefix}_ground.csv")
@@ -198,45 +200,35 @@ def generate_minimap_cache(game, full_map=False, target_chunk=None, target_layer
         r_data = load_map_from_file(r_file) if os.path.exists(r_file) else []
 
         for y in range(chunk_size):
+            row_off = y * map_width * 3
+            g_row = g_data[y] if y < len(g_data) else None
+            b_row = b_data[y] if y < len(b_data) else None
+            r_row = r_data[y] if y < len(r_data) else None
             for x in range(chunk_size):
-                g_char = g_data[y][x] if y < len(g_data) and x < len(g_data[y]) else ' '
-                b_char = b_data[y][x] if y < len(b_data) and x < len(b_data[y]) else ' '
-                r_char = r_data[y][x] if y < len(r_data) and x < len(r_data[y]) else ' '
-
+                g_char = g_row[x] if g_row and x < len(g_row) else ' '
+                b_char = b_row[x] if b_row and x < len(b_row) else ' '
+                r_char = r_row[x] if r_row and x < len(r_row) else ' '
                 col = get_map_pixel_color(g_char, b_char, r_char, tile_defs, layer_idx=current_layer)
-                try:
-                    pixels[x, y] = col
-                except IndexError:
-                    pass
+                idx = row_off + (x * 3)
+                buf[idx] = col[0]
+                buf[idx + 1] = col[1]
+                buf[idx + 2] = col[2]
 
-        pixels.close()
-        return cache_surf
+        return bytes(buf), map_width, map_height
 
-    elif full_map and not getattr(game, 'is_giant_map', False):
-        map_files = game.map_manager.map_files
-        max_gx = 0
-        max_gy = 0
+    elif full_map and not is_giant_map:
+        max_gx = max(0, grid_w - 1)
+        max_gy = max(0, grid_h - 1)
         pattern = re.compile(rf'map_L{current_layer}_(\d+)_(\d+)_map\.csv')
-
-        for filename in map_files:
+        for filename in map_filenames:
             match = pattern.match(filename)
             if match:
                 max_gx = max(max_gx, int(match.group(1)))
                 max_gy = max(max_gy, int(match.group(2)))
 
-        if hasattr(game, 'generator'):
-            max_gx = max(max_gx, getattr(game.generator, 'grid_w', 1) - 1)
-            max_gy = max(max_gy, getattr(game.generator, 'grid_h', 1) - 1)
-
         map_width = (max_gx + 1) * chunk_size
         map_height = (max_gy + 1) * chunk_size
-
-        cache_surf = pygame.Surface((map_width, map_height))
-        cache_surf.fill(bg_fill)
-        pixels = pygame.PixelArray(cache_surf)
-
-        map_folder = game.map_manager.map_folder
-        active_chunks = getattr(game, 'generator', None).active_chunks if (hasattr(game, 'generator') and hasattr(game.generator, 'active_chunks')) else None
+        buf = bytearray(bg_bytes * (map_width * map_height))
 
         for gy in range(max_gy + 1):
             for gx in range(max_gx + 1):
@@ -256,50 +248,144 @@ def generate_minimap_cache(game, full_map=False, target_chunk=None, target_layer
                 offset_y = gy * chunk_size
 
                 for y in range(chunk_size):
+                    row_off = ((offset_y + y) * map_width + offset_x) * 3
+                    g_row = g_data[y] if y < len(g_data) else None
+                    b_row = b_data[y] if y < len(b_data) else None
+                    r_row = r_data[y] if y < len(r_data) else None
                     for x in range(chunk_size):
-                        g_char = g_data[y][x] if y < len(g_data) and x < len(g_data[y]) else ' '
-                        b_char = b_data[y][x] if y < len(b_data) and x < len(b_data[y]) else ' '
-                        r_char = r_data[y][x] if y < len(r_data) and x < len(r_data[y]) else ' '
-
+                        g_char = g_row[x] if g_row and x < len(g_row) else ' '
+                        b_char = b_row[x] if b_row and x < len(b_row) else ' '
+                        r_char = r_row[x] if r_row and x < len(r_row) else ' '
                         col = get_map_pixel_color(g_char, b_char, r_char, tile_defs, layer_idx=current_layer)
-                        try:
-                            pixels[offset_x + x, offset_y + y] = col
-                        except IndexError:
-                            pass
+                        idx = row_off + (x * 3)
+                        buf[idx] = col[0]
+                        buf[idx + 1] = col[1]
+                        buf[idx + 2] = col[2]
 
-        pixels.close()
-        return cache_surf
+        return bytes(buf), map_width, map_height
 
     else:
-        # Single chunk map of player's current layer (Used by live GPS)
-        base_layer = game.all_map_layers.get(current_layer, getattr(game, 'map_data', []))
         if not base_layer:
-            return None
+            return None, 0, 0
 
         map_height = len(base_layer)
         map_width = len(base_layer[0]) if map_height > 0 else 0
+        if map_width <= 0 or map_height <= 0:
+            return None, 0, 0
 
-        cache_surf = pygame.Surface((map_width, map_height))
-        cache_surf.fill(bg_fill)
-        pixels = pygame.PixelArray(cache_surf)
-
-        ground_layer = game.all_ground_layers.get(current_layer, [])
-        roof_layer = game.all_roof_layers.get(current_layer, [])
-
+        buf = bytearray(bg_bytes * (map_width * map_height))
         for y in range(map_height):
+            row_off = y * map_width * 3
+            g_row = ground_layer[y] if y < len(ground_layer) else None
+            b_row = base_layer[y]
+            r_row = roof_layer[y] if y < len(roof_layer) else None
             for x in range(map_width):
-                g_char = ground_layer[y][x] if y < len(ground_layer) and x < len(ground_layer[y]) else ' '
-                b_char = base_layer[y][x] if y < len(base_layer) and x < len(base_layer[y]) else ' '
-                r_char = roof_layer[y][x] if y < len(roof_layer) and x < len(roof_layer[y]) else ' '
-
+                g_char = g_row[x] if g_row and x < len(g_row) else ' '
+                b_char = b_row[x] if x < len(b_row) else ' '
+                r_char = r_row[x] if r_row and x < len(r_row) else ' '
                 col = get_map_pixel_color(g_char, b_char, r_char, tile_defs, layer_idx=current_layer)
-                try:
-                    pixels[x, y] = col
-                except IndexError:
-                    pass
+                idx = row_off + (x * 3)
+                buf[idx] = col[0]
+                buf[idx + 1] = col[1]
+                buf[idx + 2] = col[2]
 
-        pixels.close()
-        return cache_surf
+        return bytes(buf), map_width, map_height
+
+def _snapshot_minimap_inputs(game, full_map, target_chunk, current_layer):
+    tile_defs = {
+        k: {
+            'name': d.get('name', ''),
+            'is_obstacle': d.get('is_obstacle', False),
+            'is_statable': d.get('is_statable', False),
+        }
+        for k, d in getattr(game.tile_manager, 'definitions', {}).items()
+    }
+    map_mgr = game.map_manager
+    map_folder = getattr(map_mgr, 'map_folder', '')
+    map_filenames = list(getattr(map_mgr, 'map_files', {}).keys())
+    gen = getattr(game, 'generator', None)
+    grid_w = getattr(gen, 'grid_w', 1) if gen else 1
+    grid_h = getattr(gen, 'grid_h', 1) if gen else 1
+    active_chunks = set(gen.active_chunks) if (gen and hasattr(gen, 'active_chunks')) else None
+    chunk_size = getattr(game, 'CHUNK_SIZE', 128)
+    is_giant_map = bool(getattr(game, 'is_giant_map', False))
+
+    if not target_chunk and not (full_map and not is_giant_map):
+        raw_base = game.all_map_layers.get(current_layer, getattr(game, 'map_data', []))
+        raw_ground = game.all_ground_layers.get(current_layer, [])
+        raw_roof = game.all_roof_layers.get(current_layer, [])
+        base_layer = [row[:] for row in raw_base] if raw_base else []
+        ground_layer = [row[:] for row in raw_ground] if raw_ground else []
+        roof_layer = [row[:] for row in raw_roof] if raw_roof else []
+    else:
+        base_layer, ground_layer, roof_layer = [], [], []
+
+    return (
+        tile_defs, current_layer, chunk_size, full_map, target_chunk,
+        map_folder, map_filenames, grid_w, grid_h, active_chunks,
+        is_giant_map, base_layer, ground_layer, roof_layer
+    )
+
+def generate_minimap_cache(game, full_map=False, target_chunk=None, target_layer=None):
+    if target_layer is None:
+        target_layer = getattr(game, 'current_layer_index', 1)
+    args = _snapshot_minimap_inputs(game, full_map, target_chunk, target_layer)
+    raw_bytes, w, h = _build_minimap_rgb_buffer(*args)
+    if not raw_bytes or w <= 0 or h <= 0:
+        return None
+    return pygame.image.frombytes(raw_bytes, (w, h), "RGB").convert()
+
+def get_minimap_cache_async(game, full_map=False, target_chunk=None, target_layer=None):
+    """Returns a cached minimap Surface, or generates its RGB buffer in a background thread."""
+    if target_layer is None:
+        target_layer = getattr(game, 'current_layer_index', 1)
+    map_mgr = getattr(game, 'map_manager', None)
+    map_folder = getattr(map_mgr, 'map_folder', '')
+    cur_file = getattr(map_mgr, 'current_map_filename', '')
+    map_count = len(getattr(map_mgr, 'map_files', {}) or {})
+    dirty_rev = getattr(game, '_minimap_dirty_rev', 0) if (not full_map and not target_chunk) else 0
+
+    cache_key = (
+        map_folder,
+        target_layer,
+        bool(full_map),
+        tuple(target_chunk) if target_chunk else None,
+        '' if (full_map or target_chunk) else cur_file,
+        map_count if full_map else 0,
+        dirty_rev,
+    )
+
+    if cache_key in _MINIMAP_SURFACE_CACHE:
+        return _MINIMAP_SURFACE_CACHE[cache_key]
+
+    with _MINIMAP_LOCK:
+        if cache_key in _MINIMAP_PENDING_BUFFERS:
+            raw_bytes, w, h = _MINIMAP_PENDING_BUFFERS.pop(cache_key)
+            if raw_bytes and w > 0 and h > 0:
+                surf = pygame.image.frombytes(raw_bytes, (w, h), "RGB").convert()
+                if len(_MINIMAP_SURFACE_CACHE) > 24:
+                    _MINIMAP_SURFACE_CACHE.clear()
+                _MINIMAP_SURFACE_CACHE[cache_key] = surf
+                return surf
+            return None
+
+        if cache_key in _MINIMAP_INFLIGHT:
+            return None
+        _MINIMAP_INFLIGHT.add(cache_key)
+
+    args = _snapshot_minimap_inputs(game, full_map, target_chunk, target_layer)
+
+    def _worker():
+        try:
+            result = _build_minimap_rgb_buffer(*args)
+        except Exception:
+            result = (None, 0, 0)
+        with _MINIMAP_LOCK:
+            _MINIMAP_PENDING_BUFFERS[cache_key] = result
+            _MINIMAP_INFLIGHT.discard(cache_key)
+
+    threading.Thread(target=_worker, daemon=True).start()
+    return None
 
 def get_fogged_minimap_surface(game, base_cache_surf, current_layer, current_map_file):
     """Returns a black Fog-of-War masked minimap surface showing only explored tiles."""
@@ -455,25 +541,14 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
     current_map_file = getattr(game.map_manager, 'current_map_filename', '')
     cache_key = f'cached_minimap_L{current_layer}_F{full_map}_C{target_chunk}'
 
-    map_count = len(getattr(getattr(game, 'map_manager', None), 'map_files', {}) or {})
-
-    needs_update = False
-    if cache_key not in modal:
-        needs_update = True
-    elif modal.get(f'{cache_key}_layer') != current_layer:
-        needs_update = True
-    elif full_map and modal.get(f'{cache_key}_map_count') != map_count:
-        needs_update = True
-    elif not full_map and not target_chunk and modal.get(f'{cache_key}_file') != current_map_file:
-        needs_update = True
-
-    if needs_update:
-        modal[cache_key] = generate_minimap_cache(game, full_map=full_map, target_chunk=target_chunk, target_layer=current_layer)
-        modal[f'{cache_key}_layer'] = current_layer
-        modal[f'{cache_key}_file'] = current_map_file
-        modal[f'{cache_key}_map_count'] = map_count
-
-    cached_surf = modal.get(cache_key)
+    async_surf = get_minimap_cache_async(game, full_map=full_map, target_chunk=target_chunk, target_layer=current_layer)
+    if async_surf is not None:
+        modal[cache_key] = async_surf
+    cached_surf = async_surf if async_surf is not None else modal.get(cache_key)
+    if cached_surf is None:
+        loading_s = font_12.render(tr('ui', "Loading..."), False, GRAY_170)
+        surface.blit(loading_s, loading_s.get_rect(center=map_area_rect.center))
+        return
 
     has_gps_full = (not is_view_only) and (not target_chunk) and full_map
     if cached_surf and not is_view_only and not has_gps_full:

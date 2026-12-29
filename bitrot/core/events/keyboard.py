@@ -226,6 +226,13 @@ def process_chat_command(game, text):
         display_message(game, f"[Debug] Debug tab {status_str} in Messages modal.")
         return True
 
+    if command in ("profile", "perf", "profiler"):
+        game.enable_profiler = not getattr(game, 'enable_profiler', False)
+        game._prof_samples = []
+        state_lbl = "ON" if game.enable_profiler else "OFF"
+        display_message(game, f"[Debug] Frame profiler: {state_lbl}")
+        return True
+
     # --- TELEPORT COMMAND: %rot teleport [MAP_COORD] ---
     if command == "teleport" or command.startswith("teleport "):
         arg = raw_command[len("teleport"):].strip()
@@ -1312,6 +1319,7 @@ def handle_keyboard_events(game, event, action_triggered=None):
 
                         nearby_modal = next((m for m in game.modals if m['type'] == 'nearby'), None)
                         if nearby_modal:
+                            nearby_modal['pending_focus_container'] = found_container
                             nearby_modal['active_tab'] = "Corpse" if type(found_container).__name__ == 'Corpse' else found_container.name
                             game.modals.remove(nearby_modal)
                             game.modals.append(nearby_modal)

@@ -76,6 +76,7 @@ def _draw_closed_container_view(surface, game, container, content_rect, mouse_po
             def do_open_container():
                 if hasattr(container, 'open'):
                     container.open(game)
+                    modal['pending_focus_container'] = container
                     modal['active_tab'] = "Corpse" if isinstance(container, Corpse) else container.name
 
             if getattr(core.data.config, 'ALL_VISIBLE', False) or has_app(game, 'open_container_instant'):
@@ -208,6 +209,12 @@ def draw_nearby_modal(surface, game, modal, assets, mouse_pos):
         tabs_data.append(tab_info)
 
     modal['tabs_data'] = tabs_data
+
+    pending_focus = modal.pop('pending_focus_container', None)
+    if pending_focus is not None:
+        matched_tab = next((t for t in tabs_data if t.get('container') is pending_focus), None)
+        if matched_tab:
+            modal['active_tab'] = matched_tab['label']
 
     if modal.get('active_tab') not in current_tab_labels:
         modal['active_tab'] = tabs_data[0]['label'] if tabs_data else None

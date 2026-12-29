@@ -194,19 +194,36 @@ def draw_lighting(game, surface, offset_x, offset_y, view_w, view_h):
                     explored = game.explored_tiles
                     gps_explored = game.gps_explored_tiles
                     pending_gps = game._gps_pending_reveals
-                    for ty in range(min_ty, max_ty):
-                        row_idx = ty * map_w
-                        center_y_low = int((ty * TILE_SIZE + offset_y + TILE_SIZE // 2) // divisor)
-                        if 0 <= center_y_low < low_res_h:
-                            for tx in range(min_tx, max_tx):
-                                center_x_low = int((tx * TILE_SIZE + offset_x + TILE_SIZE // 2) // divisor)
-                                if 0 <= center_x_low < low_res_w:
-                                    if light_mask_low.get_at((center_x_low, center_y_low))[0] > 20:
-                                        idx = row_idx + tx
-                                        explored[idx] = 1
-                                        if gps_explored[idx] == 0:
-                                            gps_explored[idx] = 1
-                                            pending_gps.add((tx, ty))
+                    aim_angle_rad = getattr(game.player, 'aim_angle', 0.0)
+                    last_state = getattr(game, '_last_explore_state', None)
+                    should_scan = (
+                        last_state is None
+                        or last_state[0] != curr_map
+                        or last_state[1] != (ptx, pty)
+                        or abs(last_state[2] - aim_angle_rad) >= 0.12
+                        or (getattr(game, 'frame_count', 0) % 6 == 0)
+                    )
+                    if should_scan:
+                        game._last_explore_state = (curr_map, (ptx, pty), aim_angle_rad)
+                        raw_rgb = pygame.image.tobytes(light_mask_low, "RGB")
+                        stride_w = low_res_w * 3
+
+                        for ty in range(min_ty, max_ty):
+                            row_idx = ty * map_w
+                            center_y_low = int((ty * TILE_SIZE + offset_y + TILE_SIZE // 2) // divisor)
+                            if 0 <= center_y_low < low_res_h:
+                                row_byte_off = center_y_low * stride_w
+                                for tx in range(min_tx, max_tx):
+                                    idx = row_idx + tx
+                                    if explored[idx] and gps_explored[idx]:
+                                        continue
+                                    center_x_low = int((tx * TILE_SIZE + offset_x + TILE_SIZE // 2) // divisor)
+                                    if 0 <= center_x_low < low_res_w:
+                                        if raw_rgb[row_byte_off + (center_x_low * 3)] > 20:
+                                            explored[idx] = 1
+                                            if gps_explored[idx] == 0:
+                                                gps_explored[idx] = 1
+                                                pending_gps.add((tx, ty))
 
                 # Render Explored Memory (Grey Fog of War memory)
                 if map_w > 0 and map_h > 0:
