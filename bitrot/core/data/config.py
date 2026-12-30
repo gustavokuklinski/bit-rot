@@ -200,7 +200,6 @@ FOG_CLOUD = (160, 170, 180)
 CRT_SCANLINE_COLOR = (0, 0, 0, 50)
 CRT_VIGNETTE_COLOR = (0, 0, 0, 110)
 BLACK_OVERLAY_160 = (0, 0, 0, 160)
-BLACK_OVERLAY_220 = (0, 0, 0, 220)
 PANEL_OVERLAY_235 = (20, 20, 20, 235)
 DARK_GRAY_OVERLAY_220 = (30, 30, 30, 220)
 DARK_GRAY_OVERLAY_240 = (30, 30, 30, 240)
@@ -326,6 +325,7 @@ VEH_HAS_BATTERY = 0.75
 VEH_HAS_TIRES = 1.0
 
 MAP_CHUNKS = 2
+MAP_ATOLLS = 2
 CHUNK_SIZE = 128
 WORLD_SEED = ""
 SPAWN_LOBBY_CHUNK = True
@@ -493,7 +493,7 @@ def load_settings(world_preset="world"):
     global NPC_DAMAGE_MULTIPLIER, NPC_SPEED_MULTIPLIER, NPC_DETECTION_RADIUS, NPC_STATIC_PERCENT, NPC_HOSTILE_PERCENT
     global MAX_VEH_CHUNK, VEH_HAS_FUEL, VEH_HAS_KEY, VEH_HAS_MOTOR, VEH_HAS_BATTERY, VEH_HAS_TIRES
     global NPC_MAX_CHUNK, NPCS_PER_SPAWN, NPC_RESPAWN, ZOMBIE_MAX_CHUNK, BASE_ZOMBIE_MAX_CHUNK
-    global MAP_CHUNKS, CHUNK_SIZE, WORLD_SEED, SPAWN_LOBBY_CHUNK, SPAWN_MILITARY_CHUNK
+    global MAP_CHUNKS, MAP_ATOLLS, CHUNK_SIZE, WORLD_SEED, SPAWN_LOBBY_CHUNK, SPAWN_MILITARY_CHUNK
     global GENERATE_IMAGES, GENERATE_STRUCTURES
     global MAP_TEMPLATE_BUILDING, MAP_TEMPLATE_FOREST, MAP_TEMPLATE_BUNKER, MAP_TEMPLATE_DUNGEON
     global UI_BACKGROUND_MUSIC, UI_SHOW_TUTORIAL_DEFAULT, RESOLUTION, WINDOW_MODE
@@ -608,7 +608,12 @@ def load_settings(world_preset="world"):
 
                 map_config = root.get('map', {})
             if map_config or game_config:
-                MAP_CHUNKS = int(_get_val(map_config, ['map_chunks', 'chunks'], 3))
+                MAP_CHUNKS = int(_get_val(map_config, ['map_chunks', 'chunks'], 2))
+                raw_atolls = _get_val(map_config, ['map_atolls', 'atolls'], 2)
+                try:
+                    MAP_ATOLLS = max(0, int(raw_atolls)) if str(raw_atolls).strip() != '' else 0
+                except (ValueError, TypeError):
+                    MAP_ATOLLS = 2
                 CHUNK_SIZE = int(_get_val(map_config, ['chunk_size', 'size', 'map_size'], 128))
                 WORLD_SEED = str(_get_val(map_config, ['seed', 'world_seed'], ''))
                 gen_img_val = _get_val(map_config, ['generate_images', 'images'], False)

@@ -5,6 +5,10 @@
             "amount": 2
         },
         {
+            "name": "Dirty Water Unit",
+            "amount": 2
+        },
+        {
             "name": "Red Wine Unit",
             "amount": 2,
             "req_level": {

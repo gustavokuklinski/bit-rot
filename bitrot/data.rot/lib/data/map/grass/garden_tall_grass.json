@@ -35,6 +35,24 @@
             {
                 "item": "Log",
                 "chance": 0.1
+            },
+            {
+                "item": "Onion",
+                "chance": 0.1,
+                "min": 1,
+                "max": 2
+            },
+            {
+                "item": "Culantro",
+                "chance": 0.1,
+                "min": 1,
+                "max": 2
+            },
+            {
+                "item": "Garlic",
+                "chance": 0.1,
+                "min": 1,
+                "max": 2
             }
         ]
     }

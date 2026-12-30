@@ -176,7 +176,7 @@ def _apply_build_and_proceed(game, state, mode_id, filename):
         'name': 'Generate Map Structures',
         'default': True
     }
-    world_data['map'].setdefault('map_forest', {'value': 25, 'name': 'Forest', 'default': 25})
+    world_data['map'].setdefault('map_atolls', {'value': 6, 'name': 'Number of atolls', 'default': 2})
     world_data['map'].setdefault('map_building', {'value': 18, 'name': 'Buildings', 'default': 18})
     world_data['map'].setdefault('map_bunker', {'value': 2, 'name': 'Bunkers', 'default': 2})
     world_data['map'].setdefault('map_dungeon', {'value': 2, 'name': 'Dungeons', 'default': 2})

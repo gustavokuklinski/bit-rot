@@ -145,6 +145,38 @@ class PlayerActions:
         if is_infinite:
             item.load = getattr(item, 'capacity', 100) or 100
 
+        def _remove_consumed_item():
+            target_game = game or getattr(self, 'game', None) or getattr(core.messages, '_game_instance', None)
+            if source_type == 'belt':
+                self.belt[item_index] = None
+            elif source_type == 'inventory':
+                if item_index < len(self.inventory) and self.inventory[item_index] == item:
+                    self.inventory.pop(item_index)
+                elif item in self.inventory:
+                    self.inventory.remove(item)
+            elif source_type == 'gear':
+                self.clothes[item_index] = None
+            elif (source_type in ('container', 'nearby', 'container_map')) and container_item:
+                if hasattr(container_item, 'inventory'):
+                    if item_index is not None and 0 <= item_index < len(container_item.inventory) and container_item.inventory[item_index] == item:
+                        container_item.inventory.pop(item_index)
+                    elif item in container_item.inventory:
+                        container_item.inventory.remove(item)
+                if getattr(container_item, 'item_type', '') == 'ground':
+                    if target_game and hasattr(target_game, 'items_on_ground') and item in target_game.items_on_ground:
+                        target_game.items_on_ground.remove(item)
+                        from core.systems.utils import clear_respawn_if_matches_item
+                        clear_respawn_if_matches_item(target_game, item)
+                        if hasattr(target_game, 'spatial_manager'):
+                            target_game.spatial_manager.rebuild_item_grid(force=True)
+            elif source_type == 'ground':
+                if target_game and hasattr(target_game, 'items_on_ground') and item in target_game.items_on_ground:
+                    target_game.items_on_ground.remove(item)
+                    from core.systems.utils import clear_respawn_if_matches_item
+                    clear_respawn_if_matches_item(target_game, item)
+                    if hasattr(target_game, 'spatial_manager'):
+                        target_game.spatial_manager.rebuild_item_grid(force=True)
+
         # Custom handler for Sleeping Pills item
         if "sleeping pills" in getattr(item, 'name', '').lower():
             target_game = game or getattr(self, 'game', None) or getattr(core.messages, '_game_instance', None)
@@ -153,21 +185,7 @@ class PlayerActions:
             if hasattr(item, 'load') and item.load is not None:
                 item.load -= 1
                 if item.load <= 0 and not is_infinite:
-                    if source_type == 'belt':
-                        self.belt[item_index] = None
-                    elif source_type == 'inventory':
-                        if item_index < len(self.inventory) and self.inventory[item_index] == item:
-                            self.inventory.pop(item_index)
-                        elif item in self.inventory:
-                            self.inventory.remove(item)
-                    elif source_type == 'gear':
-                        self.clothes[item_index] = None
-                    elif (source_type in ('container', 'nearby', 'container_map')) and container_item:
-                        if hasattr(container_item, 'inventory'):
-                            if item_index is not None and 0 <= item_index < len(container_item.inventory) and container_item.inventory[item_index] == item:
-                                container_item.inventory.pop(item_index)
-                            elif item in container_item.inventory:
-                                container_item.inventory.remove(item)
+                    _remove_consumed_item()
 
             if target_game and hasattr(target_game, 'world_time') and target_game.world_time:
                 target_game.world_time.advance_time(8.0)
@@ -255,23 +273,7 @@ class PlayerActions:
                     display_message(tr('msg', "You feel dizzy and your vision narrows..."))
                     
                 if hasattr(item, 'load') and item.load is not None and item.load <= 0 and not is_infinite:
-                    if source_type == 'belt':
-                        self.belt[item_index] = None
-                    elif source_type == 'inventory':
-                        if item_index < len(self.inventory) and self.inventory[item_index] == item:
-                            self.inventory.pop(item_index)
-                    elif source_type == 'gear':
-                        self.clothes[item_index] = None
-                    elif (source_type in ('container', 'nearby', 'container_map')) and container_item:
-                        if hasattr(container_item, 'inventory'):
-                            if item_index is not None and 0 <= item_index < len(container_item.inventory) and container_item.inventory[item_index] == item:
-                                container_item.inventory.pop(item_index)
-                            elif item in container_item.inventory:
-                                container_item.inventory.remove(item)
-                    elif source_type == 'ground':
-                        target_game = game or getattr(self, 'game', None) or getattr(core.messages, '_game_instance', None)
-                        if target_game and hasattr(target_game, 'items_on_ground') and item in target_game.items_on_ground:
-                            target_game.items_on_ground.remove(item)
+                    _remove_consumed_item()
                             
                 if required_item_found:
                     if hasattr(required_item_found, 'load') and required_item_found.load is not None:

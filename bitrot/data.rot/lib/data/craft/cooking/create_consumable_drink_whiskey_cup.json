@@ -49,6 +49,18 @@
                 "name": "Energy Drink",
                 "amount": 1,
                 "magazine": "Bartender Cooking"
+            },
+            {
+                "name": "Sliced Lemon",
+                "destroy": true,
+                "amount": 1,
+                "magazine": "Bartender Cooking"
+            },
+            {
+                "name": "Ginger",
+                "destroy": true,
+                "amount": 1,
+                "magazine": "Bartender Cooking"
             }
         ]
     }

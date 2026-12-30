@@ -1,0 +1,40 @@
+{
+    "item": {
+        "name": "Onion",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 0.5,
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "health"
+                    ],
+                    "value": 2
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 2
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "consumable_food/consumable_food_onion.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

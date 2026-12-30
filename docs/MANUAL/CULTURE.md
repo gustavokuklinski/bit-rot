@@ -29,13 +29,19 @@
 * Westworld (1973) - Michael Crichton
 * Futureworld (1976) - Richard T. Heffron
 * Dawn of the Dead (1978) - George A. Romero
+* Apocalypse Now (1979) - Francis Ford Coppola
 * Blade Runner (1982) - Riddley Scott
 * Escape from N.Y (1982) - John Carpenter
 * Day of the Dead (1985) - George A. Romero
 * Total Recall (1990) - Paul Verhoeven
+* Jurassic Park (1993)
 * Escape from L.A (1996) - John Carpenter
 * The Fifth Element (1997) - Jean Paul Gaultier
-* The Matrix (1999) - The Wachowski
+* The Lost World: Jurassic Park (1997) - Steven Spielberg
+* Saving Private Ryan (1998) - Steven Spielberg
+* The Matrix (1999) - The Wachowski's
+* Jurassic Park III (2001) - Joe Johnston
+* Black Hawk Down (2002) - Ridley Scott
 * Dawn of the Dead (2004) - Zack Snyder
 * Land of the Dead (2005) - George A. Romero
 * Diary of the Dead (2007) - George A. Romero
@@ -80,6 +86,7 @@
 * Diablo (1997) - Blizzard
 * Fallout 1 (1997) - Interplay Productions
 * Tibia (1997) - Cipsoft
+* GoldenEye 007 (1997) - Rare
 * Half Life (1998) - Valve
 * Grand Theft Auto 2 (1999) - DMA Design
 * Diablo 2 (2000) - Blizzard

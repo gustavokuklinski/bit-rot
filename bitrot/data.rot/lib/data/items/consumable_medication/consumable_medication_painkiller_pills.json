@@ -18,6 +18,12 @@
                         "stamina"
                     ],
                     "value": 5
+                },
+                {
+                    "status": [
+                        "drugs"
+                    ],
+                    "value": 1
                 }
             ],
             "load": {

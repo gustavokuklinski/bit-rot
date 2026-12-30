@@ -1,0 +1,49 @@
+{
+    "item": {
+        "name": "Garlic",
+        "type": "consumable_food",
+        "allow_belt": false,
+        "consume_time": 0.5,
+        "tip": "Use to cook",
+        "allow_use": true,
+        "properties": {
+            "restore": [
+                {
+                    "status": [
+                        "food"
+                    ],
+                    "value": 1
+                }
+            ],
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "drugs"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "infection"
+                    ],
+                    "value": 1
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 10
+            },
+            "capacity": 100,
+            "sprite": "consumable_food/consumable_food_garlic.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}

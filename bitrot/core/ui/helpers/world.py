@@ -30,6 +30,10 @@ def _get_friendly_value_display(key, value):
         size = int(val_float)
         return f"({size} {tr('ui', 'Chunks')})"
 
+    if key in ['map_atolls', 'atolls']:
+        size = int(val_float)
+        return f"({size} {tr('ui', 'Atolls')})"
+
     if key == 'view_radius':
         return f"({int(val_float)} {tr('ui', 'tiles')})"
 
@@ -168,6 +172,7 @@ def _draw_world_screen(game, state, mouse_pos):
         state['world_data']['map']['seed']['value'] = str(state['world_seed'])
 
     map_block = state['world_data'].setdefault('map', {})
+    map_block.setdefault('map_atolls', {'value': 6, 'name': 'Number of atolls', 'default': 6})
     map_block.setdefault('generate_structures', {'value': True, 'name': 'Generate Map Structures', 'default': True})
     map_block.setdefault('map_forest', {'value': 25, 'name': 'Forest', 'default': 25})
     map_block.setdefault('map_building', {'value': 18, 'name': 'Buildings', 'default': 18})
@@ -611,7 +616,7 @@ def handle_world_events(game, state, event, mouse_pos, clickable_rects=None):
             elif event.key == pygame.K_RETURN: 
                 state['active_setting'] = None
             else: 
-                numeric_map_keys = ['map_chunks', 'chunks', 'map_size', 'chunk_size', 'map_forest', 'map_building', 'map_bunker', 'map_dungeon']
+                numeric_map_keys = ['map_chunks', 'chunks', 'map_atolls', 'atolls', 'map_size', 'chunk_size', 'map_forest', 'map_building', 'map_bunker', 'map_dungeon']
                 if event.unicode.isnumeric() if key in numeric_map_keys else event.unicode.isprintable():
                     setting_obj['value'] = current_val + event.unicode
                     _clone_to_custom(state)

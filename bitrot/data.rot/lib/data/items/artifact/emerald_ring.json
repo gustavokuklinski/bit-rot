@@ -6,9 +6,7 @@
         "tip": "This may mean something to anyone",
         "spawn_amount_global": 50,
         "spawn_maptile": [
-            "lab_cupboard_01",
-            "house_computer",
-            "military_radio"
+            "house_wardrobe"
         ],
         "spawn_layer": [
             2

@@ -67,7 +67,7 @@ class ProceduralGenerator(
     self.chunk_l3_priority_map = {}
     self.forest_chunks = set()
     self.urban_chunks = set()
-    self.islet_chunks = set()
+    self.atoll_chunks = set()
     self.generated_chunks = set()
     self._chunk_gen_lock = threading.Lock()
     self._pregen_inflight = set()
@@ -372,8 +372,8 @@ class ProceduralGenerator(
         self.urban_chunks = {
             tuple(c) for c in meta.get('urban_chunks', [])
         }
-        self.islet_chunks = {
-            tuple(c) for c in meta.get('islet_chunks', [])
+        self.atoll_chunks = {
+            tuple(c) for c in meta.get('atoll_chunks', meta.get('islet_chunks', []))
         }
         self.generated_chunks = {
             tuple(c) for c in meta.get('generated_chunks', [])
@@ -714,9 +714,10 @@ class ProceduralGenerator(
         idx = (idx + 1) % len(urban_list)
 
     # Connect some random eligible urban chunks with asphalt bridges
-    self.islet_chunks = set()
+    self.atoll_chunks = set()
+    target_atolls = max(0, int(getattr(core.data.config, 'MAP_ATOLLS', 2)))
 
-    # Connect urban islands to the next eligible urban chunk (0, 1, or 2 connector islets via BFS)
+    # Connect urban islands to the next eligible urban chunk (0, 1, or 2 connector atolls via BFS)
     DIRS = [(1, 0, 'right'), (-1, 0, 'left'), (0, 1, 'bottom'), (0, -1, 'top')]
 
     def _is_eligible_urban(coord):
@@ -725,7 +726,7 @@ class ProceduralGenerator(
           and coord not in self.forest_chunks
           and coord != self.military_chunk
           and coord != self.lobby_chunk
-          and coord not in self.islet_chunks
+          and coord not in self.atoll_chunks
       )
 
     def _get_l1_component(start_coord):
@@ -767,7 +768,7 @@ class ProceduralGenerator(
       self.grid_w = needed_w
       self.grid_h = needed_h
 
-    islet_l2_pool = [
+    atoll_l2_pool = [
         t for t in (
             self.categorized_l2_templates.get('Bunker', [])
             + self.categorized_l2_templates.get('Dungeon', [])
@@ -775,7 +776,7 @@ class ProceduralGenerator(
         )
         if 'lobby' not in t.lower()
     ]
-    islet_l3_pool = [
+    atoll_l3_pool = [
         t for t in (
             self.categorized_l3_templates.get('Bunker', [])
             + self.categorized_l3_templates.get('Dungeon', [])
@@ -785,8 +786,8 @@ class ProceduralGenerator(
     ]
 
     if not gen_structures:
-      islet_l2_pool = []
-      islet_l3_pool = []
+      atoll_l2_pool = []
+      atoll_l3_pool = []
 
     urban_islands = [
         c for c in sorted(self.isolated_island_chunks)
@@ -796,15 +797,16 @@ class ProceduralGenerator(
 
     for c1 in urban_islands:
       comp_c1 = _get_l1_component(c1)
-      # Find minimal-islet path (up to 2 intermediate empty cells) to another eligible urban chunk
+      max_bridge_atolls = min(2, max(0, target_atolls - len(self.atoll_chunks)))
+      # Find minimal-atoll path (respecting remaining MAP_ATOLLS budget) to another eligible urban chunk
       bfs_q = [(c1, [])]
       visited_empty = {c1}
       found_paths = []
-      best_islet_len = None
+      best_atoll_len = None
 
       while bfs_q:
-        curr, islets = bfs_q.pop(0)
-        if best_islet_len is not None and len(islets) > best_islet_len:
+        curr, atolls = bfs_q.pop(0)
+        if best_atoll_len is not None and len(atolls) > best_atoll_len:
           break
 
         shuffled_dirs = list(DIRS)
@@ -813,86 +815,56 @@ class ProceduralGenerator(
           nxt = (curr[0] + dx, curr[1] + dy)
           if nxt in self.active_chunks:
             if _is_eligible_urban(nxt) and nxt not in comp_c1:
-              best_islet_len = len(islets)
-              found_paths.append((c1, islets, nxt))
+              best_atoll_len = len(atolls)
+              found_paths.append((c1, atolls, nxt))
           else:
-            if len(islets) < 2 and 0 <= nxt[0] <= self.grid_w and 0 <= nxt[1] <= self.grid_h:
+            if len(atolls) < max_bridge_atolls and 0 <= nxt[0] <= self.grid_w and 0 <= nxt[1] <= self.grid_h:
               if nxt not in visited_empty:
                 visited_empty.add(nxt)
-                bfs_q.append((nxt, islets + [nxt]))
+                bfs_q.append((nxt, atolls + [nxt]))
 
       if not found_paths:
         continue
 
-      ch1, chosen_islets, ch2 = random.choice(found_paths)
-      chain = [ch1] + chosen_islets + [ch2]
+      ch1, chosen_atolls, ch2 = random.choice(found_paths)
+      chain = [ch1] + chosen_atolls + [ch2]
 
-      for islet_coord in chosen_islets:
-        ix, iy = islet_coord
-        _ensure_grid_bounds(ix, iy)
-        if islet_coord not in self.active_chunks:
-          self.active_chunks.add(islet_coord)
-          self.islet_chunks.add(islet_coord)
-          self.chunk_priority_map[islet_coord] = []
-          self.chunk_l2_priority_map[islet_coord] = (
-              random.sample(islet_l2_pool, min(2, len(islet_l2_pool))) if islet_l2_pool else []
+      for atoll_coord in chosen_atolls:
+        ax, ay = atoll_coord
+        _ensure_grid_bounds(ax, ay)
+        if atoll_coord not in self.active_chunks:
+          self.active_chunks.add(atoll_coord)
+          self.atoll_chunks.add(atoll_coord)
+          self.chunk_priority_map[atoll_coord] = []
+          self.chunk_l2_priority_map[atoll_coord] = (
+              random.sample(atoll_l2_pool, min(2, len(atoll_l2_pool))) if atoll_l2_pool else []
           )
-          self.chunk_l3_priority_map[islet_coord] = (
-              random.sample(islet_l3_pool, min(2, len(islet_l3_pool))) if islet_l3_pool else []
+          self.chunk_l3_priority_map[atoll_coord] = (
+              random.sample(atoll_l3_pool, min(2, len(atoll_l3_pool))) if atoll_l3_pool else []
           )
 
       for idx_node in range(len(chain) - 1):
         a = chain[idx_node]
         b = chain[idx_node + 1]
-        is_islet_link = (a in self.islet_chunks) or (b in self.islet_chunks)
+        is_atoll_link = (a in self.atoll_chunks) or (b in self.atoll_chunks)
         self._link_conns(
             self.connections_grid, a[0], a[1], b[0], b[1],
             road_type='asphalt_bridge',
             link_l1=True,
-            link_l2=is_islet_link,
-            link_l3=is_islet_link
+            link_l2=is_atoll_link,
+            link_l3=is_atoll_link
         )
 
-      for islet_coord in chosen_islets:
-        ix, iy = islet_coord
+      for atoll_coord in chosen_atolls:
+        ax, ay = atoll_coord
         for dx, dy, _ in DIRS:
-          adj = (ix + dx, iy + dy)
+          adj = (ax + dx, ay + dy)
           if adj in self.active_chunks:
             self._link_conns(
-                self.connections_grid, ix, iy, adj[0], adj[1],
+                self.connections_grid, ax, ay, adj[0], adj[1],
                 link_l1=False, link_l2=True, link_l3=True
             )
 
-    # Read all map grid cells and complete every empty ocean void cell with an archipelago islet (connected on L2 & L3)
-    void_cells = []
-    for vy in range(self.grid_h):
-      for vx in range(self.grid_w):
-        cand = (vx, vy)
-        if cand not in self.active_chunks:
-          void_cells.append(cand)
-
-    if void_cells:
-      for v_coord in void_cells:
-        self.active_chunks.add(v_coord)
-        self.islet_chunks.add(v_coord)
-        self.chunk_priority_map[v_coord] = []
-        self.chunk_l2_priority_map[v_coord] = (
-            random.sample(islet_l2_pool, min(2, len(islet_l2_pool))) if islet_l2_pool else []
-        )
-        self.chunk_l3_priority_map[v_coord] = (
-            random.sample(islet_l3_pool, min(2, len(islet_l3_pool))) if islet_l3_pool else []
-        )
-
-      for vx, vy in void_cells:
-        for dx, dy, _ in DIRS:
-          adj = (vx + dx, vy + dy)
-          if adj in self.active_chunks:
-            self._link_conns(
-                self.connections_grid, vx, vy, adj[0], adj[1],
-                link_l1=False, link_l2=True, link_l3=True
-            )
-
-    # Interconnect islets with adjacent continents, islands, and other islets on L1 via drunkard sand paths
     def _is_sand_linkable(coord):
       return (
           coord in self.active_chunks
@@ -900,7 +872,83 @@ class ProceduralGenerator(
           and coord != self.military_chunk
       )
 
-    for ix, iy in sorted(self.islet_chunks):
+    # Place remaining Atolls up to MAP_ATOLLS, prioritizing cells that bridge disconnected islands/continents
+    remaining_atolls = max(0, target_atolls - len(self.atoll_chunks))
+    for _ in range(remaining_atolls):
+      comp_map = {}
+      comp_id = 0
+      for c in sorted(c for c in self.active_chunks if _is_sand_linkable(c)):
+        if c not in comp_map:
+          for member in _get_l1_component(c):
+            comp_map[member] = comp_id
+          comp_id += 1
+
+      candidate_cells = set()
+      for vx in range(self.grid_w):
+        for vy in range(self.grid_h):
+          if (vx, vy) not in self.active_chunks:
+            candidate_cells.add((vx, vy))
+      for cx_c, cy_c in self.active_chunks:
+        for dx, dy, _ in DIRS:
+          nx, ny = cx_c + dx, cy_c + dy
+          if nx >= 0 and ny >= 0 and (nx, ny) not in self.active_chunks:
+            candidate_cells.add((nx, ny))
+
+      if not candidate_cells:
+        break
+
+      scored = []
+      for cand in candidate_cells:
+        cx_a, cy_a = cand
+        link_nbrs = []
+        any_nbrs = 0
+        for dx, dy, _ in DIRS:
+          adj = (cx_a + dx, cy_a + dy)
+          if adj in self.active_chunks:
+            any_nbrs += 1
+            if _is_sand_linkable(adj):
+              link_nbrs.append(adj)
+
+        distinct_comps = len({comp_map[n] for n in link_nbrs if n in comp_map})
+        inside_bbox = 1 if (0 <= cx_a < self.grid_w and 0 <= cy_a < self.grid_h) else 0
+        has_link_nbr = 1 if link_nbrs else 0
+        has_any_nbr = 1 if any_nbrs > 0 else 0
+        scored.append((
+            distinct_comps,
+            has_link_nbr,
+            inside_bbox,
+            len(link_nbrs),
+            has_any_nbr,
+            random.random(),
+            cand
+        ))
+
+      scored.sort(reverse=True)
+      chosen_atoll = scored[0][-1]
+      ax, ay = chosen_atoll
+      _ensure_grid_bounds(ax, ay)
+
+      self.active_chunks.add(chosen_atoll)
+      self.atoll_chunks.add(chosen_atoll)
+      self.chunk_priority_map[chosen_atoll] = []
+      self.chunk_l2_priority_map[chosen_atoll] = (
+          random.sample(atoll_l2_pool, min(2, len(atoll_l2_pool))) if atoll_l2_pool else []
+      )
+      self.chunk_l3_priority_map[chosen_atoll] = (
+          random.sample(atoll_l3_pool, min(2, len(atoll_l3_pool))) if atoll_l3_pool else []
+      )
+
+      for dx, dy, dkey in DIRS:
+        adj = (ax + dx, ay + dy)
+        if adj in self.active_chunks:
+          link_l1_sand = _is_sand_linkable(adj) and not self.connections_grid[ay][ax].get(dkey, False)
+          self._link_conns(
+              self.connections_grid, ax, ay, adj[0], adj[1],
+              road_type='sand_bridge', link_l1=link_l1_sand, link_l2=True, link_l3=True
+          )
+
+    # Interconnect atolls with adjacent continents, islands, and other atolls on L1 via drunkard sand paths
+    for ix, iy in sorted(self.atoll_chunks):
       if not _is_sand_linkable((ix, iy)):
         continue
       for dx, dy, dkey in DIRS:
@@ -978,7 +1026,7 @@ class ProceduralGenerator(
                 },
                 'forest_chunks': [list(c) for c in self.forest_chunks],
                 'urban_chunks': [list(c) for c in self.urban_chunks],
-                'islet_chunks': [list(c) for c in self.islet_chunks],
+                'atoll_chunks': [list(c) for c in self.atoll_chunks],
                 'world_seed': getattr(self, '_world_seed_str', 'DEFAULT'),
                 'generated_chunks': [list(c) for c in self.generated_chunks],
             },
@@ -1118,7 +1166,7 @@ class ProceduralGenerator(
                     },
                     'forest_chunks': [list(c) for c in self.forest_chunks],
                     'urban_chunks': [list(c) for c in self.urban_chunks],
-                    'islet_chunks': [list(c) for c in getattr(self, 'islet_chunks', set())],
+                    'atoll_chunks': [list(c) for c in getattr(self, 'atoll_chunks', set())],
                     'world_seed': getattr(self, '_world_seed_str', 'DEFAULT'),
                     'generated_chunks': [list(c) for c in self.generated_chunks],
                 },
@@ -1269,7 +1317,7 @@ class ProceduralGenerator(
         if k.endswith('_L3')
     }
 
-    is_islet = ((gx, gy) in getattr(self, 'islet_chunks', set()))
+    is_atoll = ((gx, gy) in getattr(self, 'atoll_chunks', set()))
     # If this is the lobby chunk, format L2 & L3 with corridors and spawns, then save
     if not is_lobby:
       self._apply_terrain_smoothing(l1_layers, c_w, c_h)
@@ -1277,7 +1325,7 @@ class ProceduralGenerator(
       self._apply_sand_smoothing(l1_layers, c_w, c_h, 'beach_sand_01')
       self._apply_asphalt_smoothing(l1_layers, c_w, c_h)
 
-      if not is_islet:
+      if not is_atoll:
         self._scatter_vehicles(l1_layers, None, c_w, c_h)
       self._scatter_animals(l1_layers, None, c_w, c_h, multiplier=2 if is_forest else 1, is_l2=False)
 
@@ -1331,7 +1379,7 @@ class ProceduralGenerator(
 
     self.generated_chunks.add((gx, gy))
     chunk_type_lbl = (
-        'MILITARY ISLAND' if is_military else ('ISOLATED ISLAND' if is_isolated else ('FOREST' if is_forest else 'URBAN'))
+        'MILITARY ISLAND' if is_military else ('ISOLATED ISLAND' if is_isolated else ('ATOLL' if is_atoll else ('FOREST' if is_forest else 'URBAN')))
     )
     self.game.logger.info(
         f'[ProceduralGenerator] Generated {chunk_type_lbl} chunk ({gx},'

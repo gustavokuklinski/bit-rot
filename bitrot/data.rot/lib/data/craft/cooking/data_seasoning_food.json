@@ -13,8 +13,64 @@
             "amount": 1
         },
         {
+            "name": "Sugar",
+            "amount": 1
+        },
+        {
             "name": "Pepper",
             "amount": 1
+        },
+        {
+            "name": "Culantro",
+            "amount": 1,
+            "req_level": {
+                "cooking": 2
+            },
+            "magazine": "Seasoning Cooking"
+        },
+        {
+            "name": "Garlic",
+            "amount": 1,
+            "req_level": {
+                "cooking": 2
+            },
+            "magazine": "Seasoning Cooking"
+        },
+        {
+            "name": "Ginger",
+            "amount": 1,
+            "req_level": {
+                "cooking": 2
+            },
+            "magazine": "Seasoning Cooking"
+        },
+        {
+            "name": "Onion",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Sliced Onion",
+            "amount": 2,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Lemon",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
+        },
+        {
+            "name": "Sliced Lemon",
+            "amount": 1,
+            "req_level": {
+                "cooking": 1
+            }
         },
         {
             "name": "Potato",

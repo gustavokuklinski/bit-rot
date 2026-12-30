@@ -739,7 +739,7 @@ class ProceduralGeneratorChunk:
         self._apply_terrain_smoothing(layers, w, h)
         return True
 
-    def _generate_islet_chunk(self, gx, gy, w, h, conns, assigned_l2_templates=None, assigned_l3_templates=None, conns_l2=None, conns_l3=None):
+    def _generate_atoll_chunk(self, gx, gy, w, h, conns, assigned_l2_templates=None, assigned_l3_templates=None, conns_l2=None, conns_l3=None):
         water_tile = getattr(self, 'water_tile', 'water_01')
         sand_tile = getattr(self, 'sand_tile', 'beach_sand_01')
         road_tile = 'asphalt_01'
@@ -885,7 +885,7 @@ class ProceduralGeneratorChunk:
         min_ix = max(2, int(icx - rx_sand - 4))
         max_ix = min(w - 2, int(icx + rx_sand + 5))
 
-        islet_walkable_tiles = []
+        atoll_walkable_tiles = []
         for iy in range(min_iy, max_iy):
             for ix in range(min_ix, max_ix):
                 dx_n = (ix - icx) / max(1.0, rx_grass)
@@ -900,17 +900,17 @@ class ProceduralGeneratorChunk:
 
                 if norm_grass <= 1.0:
                     layers['ground'][iy][ix] = 'bg_grass'
-                    islet_walkable_tiles.append((ix, iy))
+                    atoll_walkable_tiles.append((ix, iy))
                 elif norm_sand <= 1.0:
                     layers['ground'][iy][ix] = sand_tile
-                    islet_walkable_tiles.append((ix, iy))
+                    atoll_walkable_tiles.append((ix, iy))
 
         for br in bounds_rects[1:]:
             for iy in range(max(2, br.top - 1), min(h - 2, br.bottom + 1)):
                 for ix in range(max(2, br.left - 1), min(w - 2, br.right + 1)):
                     layers['ground'][iy][ix] = 'bg_grass'
-                    if (ix, iy) not in islet_walkable_tiles:
-                        islet_walkable_tiles.append((ix, iy))
+                    if (ix, iy) not in atoll_walkable_tiles:
+                        atoll_walkable_tiles.append((ix, iy))
 
         # 4. Carve 4-tile-wide asphalt bridges connecting active bridge edges to central hub
         if has_any_bridge:
@@ -986,20 +986,20 @@ class ProceduralGeneratorChunk:
         # 6. Scatter grass/sand decorations outside templates and bridges
         grass_decos = ['garden_tree_16', 'garden_stone', 'garden_grass_1', 'garden_grass_2', 'garden_grass_3', 'garden_tall_grass']
         sand_decos = ['garden_tree_16', 'garden_grass_1', 'garden_grass_2', 'garden_grass_3', 'garden_tall_grass']
-        # 5.5 Generate 4 to 7 extra mini-islets (5 to 8 islets total) and spawn remaining Forest_ buildings on them
+        # 5.5 Generate 4 to 7 extra mini-atolls (5 to 8 islets total in this atoll) and spawn remaining Forest_ buildings on them
         remaining_forests = max(0, target_forest_count - len(forest_boxes))
-        num_extra_islets = max(random.randint(4, 7), remaining_forests)
+        num_extra_atolls = max(random.randint(4, 7), remaining_forests)
         main_open_tiles = [
-            (ix, iy) for (ix, iy) in islet_walkable_tiles
+            (ix, iy) for (ix, iy) in atoll_walkable_tiles
             if (ix, iy) not in bridge_tiles and layers['protected_mask'][iy][ix] == 0
         ]
-        archipelago_islets = [{
+        archipelago_atolls = [{
             'cx': icx,
             'cy': icy,
             'r': max(rx_sand, ry_sand),
             'tiles': main_open_tiles if main_open_tiles else [(int(icx), int(icy))]
         }]
-        extra_islet_tiles = []
+        extra_atoll_tiles = []
         sandbar_tiles = set()
         main_excl_dist = max(rx_sand, ry_sand) + 6.0
 
@@ -1010,13 +1010,13 @@ class ProceduralGeneratorChunk:
                 key=lambda n: self.templates[n]['width'] * self.templates[n]['height']
             )
 
-        mini_indices = list(range(num_extra_islets))
+        mini_indices = list(range(num_extra_atolls))
         random.shuffle(mini_indices)
         host_mini_indices = set(mini_indices[:remaining_forests])
 
-        for mini_idx in range(num_extra_islets):
+        for mini_idx in range(num_extra_atolls):
             wants_building = (mini_idx in host_mini_indices) or (
-                len(forest_boxes) < 2 and mini_idx == num_extra_islets - 1 and bool(forest_pool)
+                len(forest_boxes) < 2 and mini_idx == num_extra_atolls - 1 and bool(forest_pool)
             )
             m_forest_name = _next_forest_name() if wants_building else None
             m_forest_tmpl = self.templates.get(m_forest_name) if m_forest_name else None
@@ -1064,7 +1064,7 @@ class ProceduralGeneratorChunk:
                         continue
                     if any(
                         math.hypot(cand_mx - isl['cx'], cand_my - isl['cy']) < (isl.get('r', 7.0) + cur_r + gap_pad)
-                        for isl in archipelago_islets[1:]
+                        for isl in archipelago_atolls[1:]
                     ):
                         continue
 
@@ -1171,23 +1171,23 @@ class ProceduralGeneratorChunk:
                 layers['ground'][my][mx] = 'bg_grass'
                 mini_tiles.append((mx, my))
 
-            extra_islet_tiles.extend(mini_tiles)
+            extra_atoll_tiles.extend(mini_tiles)
 
-            # Connect to the nearest already-connected islet via Drunkard's Walk sand pathway
-            anchor_isl = min(archipelago_islets, key=lambda isl: (isl['cx'] - mx) ** 2 + (isl['cy'] - my) ** 2)
+            # Connect to the nearest already-connected part of the atoll via Drunkard's Walk sand pathway
+            anchor_isl = min(archipelago_atolls, key=lambda isl: (isl['cx'] - mx) ** 2 + (isl['cy'] - my) ** 2)
             start_pt = min(anchor_isl['tiles'], key=lambda p: (p[0] - mx) ** 2 + (p[1] - my) ** 2)
             end_pt = min(mini_tiles, key=lambda p: (p[0] - start_pt[0]) ** 2 + (p[1] - start_pt[1]) ** 2)
 
             self._carve_sand_drunkard_path(
                 layers, start_pt, end_pt, bridge_tiles, sand_tile, water_tile, w, h, sandbar_tiles=sandbar_tiles
             )
-            archipelago_islets.append({'cx': mx, 'cy': my, 'r': max(m_sx, m_sy), 'tiles': mini_tiles})
+            archipelago_atolls.append({'cx': mx, 'cy': my, 'r': max(m_sx, m_sy), 'tiles': mini_tiles})
 
-        # Add 1-2 extra sandbar loops between nearby mini-islets for natural archipelago connectivity
-        if len(archipelago_islets) >= 3:
-            for _ in range(min(2, len(archipelago_islets) - 2)):
-                isl_a = random.choice(archipelago_islets[1:])
-                other_isls = [isl for isl in archipelago_islets[1:] if isl is not isl_a]
+        # Add 1-2 extra sandbar loops between nearby mini-atolls for natural archipelago connectivity
+        if len(archipelago_atolls) >= 3:
+            for _ in range(min(2, len(archipelago_atolls) - 2)):
+                isl_a = random.choice(archipelago_atolls[1:])
+                other_isls = [isl for isl in archipelago_atolls[1:] if isl is not isl_a]
                 isl_b = min(other_isls, key=lambda isl: (isl['cx'] - isl_a['cx']) ** 2 + (isl['cy'] - isl_a['cy']) ** 2)
                 s_pt = min(isl_a['tiles'], key=lambda p: (p[0] - isl_b['cx']) ** 2 + (p[1] - isl_b['cy']) ** 2)
                 e_pt = min(isl_b['tiles'], key=lambda p: (p[0] - s_pt[0]) ** 2 + (p[1] - s_pt[1]) ** 2)
@@ -1195,7 +1195,7 @@ class ProceduralGeneratorChunk:
                     layers, s_pt, e_pt, bridge_tiles, sand_tile, water_tile, w, h, sandbar_tiles=sandbar_tiles
                 )
 
-        islet_walkable_tiles.extend(extra_islet_tiles)
+        atoll_walkable_tiles.extend(extra_atoll_tiles)
 
         # 5.6 Connect the archipelago out to every 'sand_bridge' chunk portal via Drunkard's Walk sandbars
         sand_bridge_targets = []
@@ -1219,7 +1219,7 @@ class ProceduralGeneratorChunk:
                     layers['base'][py][px] = ' '
                     sandbar_tiles.add((px, py))
 
-            nearest_isl = min(archipelago_islets, key=lambda isl: (isl['cx'] - portal_pt[0]) ** 2 + (isl['cy'] - portal_pt[1]) ** 2)
+            nearest_isl = min(archipelago_atolls, key=lambda isl: (isl['cx'] - portal_pt[0]) ** 2 + (isl['cy'] - portal_pt[1]) ** 2)
             start_pt = min(nearest_isl['tiles'], key=lambda p: (p[0] - portal_pt[0]) ** 2 + (p[1] - portal_pt[1]) ** 2)
             self._carve_sand_drunkard_path(
                 layers, start_pt, portal_pt, bridge_tiles, sand_tile, water_tile, w, h,
@@ -1228,7 +1228,7 @@ class ProceduralGeneratorChunk:
             sand_bridge_targets.append({'cx': portal_pt[0], 'cy': portal_pt[1], 'tiles': p_tiles})
 
         walkable_sand_decos = ['garden_grass_1', 'garden_grass_2', 'garden_grass_3', 'garden_tall_grass']
-        for (ix, iy) in islet_walkable_tiles:
+        for (ix, iy) in atoll_walkable_tiles:
             if (ix, iy) in bridge_tiles or layers['protected_mask'][iy][ix] == 1 or layers['base'][iy][ix] != ' ':
                 continue
             if cave_pos and (cave_pos[0] - 1 <= ix < cave_pos[0] + cw_t + 1) and (cave_pos[1] - 1 <= iy < cave_pos[1] + ch_t + 1):
@@ -1274,12 +1274,12 @@ class ProceduralGeneratorChunk:
                         q.append((nx, ny))
             return vis
 
-        seed_tiles = [p for p in archipelago_islets[0]['tiles'] if _is_walkable_tile(p[0], p[1])]
+        seed_tiles = [p for p in archipelago_atolls[0]['tiles'] if _is_walkable_tile(p[0], p[1])]
         if has_any_bridge:
             seed_tiles.append((cx, cy))
         reachable = _bfs_reachable(seed_tiles)
 
-        for isl in archipelago_islets[1:] + sand_bridge_targets:
+        for isl in archipelago_atolls[1:] + sand_bridge_targets:
             if not any(pt in reachable for pt in isl['tiles']):
                 if not reachable:
                     break
@@ -2024,8 +2024,8 @@ class ProceduralGeneratorChunk:
                 conns_l3=conns_l3
             )
 
-        if (gx, gy) in getattr(self, 'islet_chunks', set()):
-            return self._generate_islet_chunk(
+        if (gx, gy) in getattr(self, 'atoll_chunks', set()):
+            return self._generate_atoll_chunk(
                 gx, gy, w, h, conns,
                 assigned_l2_templates=assigned_l2_templates,
                 assigned_l3_templates=assigned_l3_templates,

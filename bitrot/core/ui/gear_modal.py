@@ -100,11 +100,13 @@ def get_gear_slot_rects(modal_position, modal_width=GEAR_MODAL_WIDTH):
     y2 = y1 + slot_size + gap + 10
     y3 = y2 + slot_size + gap + 10
 
+    # Center [Legs] [Feet] symmetrically beneath [Hands][Body][Arms]
+    legs_x = c1 + (slot_size + gap) / 2
+    feet_x = legs_x + slot_size + gap
+
     rects = {
         # --- ROW 1 ---
-        'head': pygame.Rect(c1, y1, slot_size, slot_size),
-        'hair': pygame.Rect(c2, y1, slot_size, slot_size),
-        'facial': pygame.Rect(c3, y1, slot_size, slot_size),
+        'head': pygame.Rect(c2, y1, slot_size, slot_size),
         'util': pygame.Rect(c4, y1, slot_size, slot_size),
         'artifact': pygame.Rect(c5, y1, slot_size, slot_size),
         
@@ -116,9 +118,8 @@ def get_gear_slot_rects(modal_position, modal_width=GEAR_MODAL_WIDTH):
         'artifact2': pygame.Rect(c5, y2 - 5, slot_size, slot_size),
         
         # --- ROW 3 ---
-        'legs': pygame.Rect(c1, y3 - 10, slot_size, slot_size),
-        'feet': pygame.Rect(c2, y3 - 10, slot_size, slot_size),
-        # Column 3 is left empty here to match the 3x3 layout missing the bottom right
+        'legs': pygame.Rect(legs_x, y3 - 10, slot_size, slot_size),
+        'feet': pygame.Rect(feet_x, y3 - 10, slot_size, slot_size),
         'util3': pygame.Rect(c4, y3 - 10, slot_size, slot_size),
         'artifact3': pygame.Rect(c5, y3 - 10, slot_size, slot_size),
     }

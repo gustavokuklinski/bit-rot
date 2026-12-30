@@ -20,6 +20,20 @@
                     "value": 8
                 }
             ],
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 1
+                },
+                {
+                    "status": [
+                        "drugs"
+                    ],
+                    "value": 1
+                }
+            ],
             "load": {
                 "min": 1,
                 "max": 10

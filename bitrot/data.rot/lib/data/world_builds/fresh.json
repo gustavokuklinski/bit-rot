@@ -73,6 +73,11 @@
             "name": "Number of islands",
             "default": 4
           },
+          "map_atolls": {
+            "value": 4,
+            "name": "Number of atolls",
+            "default": 4
+          },
           "generate_structures": {
             "value": true,
             "name": "Generate Map Structures",

@@ -8,7 +8,8 @@
         "spawn_maptile": [
             "lab_cupboard_01",
             "house_computer",
-            "military_radio"
+            "military_radio",
+            "crate"
         ],
         "spawn_layer": [
             1

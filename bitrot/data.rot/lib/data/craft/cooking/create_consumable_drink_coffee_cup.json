@@ -50,6 +50,16 @@
                 "name": "Sugar",
                 "destroy": true,
                 "amount": 1
+            },
+            {
+                "name": "Sliced Lemon",
+                "destroy": true,
+                "amount": 1
+            },
+            {
+                "name": "Ginger",
+                "destroy": true,
+                "amount": 1
             }
         ]
     }

@@ -6,20 +6,12 @@
         "allow_use": true,
         "consume_time": 2.0,
         "properties": {
-            "restore": [
-                {
-                    "status": [
-                        "health"
-                    ],
-                    "value": 10
-                }
-            ],
             "reduce": [
                 {
                     "status": [
                         "infection"
                     ],
-                    "value": 15
+                    "value": 25
                 }
             ],
             "load": {

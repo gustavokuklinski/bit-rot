@@ -56,6 +56,8 @@ def _get_available_map_sectors(game):
     islands = getattr(gen, 'isolated_island_chunks', set()) if gen else set()
     forests = getattr(gen, 'forest_chunks', set()) if gen else set()
 
+    atolls = getattr(gen, 'atoll_chunks', set()) if gen else set()
+
     entries = []
     for layer, gx, gy in sorted(sectors):
         tags = []
@@ -66,6 +68,8 @@ def _get_available_map_sectors(game):
                 tags.append("Military")
             elif (gx, gy) in islands:
                 tags.append("Island")
+            elif (gx, gy) in atolls:
+                tags.append("Atoll")
             elif (gx, gy) in forests:
                 tags.append("Forest")
         tag_str = f" ({', '.join(tags)})" if tags else ""

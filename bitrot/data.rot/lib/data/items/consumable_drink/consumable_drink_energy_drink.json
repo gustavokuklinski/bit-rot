@@ -26,6 +26,12 @@
                         "anxiety"
                     ],
                     "value": 2
+                },
+                {
+                    "status": [
+                        "drugs"
+                    ],
+                    "value": 1
                 }
             ],
             "load": {
