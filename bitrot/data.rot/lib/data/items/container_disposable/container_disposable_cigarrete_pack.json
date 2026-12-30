@@ -6,9 +6,6 @@
         "allow_type": [
             "consumable_drugs"
         ],
-        "disallow_type": [
-            "container"
-        ],
         "tip": "This container will be\\ndestroyed when empty",
         "properties": {
             "capacity": 1,

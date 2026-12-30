@@ -4,6 +4,7 @@
         "type": "weapon_melee",
         "allow_belt": true,
         "pickup_maptile": true,
+        "tip": "Use to pickup map tiles",
         "properties": {
             "durability": {
                 "min": 60,

@@ -7,9 +7,7 @@
             "camp",
             "utility"
         ],
-        "disallow_type": [
-            "container"
-        ],
+        
         "properties": {
             "capacity": 4,
             "sprite": "container_kits/container_survivor_kit.png"

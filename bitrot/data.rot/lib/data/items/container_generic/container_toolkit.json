@@ -58,7 +58,12 @@
             {
                 "name": "Pocket Flashlight off",
                 "chance": 0.5
+            },
+            {
+                "name": "Sledgehammer",
+                "chance": 0.1
             }
+            
         ],
         "spawn": {
             "chance": 1

@@ -1,0 +1,25 @@
+{
+    "item": {
+        "name": "Sledgehammer",
+        "type": "weapon_melee",
+        "allow_belt": true,
+        "destroy_maptile": true,
+        "tip": "Use to destroy walls and roofs",
+        "properties": {
+            "durability": {
+                "min": 1,
+                "max": 100
+            },
+            "damage": {
+                "min": 10,
+                "max": 20
+            },
+            "skill": "melee",
+            "sprite": "weapon_melee/weapon_melee_sledgehammer.png",
+            "knockback": 1
+        },
+        "spawn": {
+            "chance": 0.1
+        }
+    }
+}

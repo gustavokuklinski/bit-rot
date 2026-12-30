@@ -3,7 +3,7 @@
         "name": "Fishing Rod",
         "type": "weapon_melee",
         "allow_belt": true,
-        "tip": "Use to fish",
+        "tip": "Use to fish near water",
         "properties": {
             "durability": {
                 "min": 1,

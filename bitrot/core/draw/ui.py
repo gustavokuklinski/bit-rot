@@ -994,6 +994,7 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
     # --- LAYER 2: UI Buttons & Basic HUD ---
     tooltip_targets = []
+    hud_tooltip_to_draw = None
     if game.game_state in ['PLAYING', 'PAUSED']:
         view_left, view_right = game.viewport_left_offset, game.viewport_left_offset + game.dynamic_w
         game.pause_button_rect = draw_pause_button(game.game_screen, view_left, view_right, dynamic_h)
@@ -1079,11 +1080,8 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
         for rect, label in tooltip_targets:
             if rect and rect.collidepoint(mouse_pos):
-                text_surf = font_12.render(label, True, WHITE)
-                tip_x, tip_y = min(mouse_pos[0] + 10, GAME_WIDTH - text_surf.get_width() - 21), min(mouse_pos[1] + 10, GAME_HEIGHT - text_surf.get_height() - 21)
-                pygame.draw.rect(game.game_screen, BLACK, pygame.Rect(tip_x, tip_y, text_surf.get_width() + 16, text_surf.get_height() + 16))
-                pygame.draw.rect(game.game_screen, WHITE, pygame.Rect(tip_x, tip_y, text_surf.get_width() + 16, text_surf.get_height() + 16), 1)
-                game.game_screen.blit(text_surf, (tip_x + 8, tip_y + 8))
+                hud_tooltip_to_draw = label
+                break
 
     draw_belt_hud(game.game_screen, game, game.player, mouse_pos, dynamic_h)
     alert_tooltip = draw_player_alerts(game.game_screen, game.player, mouse_pos=mouse_pos)
@@ -1649,20 +1647,27 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
     # --- RENDER MAP INTERACTION TOOLTIPS ON TOP OF ALL MODALS & UI ---
     map_tooltip_to_draw = tooltip_to_draw or harvest_tooltip_to_draw
-    if map_tooltip_to_draw:
+    if hud_tooltip_to_draw or map_tooltip_to_draw:
         belt_count = len(game.player.belt) if getattr(game, 'player', None) else 3
         is_over_belt = any(
             get_belt_hud_slot_rect(i, game=game, dynamic_h=dynamic_h).collidepoint(mouse_pos)
             for i in range(belt_count)
         )
-        is_over_hud = any(r and r.collidepoint(mouse_pos) for r, _ in tooltip_targets)
-        is_cursor_on_ui = (
+        is_cursor_on_blocking_ui = (
             is_dragging
             or game.context_menu.get('active', False)
             or bool(alert_tooltip)
             or (get_topmost_modal_at(game, mouse_pos) is not None)
             or is_over_belt
-            or is_over_hud
         )
-        if not is_cursor_on_ui:
-            _draw_tt(game, map_tooltip_to_draw, mouse_pos[0] + 15, mouse_pos[1] + 15, dynamic_h=GAME_HEIGHT)
+        if not is_cursor_on_blocking_ui:
+            if hud_tooltip_to_draw:
+                text_surf = font_12.render(hud_tooltip_to_draw, True, WHITE)
+                tip_x = min(mouse_pos[0] + 10, GAME_WIDTH - text_surf.get_width() - 21)
+                tip_y = min(mouse_pos[1] + 10, GAME_HEIGHT - text_surf.get_height() - 21)
+                tip_rect = pygame.Rect(tip_x, tip_y, text_surf.get_width() + 16, text_surf.get_height() + 16)
+                pygame.draw.rect(game.game_screen, BLACK, tip_rect)
+                pygame.draw.rect(game.game_screen, WHITE, tip_rect, 1)
+                game.game_screen.blit(text_surf, (tip_x + 8, tip_y + 8))
+            elif map_tooltip_to_draw:
+                _draw_tt(game, map_tooltip_to_draw, mouse_pos[0] + 15, mouse_pos[1] + 15, dynamic_h=GAME_HEIGHT)

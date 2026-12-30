@@ -4,6 +4,9 @@
         "type": "container_disposable",
         "allow_belt": false,
         "tip": "This container will be\\ndestroyed when empty",
+        "allow_type": [
+            "consumable_food"
+        ],
         "properties": {
             "capacity": 1,
             "sprite": "container_disposable/container_disposable_chocolate_bar.png"
