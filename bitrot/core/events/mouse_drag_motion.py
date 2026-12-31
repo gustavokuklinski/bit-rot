@@ -175,6 +175,10 @@ def _double_click_grab_to_inventory(game, item, index, container_obj):
                 container_obj.inventory.pop(index)
             elif item in container_obj.inventory:
                 container_obj.inventory.remove(item)
+        
+        if getattr(container_obj, 'is_player_corpse', False) and hasattr(game, 'claim_player_corpse_marker'):
+            game.claim_player_corpse_marker(container_obj)
+            
         if is_ground:
             if item in game.items_on_ground:
                 game.items_on_ground.remove(item)

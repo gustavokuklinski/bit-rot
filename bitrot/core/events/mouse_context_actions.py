@@ -2501,6 +2501,9 @@ def handle_context_menu_click(game, mouse_pos):
                             item.open(game)
                         else:
                             item.is_opened = True
+                        
+                        if getattr(item, 'is_player_corpse', False) and hasattr(game, 'claim_player_corpse_marker'):
+                            game.claim_player_corpse_marker(item)
 
                         # Play opening sound if not already played by open()
                         if not was_closed_with_open and game and hasattr(game, 'sound_manager'):

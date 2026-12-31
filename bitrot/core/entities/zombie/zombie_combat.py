@@ -176,7 +176,7 @@ class ZombieCombat:
             capacity=15, 
             image_path="zombie/dead.png",
             pos=safe_death_pos,
-            decay_ms=60000,
+            decay_ms=24.0,
             layer=corpse_layer,
             map_filename=map_name,
             is_opened=False

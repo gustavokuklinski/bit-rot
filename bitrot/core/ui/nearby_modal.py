@@ -242,6 +242,8 @@ def draw_nearby_modal(surface, game, modal, assets, mouse_pos):
         if is_container_closed_or_locked(container, game.player):
             _draw_closed_container_view(surface, game, container, content_rect, mouse_pos, modal)
         else:
+            if getattr(container, 'is_player_corpse', False) and hasattr(game, 'claim_player_corpse_marker'):
+                game.claim_player_corpse_marker(container)
             draw_container_content(surface, game, container, container_modal_view, assets, mouse_pos)
 
     return close_button

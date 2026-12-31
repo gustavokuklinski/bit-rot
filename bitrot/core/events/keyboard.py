@@ -1339,6 +1339,9 @@ def handle_keyboard_events(game, event, action_triggered=None):
                             found_container.open(game)
                         else:
                             found_container.is_opened = True
+                        
+                        if getattr(found_container, 'is_player_corpse', False) and hasattr(game, 'claim_player_corpse_marker'):
+                            game.claim_player_corpse_marker(found_container)
 
                         nearby_modal = next((m for m in game.modals if m['type'] == 'nearby'), None)
                         if nearby_modal:

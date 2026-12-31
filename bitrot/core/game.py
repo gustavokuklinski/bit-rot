@@ -275,6 +275,8 @@ class Game:
         self.quest_markers = []
         self.processed_quest_marker_ids = set()
 
+        self.player_corpse_markers = []
+
         if debug_config and debug_config.get('debug'):
             from core.systems.load_manager import prepare_debug_game
             prepare_debug_game(self, debug_config)
@@ -584,6 +586,8 @@ class Game:
                 self._inject_quest_item_into_container(marker)
 
     def on_container_opened(self, container):
+        if getattr(container, 'is_player_corpse', False):
+            self.claim_player_corpse_marker(container)
         if not hasattr(self, 'quest_markers') or not self.quest_markers:
             return
         marker_id = getattr(container, '_quest_marker_id', None)
@@ -605,6 +609,44 @@ class Game:
             ):
                 self.quest_markers.remove(marker)
                 return
+    
+    def get_current_game_hours(self):
+        wt = getattr(self, 'world_time', None)
+        if wt and getattr(wt, 'day_length_ms', 0) > 0:
+            return (getattr(wt, 'day_count', 0) * 24.0) + ((getattr(wt, 'game_time_ms', 0) / float(wt.day_length_ms)) * 24.0)
+        return 0.0
+
+    def claim_player_corpse_marker(self, corpse):
+        if not corpse or not hasattr(self, 'player_corpse_markers') or not self.player_corpse_markers:
+            return
+        corpse_id = getattr(corpse, 'id', None)
+        cur_map = getattr(self.map_manager, 'current_map_filename', '')
+        cur_layer = getattr(self, 'current_layer_index', 1)
+        c_layer = getattr(corpse, 'layer', cur_layer)
+        c_map = getattr(corpse, 'map_filename', None) or cur_map
+        ctx = corpse.rect.centerx // TILE_SIZE if hasattr(corpse, 'rect') else -1
+        cty = corpse.rect.centery // TILE_SIZE if hasattr(corpse, 'rect') else -1
+
+        for marker in list(self.player_corpse_markers):
+            if corpse_id and marker.get('id') == corpse_id:
+                self.player_corpse_markers.remove(marker)
+                continue
+            if (
+                marker.get('layer', 1) == c_layer
+                and marker.get('map_filename') == c_map
+                and marker.get('tx') == ctx
+                and marker.get('ty') == cty
+            ):
+                self.player_corpse_markers.remove(marker)
+
+    def prune_expired_player_corpse_markers(self):
+        if not hasattr(self, 'player_corpse_markers') or not self.player_corpse_markers:
+            return
+        cur_game_h = self.get_current_game_hours()
+        self.player_corpse_markers = [
+            m for m in self.player_corpse_markers
+            if (cur_game_h - m.get('spawn_game_hours', cur_game_h)) < m.get('decay_hours', 48.0)
+        ]
 
     def capture_pause_screen(self):
         capture_pause_screen(self)

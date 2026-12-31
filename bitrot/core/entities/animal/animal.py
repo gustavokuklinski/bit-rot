@@ -344,7 +344,7 @@ class Animal(Zombie):
             capacity=corpse_capacity, 
             image_path="../animals/dead.png",  
             pos=safe_death_pos,
-            decay_ms=60000,
+            decay_ms=24.0,
             layer=corpse_layer,
             map_filename=map_name,
             is_opened=False

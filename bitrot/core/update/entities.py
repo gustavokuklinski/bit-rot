@@ -149,12 +149,24 @@ def update_entities(game, GRID_SIZE, zombies_to_remove):
 
     # Corpse decay & container cleanups
     now_ms = pygame.time.get_ticks()
+    removed_corpse = False
     for item in list(game.items_on_ground):
-        if isinstance(item, Corpse) and item.is_expired(now_ms):
+        if isinstance(item, Corpse) and item.is_expired(now_ms, game=game):
             try:
                 game.items_on_ground.remove(item)
+                removed_corpse = True
             except ValueError:
                 pass
+            if getattr(item, 'is_player_corpse', False) and hasattr(game, 'claim_player_corpse_marker'):
+                game.claim_player_corpse_marker(item)
+            if hasattr(game, 'modals'):
+                game.modals = [m for m in game.modals if m.get('item') != item]
+
+    if removed_corpse and hasattr(game, 'spatial_manager'):
+        game.spatial_manager.rebuild_item_grid(force=True)
+
+    if hasattr(game, 'prune_expired_player_corpse_markers'):
+        game.prune_expired_player_corpse_markers()
 
     Item.cleanup_disposables(game.items_on_ground, game.modals)
     if hasattr(game, 'containers') and game.containers:

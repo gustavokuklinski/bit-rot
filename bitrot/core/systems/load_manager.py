@@ -323,20 +323,41 @@ def handle_player_death(game):
 
     # 2. Create yellow corpse permanently tagged with the exact layer of death
     try:
-        PLAYER_CORPSE_DECAY_MS = 30 * 60 * 1000  # 30 minutes in milliseconds
+        spawn_game_h = game.get_current_game_hours() if hasattr(game, 'get_current_game_hours') else 0.0
         corpse = Corpse(
             name=f"Corpse of {game.player.name}",
             capacity=35,
             pos=death_pos,
             image_path="player/dead.png",
-            decay_ms=PLAYER_CORPSE_DECAY_MS,
             is_permanent=False,
             is_player_corpse=True,
             layer=death_layer,
-            map_filename=death_map
+            map_filename=death_map,
+            decay_hours=48.0,
+            spawn_game_hours=spawn_game_h
         )
         corpse.layer = death_layer
         corpse.map_filename = death_map
+
+        m_match = re.match(r'map_L\d+_(\d+)_(\d+)_map\.csv', str(death_map))
+        m_gx = int(m_match.group(1)) if m_match else 0
+        m_gy = int(m_match.group(2)) if m_match else 0
+        if not hasattr(game, 'player_corpse_markers'):
+            game.player_corpse_markers = []
+        game.player_corpse_markers.append({
+            'id': corpse.id,
+            'map_filename': death_map,
+            'layer': death_layer,
+            'gx': m_gx,
+            'gy': m_gy,
+            'tx': int(death_pos[0] // TILE_SIZE),
+            'ty': int(death_pos[1] // TILE_SIZE),
+            'x': int(death_pos[0]),
+            'y': int(death_pos[1]),
+            'spawn_game_hours': corpse.spawn_game_hours,
+            'decay_hours': 48.0,
+            'player_name': getattr(game.player, 'name', 'Player')
+        })
 
         # Inventory and Belt
         for it in list(getattr(game.player, 'inventory', [])):
@@ -597,6 +618,7 @@ def start_new_game(game, player_data, save_dir_name=None, spawn_entities=True):
     game.explored_map_name = ''
     game.quest_markers = []
     game.processed_quest_marker_ids = set()
+    game.player_corpse_markers = []
     game.gps_explored_dict = {}
     game.gps_explored_tiles = bytearray()
     game.gps_explored_map_name = ''
@@ -1427,6 +1449,9 @@ def load_game(game, save_folder_name):
 
         game.quest_markers = world_data.get('quest_markers', [])
         game.processed_quest_marker_ids = set(world_data.get('processed_quest_marker_ids', []))
+        game.player_corpse_markers = world_data.get('player_corpse_markers', [])
+        if hasattr(game, 'prune_expired_player_corpse_markers'):
+            game.prune_expired_player_corpse_markers()
         game.sync_quest_containers_for_current_map()
         game.update_quest_markers()
 
@@ -1461,6 +1486,12 @@ def load_game(game, save_folder_name):
                     remaining_decay = data.get('remaining_decay_ms', data.get('decay_ms', default_decay))
                     is_permanent = data.get('is_permanent', False)
 
+                    default_decay_hours = 48.0 if is_player_corpse else 24.0
+                    decay_hours = data.get('decay_hours', default_decay_hours)
+                    spawn_game_hours = data.get('spawn_game_hours')
+                    if spawn_game_hours is None and hasattr(game, 'get_current_game_hours'):
+                        spawn_game_hours = game.get_current_game_hours()
+
                     item = Corpse(
                         name=name, 
                         image_path=image_path,
@@ -1470,7 +1501,9 @@ def load_game(game, save_folder_name):
                         is_player_corpse=is_player_corpse,
                         layer=item_layer,
                         map_filename=item_map,
-                        is_opened=bool(data.get('is_opened', True))
+                        is_opened=bool(data.get('is_opened', True)),
+                        decay_hours=decay_hours,
+                        spawn_game_hours=spawn_game_hours
                     )
                     
                     if 'id' in data: item.id = data['id']
@@ -1497,6 +1530,11 @@ def load_game(game, save_folder_name):
                     else:
                         item.is_placed = False
                         # item.color = WHITE
+
+                    if item.is_expired(game=game):
+                        if is_player_corpse and hasattr(game, 'claim_player_corpse_marker'):
+                            game.claim_player_corpse_marker(item)
+                        continue
 
                     if item_map == active_map and item_layer == active_layer:
                         game.items_on_ground.append(item)

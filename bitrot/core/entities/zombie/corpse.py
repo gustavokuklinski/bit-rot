@@ -5,12 +5,24 @@ import os
 from core.data.config import TILE_SIZE, DARK_GRAY, YELLOW
 from core.entities.item.item import Item
 
-PLAYER_CORPSE_DECAY_MS = 30 * 60 * 1000  # 30 minutes in milliseconds (1,800,000 ms)
+PLAYER_CORPSE_DECAY_MS = 30 * 60 * 1000  # Legacy fallback constant
+ENEMY_CORPSE_DECAY_HOURS = 24.0
+PLAYER_CORPSE_DECAY_HOURS = 48.0
+
+def get_current_game_hours(game=None):
+    """Returns total elapsed in-game hours from WorldTime, or None if unavailable."""
+    if not game:
+        import core.messages
+        game = getattr(core.messages, '_game_instance', None)
+    wt = getattr(game, 'world_time', None) if game else None
+    if wt and getattr(wt, 'day_length_ms', 0) > 0:
+        return (getattr(wt, 'day_count', 0) * 24.0) + ((getattr(wt, 'game_time_ms', 0) / float(wt.day_length_ms)) * 24.0)
+    return None
 
 class Corpse(Item):
     """Lootable corpse container with automatic decay."""
 
-    def __init__(self, name="Dead corpse", capacity=15, image_path=None, pos=(0, 0), decay_ms=160000, is_permanent=False, is_player_corpse=False, layer=None, map_filename=None, is_opened=None, pre_loot=None, loot_table=None):
+    def __init__(self, name="Dead corpse", capacity=15, image_path=None, pos=(0, 0), decay_ms=160000, is_permanent=False, is_player_corpse=False, layer=None, map_filename=None, is_opened=None, pre_loot=None, loot_table=None, decay_hours=None, spawn_game_hours=None):
         img_path = image_path or "zombie/dead.png"
         super().__init__(name, 'container', capacity=capacity, sprite_file=img_path)
         
@@ -32,6 +44,17 @@ class Corpse(Item):
         self.decay_ms = decay_ms
         self.is_permanent = is_permanent
         self.is_player_corpse = is_player_corpse
+        if decay_hours is not None:
+            self.decay_hours = float(decay_hours)
+        else:
+            self.decay_hours = PLAYER_CORPSE_DECAY_HOURS if is_player_corpse else ENEMY_CORPSE_DECAY_HOURS
+
+        if spawn_game_hours is not None:
+            self.spawn_game_hours = float(spawn_game_hours)
+        else:
+            cur_game_h = get_current_game_hours()
+            self.spawn_game_hours = cur_game_h if cur_game_h is not None else 0.0
+
         self.is_corpse = True
         self.is_opening = False
         self.is_opened = bool(is_player_corpse) if is_opened is None else bool(is_opened)
@@ -71,6 +94,8 @@ class Corpse(Item):
         data['decay_ms'] = getattr(self, 'decay_ms', None)
         data['layer'] = getattr(self, 'layer', 1)
         data['map_filename'] = getattr(self, 'map_filename', None)
+        data['decay_hours'] = getattr(self, 'decay_hours', PLAYER_CORPSE_DECAY_HOURS if getattr(self, 'is_player_corpse', False) else ENEMY_CORPSE_DECAY_HOURS)
+        data['spawn_game_hours'] = getattr(self, 'spawn_game_hours', 0.0)
 
         # Track remaining lifetime so reloading doesn't reset or prematurely delete the corpse
         now_ms = pygame.time.get_ticks()
@@ -139,9 +164,14 @@ class Corpse(Item):
                 is_critical=True
             )
 
-    def is_expired(self, now_ms=None):
-        """Return True if corpse lifetime exceeded decay_ms."""
-        if getattr(self, 'is_permanent', False) or self.decay_ms is None or self.decay_ms == float('inf'):
+    def is_expired(self, now_ms=None, game=None):
+        """Return True if corpse lifetime exceeded decay_hours in in-game time."""
+        if getattr(self, 'is_permanent', False):
+            return False
+        cur_game_h = get_current_game_hours(game)
+        if cur_game_h is not None and getattr(self, 'decay_hours', None) is not None:
+            return (cur_game_h - getattr(self, 'spawn_game_hours', cur_game_h)) >= self.decay_hours
+        if self.decay_ms is None or self.decay_ms == float('inf'):
             return False
         if now_ms is None:
             now_ms = pygame.time.get_ticks()

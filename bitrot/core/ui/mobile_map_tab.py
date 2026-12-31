@@ -740,6 +740,44 @@ def draw_map_tab(surface, game, modal, assets, full_map=False, target_chunk=None
 
             surface.set_clip(old_clip)
 
+        # Render Previous Dead Body Markers (Yellow 'X') on GPS and paper maps
+        corpse_markers = getattr(game, 'player_corpse_markers', [])
+        if corpse_markers:
+            old_clip = surface.get_clip()
+            surface.set_clip(map_area_rect)
+
+            for marker in corpse_markers:
+                if marker.get('layer', 1) != current_layer:
+                    continue
+                m_gx = marker.get('gx', 0)
+                m_gy = marker.get('gy', 0)
+                if target_chunk:
+                    if (m_gx, m_gy) != tuple(target_chunk):
+                        continue
+                    mx_tile = marker['tx']
+                    my_tile = marker['ty']
+                elif full_map:
+                    mx_tile = marker['tx'] + (m_gx * chunk_size)
+                    my_tile = marker['ty'] + (m_gy * chunk_size)
+                else:
+                    m_cur = re.search(r'map_L\d+_(\d+)_(\d+)_map\.csv', current_map_file)
+                    c_gx = int(m_cur.group(1)) if m_cur else 0
+                    c_gy = int(m_cur.group(2)) if m_cur else 0
+                    if (m_gx, m_gy) != (c_gx, c_gy):
+                        continue
+                    mx_tile = marker['tx']
+                    my_tile = marker['ty']
+
+                sx = int(map_area_rect.x + (mx_tile - src_x) * map_zoom + (map_zoom / 2))
+                sy = int(map_area_rect.y + (my_tile - src_y) * map_zoom + (map_zoom / 2))
+                if map_area_rect.collidepoint(sx, sy):
+                    pygame.draw.line(surface, BLACK, (sx - 4, sy - 4), (sx + 4, sy + 4), 3)
+                    pygame.draw.line(surface, BLACK, (sx - 4, sy + 4), (sx + 4, sy - 4), 3)
+                    pygame.draw.line(surface, YELLOW, (sx - 3, sy - 3), (sx + 3, sy + 3), 1)
+                    pygame.draw.line(surface, YELLOW, (sx - 3, sy + 3), (sx + 3, sy - 3), 1)
+
+            surface.set_clip(old_clip)
+
     modal['_map_transform'] = (map_area_rect, src_x, src_y, map_zoom)
 
     # Render saved / pending ink strokes & written notes on map items

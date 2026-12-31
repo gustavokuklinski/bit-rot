@@ -521,7 +521,8 @@ def _build_save_snapshot(game):
         "respawn_point": dict(game.respawn_point) if isinstance(getattr(game, 'respawn_point', None), dict) else None,
         "gps_explored_tiles": saved_gps_explored_tiles,
         "quest_markers": [dict(qm) for qm in getattr(game, 'quest_markers', [])],
-        "processed_quest_marker_ids": list(getattr(game, 'processed_quest_marker_ids', set()))
+        "processed_quest_marker_ids": list(getattr(game, 'processed_quest_marker_ids', set())),
+        "player_corpse_markers": [dict(pm) for pm in getattr(game, 'player_corpse_markers', [])]
     }
 
     return {
