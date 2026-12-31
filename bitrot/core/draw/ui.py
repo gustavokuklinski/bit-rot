@@ -1176,20 +1176,20 @@ def draw_ui(game, offset_x, offset_y, zoom, dynamic_h, screen_rect, target_world
 
     # --- LAYER 4.5: Action Progress Bar (Above FoW for Local and Remote Players) ---
     if game.player.action_timer > 0 and game.player.action_total_time > 0:
-        progress = 1.0 - (game.player.action_timer / game.player.action_total_time)
-        bar_total_width = int(TILE_SIZE * zoom)
-        bar_h = max(1, int(5 * zoom))
+        progress = max(0.0, min(1.0, 1.0 - (game.player.action_timer / game.player.action_total_time)))
+        bar_total_width = max(1, int(int(TILE_SIZE * 0.75) * zoom))
+        bar_h = max(1, int(3 * zoom))
         
         if getattr(game.player, 'vehicle', None):
             veh = game.player.vehicle
             screen_x = ((veh.rect.centerx + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
-            screen_y = ((veh.rect.top + offset_y) * zoom) - (10 * zoom)
+            screen_y = ((veh.rect.top + offset_y) * zoom) - (5 * zoom)
         else:
             screen_x = ((game.player.rect.centerx + offset_x) * zoom) + GAME_OFFSET_X + game.viewport_left_offset
-            screen_y = ((game.player.rect.top + offset_y) * zoom) - (10 * zoom)
+            screen_y = ((game.player.rect.top + offset_y) * zoom) - (5 * zoom)
 
-        bar_x = screen_x - (bar_total_width / 2)
-        bar_y = screen_y
+        bar_x = int(screen_x - (bar_total_width / 2))
+        bar_y = int(screen_y)
 
         pygame.draw.rect(game.game_screen, DARK_GRAY, pygame.Rect(bar_x, bar_y, bar_total_width, bar_h))
         bar_progress_width = int(bar_total_width * progress)

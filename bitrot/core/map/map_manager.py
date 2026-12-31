@@ -597,21 +597,27 @@ class MapManager:
         coords = list(self.tile_hit_timers.keys())
         map_name = self.current_map_filename
 
+        bar_w = int(TILE_SIZE * 0.75)
+        bar_h = 3
+        bar_x_offset = (TILE_SIZE - bar_w) // 2
+
         for pos in coords:
             grid_x, grid_y = pos
             barricade = self.get_barricade(grid_x, grid_y)
             
-            draw_x = grid_x * TILE_SIZE + offset_x
-            draw_y = grid_y * TILE_SIZE + offset_y - 6
+            draw_x = grid_x * TILE_SIZE + offset_x + bar_x_offset
+            draw_y = grid_y * TILE_SIZE + offset_y - 5
 
-            bg_bar_rect = pygame.Rect(draw_x, draw_y, TILE_SIZE, 4)
+            bg_bar_rect = pygame.Rect(draw_x, draw_y, bar_w, bar_h)
 
             # --- FIX: Clean Game-Standard UI design (No outlines) ---
             if barricade:
                 pygame.draw.rect(surface, DARK_GRAY, bg_bar_rect)
                 pct = max(0.0, min(1.0, barricade['health'] / barricade['max_health']))
-                bar_rect = pygame.Rect(draw_x, draw_y, int(pct * TILE_SIZE), 4)
-                pygame.draw.rect(surface, YELLOW, bar_rect)
+                fill_w = int(pct * bar_w)
+                if fill_w > 0:
+                    bar_rect = pygame.Rect(draw_x, draw_y, fill_w, bar_h)
+                    pygame.draw.rect(surface, YELLOW, bar_rect)
 
             elif map_name in self.game.map_states and 'tile_health' in self.game.map_states[map_name]:
                 if pos in self.game.map_states[map_name]['tile_health']:
@@ -627,8 +633,10 @@ class MapManager:
                     pygame.draw.rect(surface, DARK_GRAY, bg_bar_rect)
                     pct = max(0.0, min(1.0, current_hp / max_hp))
                     bar_color = GREEN if pct > 0.5 else (YELLOW if pct > 0.25 else RED)
-                    bar_rect = pygame.Rect(draw_x, draw_y, int(pct * TILE_SIZE), 4)
-                    pygame.draw.rect(surface, bar_color, bar_rect)
+                    fill_w = int(pct * bar_w)
+                    if fill_w > 0:
+                        bar_rect = pygame.Rect(draw_x, draw_y, fill_w, bar_h)
+                        pygame.draw.rect(surface, bar_color, bar_rect)
 
             self.tile_hit_timers[pos] -= 1
             if self.tile_hit_timers[pos] <= 0:

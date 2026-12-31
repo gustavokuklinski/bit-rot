@@ -206,14 +206,16 @@ class PlayerGraphics:
             self.melee_swing_timer -= 1
 
         if self.is_reloading:
-            progress = 1.0 - (self.reload_timer / self.reload_duration)
-            bar_total_width = TILE_SIZE * 2
-            bar_x = draw_rect.centerx - (bar_total_width / 2)
-            bar_y = draw_rect.top - 10
+            progress = max(0.0, min(1.0, 1.0 - (self.reload_timer / self.reload_duration))) if self.reload_duration > 0 else 1.0
+            bar_total_width = int(TILE_SIZE * 0.75)
+            bar_h = 3
+            bar_x = draw_rect.centerx - (bar_total_width // 2)
+            bar_y = draw_rect.top - 5
             
-            bg_bar_rect = pygame.Rect(bar_x, bar_y, bar_total_width, 5)
+            bg_bar_rect = pygame.Rect(bar_x, bar_y, bar_total_width, bar_h)
             pygame.draw.rect(surface, DARK_GRAY, bg_bar_rect)
             
             bar_progress_width = int(bar_total_width * progress)
-            bar_rect = pygame.Rect(bar_x, bar_y, bar_progress_width, 5)
-            pygame.draw.rect(surface, YELLOW, bar_rect)
+            if bar_progress_width > 0:
+                bar_rect = pygame.Rect(bar_x, bar_y, bar_progress_width, bar_h)
+                pygame.draw.rect(surface, YELLOW, bar_rect)

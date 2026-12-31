@@ -154,14 +154,18 @@ class ZombieGraphics:
                 surface.blit(temp_surface, draw_rect)
 
         if self.show_health_bar_timer > 0:
-            bar_y = draw_rect.top - 7
-            bg_bar_rect = pygame.Rect(draw_rect.left, bar_y, TILE_SIZE, 5)
+            bar_w = int(TILE_SIZE * 0.75)
+            bar_h = 3
+            bar_x = draw_rect.centerx - (bar_w // 2)
+            bar_y = draw_rect.top - 5
+            bg_bar_rect = pygame.Rect(bar_x, bar_y, bar_w, bar_h)
             pygame.draw.rect(surface, DARK_GRAY, bg_bar_rect)
 
-            health_percentage = max(0, self.health / self.max_health)
-            health_bar_width = int(health_percentage * TILE_SIZE)
-            health_bar_rect = pygame.Rect(draw_rect.left, bar_y, health_bar_width, 5)
-            pygame.draw.rect(surface, GREEN, health_bar_rect)
+            health_percentage = max(0.0, min(1.0, self.health / self.max_health)) if self.max_health > 0 else 0.0
+            health_bar_width = int(health_percentage * bar_w)
+            if health_bar_width > 0:
+                health_bar_rect = pygame.Rect(bar_x, bar_y, health_bar_width, bar_h)
+                pygame.draw.rect(surface, GREEN, health_bar_rect)
             self.show_health_bar_timer -= 1
 
         if self.melee_swing_timer > 0:
