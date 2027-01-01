@@ -32,7 +32,6 @@
 - [Install and Play](#install-and-play)
 - [Building Executables](#building-executables)
 - [Windows Signing and Certificates](#windows-signing-and-certificates)
-- [Cloud Builds](#cloud-builds)
 - [Contact](#contact)
 
 ---
@@ -64,7 +63,8 @@ Before diving in, ensure your system meets the following minimum specifications:
 | **Run**              | `Left Shift`          | `B Button`            | ✓                   |
 | **Interact**         | `E`                   | `A Button`            | ✓                   |
 | **Reload**           | `R`                   | `X Button`            | ✓                   |
-| **Vehicle Engine**   | `Q`                   | `Y Button`            | ✓                   |
+| **Vehicle Engine**   | `V`                   | `Y Button`            | ✓                   |
+| **Shout/Honk**       | `Q`                   | —                     | —                   |
 | **Shove**            | `Space`               | `LB (Left Bumper)`    | ✓                   |
 | **Shoot**            | `Left Click`          | `RT (Right Trigger)`  | ✓                   |
 | **Aim Trigger**      | `Right Click/Control` | `LT (Left Trigger)`   | ✓                   |
@@ -133,7 +133,7 @@ python bitrot/bitrot.py --debug \
 
 ## Building Executables
 
-We use [Nuitka](https://nuitka.net/) or [PyInstaller](https://pyinstaller.org) to compile Python code into executables. 
+We use [Nuitka](https://nuitka.net/) to compile Python code into executables. 
 
 ---
 
@@ -153,18 +153,12 @@ pyinstaller --onefile --name bitrot.bin --distpath ./build --add-data "bitrot/da
 ```bash
 # Build the game with a custom icon and no console window
 nuitka --onefile --assume-yes-for-downloads --output-dir=./build --windows-console-mode=disable --windows-icon-from-ico=./bitrot/data.rot/icons/favicon.ico --include-data-dir=./bitrot/data.rot=data.rot bitrot/bitrot.py
-
-# PyInstaller
-pyinstaller --onefile --name bitrot --distpath ./build --windowed --icon "bitrot/data.rot/icons/favicon.ico" --add-data "bitrot/data.rot;data.rot" --noconfirm bitrot/bitrot.py
 ```
 
 #### macOS
 ```bash
 # Build the game as an application bundle
 nuitka --standalone --macos-create-app-bundle --macos-app-icon=./bitrot/data.rot/icons/favicon.icns --output-dir=./build ./bitrot/bitrot.py
-
-# PyInstaller
-pyinstaller --onefile --name bitrot --distpath ./build --windowed --icon "bitrot/data.rot/icons/favicon.icns" --add-data "bitrot/data.rot:data.rot" --noconfirm bitrot/bitrot.py
 ```
 
 *This process will create a `build/` directory containing the standalone executable and all required dependencies.*
@@ -192,26 +186,6 @@ Cache cleanup for Linux
 ```bash
 find ./bitrot -type d -name "__pycache__" -exec rm -rf {} +
 ```
-
-## Cloud Builds
-
-If you don't have the Windows SDK or Nuitka installed locally, you can use our **GitHub Actions Pipeline** to build the project in the cloud.
-
-### How to trigger a build:
-1. Go to the **Actions** tab in this GitHub repository.
-2. Select the **"Build Project"** workflow from the left sidebar.
-3. Click the **"Run workflow"** dropdown.
-4. Select your target platform (Windows, Linux, or macOS).
-5. Click **Run workflow**.
-
-| Linux | MacOS | Windows |
-| :--- | :--- | :--- |
-| <a href="https://github.com/gustavokuklinski/bit-rot/actions/workflows/bitrot-linux.yml"><img src="https://img.shields.io/github/actions/workflow/status/gustavokuklinski/bit-rot/bitrot-linux.yml?branch=main&style=flat-square&label=Linux" alt="GH Action" /></a> | <a href="https://github.com/gustavokuklinski/bit-rot/actions/workflows/bitrot-macos.yml"><img src="https://img.shields.io/github/actions/workflow/status/gustavokuklinski/bit-rot/bitrot-macos.yml?branch=main&style=flat-square&label=MacOS" alt="GH Action" /></a> | <a href="https://github.com/gustavokuklinski/bit-rot/actions/workflows/bitrot-windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/gustavokuklinski/bit-rot/bitrot-windows.yml?branch=main&style=flat-square&label=Windows" alt="GH Action" /></a> |
-
-### Downloading the Build:
-Once the process is complete, GitHub will upload the compiled binaries as **Artifacts**. You can find them at the bottom of the specific Action run summary.
-
-**Note for Maintainers:** The GitHub Action uses **Repository Secrets** to store the certificate password and signing keys, ensuring that the public releases are signed without exposing sensitive passwords in the code.
 
 ---
 
