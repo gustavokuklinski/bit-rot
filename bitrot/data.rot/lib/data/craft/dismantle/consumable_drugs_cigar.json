@@ -1,0 +1,24 @@
+{
+    "craft": {
+        "type": "consumable_drugs",
+        "craft": "dismantle",
+        "time": 1.5,
+        "gain_xp": {
+            "maintenance": 0.1
+        },
+        "ingredients": [
+            {
+                "name": "Cigar",
+                "destroy": true,
+                "amount": 1
+            }
+        ],
+        "results": [
+            {
+                "name": "Tobacco",
+                "amount": 8,
+                "chance": 0.9
+            }
+        ]
+    }
+}

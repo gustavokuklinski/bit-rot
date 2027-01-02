@@ -11,7 +11,7 @@
                     "status": [
                         "anxiety"
                     ],
-                    "value": 50
+                    "value": 20
                 },
                 {
                     "status": [
@@ -27,7 +27,7 @@
                 }
             ],
             "load": {
-                "min": 2,
+                "min": 1,
                 "max": 20
             },
             "capacity": 20,

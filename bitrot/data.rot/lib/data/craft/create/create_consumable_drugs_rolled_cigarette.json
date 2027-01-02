@@ -1,0 +1,24 @@
+{
+    "craft": {
+        "type": "consumable_drugs",
+        "craft": "create",
+        "output": "Rolled Cigarette",
+        "time": 1.0,
+        "amount": 1,
+        "gain_xp": {
+            "maintenance": 0.1
+        },
+        "ingredients": [
+            {
+                "name": "Smoking Paper",
+                "amount": 1,
+                "destroy": true
+            },
+            {
+                "name": "Tobacco",
+                "amount": 5,
+                "destroy": true
+            }
+        ]
+    }
+}

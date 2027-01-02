@@ -1,0 +1,15 @@
+{
+    "item": {
+        "name": "Cigarette Filter",
+        "type": "trash",
+        "allow_belt": false,
+        "tip": "Use to craft",
+        "properties": {
+            "sprite": "trash/trash_cigarette_filter.png"
+        },
+        "spawn": {
+            "chance": 1
+        }
+    }
+}
+

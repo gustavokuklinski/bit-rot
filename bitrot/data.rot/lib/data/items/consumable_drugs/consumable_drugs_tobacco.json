@@ -1,0 +1,21 @@
+{
+    "item": {
+        "name": "Tobacco",
+        "type": "consumable_drugs",
+        "allow_belt": false,
+        "allow_use": false,
+        "tip": "Use to craft",
+        "properties": {
+            "load": {
+                "min": 1,
+                "max": 100
+            },
+            "capacity": 100,
+            
+            "sprite": "consumable_drugs/consumable_drugs_tobacco.png"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}

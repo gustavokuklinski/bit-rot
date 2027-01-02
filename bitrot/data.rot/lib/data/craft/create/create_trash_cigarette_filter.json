@@ -1,0 +1,22 @@
+{
+    "craft": {
+        "type": "trash",
+        "craft": "create",
+        "output": "Cigarette Filter",
+        "time": 1.0,
+        "amount": 1,
+        "gain_xp": {
+            "maintenance": 0.1
+        },
+        "ingredients": [
+            {
+                "name": [
+                    "Crumpled Paper",
+                    "Sheet of paper"
+                ],
+                "amount": 2,
+                "destroy": true
+            }
+        ]
+    }
+}

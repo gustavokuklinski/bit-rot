@@ -1,0 +1,34 @@
+{
+    "craft": {
+        "type": "consumable_drugs",
+        "craft": "dismantle",
+        "time": 1.5,
+        "gain_xp": {
+            "maintenance": 0.1
+        },
+        "ingredients": [
+            {
+                "name": "Rolled Cigarette with Filter",
+                "destroy": true,
+                "amount": 1
+            }
+        ],
+        "results": [
+            {
+                "name": "Cigarette Filter",
+                "amount": 1,
+                "chance": 0.9
+            },
+            {
+                "name": "Smoking Paper",
+                "amount": 1,
+                "chance": 0.8
+            },
+            {
+                "name": "Tobacco",
+                "amount": 5,
+                "chance": 0.9
+            }
+        ]
+    }
+}

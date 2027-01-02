@@ -1,0 +1,44 @@
+{
+    "item": {
+        "name": "Rolled Cigarette",
+        "type": "consumable_drugs",
+        "allow_belt": false,
+        "allow_use": true,
+        "consume_time": 0.5,
+        "properties": {
+            "reduce": [
+                {
+                    "status": [
+                        "anxiety"
+                    ],
+                    "value": 25
+                },
+                {
+                    "status": [
+                        "stamina"
+                    ],
+                    "value": 5
+                },
+                {
+                    "status": [
+                        "water"
+                    ],
+                    "value": 5
+                }
+            ],
+            "load": {
+                "min": 1,
+                "max": 50
+            },
+            "capacity": 50,
+            "require": [
+                "Matches",
+                "Lighter on"
+            ],
+            "sprite": "consumable_drugs/consumable_drugs_rolled_cigarette.png"
+        },
+        "spawn": {
+            "chance": 1.0
+        }
+    }
+}
