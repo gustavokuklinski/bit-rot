@@ -12,9 +12,9 @@ class CraftingKnowRecipesTab:
         self.modal = modal
         self.craft_tab = CraftingCraftTab(modal)
         self.repair_tab = CraftingRepairTab(modal)
-        self.dismantle_tab = CraftingDismantleTab(modal)
+        self.dismantle_tab = getattr(modal, 'dismantle_tab', None) or CraftingDismantleTab(modal)
         self.cooking_tab = getattr(modal, 'cooking_tab', None) or CraftingCookingTab(modal)
-        self.cooking_tab = getattr(modal, 'cooking_tab', None) or CraftingCookingTab(modal)
+        #self.cooking_tab = getattr(modal, 'cooking_tab', None) or CraftingCookingTab(modal)
         self.build_tab = getattr(modal, 'build_tab', None) or CraftingBuildTab(modal)
         
     def filter_recipes(self, recipes, search_text):
@@ -81,4 +81,6 @@ class CraftingKnowRecipesTab:
     def handle_event(self, event, mouse_pos):
         if getattr(self.modal.selected_recipe, 'is_cooking', False):
             return self.cooking_tab.handle_event(event, mouse_pos)
+        if getattr(self.modal.selected_recipe, 'craft_type', 'create') == 'dismantle':
+            return self.dismantle_tab.handle_event(event, mouse_pos)
         return False

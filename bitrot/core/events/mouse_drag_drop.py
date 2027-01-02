@@ -32,6 +32,9 @@ def handle_mouse_up(game, event, mouse_pos):
             cooking_tab = getattr(inst, 'cooking_tab', None)
             if cooking_tab:
                 cooking_tab.is_dragging_scrollbar = False
+            dismantle_tab = getattr(inst, 'dismantle_tab', None)
+            if dismantle_tab:
+                dismantle_tab.is_dragging_scrollbar = False
 
     from core.draw.camera import update_messages_modal_elastic_width
     update_messages_modal_elastic_width(game)

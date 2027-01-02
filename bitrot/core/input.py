@@ -275,12 +275,20 @@ def handle_input(game):
 
                 elif modal.get('type') == 'crafting':
                     s_box = modal.get('seasoning_box_rect')
+                    y_box = modal.get('yields_box_rect')
+                    inst = modal.get('instance')
+                    sel_rec = getattr(inst, 'selected_recipe', None) if inst else None
+                    is_dismantle_view = bool(sel_rec and getattr(sel_rec, 'craft_type', 'create') == 'dismantle')
                     if s_box and s_box.collidepoint(mouse_pos):
-                        inst = modal.get('instance')
                         cooking_tab = getattr(inst, 'cooking_tab', None)
                         if cooking_tab:
                             scroll_amt = event.y * 25
                             cooking_tab.seasoning_scroll_y = max(0, min(cooking_tab.seasoning_scroll_y - scroll_amt, cooking_tab.seasoning_max_scroll))
+                    elif is_dismantle_view and y_box and y_box.collidepoint(mouse_pos):
+                        dismantle_tab = getattr(inst, 'dismantle_tab', None)
+                        if dismantle_tab:
+                            scroll_amt = event.y * 25
+                            dismantle_tab.yields_scroll_y = max(0, min(dismantle_tab.yields_scroll_y - scroll_amt, dismantle_tab.yields_max_scroll))
                     else:
                         cur_off = modal.get('crafting_scroll_offset', 0)
                         tot = modal.get('crafting_total_items', 0)

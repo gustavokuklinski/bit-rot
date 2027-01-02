@@ -1010,7 +1010,15 @@ def handle_mouse_down(game, event, mouse_pos):
                 s_box = topmost_modal.get('seasoning_box_rect')
                 s_search = topmost_modal.get('seasoning_search_rect')
                 s_bar = topmost_modal.get('seasoning_bar_rect')
-                if (s_box and s_box.collidepoint(mouse_pos)) or (s_search and s_search.collidepoint(mouse_pos)) or (s_bar and s_bar.collidepoint(mouse_pos)):
+                y_box = topmost_modal.get('yields_box_rect')
+                y_bar = topmost_modal.get('yields_bar_rect')
+                if (
+                    (s_box and s_box.collidepoint(mouse_pos))
+                    or (s_search and s_search.collidepoint(mouse_pos))
+                    or (s_bar and s_bar.collidepoint(mouse_pos))
+                    or (y_box and y_box.collidepoint(mouse_pos))
+                    or (y_bar and y_bar.collidepoint(mouse_pos))
+                ):
                     pass
                 else:
                     handle_rect = topmost_modal.get('crafting_handle_rect')
@@ -1578,12 +1586,21 @@ def handle_mouse_down(game, event, mouse_pos):
             topmost_modal['scroll_dy'] = 1 if event.button == 4 else -1
         if topmost_modal and topmost_modal['type'] == 'crafting':
             s_box = topmost_modal.get('seasoning_box_rect')
+            y_box = topmost_modal.get('yields_box_rect')
+            inst = topmost_modal.get('instance')
+            sel_rec = getattr(inst, 'selected_recipe', None) if inst else None
+            is_dismantle_view = bool(sel_rec and getattr(sel_rec, 'craft_type', 'create') == 'dismantle')
             if s_box and s_box.collidepoint(mouse_pos):
-                inst = topmost_modal.get('instance')
                 cooking_tab = getattr(inst, 'cooking_tab', None)
                 if cooking_tab:
                     dy = -25 if event.button == 4 else 25
                     cooking_tab.seasoning_scroll_y = max(0, min(cooking_tab.seasoning_scroll_y + dy, cooking_tab.seasoning_max_scroll))
+                    return
+            elif is_dismantle_view and y_box and y_box.collidepoint(mouse_pos):
+                dismantle_tab = getattr(inst, 'dismantle_tab', None)
+                if dismantle_tab:
+                    dy = -25 if event.button == 4 else 25
+                    dismantle_tab.yields_scroll_y = max(0, min(dismantle_tab.yields_scroll_y + dy, dismantle_tab.yields_max_scroll))
                     return
 
             offset = topmost_modal.get('crafting_scroll_offset', 0)
